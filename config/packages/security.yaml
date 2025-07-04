@@ -1,29 +1,115 @@
 security:
-    # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
+
+    role_hierarchy:
+        ROLE_USER: []
+        ROLE_BUSINESS_MANAGER: [ROLE_USER]
+        ROLE_AFFILIATE: [ROLE_USER]
+        ROLE_ADMIN: [ROLE_BUSINESS_MANAGER, ROLE_AFFILIATE, ROLE_USER]
+        ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_BUSINESS_MANAGER, ROLE_AFFILIATE, ROLE_USER]
+
+    # Configurações de codificação de senha
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
-    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
+        App\Entity\User: auto
+
+    # Providers
     providers:
-        users_in_memory: { memory: null }
+        hwi_oauth:
+            id: oauth_aware.user.provider
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    # Firewalls
     firewalls:
+
+        # Configuração para o ambiente de desenvolvimento
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+
+        # Configuração principal de segurança para OAuth
         main:
+            # Ativa o sistema de autenticação
+            pattern: ^/
+            # Define o entry point
+            entry_point: App\Security\CustomAuthenticationEntryPoint
+            #entry_point: form_login
+
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider  # Usando o provedor configurado acima
 
-            # activate different ways to authenticate
-            # https://symfony.com/doc/current/security.html#the-firewall
+            #remember_me:
+             #   secret: '%kernel.secret%' # Segredo para assinar o cookie
+              #  lifetime: 604800          # Duração do cookie (7 dias, em segundos)
+              #  path: /                   # Caminho onde o cookie é válido
+              #  #name: remember_me_cookie  # Nome personalizado do cookie
+              #  always_remember_me: false  # Gera o cookie automaticamente após login bem-sucedido
+          
+            oauth:
+                resource_owners:
+                    google: "/login/check-google"  # Rota para OAuth
+                login_path: /connect/google  # Rota de login inicial
+                check_path: /login/check-google  # Rota para verificar o retorno do Google
+                failure_path: /app-login  # Caminho de falha
+                use_forward: false  # Evita redirecionamento para página inicial
+                success_handler: App\Security\User\AuthenticationSuccessHandler
+                failure_handler: App\Security\User\AuthenticationFailureHandler
+                default_target_path: /user  # Página após login bem-sucedido
 
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
+                # Configuração para o provedor de usuários
+                oauth_user_provider:
+                    service: hwi_oauth.user.provider.entity  # ou oauth_aware.user.provider dependendo do serviço que você escolheu
+                provider: hwi_oauth  # Especifica o provedor OAuth
 
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
+            form_login:
+                login_path: app_login  # Rota de login
+                check_path: app_login  # Caminho para o envio do formulário de login
+                username_parameter: _username # Nome do campo para o usuário
+                password_parameter: _password # Nome do campo para a senha
+                enable_csrf: true
+                csrf_parameter: _csrf_token # Nome do campo CSRF
+                csrf_token_id: authenticate
+                success_handler: App\Security\User\AuthenticationSuccessHandler
+                failure_handler: App\Security\User\AuthenticationFailureHandler
+                default_target_path: /user  # Página após login bem-sucedido
+            #json_login:
+              #  check_path: app_signin
+            logout:
+                path: /logout
+
+            # configure the maximum login attempts
+            login_throttling:
+                max_attempts: 4          # per minute ...
+                interval: '15 minutes' # ... or in a custom period
+
+            #custom_authenticator: App\Security\RememberCookieAuthenticator
+
+    # Controle de acesso
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        # Rotas públicas (exceções)
+        #- { path: ^/$, roles: PUBLIC_ACCESS }
+        #- { path: ^/login, roles: PUBLIC_ACCESS }
+        #- { path: ^/logout, roles: PUBLIC_ACCESS }
+        #- { path: ^/register, roles: PUBLIC_ACCESS }
+        #- { path: ^/auth, roles: PUBLIC_ACCESS }
+        #- { path: ^/connect/google, roles: PUBLIC_ACCESS }
+        #- { path: ^/forgot-password-request, roles: PUBLIC_ACCESS }
+        #- { path: ^/create-new-password, roles: PUBLIC_ACCESS }
+        #- { path: ^/stripe-webhook, roles: PUBLIC_ACCESS }
+        #- { path: ^/city, roles: PUBLIC_ACCESS }
+        #- { path: ^/b, roles: PUBLIC_ACCESS }
+        #- { path: ^/app-login, roles: PUBLIC_ACCESS }
+        #- { path: ^/api, roles: PUBLIC_ACCESS } # se houver uma API pública
+        #- { path: ^/telegram, roles: PUBLIC_ACCESS }
+        #- { path: ^/support/contact, roles: PUBLIC_ACCESS }
+        ##- { path: ^/user-picture, roles: PUBLIC_ACCESS } # Rota para imagens de perfil de usuário
+        #- { path: ^/user/email-ownership, roles: PUBLIC_ACCESS } # Rota para imagens de perfil de usuário
+        #- { path: ^/[^/]+\.[^/]+(/.*)?$, roles: PUBLIC_ACCESS } # perfis públicos via subdomínio
+
+        # Qualquer outra rota requer autenticação
+        #- { path: ^/, roles: ROLE_USER }
 
 when@test:
     security:
