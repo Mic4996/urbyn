@@ -1,0 +1,14 @@
+header:
+    connecting: 'Conectando'
+    success: 'Conta "%name%" conectada com sucesso!'
+    register: 'Registrar com a conta "%name%"'
+    registration_success: 'Conta "%username%" registrada e conectada com sucesso!'
+
+connect:
+    confirm:
+        cancel: 'Cancelar'
+        submit: 'Conectar conta'
+        text: 'Tem certeza de que deseja conectar sua conta %service% "%name%" à sua conta %app_name% atual?'
+    registration:
+        cancel: 'Cancelar'
+        submit: 'Registrar conta'
