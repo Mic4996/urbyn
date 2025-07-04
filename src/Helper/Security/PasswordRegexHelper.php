@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Security\Helper;
+namespace App\Helper\Security;
 
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Validator\Constraints\Regex;
