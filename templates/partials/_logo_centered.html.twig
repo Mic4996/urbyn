@@ -1,5 +1,8 @@
 <div class="text-center mb-4">
-    <a href="{{ app_domain_url }}" class="navbar-brand d-inline-flex align-items-center me-0">
-        {% include 'partials/_logo.inline.svg.twig' %}
+    {# A cor do logo será herdada desta tag 'a' #}
+    <a href="/{# {{ path('app_home') }} #}" 
+       class="inline-flex text-blue-600 dark:text-blue-400 hover:text-blue-800 transition-colors">
+        {# A função include() injeta o conteúdo do arquivo SVG aqui #}
+        {{ include('partials/svg/logo.svg.twig') }}
     </a>
 </div>
