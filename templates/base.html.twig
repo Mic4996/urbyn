@@ -1,18 +1,75 @@
+{# templates/base.html.twig #}
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-         <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
-        {% endblock %}
+{# A lang="pt-BR" é ótima para SEO e acessibilidade #}
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+    {# Favicon: Mantendo sua estrutura de include, que é ótima #}
+    {% block favicon %}
+        {{ include('partials/_favicon.html.twig') }}
+    {% endblock %}
+
+    {# Título dinâmico, usando o parâmetro que configuramos #}
+    <title>{% block title %}{{ app_name|default('Bem-vindo!') }}{% endblock %}</title>
+
+    {# Google Fonts: Exemplo com a fonte "Inter", muito usada em UIs modernas #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    {# Bloco para Meta Tags e SEO: Mantendo sua excelente estrutura #}
+    {% block seo %}
+        {# Em páginas específicas, você pode sobrescrever este bloco para SEO #}
+        <meta name="description" content="Descrição padrão do seu site.">
+        <meta name="robots" content="index, follow"> {# Mude para noindex, nofollow em páginas que não devem ser indexadas #}
+    {% endblock %}
+
+    {# Bloco de CSS: Agora muito mais simples com AssetMapper #}
+    {% block stylesheets %}
+        {# Este único link vai carregar todo o seu CSS compilado pelo Tailwind #}
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    {% endblock %}
+
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+{# Adicionamos classes do Tailwind para o layout base e a fonte #}
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans antialiased">
+
+    <div id="page-loader" class="fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-gray-900 transition-opacity duration-500 ease-in-out">
+        <div class="flex items-center space-x-2">
+            <div class="h-6 w-6 animate-spin rounded-full border-4 border-t-transparent border-blue-600"></div>
+            <span class="text-lg font-medium text-gray-700 dark:text-gray-300">Carregando...</span>
+        </div>
+    </div>
+
+    {# Estrutura principal com Flexbox para manter o rodapé no fim da página #}
+    <div class="flex flex-col min-h-screen">
+
+        {# Cabeçalho: Sua lógica de usuário logado/não logado é perfeita #}
+        {# {% block header %}
+            {% if app.user %}
+                {{ include('partials/_header_logged_in.html.twig') }}
+            {% else %}
+                {{ include('partials/_header_guest.html.twig') }}
+            {% endif %}
+        {% endblock %} #}
+
+        {# Conteúdo principal da página #}
+        <main class="flex-grow">
+            {# O bloco 'wrapper' e 'body' são ótimos para flexibilidade #}
+            {% block body %}{% endblock %}
+        </main>
+
+        {# Rodapé #}
+       {#  {% block footer %}
+            {{ include('partials/_footer.html.twig') }}
+        {% endblock %} #}
+
+    </div> {# Fim do flex wrapper #}
+
+</body>
 </html>
