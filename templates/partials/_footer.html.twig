@@ -1,0 +1,40 @@
+{# templates/partials/_footer.html.twig #}
+
+<footer class="py-6 text-center">
+    <div class="container mx-auto px-4">
+        
+        {# Links do rodapé #}
+        <div class="flex items-center justify-center space-x-4 text-sm text-gray-500 dark:text-gray-400 mb-2">
+            <a href="{# {{ path('terms_of_use') }} #}" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                Termos de Uso
+            </a>
+            <span class="text-gray-300 dark:text-gray-600">|</span>
+            <a href="{# {{ path('privacy_policy') }} #}" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                Política de Privacidade
+            </a>
+            <span class="text-gray-300 dark:text-gray-600">|</span>
+            <a href="{# {{ path('public_support_contact') }} #}" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                Fale conosco
+            </a>
+        </div>
+        
+        {# Copyright #}
+        {% set year = "now"|date("Y") %}
+        <p class="text-xs text-gray-400 dark:text-gray-500">
+            © {{ year }} {{ app_name }}. Todos os direitos reservados.
+        </p>
+    </div>
+
+    {# Botão "Scroll to Top" #}
+    <button 
+        type="button"
+        data-controller="scroll-to-top"
+        data-action="click->scroll-to-top#scrollToTop"
+        class="fixed bottom-5 right-5 z-50 p-2 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all opacity-0 pointer-events-none"
+        aria-label="Voltar ao topo"
+    >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+</footer>
