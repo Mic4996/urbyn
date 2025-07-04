@@ -59,22 +59,40 @@
                 </div>
 
                 {#
-                   - O data-controller="password-strength" ativa nosso controller Stimulus.
-                   - O data-action="input->password-strength#check" chama o método 'check' a cada tecla digitada.
+                - O data-controller="password-strength" continua no mesmo lugar,
+                    envolvendo todos os elementos que ele precisa controlar.
                 #}
                 <div data-controller="password-strength">
-                    {# Campo de Senha #}
-                    <div>
+                    {# Campo de Senha - agora com um 'div' extra para o posicionamento do ícone #}
+                    <div class="relative">
                         {{ form_label(form.password, 'Senha', {'label_attr': {'class': 'sr-only'}}) }}
                         {{ form_widget(form.password, {'attr': {
-                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
+                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm pr-10',
                             'placeholder': 'Senha',
-                            'data-password-strength-target': 'password' {# Alvo para o Stimulus ler #}
+                            'data-action': 'input->password-strength#check',
+                            'data-password-strength-target': 'password'
                         }}) }}
-                        <div class="text-red-500 text-xs mt-1">{{ form_errors(form.password) }}</div>
+                        
+                        {# O Ícone para mostrar/esconder a senha #}
+                        <div 
+                            class="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer z-30"
+                            data-action="click->password-strength#toggleVisibility"
+                        >
+                            {# Ícone de "olho aberto" - o target 'showIcon' #}
+                            <svg data-password-strength-target="showIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                                <path fill-rule="evenodd" d="M.458 10C3.732 4.943 7.523 3 10 3s6.268 1.943 9.542 7c-3.274 5.057-7.523 7-9.542 7S3.732 15.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                            </svg>
+                            {# Ícone de "olho fechado" - o target 'hideIcon', inicialmente escondido com a classe 'hidden' #}
+                            <svg data-password-strength-target="hideIcon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 hidden" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M3.707 2.293a1 1 0 00-1.414 1.414l14 14a1 1 0 001.414-1.414l-1.473-1.473A10.014 10.014 0 0019.542 10C18.268 5.943 14.477 4 12 4c-1.268 0-2.49.231-3.633.668l-1.943-1.943zM10 12a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                                <path d="M2 10s3.273-5.057 7.542-7c.944.39 1.82.922 2.618 1.547l-1.43 1.43A4.002 4.002 0 0010 8a4 4 0 00-4 4c0 .762.213 1.46.578 2.07l-1.554 1.554C3.873 14.863 2 12.44 2 10z" />
+                            </g>
+                        </div>
                     </div>
+                    <div class="text-red-500 text-xs mt-1">{{ form_errors(form.password) }}</div>
 
-                    {# Requisitos da Senha - Controlados pelo Stimulus #}
+                    {# Lista de requisitos da senha ATUALIZADA #}
                     <ul class="mt-2 text-xs text-gray-500 dark:text-gray-400 space-y-1">
                         <li data-password-strength-target="length" class="flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
@@ -82,11 +100,21 @@
                         </li>
                         <li data-password-strength-target="uppercase" class="flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                            Uma letra maiúscula
+                            Pelo menos 1 letra maiúscula
+                        </li>
+                        {# NOVO REQUISITO #}
+                        <li data-password-strength-target="lowercase" class="flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            Pelo menos 1 letra minúscula
                         </li>
                         <li data-password-strength-target="number" class="flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
-                            Um número
+                            Pelo menos 1 número
+                        </li>
+                        {# NOVO REQUISITO #}
+                        <li data-password-strength-target="special" class="flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            Pelo menos 1 caractere especial (!@#$%^&*)
                         </li>
                     </ul>
                 </div>
@@ -102,7 +130,7 @@
                 </div>
 
                 <div class="text-center text-xs text-gray-500 dark:text-gray-400">
-                    Ao continuar, você concorda com os <a href="{# {{ path('terms_of_use') }} #}" target="_blank" class="font-medium text-blue-600 hover:underline">Termos de Uso</a> e confirma que leu a <a href="{{ path('privacy_policy') }}" target="_blank" class="font-medium text-blue-600 hover:underline">Política de Privacidade</a>.
+                    Ao continuar, você concorda com os <a href="terms_of_use" target="_blank" class="font-medium text-blue-600 hover:underline">Termos de Uso</a> e confirma que leu a <a href="privacy_policy" target="_blank" class="font-medium text-blue-600 hover:underline">Política de Privacidade</a>.
                 </div>
 
                 {# Botão de Criar Conta #}
