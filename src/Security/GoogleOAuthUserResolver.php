@@ -156,7 +156,8 @@ class GoogleOAuthUserResolver {
             );
             $user->addAuthenticationMethod($method);
             $em->persist($user);
-
+            $em->flush(); // Necessario para gerar o id do usuario.
+            
             // Tenta criar a chave — se falhar, a transação será revertida
             $this->userCryptoManager->generateAndStoreUserKey($user);
         });

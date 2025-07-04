@@ -8,7 +8,7 @@ class EncryptionKeyManager
 
     public function generateAndStore(string $directory): string
     {
-        $key = random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
+        $key = random_bytes(\SODIUM_CRYPTO_SECRETBOX_KEYBYTES);
         $path = $directory . self::KEY_FILENAME;
         file_put_contents($path, $key);
         chmod($path, 0600);
@@ -25,7 +25,7 @@ class EncryptionKeyManager
         }
 
         $key = file_get_contents($path);
-        if ($key === false || strlen($key) !== SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
+        if ($key === false || strlen($key) !== \SODIUM_CRYPTO_SECRETBOX_KEYBYTES) {
             throw new \RuntimeException("Chave de criptografia inválida em: $path");
         }
 

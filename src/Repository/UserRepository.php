@@ -15,4 +15,20 @@ class UserRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, User::class);
     }
+
+    /**
+     * Verifica se o handle é único.
+     *
+     * @param string $handle O handle a ser verificado.
+     * @return bool Retorna true se o handle for único, caso contrário, false.
+     */
+    public function isUniqueHandle(string $handle): bool
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->select('COUNT(u.id)')
+            ->where('u.handle = :handle')
+            ->setParameter('handle', $handle);
+
+        return (int) $qb->getQuery()->getSingleScalarResult() === 0;
+    }
 }

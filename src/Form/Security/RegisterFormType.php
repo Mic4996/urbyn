@@ -19,7 +19,6 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 class RegisterFormType extends AbstractType
 {
-    public const FORM_NAME = 'register_form';
     public function __construct(
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly PasswordRegexHelper $passwordRegexHelper,
@@ -173,10 +172,6 @@ class RegisterFormType extends AbstractType
                     $this->passwordRegexHelper->getRegexConstraint(),
                 ],
                 'mapped' => false
-            ])
-            ->add('csrf_token', HiddenType::class, [
-                'data' => $this->csrfTokenManager->getToken(self::FORM_NAME)->getValue(),
-                'mapped' => false
             ]);
     }
 
@@ -184,7 +179,6 @@ class RegisterFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => User::class,
-            'csrf_protection' => false,
         ]);
     }
 }
