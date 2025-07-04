@@ -11,6 +11,10 @@ parameters:
     app_domain_name: '%env(APP_DOMAIN_NAME)%'
     app_super_admin: '%env(USER_SUPER_ADMIN)%'
 
+    # Segurança e acesso
+    security.password_pattern: '%env(SECURITY_PASSWORD_PATTERN)%'
+    security.password_pattern_info: '%env(SECURITY_PASSWORD_PATTERN_INFO)%'
+
     # Para arquivos que o NAVEGADOR precisa acessar (fotos de perfil, imagens de galeria)
     public_uploads_path: '%kernel.project_dir%/public/uploads'
     # Para arquivos que SÓ a APLICAÇÃO pode acessar (documentos, backups)
