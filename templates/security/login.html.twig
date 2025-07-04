@@ -3,21 +3,14 @@
 
 {% block title %}Login - {{ parent() }}{% endblock %}
 
-{# Não precisamos mais de um CSS específico. O Tailwind cuida de tudo. #}
 {% block stylesheets %}
     {{ parent() }}
 {% endblock %}
 
 {% block body %}
     {{ parent() }}
-    {#
-       - `flex items-center justify-center min-h-screen`: Centraliza o conteúdo vertical e horizontalmente na tela.
-       - `px-4 sm:px-6 lg:px-8`: Adiciona espaçamento lateral que se adapta a diferentes tamanhos de tela.
-    #}
+
     <div class="flex items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
-        {#
-           - `w-full max-w-md space-y-8`: Define a largura máxima do formulário e o espaçamento vertical entre os elementos.
-        #}
         <div class="w-full max-w-md space-y-8">
             {# Seu include do logo vai aqui #}
             <div>
@@ -77,9 +70,6 @@
                     </div>
                 {% endif %}
 
-                {#
-                   - `flex items-center justify-between`: O equivalente do Tailwind para 'd-flex justify-content-between'.
-                #}
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
                         <input id="remember_me" name="_remember_me" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
