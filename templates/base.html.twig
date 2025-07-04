@@ -61,7 +61,10 @@
         {# Conteúdo principal da página #}
         <main class="flex-grow">
             {# O bloco 'wrapper' e 'body' são ótimos para flexibilidade #}
-            {% block body %}{% endblock %}
+            {% block body %}
+                {# Exibe as mensagens flash como toasts #}
+                {{ include('partials/_flash_toast.html.twig') }}
+            {% endblock %}
         </main>
 
         {# Rodapé #}
