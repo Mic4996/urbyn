@@ -20,7 +20,7 @@
         <div class="w-full max-w-md space-y-8">
             {# Seu include do logo vai aqui #}
             <div>
-                {# {% include '/partials/_logo_centered.html.twig' %} #}
+                {% include '/partials/_logo_centered.html.twig' %}
                 <h2 class="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
                     Acesse sua conta
                 </h2>
@@ -39,7 +39,7 @@
 
                 {# Adicionando os campos CSRF e de redirecionamento que você já tinha #}
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-                {% if redirect_url is not null %}
+                {% if redirect_url is defined and redirect_url is not null %}
                     <input type="hidden" name="_target_path" value="{{ redirect_url }}">
                 {% endif %}
 
