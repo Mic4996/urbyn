@@ -1,6 +1,7 @@
 twig:
     file_name_pattern: '*.twig'
-
+    globals:
+        app_name: '%app_name%'
 when@test:
     twig:
         strict_variables: true
