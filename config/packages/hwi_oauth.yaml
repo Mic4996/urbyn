@@ -1,8 +1,16 @@
+# config/packeges/hwi_oauth.yaml
 hwi_oauth:
-    # https://github.com/hwi/HWIOAuthBundle/blob/master/docs/2-configuring_resource_owners.md
+    firewall_names: [main]
+
+    connect:
+        account_connector: App\Security\OAuthUserConnector
+
     resource_owners:
-        facebook:
-            type:                facebook
-            client_id:           '%env(FB_ID)%'
-            client_secret:       '%env(FB_SECRET)%'
-            scope:               "email public_profile"
+        google:
+            type:                google
+            client_id:           '%env(GOOGLE_CLIENT_ID)%'
+            client_secret:       '%env(GOOGLE_CLIENT_SECRET)%'
+            scope:               'email profile'
+            options:
+                access_type:     offline
+                prompt:          consent
