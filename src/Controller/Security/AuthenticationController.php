@@ -3,6 +3,7 @@
 
 namespace App\Controller\Security;
 
+use App\Form\Security\LoginFormType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -17,18 +18,12 @@ class AuthenticationController extends AbstractController {
         AuthenticationUtils $authenticationUtils): Response
     {
         $lastUsername = $authenticationUtils->getLastUsername();
-
-/*         $form = $this->createForm(LoginFormType::class, ['lastUsername' => $lastUsername]);
+        
+        $form = $this->createForm(LoginFormType::class, ['lastUsername' => $lastUsername]);
         $form->handleRequest($request);
 
-        return $this->renderWithCspAndNamespace('/login.html.twig',
-            Policy::CSP_ALLOW_INLINE,
-            [
-                "title" => $this->getPageTitle('Login'),
-                "form" => $form->createView()
-            ]
-        ); */
-
-        return $this->render('security/login.html.twig');
+        return $this->render('security/login.html.twig', [
+            "form" => $form->createView()
+        ]);
     }
 }

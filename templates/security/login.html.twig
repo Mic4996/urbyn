@@ -3,43 +3,127 @@
 
 {% block title %}Login - {{ parent() }}{% endblock %}
 
-{# Incluindo uma folha de estilo específica para esta página #}
+{# Não precisamos mais de um CSS específico. O Tailwind cuida de tudo. #}
 {% block stylesheets %}
     {{ parent() }}
-    {# <link rel="stylesheet" href="{{ asset('styles/login.css') }}"> #}
 {% endblock %}
 
-
 {% block body %}
-<div class="login-wrapper">
-    <form method="post" class="login-form">
-        <h1 class="h3 mb-3 fw-normal">Por favor, faça o login</h1>
+    {#
+       - `flex items-center justify-center min-h-screen`: Centraliza o conteúdo vertical e horizontalmente na tela.
+       - `px-4 sm:px-6 lg:px-8`: Adiciona espaçamento lateral que se adapta a diferentes tamanhos de tela.
+    #}
+    <div class="flex items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
+        {#
+           - `w-full max-w-md space-y-8`: Define a largura máxima do formulário e o espaçamento vertical entre os elementos.
+        #}
+        <div class="w-full max-w-md space-y-8">
+            {# Seu include do logo vai aqui #}
+            <div>
+                {# {% include '/partials/_logo_centered.html.twig' %} #}
+                <h2 class="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                    Acesse sua conta
+                </h2>
+                <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
+                    Use o e-mail e a senha para entrar.
+                </p>
+            </div>
 
-        {% if error %}
-            <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-        {% endif %}
+            {# O formulário do Symfony. Adicionamos classes do Tailwind diretamente. #}
+            {{ form_start(form, {
+                'attr': {
+                    'class': 'mt-8 space-y-6',
+                    'novalidate': 'novalidate'
+                }
+            }) }}
 
-        <div class="form-floating">
-            <input type="email" value="{{ last_username }}" name="_username" id="inputEmail" class="form-control" autocomplete="email" required autofocus>
-            <label for="inputEmail">Email</label>
+                {# Adicionando os campos CSRF e de redirecionamento que você já tinha #}
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                {% if redirect_url is not null %}
+                    <input type="hidden" name="_target_path" value="{{ redirect_url }}">
+                {% endif %}
+
+                {# Container para os campos de input #}
+                <div class="rounded-md shadow-sm -space-y-px">
+                    {# Campo de E-mail estilizado com Tailwind #}
+                    <div>
+                        {{ form_label(form._username, 'Endereço de e-mail', {'label_attr': {'class': 'sr-only'}}) }}
+                        {{ form_widget(form._username, {
+                            'attr': {
+                                'class': 'relative block w-full appearance-none rounded-none rounded-t-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
+                                'placeholder': 'Endereço de e-mail'
+                            }
+                        }) }}
+                    </div>
+
+                    {# Campo de Senha estilizado com Tailwind #}
+                    <div>
+                        {{ form_label(form._password, 'Senha', {'label_attr': {'class': 'sr-only'}}) }}
+                        {{ form_widget(form._password, {
+                            'attr': {
+                                'class': 'relative block w-full appearance-none rounded-none rounded-b-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
+                                'placeholder': 'Senha'
+                            }
+                        }) }}
+                    </div>
+                </div>
+
+                {# Exibição de erros, se houver #}
+                {% if form_errors(form._username) or form_errors(form._password) %}
+                    <div class="text-red-500 text-sm mt-2">
+                        {{ form_errors(form._username) }}
+                        {{ form_errors(form._password) }}
+                    </div>
+                {% endif %}
+
+                {#
+                   - `flex items-center justify-between`: O equivalente do Tailwind para 'd-flex justify-content-between'.
+                #}
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input id="remember_me" name="_remember_me" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        <label for="remember_me" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">Lembrar-me</label>
+                    </div>
+
+                    <div class="text-sm">
+                        {# Use a função 'path()' para gerar as URLs corretas #}
+                        <a href="{# {{ path('app_forgot_password_request') }} #}" class="font-medium text-blue-600 hover:text-blue-500">Esqueceu a senha?</a>
+                    </div>
+                </div>
+
+                {# Botão de submit principal #}
+                <div>
+                    <button type="submit" class="group relative flex w-full justify-center rounded-md border border-transparent bg-blue-600 py-2 px-4 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Entrar
+                    </button>
+                </div>
+                
+                {# Divisor "OU" #}
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-gray-300"></div>
+                    <span class="flex-shrink mx-4 text-gray-500 text-sm">OU</span>
+                    <div class="flex-grow border-t border-gray-300"></div>
+                </div>
+
+                {# Botão de login com Google #}
+                <div>
+                    {# A função 'path()' é a maneira correta de gerar URLs de rotas no Symfony #}
+                    <a href="{{ path('hwi_oauth_service_redirect', {'service': 'google'}) }}" class="group relative flex w-full justify-center rounded-md border border-gray-300 bg-white dark:bg-gray-800 py-2 px-4 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700">
+                        <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12.479,14.265v-3.279h11.049c0.108,0.571,0.164,1.247,0.164,1.979c0,2.46-0.672,5.502-2.84,7.669C18.744,22.829,16.051,24,12.483,24C5.869,24,0.308,18.613,0.308,12S5.869,0,12.483,0c3.659,0,6.265,1.436,8.223,3.307L18.392,5.62c-1.404-1.317-3.307-2.341-5.913-2.341C7.65,3.279,3.873,7.171,3.873,12s3.777,8.721,8.606,8.721c3.132,0,4.916-1.258,6.059-2.401c0.927-0.927,1.537-2.251,1.777-4.059L12.479,14.265z"/>
+                        </svg>
+                        <span>Continuar com Google</span>
+                    </a>
+                </div>
+
+                <p class="mt-4 text-center text-sm">
+                    <span class="text-gray-600 dark:text-gray-400">Não registrado?</span>
+                    <a href="{# {{ path('app_register') }} #}" class="font-medium text-blue-600 hover:text-blue-500">
+                        Criar Conta
+                    </a>
+                </p>
+
+            {{ form_end(form) }}
         </div>
-        <div class="form-floating">
-            <input type="password" name="_password" id="inputPassword" class="form-control" autocomplete="current-password" required>
-            <label for="inputPassword">Senha</label>
-        </div>
-
-        {# Adicione aqui os links para o login social (Google, etc) se desejar #}
-        <a href="{{ path('hwi_oauth_service_redirect', {'service': 'google'}) }}" class="btn btn-lg btn-danger w-100 my-2">
-            Entrar com Google
-        </a>
-
-        <button class="btn btn-lg btn-primary w-100 mt-3" type="submit">
-            Entrar
-        </button>
-        
-        <p class="mt-3 text-center">
-            <a href="{# {{ path('app_register') }} #}">Criar uma conta</a> | <a href="{# {{ path('app_forgot_password_request') }} #}">Esqueceu a senha?</a>
-        </p>
-    </form>
-</div>
+    </div>
 {% endblock %}
