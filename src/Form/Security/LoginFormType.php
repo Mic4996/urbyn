@@ -2,14 +2,13 @@
 
 namespace App\Form\Security;
 
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use App\Security\Helper\PasswordRegexHelper;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\Regex;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -17,14 +16,11 @@ class LoginFormType extends AbstractType
 {
     public const FORM_NAME = 'login_form';
     public function __construct(
-        private readonly ParameterBagInterface $parameterBagInterface
+        private readonly PasswordRegexHelper $passwordRegexHelper,
     ){}
     
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $passwordPattern = $this->parameterBagInterface->get('security.password_pattern');
-        $passwordPatternInfo = $this->parameterBagInterface->get('security.password_pattern_info');
-        
         $builder
             ->add('_username', EmailType::class, [
                 'label' => 'Endereço de E-mail',
@@ -63,11 +59,11 @@ class LoginFormType extends AbstractType
                     'autocomplete' => 'current-password',
 
                     /* Validação com js no frontend */
-                    'pattern' => $passwordPattern,
+                    'pattern' => $this->passwordRegexHelper->getPatternForHtml(),
                     'minlength' => 8,
                     'maxlength' => 12,
                     'data-pattern' => json_encode([
-                        'pattern' => $passwordPattern,
+                        'pattern' => $this->passwordRegexHelper->getPatternForHtml(),
                         'pattern_info' => 'Senha inválida!',
                     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     
@@ -80,10 +76,7 @@ class LoginFormType extends AbstractType
                         'minMessage' => 'A senha deve ter pelo menos {{ limit }} caracteres.',
                         'maxMessage' => 'A senha não pode ter mais de {{ limit }} caracteres.',
                     ]),
-                    new Regex([
-                        'pattern' => "/$passwordPattern/u",
-                        'message' => $passwordPatternInfo,
-                    ])
+                    $this->passwordRegexHelper->getRegexConstraint()
                 ]
             ]);
     }
