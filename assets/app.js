@@ -8,7 +8,7 @@ import './bootstrap.js';
 import './styles/app.css';
 
 // Lógica para esconder o 'page loader' quando a página estiver pronta
-window.addEventListener('load', () => {
+/* window.addEventListener('load', () => {
     const loader = document.getElementById('page-loader');
     if (loader) {
         loader.classList.remove('opacity-100');
@@ -17,6 +17,6 @@ window.addEventListener('load', () => {
             loader.style.display = 'none';
         }, 500);
     }
-});
+}); */
 
 console.log('Hello from app.js! 🚀');

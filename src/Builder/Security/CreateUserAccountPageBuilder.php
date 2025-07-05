@@ -3,7 +3,10 @@
 namespace App\Builder\Security;
 
 use App\Builder\Contracts\PageBuilderInterface;
+use App\Entity\User;
+use App\Exception\UserFacingException;
 use App\Form\Security\RegisterFormType;
+use App\Security\Exception\EmailAlreadyInUseException;
 use App\Security\Resolver\EmailPasswordUserResolver;
 use App\Support\UI\Toast;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -37,10 +40,20 @@ final class CreateUserAccountPageBuilder implements PageBuilderInterface
         
         if ($form->isSubmitted() && $form->isValid())
         {
-            $redirect = $this->handleFormSubmission($form);
-            if ($redirect instanceof RedirectResponse) {
-                return $redirect;
+            try {
+                $user = $this->handleFormSubmission($form);
+                $this->flashBag->add(Toast::SUCCESS, "Conta criada com sucesso! Você pode fazer login agora, ". $user->getFirstName() . ".");
+                return new RedirectResponse(
+                    $this->urlGenerator->generate("app_login")
+                );
+            }catch(UserFacingException|EmailAlreadyInUseException $e){
+                $this->flashBag->add(Toast::ERROR, $e->getMessage());
+            }catch(\Throwable $th){
+                $this->flashBag->add(Toast::ERROR, 'Erro ao criar sua conta. Por favor, tente novamente mais tarde.');
             }
+            return new RedirectResponse(
+                $this->urlGenerator->generate("app_register")
+            );
         }
         
         return new Response($this->twig->render('security/register.html.twig', [
@@ -48,22 +61,17 @@ final class CreateUserAccountPageBuilder implements PageBuilderInterface
         ]));
     }
 
-    private function validatePassword(?string $password, ?string $confirmPassword): bool
+    private function validatePassword(?string $password, ?string $confirmPassword): void
     {
         if (empty($password) || empty($confirmPassword)) {
-            $this->flashBag->add(Toast::ERROR, 'Os campos de senha não podem estar vazios.');
-            return false;
+            throw new UserFacingException('Os campos de senha não podem estar vazios.');
         }
-
         if ($password !== $confirmPassword) {
-            $this->flashBag->add(Toast::ERROR, 'As senhas não correspondem.');
-            return false;
+            throw new UserFacingException('As senhas não correspondem.');
         }
-
-        return true;
     }
 
-    private function handleFormSubmission(FormInterface $form): ?RedirectResponse
+    private function handleFormSubmission(FormInterface $form): User
     {
         $email = $form->get('email')->getData();
         $firstName = $form->get('firstName')->getData();
@@ -71,23 +79,15 @@ final class CreateUserAccountPageBuilder implements PageBuilderInterface
         $password = $form->get('password')->getData();
         $confirmPassword = $form->get('confirmPassword')->getData();
 
-        if (!$this->validatePassword($password, $confirmPassword)) {
-            return null;
-        }
+        $this->validatePassword($password, $confirmPassword);
 
-        $user = $this->emailPasswordUserResolver->createUser(
+        $user = $this->emailPasswordUserResolver->resolve(
             $email,
             $firstName,
             $lastName,
             $password
         );
 
-        if ($user) {
-            return new RedirectResponse(
-                $this->urlGenerator->generate("app_login")
-            );
-        }
-
-        return null;
+        return $user;
     }
 }

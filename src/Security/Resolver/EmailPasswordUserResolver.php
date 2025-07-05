@@ -6,39 +6,38 @@ use App\Entity\User;
 use App\Entity\UserAuthenticationMethod;
 use App\Enum\UserAuthenticationMethodType;
 use App\Repository\UserRepository;
+use App\Security\Exception\EmailAlreadyInUseException;
 use App\Security\User\UserCryptoManager;
 use App\Service\SmartSlugGenerator;
-use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class EmailPasswordUserResolver
 {
-    private FlashBagInterface $flashBag;
 
     public function __construct(
         private UserRepository $userRepository,
         private UserPasswordHasherInterface $passwordHasher,
         private SmartSlugGenerator $slugGenerator,
         private UserCryptoManager $userCryptoManager,
-        private RequestStack $requestStack,
         private LoggerInterface $logger,
         private EntityManagerInterface $em
-    ) {
-        $this->flashBag = $requestStack->getSession()->getFlashBag();
-    }  
-    
-    public function createUser(string $email, string $firstName, string $lastName, string $plainPassword): ?User
-    {
-        if ($this->userRepository->findOneBy(['email' => $email])) {
-            $this->flashBag->add(Toast::ERROR, 'Este e-mail já está em uso.');
-            return null;
-        }
+    ) {}  
 
+    /**
+     * @throws EmailAlreadyInUseException se o e-mail já existir.
+     */
+    public function resolve(string $email, string $firstName, string $lastName, string $plainPassword): ?User
+    {
         try {
+
+            // Verifica se já existe um usuário com este e-mail.
+            $existingUser = $this->userRepository->findOneBy(['email' => $email]);
+            
+            if ($existingUser) {
+                throw new EmailAlreadyInUseException($email);
+            }
 
             $slug = $this->slugGenerator->generate(
                 $firstName . ' ' . $lastName,
@@ -69,8 +68,6 @@ class EmailPasswordUserResolver
                 // Tenta criar a chave — se falhar, a transação será revertida
                 $this->userCryptoManager->generateAndStoreUserKey($user);
             });
-
-            $this->flashBag->add(Toast::SUCCESS, "Conta criada com sucesso! Você pode fazer login agora, $firstName.");
             return $user;
 
         } catch (\Throwable $th) {
@@ -78,8 +75,7 @@ class EmailPasswordUserResolver
                 'Erro ao criar usuário com e-mail e senha: ' . $th->getMessage(),
                 ['exception' => $th]
             );
-            $this->flashBag->add(Toast::ERROR, 'Erro ao criar sua conta. Por favor, tente novamente mais tarde.');
-            return null;
+            throw $th;
         }
     }
 }
