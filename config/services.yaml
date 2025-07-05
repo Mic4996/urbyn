@@ -9,7 +9,9 @@ parameters:
     app_name: '%env(APP_NAME)%'
     app_domain: '%env(APP_DOMAIN)%'
     app_domain_name: '%env(APP_DOMAIN_NAME)%'
-    app_super_admin: '%env(USER_SUPER_ADMIN)%'
+    app.super_admin: '%env(USER_SUPER_ADMIN)%'
+    app.security_sender_email: '%env(SECURITY_SENDER_EMAIL)%'
+    app.support_sender_email: '%env(SUPPORT_SENDER_EMAIL)%'
 
     # Segurança e acesso
     security.password_pattern: '%env(SECURITY_PASSWORD_PATTERN)%'
@@ -75,7 +77,11 @@ services:
 
     App\Security\Resolver\GoogleOAuthUserResolver:
         arguments:
-            $userSuperAdmin: '%env(USER_SUPER_ADMIN)%'
+            $userSuperAdmin: '%app.super_admin%'
+
+    App\Service\Security\PasswordResetMailer:
+        arguments:
+            $securitySenderEmail: '%app.security_sender_email%'
 
     # Para geração de slug
     Cocur\Slugify\Slugify:
