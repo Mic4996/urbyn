@@ -1,0 +1,81 @@
+{# templates/bundles/HWIOAuthBundle/Connect/confirm.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Confirmar Conexão - {{ parent() }}{% endblock %}
+
+{# Não precisamos mais de CSS ou JS customizado aqui #}
+{% block stylesheets %}{{ parent() }}{% endblock %}
+{% block javascripts %}{{ parent() }}{% endblock %}
+
+{# Removemos o header e footer para uma tela de processo focada #}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+    <main class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
+        <div class="w-full max-w-md p-8 space-y-6 bg-white dark:bg-gray-800 rounded-2xl shadow-xl text-center">
+
+            {# Lógica para exibir a mensagem correta #}
+             {# and app.user.isEmailConfirmed() #} 
+            {% if app.user %}
+
+                {# Tela de Confirmação #}
+                <div>
+                    {# Avatar do usuário vindo da conta social #}
+                    {% if userInformation.profilePicture is defined and userInformation.profilePicture is not empty %}
+                        <img src="{{ userInformation.profilePicture }}" alt="Avatar" class="w-20 h-20 rounded-full mx-auto mb-4">
+                    {% endif %}
+                    
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+                        {{ 'header.connecting' | trans({}, 'HWIOAuthBundle') }}
+                    </h2>
+
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                        {# Texto de confirmação, usando as traduções do bundle #}
+                        {{ 'connect.confirm.text' | trans({
+                            '%service%': service | trans({}, 'HWIOAuthBundle'), 
+                            '%name%': userInformation.realName, 
+                            '%app_name%': app_name
+                        }, 'HWIOAuthBundle') }}
+                    </p>
+
+                    {# Formulário com os botões de ação #}
+                    <div class="mt-6">
+                        {{ form_start(form, {'action': path('hwi_oauth_connect_service', {'service': service, 'key': key}), 'attr': {'class': 'inline-flex items-center space-x-4'}, 'data-turbo': 'false'}) }}
+                            {# O form_widget(form) renderiza campos ocultos necessários #}
+                            {{ form_widget(form) }}
+                            
+                            <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                                {{ 'connect.confirm.submit' | trans({}, 'HWIOAuthBundle') }}
+                            </button>
+                            <a href="{# {{ path('app_profile') }} #}" class="inline-flex justify-center py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 dark:border-gray-500">
+                                {{ 'connect.confirm.cancel' | trans({}, 'HWIOAuthBundle') }}
+                            </a>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+
+            {% else %}
+
+                {# Tela de Erro (E-mail não confirmado) #}
+                <div>
+                    <div class="mx-auto h-12 w-12 text-red-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h2 class="mt-4 text-2xl font-bold text-gray-900 dark:text-white">Algo deu errado</h2>
+                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                        Você precisa confirmar seu e-mail de registro antes de poder conectar uma conta social.
+                    </p>
+                    <div class="mt-6">
+                        <a href="{# {{ path('app_profile') }} #}" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                            Voltar ao Perfil
+                        </a>
+                    </div>
+                </div>
+
+            {% endif %}
+        </div>
+    </main>
+{% endblock %}
