@@ -1,7 +1,7 @@
 <?php
 namespace App\Security\User;
 
-use App\Security\GoogleOAuthUserResolver;
+use App\Security\Resolver\GoogleOAuthUserResolver;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use HWI\Bundle\OAuthBundle\Security\Core\User\OAuthAwareUserProviderInterface;
 use Symfony\Component\Security\Core\User\UserInterface;

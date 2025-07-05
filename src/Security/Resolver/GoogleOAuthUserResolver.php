@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Security;
+namespace App\Security\Resolver;
 
 use App\Entity\User;
 use App\Entity\UserAuthenticationMethod;
