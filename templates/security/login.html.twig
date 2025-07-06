@@ -3,11 +3,8 @@
 
 {% block title %}Login - {{ parent() }}{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-{% endblock %}
-
 {% block body %}
+
     {{ parent() }}
 
     <div class="flex items-center justify-center min-h-screen px-4 sm:px-6 lg:px-8">
@@ -15,7 +12,7 @@
             {# Seu include do logo vai aqui #}
             <div>
                 {% include '/partials/_logo_centered.html.twig' %}
-                <h2 class="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                <h2 class="mt-6 text-center text-3xl font-medium tracking-tight text-gray-900 dark:text-white">
                     Acesse sua conta
                 </h2>
                 <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
@@ -24,12 +21,7 @@
             </div>
 
             {# O formulário do Symfony. Adicionamos classes do Tailwind diretamente. #}
-            {{ form_start(form, {
-                'attr': {
-                    'class': 'mt-8 space-y-6',
-                    'novalidate': 'novalidate'
-                }
-            }) }}
+            {{ form_start(form, {'attr': {'class': 'mt-8 space-y-6'}}) }}
 
                 {# Adicionando os campos CSRF e de redirecionamento que você já tinha #}
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
@@ -44,7 +36,7 @@
                         {{ form_label(form._username, 'Endereço de e-mail', {'label_attr': {'class': 'sr-only'}}) }}
                         {{ form_widget(form._username, {
                             'attr': {
-                                'class': 'relative block w-full appearance-none rounded-none rounded-t-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
+                                'class': 'relative block w-full appearance-none rounded-none rounded-t-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
                                 'placeholder': 'Endereço de e-mail'
                             }
                         }) }}
@@ -55,7 +47,7 @@
                         {{ form_label(form._password, 'Senha', {'label_attr': {'class': 'sr-only'}}) }}
                         {{ form_widget(form._password, {
                             'attr': {
-                                'class': 'relative block w-full appearance-none rounded-none rounded-b-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
+                                'class': 'relative block w-full appearance-none rounded-none rounded-b-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
                                 'placeholder': 'Senha'
                             }
                         }) }}
@@ -72,19 +64,19 @@
 
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
-                        <input id="remember_me" name="_remember_me" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        <input id="remember_me" name="_remember_me" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
                         <label for="remember_me" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">Lembrar-me</label>
                     </div>
 
                     <div class="text-sm">
                         {# Use a função 'path()' para gerar as URLs corretas #}
-                        <a href="{{ path('security.forgot_password_request') }}" class="font-medium text-blue-600 hover:text-blue-500">Esqueceu a senha?</a>
+                        <a href="{{ path('security.forgot_password_request') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Esqueceu a senha?</a>
                     </div>
                 </div>
 
                 {# Botão de submit principal #}
                 <div>
-                    <button type="submit" class="group relative flex w-full justify-center rounded-md border border-transparent bg-blue-600 py-2 px-4 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    <button type="submit" class="group relative flex w-full justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                         Entrar
                     </button>
                 </div>
@@ -109,7 +101,7 @@
 
                 <p class="mt-4 text-center text-sm">
                     <span class="text-gray-600 dark:text-gray-400">Não registrado?</span>
-                    <a href="{{ path('app_register') }}" class="font-medium text-blue-600 hover:text-blue-500">
+                    <a href="{{ path('app_register') }}" class="font-medium text-indigo-600 hover:text-indigo-500">
                         Criar Conta
                     </a>
                 </p>

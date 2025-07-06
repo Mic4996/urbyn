@@ -3,11 +3,6 @@
 
 {% block title %}Criar Conta - {{ parent() }}{% endblock %}
 
-{# Não precisamos mais de CSS customizado, o Tailwind e o Stimulus cuidam de tudo #}
-{% block stylesheets %}
-    {{ parent() }}
-{% endblock %}
-
 {% block body %}
 
     {{ parent() }}
@@ -17,7 +12,7 @@
             {# Logo e Título #}
             <div>
                 {% include '/partials/_logo_centered.html.twig' %}
-                <h2 class="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                <h2 class="mt-6 text-center text-3xl font-medium tracking-tight text-gray-900 dark:text-white">
                     Crie sua nova conta
                 </h2>
                 <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
@@ -26,25 +21,25 @@
             </div>
 
             {# Formulário do Symfony , 'data-turbo': 'false' #}
-            {{ form_start(form, {'attr': {'class': 'mt-8 space-y-6', 'novalidate': 'novalidate'}}) }}
+            {{ form_start(form, {'attr': {'class': 'mt-8 space-y-6'}}) }}
                 
                 {# Grid para Nome e Sobrenome #}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         {{ form_label(form.firstName, 'Nome', {'label_attr': {'class': 'sr-only'}}) }}
                         {{ form_widget(form.firstName, {'attr': {
-                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
+                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
                             'placeholder': 'Nome'
                         }}) }}
-                        <div class="text-red-500 text-xs mt-1">{{ form_errors(form.firstName) }}</div>
+                        <div id="{{ form.firstName.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.firstName) }}</div>
                     </div>
                     <div>
                         {{ form_label(form.lastName, 'Sobrenome', {'label_attr': {'class': 'sr-only'}}) }}
                         {{ form_widget(form.lastName, {'attr': {
-                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
+                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
                             'placeholder': 'Sobrenome'
                         }}) }}
-                        <div class="text-red-500 text-xs mt-1">{{ form_errors(form.lastName) }}</div>
+                        <div id="{{ form.lastName.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.lastName) }}</div>
                     </div>
                 </div>
 
@@ -52,22 +47,20 @@
                 <div>
                     {{ form_label(form.email, 'Endereço de e-mail', {'label_attr': {'class': 'sr-only'}}) }}
                     {{ form_widget(form.email, {'attr': {
-                        'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
+                        'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
                         'placeholder': 'Endereço de e-mail'
                     }}) }}
+                    <div class="text-red-500 text-xs mt-1 hidden" data-form-validation-target="feedback"></div>
                     <div class="text-red-500 text-xs mt-1">{{ form_errors(form.email) }}</div>
                 </div>
 
-                {#
-                - O data-controller="password-strength" continua no mesmo lugar,
-                    envolvendo todos os elementos que ele precisa controlar.
-                #}
                 <div data-controller="password-strength">
-                    {# Campo de Senha - agora com um 'div' extra para o posicionamento do ícone #}
+                    {# Campo Senha #}
                     <div class="relative">
-                        {{ form_label(form.password, 'Senha', {'label_attr': {'class': 'sr-only'}}) }}
-                        {{ form_widget(form.password, {'attr': {
-                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm pr-10',
+                        {# Acessando o sub-campo 'first' #}
+                        {{ form_label(form.password.first, 'Senha', {'label_attr': {'class': 'sr-only'}}) }}
+                        {{ form_widget(form.password.first, {'attr': {
+                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm pr-10',
                             'placeholder': 'Senha',
                             'data-action': 'input->password-strength#check',
                             'data-password-strength-target': 'password'
@@ -88,52 +81,51 @@
                             </g>
                         </div>
                     </div>
+                    {# Pegando o erro do campo principal 'password' #}
                     <div class="text-red-500 text-xs mt-1">{{ form_errors(form.password) }}</div>
 
-                    {# Lista de requisitos da senha ATUALIZADA #}
+                    {# Requisitos da Senha - HTML e targets idênticos ao do registro #}
                     <ul class="mt-2 text-xs text-gray-500 dark:text-gray-400 space-y-1">
                         <li data-password-strength-target="length" class="flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                             Pelo menos 8 caracteres
                         </li>
                         <li data-password-strength-target="uppercase" class="flex items-center">
-                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                             Pelo menos 1 letra maiúscula
                         </li>
-                        {# NOVO REQUISITO #}
                         <li data-password-strength-target="lowercase" class="flex items-center">
-                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                             Pelo menos 1 letra minúscula
                         </li>
                         <li data-password-strength-target="number" class="flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                             Pelo menos 1 número
                         </li>
-                        {# NOVO REQUISITO #}
                         <li data-password-strength-target="special" class="flex items-center">
                             <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
                             Pelo menos 1 caractere especial (!@#$%^&*)
                         </li>
                     </ul>
                 </div>
-
-                {# Campo de Confirmação de Senha #}
-                <div>
-                    {{ form_label(form.confirmPassword, 'Confirmar Senha', {'label_attr': {'class': 'sr-only'}}) }}
-                    {{ form_widget(form.confirmPassword, {'attr': {
-                        'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-blue-500 focus:outline-none focus:ring-blue-500 sm:text-sm',
-                        'placeholder': 'Confirmar Senha'
-                    }}) }}
-                    <div class="text-red-500 text-xs mt-1">{{ form_errors(form.confirmPassword) }}</div>
+                <div> 
+                    {# Campo de Confirmação de Senha #}
+                    <div>
+                        {{ form_label(form.password.second, 'Confirmar Senha', {'label_attr': {'class': 'sr-only'}}) }}
+                        {{ form_widget(form.password.second, {'attr': {
+                            'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
+                            'placeholder': 'Confirmar Senha'
+                        }}) }}
+                    </div>
                 </div>
 
                 <div class="text-center text-xs text-gray-500 dark:text-gray-400">
-                    Ao continuar, você concorda com os <a href="terms_of_use" target="_blank" class="font-medium text-blue-600 hover:underline">Termos de Uso</a> e confirma que leu a <a href="privacy_policy" target="_blank" class="font-medium text-blue-600 hover:underline">Política de Privacidade</a>.
+                    Ao continuar, você concorda com os <a href="terms_of_use" target="_blank" class="font-medium text-indigo-600 hover:underline">Termos de Uso</a> e confirma que leu a <a href="privacy_policy" target="_blank" class="font-medium text-indigo-600 hover:underline">Política de Privacidade</a>.
                 </div>
 
                 {# Botão de Criar Conta #}
                 <div>
-                    <button type="submit" class="group relative flex w-full justify-center rounded-md border border-transparent bg-blue-600 py-2 px-4 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                    <button type="submit" class="group relative flex w-full justify-center rounded-md border border-transparent bg-indigo-600 py-2 px-4 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
                         Criar minha conta
                     </button>
                 </div>
@@ -155,7 +147,7 @@
 
                 <p class="mt-4 text-center text-sm">
                     <span class="text-gray-600 dark:text-gray-400">Já tem uma conta?</span>
-                    <a href="{{ path('app_login') }}" class="font-medium text-blue-600 hover:underline">
+                    <a href="{{ path('app_login') }}" class="font-medium text-indigo-600 hover:underline">
                         Entrar
                     </a>
                 </p>

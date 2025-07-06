@@ -2,8 +2,9 @@
 namespace App\Security\User;
 
 use App\Entity\User;
-use App\Entity\UserRememberToken;
-use App\Repository\UserRememberTokenRepository;
+use App\Entity\UserToken;
+use App\Enum\TokenPurpose;
+use App\Repository\UserTokenRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,7 +17,7 @@ class Remember
 
     public function __construct(
         private RequestStack $requestStack,
-        private UserRememberTokenRepository $userRememberTokenRepository,
+        private UserTokenRepository $userTokenRepository,
         private EntityManagerInterface $em,
         private string $appDomainName
     ) {}
@@ -25,15 +26,16 @@ class Remember
     {
         $tokenValue = bin2hex(random_bytes(32));
 
-        $rememberToken = new UserRememberToken(
+        $rememberToken = new UserToken(
             $tokenValue,
             $user,
-           (new \DateTime())->modify('+' . self::COOKIE_LIFETIME . ' seconds')
+           (new \DateTimeImmutable())->modify('+' . self::COOKIE_LIFETIME . ' seconds'),
+           TokenPurpose::REMEMBER_ME
         );
 
         // Persist the remember token in the database
         $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($rememberToken, $user) {
-            $existingToken = $this->userRememberTokenRepository->findOneBy(['user' => $user]);
+            $existingToken = $this->userTokenRepository->findOneBy(['user' => $user, 'purpose' => TokenPurpose::REMEMBER_ME]);
             if ($existingToken) {
                 // Remove the existing token if it exists
                 $em->remove($existingToken);
@@ -68,7 +70,7 @@ class Remember
     {
         // Verifica se o cookie existe no banco de dados
         /** @var RememberToken|null $rememberToken */
-        $rememberToken = $this->userRememberTokenRepository->findOneBy(['token' => $cookieValue]);
+        $rememberToken = $this->userTokenRepository->findOneBy(['token' => $cookieValue, 'purpose' => TokenPurpose::REMEMBER_ME]);
 
         if (!$rememberToken) {
             throw new AuthenticationException('Invalid remember token.');

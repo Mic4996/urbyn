@@ -4,7 +4,7 @@
 namespace App\Service\Security;
 
 use App\Entity\User;
-use App\Entity\UserRememberToken;
+use App\Entity\UserToken;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -25,11 +25,11 @@ class PasswordResetMailer
     /**
      * @throws \Throwable Em caso de falha no envio do e-mail.
      */
-    public function send(User $user, UserRememberToken $rememberToken): void
+    public function send(User $user, UserToken $userToken): void
     {
         try {
             $resetUrl = $this->router->generate('security.create_new_password', [ 
-                'token' => $rememberToken->getToken(),
+                'token' => $userToken->getToken(),
             ], UrlGeneratorInterface::ABSOLUTE_URL);
 
             $email = (new TemplatedEmail())

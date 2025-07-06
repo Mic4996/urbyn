@@ -41,6 +41,10 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+            
+    # Esta configuração ensina o Symfony a criar o serviço FlashBagInterface
+    Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface:
+        factory: ['@App\Factory\FlashBagFactory', 'create']
 
     App\Core\Storage\User\UserStorageManager:
         arguments:
@@ -80,6 +84,9 @@ services:
             $userSuperAdmin: '%app.super_admin%'
 
     App\Service\Security\PasswordResetMailer:
+        arguments:
+            $securitySenderEmail: '%app.security_sender_email%'
+    App\Service\Security\PasswordChangedNotifier:
         arguments:
             $securitySenderEmail: '%app.security_sender_email%'
 

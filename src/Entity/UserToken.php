@@ -1,16 +1,17 @@
 <?php
 namespace App\Entity;
 
-use App\Repository\UserRememberTokenRepository;
+use App\Enum\TokenPurpose;
+use App\Repository\UserTokenRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: UserRememberTokenRepository::class)]
-#[ORM\Table(name: 'user__remember_tokens',
+#[ORM\Entity(repositoryClass: UserTokenRepository::class)]
+#[ORM\Table(name: 'user__tokens',
     uniqueConstraints: [
         new ORM\UniqueConstraint(name: 'unique_token', columns: ['token'])
     ]
 )]
-class UserRememberToken
+class UserToken
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer', name: 'id')]
@@ -30,12 +31,16 @@ class UserRememberToken
     #[ORM\Column(type: 'datetime', name: 'expiresAt')]
     private \DateTimeInterface $expiresAt;
 
-    public function __construct(string $token, User $user, \DateTimeInterface $expiresAt)
+    #[ORM\Column(enumType: TokenPurpose::class)]
+    private ?TokenPurpose $purpose = null;
+
+    public function __construct(string $token, User $user, \DateTimeImmutable $expiresAt, TokenPurpose $purpose)
     {
         $this->token = $token;
         $this->user = $user;
-        $this->createdAt = new \DateTime();
         $this->expiresAt = $expiresAt;
+        $this->purpose = $purpose;
+        $this->createdAt = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -62,4 +67,6 @@ class UserRememberToken
     {
         return $this->expiresAt;
     }
+
+    public function getPurpose(): ?TokenPurpose { return $this->purpose; }
 }

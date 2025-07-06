@@ -14,7 +14,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class LoginFormType extends AbstractType
 {
-    public const FORM_NAME = 'login_form';
     public function __construct(
         private readonly PasswordRegexHelper $passwordRegexHelper,
     ){}
@@ -26,7 +25,6 @@ class LoginFormType extends AbstractType
                 'label' => 'Endereço de E-mail',
                 'required' => true,
                 'attr' => [
-                    'class' => 'form-control form-control-lg ps-5',
                     'placeholder' => 'Digite seu e-mail',
                     'autocomplete' => 'username',
 
@@ -35,7 +33,7 @@ class LoginFormType extends AbstractType
                     'maxlength' => 255,
                     'data-pattern' => json_encode([
                         'pattern' => '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,255}$',
-                        'pattern_info' => 'Por favor, insira um e-mail válido.'
+                        'message' => 'Por favor, insira um e-mail válido.'
                     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     
                 ],
@@ -54,7 +52,6 @@ class LoginFormType extends AbstractType
                 'label' => 'Senha',
                 'required' => true,
                 'attr' => [
-                    'class' => 'form-control form-control-lg ps-5',
                     'placeholder' => 'Senha',
                     'autocomplete' => 'current-password',
 
@@ -64,7 +61,7 @@ class LoginFormType extends AbstractType
                     'maxlength' => 12,
                     'data-pattern' => json_encode([
                         'pattern' => $this->passwordRegexHelper->getPatternForHtml(),
-                        'pattern_info' => 'Senha inválida!',
+                        'message' => 'Senha inválida!',
                     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     
                 ],
