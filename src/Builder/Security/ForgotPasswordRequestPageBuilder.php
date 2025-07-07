@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Environment;
 
@@ -28,12 +30,14 @@ final class ForgotPasswordRequestPageBuilder implements PageBuilderInterface
         private PasswordResetMailer $mailer,
         private UrlGeneratorInterface $urlGenerator,
         private FlashBagInterface $flashBag,
+        private RateLimiterFactory $passwordResetLimiter,
         private Environment $twig,
     ) {
     }
     
     public function build(Request $request, array $options = []): Response
     {
+
         $dto = new RequestPasswordResetDTO();
         $form = $this->formFactory->create(ForgotPasswordRequestFormType::class, $dto);
         $form->handleRequest($request);
@@ -41,7 +45,7 @@ final class ForgotPasswordRequestPageBuilder implements PageBuilderInterface
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 // O método handle agora só precisa do DTO, pois já foi validado
-                $this->handleValidRequest($dto);
+                $this->handleValidRequest($request, $dto);
 
                 // A flash message de sucesso genérica é sempre adicionada se nenhuma exceção ocorrer
                 $this->flashBag->add(
@@ -49,6 +53,8 @@ final class ForgotPasswordRequestPageBuilder implements PageBuilderInterface
                     'Se uma conta com este e-mail existir, um link para redefinição de senha foi enviado.'
                 );
 
+            } catch (TooManyRequestsHttpException $e) {
+                $this->flashBag->add(Toast::ERROR, 'Você fez muitas solicitações de redefinição de senha. Por favor, aguarde um pouco antes de tentar novamente.');
             } catch (SocialAuthenticationOnlyException $e) {
                 // Captura a falha específica para contas sociais e adiciona a mensagem de erro correta
                 $this->flashBag->add(Toast::ERROR, $e->getMessage());
@@ -66,11 +72,11 @@ final class ForgotPasswordRequestPageBuilder implements PageBuilderInterface
     }
 
     /**
-     * Ouve um DTO válido e executa a lógica de negócio.
      * @throws SocialAuthenticationOnlyException
+     * @throws TooManyRequestsHttpException
      * @throws \Throwable
      */
-    private function handleValidRequest(RequestPasswordResetDTO $dto): void
+    private function handleValidRequest(Request $request, RequestPasswordResetDTO $dto): void
     {
         $user = $this->userRepository->findOneBy(['email' => $dto->email]);
 
@@ -86,29 +92,19 @@ final class ForgotPasswordRequestPageBuilder implements PageBuilderInterface
             );
         }
 
+        // Cria um limitador específico para o IP do cliente.
+        $limiter = $this->passwordResetLimiter->create($request->getClientIp());
+        
+        // Tenta "consumir" um token do limitador.
+        if (false === $limiter->consume()->isAccepted()) {
+            // Se não houver tokens disponíveis, lança uma exceção.
+            // O Symfony irá capturar isso e mostrar uma página de erro 429 "Too Many Requests".
+            throw new TooManyRequestsHttpException();
+        }
+
         // Se tudo estiver ok, criamos o token e enviamos o e-mail.
         $token = $this->tokenManager->createToken($user);
         $this->mailer->send($user, $token);
     }
 }
-/*     private function validateReset(User $user): ?RedirectResponse
-    {
-        $attempt = $this->securityAttemptLockService->getAttemptLockByType(
-            $user, 
-            SecurityAttemptLockType::LOCK_TYPE_PASSWORD_RESET
-        );
-        
-        if ($attempt && $attempt->isLocked()) {
-            $this->flashBag->add(
-                Toast::ERROR, 
-                'Você já solicitou a redefinição de senha recentemente. Por favor, aguarde alguns minutos antes de tentar novamente.'
-            );
-            return $this->routeHelper->redirectTo(
-                route: "app_login",
-                bundle: new AuthConst(),
-            );
-        }
-
-        return null;
-    } */
 
