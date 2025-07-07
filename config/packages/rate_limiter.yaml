@@ -5,12 +5,11 @@ framework:
         password_reset:
             # Política de "janela fixa": permite um certo número de "tokens" por intervalo.
             policy: 'fixed_window'
-            
-            # Limite: o usuário pode tentar 3 vezes...
             limit: 3
-            
-            # ...a cada 1 hora.
             interval: '1 hour'
             
-            # (Opcional) Onde armazenar as tentativas. 'cache.app' é o padrão.
-            # state_storage: 'cache.app'
+        # Limitador para tentativas de login
+        login_attempts:
+            policy: 'token_bucket'
+            limit: 5
+            rate: { interval: '15 minutes', amount: 1 }

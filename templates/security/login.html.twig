@@ -21,7 +21,7 @@
             </div>
 
             {# O formulário do Symfony. Adicionamos classes do Tailwind diretamente. #}
-            {{ form_start(form, {'attr': {'class': 'mt-8 space-y-6'}}) }}
+            {{ form_start(form, {'attr': {'class': 'mt-8 space-y-6','data-turbo': 'false'}}) }}
 
                 {# Adicionando os campos CSRF e de redirecionamento que você já tinha #}
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">

@@ -79,13 +79,6 @@ security:
             logout:
                 path: /logout
 
-            # configure the maximum login attempts
-            login_throttling:
-                max_attempts: 4          # per minute ...
-                interval: '15 minutes' # ... or in a custom period
-
-            #custom_authenticator: App\Security\RememberCookieAuthenticator
-
     # Controle de acesso
     access_control:
         # Rotas públicas (exceções)

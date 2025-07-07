@@ -1,0 +1,50 @@
+{# templates/security/rate_limit_lockout.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Acesso Temporariamente Bloqueado - {{ parent() }}{% endblock %}
+
+{# Removemos o header e footer para uma tela de processo focada #}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+    <main class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 text-center px-4">
+        <div class="w-full max-w-lg p-8 space-y-6 bg-white dark:bg-gray-800 rounded-2xl shadow-xl">
+            
+            {# Ícone de "Pare" #}
+            <div>
+                <div class="mx-auto h-16 w-16 text-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-14 h-14">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                    </svg>
+                </div>
+                
+                <h2 class="mt-5 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                    Muitas Tentativas de Login
+                </h2>
+                
+                <p class="mt-2 text-md text-gray-600 dark:text-gray-400">
+                    Por motivos de segurança, seu acesso foi temporariamente bloqueado.
+                </p>
+
+                {# Bloco que mostra o tempo de espera #}
+                <div class="mt-6 p-4 rounded-lg bg-red-50 dark:bg-gray-700">
+                    <p class="text-sm font-medium text-red-800 dark:text-red-200">
+                        Por favor, aguarde:
+                    </p>
+                    <p class="text-2xl font-bold text-red-900 dark:text-red-100 mt-1">
+                        {# A variável `retry_after_in_minutes` virá do controller #}
+                        {{ retry_after_in_minutes }} minuto(s)
+                    </p>
+                </div>
+
+                 <p class="mt-6 text-xs text-gray-500 dark:text-gray-500">
+                    Isso ajuda a proteger sua conta contra acessos não autorizados.
+                    <br>
+                    Seu endereço de IP: {{ ip_address }}
+                </p>
+            </div>
+
+        </div>
+    </main>
+{% endblock %}
