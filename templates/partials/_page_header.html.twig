@@ -4,10 +4,6 @@
     {# Breadcrumb #}
     {% if breadcrumbs is defined and breadcrumbs is not empty %}
         <nav aria-label="Breadcrumb">
-            {# 
-               - `flex items-center space-x-2`: Cria o layout horizontal para os breadcrumbs.
-               - `text-sm text-gray-500`: Define o estilo base do texto.
-            #}
             <ol role="list" class="flex items-center space-x-2 text-sm">
                 {% for crumb in breadcrumbs %}
                     <li>
@@ -36,19 +32,8 @@
             </ol>
         </nav>
     {% endif %}
-
-    {# Título da Página com Botão de Voltar Opcional #}
-    {# 
-       - `flex items-center gap-x-3`: Alinha o botão e o título na horizontal com um espaçamento.
-       - `mt-2`: Adiciona uma margem acima, caso os breadcrumbs existam.
-    #}
     <div class="flex items-center gap-x-3 mt-2">
         {% if route_name is defined %}
-            {# 
-               Tradução do botão:
-               - `btn-icon btn-sm rounded-circle`: vira `flex items-center justify-center w-8 h-8 rounded-full`.
-               - `btn-outline-secondary`: vira `border border-gray-300 ...`.
-            #}
             <a href="{{ path(route_name, params|default({})) }}"
                title="Voltar"
                class="flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 bg-white text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors">
@@ -58,11 +43,6 @@
                 </svg>
             </a>
         {% endif %}
-        
-        {#
-           Tradução do título:
-           - `h3`: vira `text-2xl font-bold tracking-tight`.
-        #}
-        <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{{ title }}</h1>
+        <h1 class="text-2xl font-medium tracking-tight text-gray-900 dark:text-white">{{ title }}</h1>
     </div>
 </div>
