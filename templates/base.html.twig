@@ -1,78 +1,75 @@
 {# templates/base.html.twig #}
 <!DOCTYPE html>
-{# A lang="pt-BR" é ótima para SEO e acessibilidade #}
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    {# Favicon: Mantendo sua estrutura de include, que é ótima #}
+    {# Favicon #}
     {% block favicon %}
         {{ include('partials/_favicon.html.twig') }}
     {% endblock %}
 
-    {# Título dinâmico, usando o parâmetro que configuramos #}
+    {# Título #}
     <title>{% block title %}{{ app_name|default('Bem-vindo!') }}{% endblock %}</title>
 
-    {# Google Fonts: Exemplo com a fonte "Inter", muito usada em UIs modernas #}
+    {# Google Font "Inter" #}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    {# Bloco para Meta Tags e SEO: Mantendo sua excelente estrutura #}
+    {# Bloco para Meta Tags e SEO #}
     {% block seo %}
-        {# Em páginas específicas, você pode sobrescrever este bloco para SEO #}
         <meta name="description" content="">
         <meta name="robots" content="noindex, nofollow">
     {% endblock %}
 
-    {# Bloco de CSS: Agora muito mais simples com AssetMapper #}
+    {# Bloco de CSS #}
     {% block stylesheets %}
-        {# Este único link vai carregar todo o seu CSS compilado pelo Tailwind #}
-        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+        {# <link rel="stylesheet" href="{{ asset('styles/app.css') }}"> #}
     {% endblock %}
 
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     {% endblock %}
 </head>
-{# Adicionamos classes do Tailwind para o layout base e a fonte #}
-<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans antialiased">
+<body class="font-sans antialiased">
 
-    {# <div id="page-loader" class="fixed inset-0 z-50 flex items-center justify-center bg-white dark:bg-gray-900 transition-opacity duration-500 ease-in-out">
-        <div class="flex items-center space-x-2">
-            <div class="h-6 w-6 animate-spin rounded-full border-4 border-t-transparent border-blue-600"></div>
-            <span class="text-lg font-medium text-gray-700 dark:text-gray-300">Carregando...</span>
-        </div>
-    </div> #}
+    {# Cabeçalho #}
+    {% block header %}
+        {% if app.user %}
+            {# {{ include('partials/tailwind/_header_logged_in.html.twig') }} #}
+        {% else %}
+            {# {{ include('partials/_header_guest.html.twig') }} #}
+        {% endif %}
+    {% endblock %}
 
-    {# Estrutura principal com Flexbox para manter o rodapé no fim da página #}
-    <div class="flex flex-col min-h-screen">
-
-        {# Cabeçalho: Sua lógica de usuário logado/não logado é perfeita #}
-        {# {% block header %}
-            {% if app.user %}
-                {{ include('partials/_header_logged_in.html.twig') }}
-            {% else %}
-                {{ include('partials/_header_guest.html.twig') }}
-            {% endif %}
-        {% endblock %} #}
-
-        {# Conteúdo principal da página #}
+    {# Conteúdo principal total da página #}
+    {% block wrapper %}
+    <div class="page-wrapper flex flex-col min-h-screen">
         <main class="flex-grow">
-            {# O bloco 'wrapper' e 'body' são ótimos para flexibilidade #}
-            {% block body %}
-                {# Exibe as mensagens flash como toasts #}
-                {{ include('partials/_flash_toast.html.twig') }}
-            {% endblock %}
-        </main>
+            <div class="container py-5 mt-4 mt-lg-5 mb-lg-4 my-xl-5">
+                <div class="row pt-sm-2 pt-lg-0">
+                    {# Sidebar #}
+                    {% block sidebar %}
+                        {% if app.user %}
+                            {# {{ include('partials/_sidebar.html.twig') }} #}
+                        {% endif %}
+                    {% endblock %}
 
+                    {# Main Content #}
+                    {% block body %}
+                        {# Exibe as mensagens flash como toasts #}
+                        {{ include('partials/_flash_toast.html.twig') }}
+                    {% endblock %}
+                </div>
+            </div>
+        </main>
         {# Rodapé #}
         {% block footer %}
             {{ include('partials/_footer.html.twig') }}
         {% endblock %}
-
-    </div> {# Fim do flex wrapper #}
-
+    </div> {# Fim do page-wrapper #}
+    {% endblock %}
 </body>
 </html>
