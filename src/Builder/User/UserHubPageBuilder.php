@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 
-final class UserOverviewPageBuilder extends AbstractController implements PageBuilderInterface
+final class UserHubPageBuilder extends AbstractController implements PageBuilderInterface
 {
     public function __construct(
         private Environment $twig
@@ -26,6 +26,6 @@ final class UserOverviewPageBuilder extends AbstractController implements PageBu
             ]);
         }
 
-        return new Response($this->twig->render("user/overview.html.twig"));
+        return new Response($this->twig->render("user/hub.html.twig"));
     }
 }

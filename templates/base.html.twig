@@ -37,6 +37,7 @@
 
     {# Cabeçalho #}
     {% block header %}
+        {{ include('partials/_simple_header.html.twig') }}
         {% if app.user %}
             {# {{ include('partials/tailwind/_header_logged_in.html.twig') }} #}
         {% else %}
@@ -48,21 +49,19 @@
     {% block wrapper %}
     <div class="page-wrapper flex flex-col min-h-screen">
         <main class="flex-grow">
-            <div class="container py-5 mt-4 mt-lg-5 mb-lg-4 my-xl-5">
-                <div class="row pt-sm-2 pt-lg-0">
-                    {# Sidebar #}
-                    {% block sidebar %}
-                        {% if app.user %}
-                            {# {{ include('partials/_sidebar.html.twig') }} #}
-                        {% endif %}
-                    {% endblock %}
+            <div class="container mx-auto">
+                {# Sidebar #}
+                {% block sidebar %}
+                    {% if app.user %}
+                        {# {{ include('partials/_sidebar.html.twig') }} #}
+                    {% endif %}
+                {% endblock %}
 
-                    {# Main Content #}
-                    {% block body %}
-                        {# Exibe as mensagens flash como toasts #}
-                        {{ include('partials/_flash_toast.html.twig') }}
-                    {% endblock %}
-                </div>
+                {# Main Content #}
+                {% block body %}
+                    {# Exibe as mensagens flash como toasts #}
+                    {{ include('partials/_flash_toast.html.twig') }}
+                {% endblock %}
             </div>
         </main>
         {# Rodapé #}

@@ -3,21 +3,22 @@ import './styles/app.css';
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    const header = document.getElementById('app-header');
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 30) {
+        header.classList.add('header-shadow');
+      } else {
+        header.classList.remove('header-shadow');
+      }
+    });
+
+
     (function () {
         const inputs = document.querySelectorAll('[data-pattern]');
 
         if (inputs.length === 0) {
             return;
         }
-
-/*         const debounce = (func, wait) => {
-            let timeout;
-            return function (...args) {
-                clearTimeout(timeout);
-                timeout = setTimeout(() => func.apply(this, args), wait);
-            };
-        }; */
-
         inputs.forEach(input => {
             const patternData = JSON.parse(input.getAttribute('data-pattern'));
             const pattern = new RegExp(patternData.pattern);

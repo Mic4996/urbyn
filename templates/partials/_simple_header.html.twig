@@ -1,0 +1,33 @@
+{# templates/partials/_simple_header.html.twig #}
+
+<header id="app-header" class="sticky top-0 z-30 bg-white dark:bg-gray-900">
+    {# Usamos um container para alinhar com o resto do seu conteúdo #}
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        {# 
+           - `flex items-center justify-between`: Cria o layout de 3 colunas.
+           - `h-16`: Define uma altura fixa para o header.
+        #}
+        <div class="flex items-center justify-between h-16">
+            
+            {# <div class="flex-1 flex justify-start">
+            </div> #}
+
+            <div class="flex-shrink-0">
+                <a href="/" class="text-indigo-600 dark:text-indigo-400">
+                    {# Incluindo o seu componente de logo SVG #}
+                    {{ include('partials/svg/logo.svg.twig') }}
+                </a>
+            </div>
+
+            <div class="flex-1 flex justify-end">
+                <a href="#" class="p-2 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <span class="sr-only">Ver notificações</span>
+                    {# Ícone de Sino (bell) #}
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+</header>

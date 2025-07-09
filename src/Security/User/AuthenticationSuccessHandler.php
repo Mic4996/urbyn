@@ -35,6 +35,6 @@ class AuthenticationSuccessHandler implements AuthenticationSuccessHandlerInterf
             return new RedirectResponse($redirect);
         }
          // Redireciona para a página do usuario
-         return new RedirectResponse($this->router->generate('app_user_overview', ['handle' => $user->getHandle()]));
+         return new RedirectResponse($this->router->generate('app_user_hub', ['handle' => $user->getHandle()]));
     }
 }
