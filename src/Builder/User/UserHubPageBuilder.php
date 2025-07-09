@@ -21,7 +21,7 @@ final class UserHubPageBuilder extends AbstractController implements PageBuilder
         {
             /** @var \App\Entity\User $loggedInUser */
             $loggedInUser = $this->getUser();
-            return $this->redirectToRoute('app_user_profile', [
+            return $this->redirectToRoute('user_profile', [
                 'handle' => $loggedInUser->getHandle(),
             ]);
         }

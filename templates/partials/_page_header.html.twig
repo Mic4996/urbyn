@@ -1,0 +1,68 @@
+{# templates/partials/_page_header.html.twig #}
+
+<div class="mb-6">
+    {# Breadcrumb #}
+    {% if breadcrumbs is defined and breadcrumbs is not empty %}
+        <nav aria-label="Breadcrumb">
+            {# 
+               - `flex items-center space-x-2`: Cria o layout horizontal para os breadcrumbs.
+               - `text-sm text-gray-500`: Define o estilo base do texto.
+            #}
+            <ol role="list" class="flex items-center space-x-2 text-sm">
+                {% for crumb in breadcrumbs %}
+                    <li>
+                        <div class="flex items-center">
+                            {# Separador (só aparece a partir do segundo item) #}
+                            {% if not loop.first %}
+                                <svg class="h-5 w-5 flex-shrink-0 text-gray-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+                                </svg>
+                            {% endif %}
+
+                            {# Lógica para criar um link ou apenas texto #}
+                            {% if crumb.route is defined and crumb.route %}
+                                <a href="{{ path(crumb.route, crumb.params|default({})) }}" class="ml-2 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">
+                                    {{ crumb.title }}
+                                </a>
+                            {% else %}
+                                {# O item ativo/atual não é um link #}
+                                <span class="ml-2 text-sm font-medium text-gray-400 dark:text-gray-500">
+                                    {{ crumb.title }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        </nav>
+    {% endif %}
+
+    {# Título da Página com Botão de Voltar Opcional #}
+    {# 
+       - `flex items-center gap-x-3`: Alinha o botão e o título na horizontal com um espaçamento.
+       - `mt-2`: Adiciona uma margem acima, caso os breadcrumbs existam.
+    #}
+    <div class="flex items-center gap-x-3 mt-2">
+        {% if route_name is defined %}
+            {# 
+               Tradução do botão:
+               - `btn-icon btn-sm rounded-circle`: vira `flex items-center justify-center w-8 h-8 rounded-full`.
+               - `btn-outline-secondary`: vira `border border-gray-300 ...`.
+            #}
+            <a href="{{ path(route_name, params|default({})) }}"
+               title="Voltar"
+               class="flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 bg-white text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors">
+                <span class="sr-only">Voltar</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19,11H9l3.29-3.29a1,1,0,0,0,0-1.42,1,1,0,0,0-1.41,0l-4.29,4.3A2,2,0,0,0,6,12H6a2,2,0,0,0,.59,1.4l4.29,4.3a1,1,0,1,0,1.41-1.42L9,13H19a1,1,0,0,0,0-2Z"/>
+                </svg>
+            </a>
+        {% endif %}
+        
+        {#
+           Tradução do título:
+           - `h3`: vira `text-2xl font-bold tracking-tight`.
+        #}
+        <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">{{ title }}</h1>
+    </div>
+</div>

@@ -38,18 +38,13 @@
     {# Cabeçalho #}
     {% block header %}
         {{ include('partials/_simple_header.html.twig') }}
-        {% if app.user %}
-            {# {{ include('partials/tailwind/_header_logged_in.html.twig') }} #}
-        {% else %}
-            {# {{ include('partials/_header_guest.html.twig') }} #}
-        {% endif %}
     {% endblock %}
 
     {# Conteúdo principal total da página #}
     {% block wrapper %}
     <div class="page-wrapper flex flex-col min-h-screen">
         <main class="flex-grow">
-            <div class="container mx-auto">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
                 {# Sidebar #}
                 {% block sidebar %}
                     {% if app.user %}

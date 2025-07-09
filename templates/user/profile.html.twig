@@ -1,0 +1,116 @@
+{# templates/user/profile.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Meu Perfil - {{ parent() }}{% endblock %}
+
+{% block body %}
+
+    {{ parent() }}
+
+<div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto">
+
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'app_user_hub',
+        params: {'handle': app.user.handle},
+        title: 'Perfil e Configurações',
+        breadcrumbs: [
+            { title: 'Painel', route: 'app_user_hub', params: {'handle': app.user.handle} },
+            { title: 'Perfil', route: null }
+        ]
+    }) }}
+    <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
+
+        <!-- Seção Unificada: Perfil e Segurança -->
+        <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
+            <div>
+                <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Perfil</h2>
+                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Suas informações de perfil, contato e segurança.</p>
+            </div>
+            <div class="md:col-span-2">
+                <div class="flex items-center gap-x-6 mb-8">
+                    <img class="h-24 w-24 flex-none rounded-full bg-gray-800 object-cover" src="{{ app.user.getDisplayAvatar() }}" alt="Foto de perfil atual">
+                    <div>
+                        <button type="button" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">Alterar foto</button>
+                        <p class="mt-2 text-xs leading-5 text-gray-400">JPG, GIF ou PNG. Máx 1MB.</p>
+                    </div>
+                </div>
+
+                <!-- Sub-seção: Informações Pessoais e Senha -->
+                <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Nome Completo</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ app.user.fullName }}</dd>
+                    </div>
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">E-mail</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ app.user.email }}</dd>
+                    </div>
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Telefone</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ app.user.phone ?: 'Não informado' }}</dd>
+                    </div>
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Senha</dt>
+                        <dd class="flex items-center justify-between mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
+                            <span>************</span>
+                            <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">Alterar</a>
+                        </dd>
+                    </div>
+                </dl>
+                <div class="mt-6 mb-5 flex items-center justify-end">
+                    <a href="#" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">Editar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção: Endereço -->
+        <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
+            <div>
+                <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Endereço</h2>
+                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Seu endereço principal para correspondência e faturamento.</p>
+            </div>
+
+            <div class="md:col-span-2">
+                <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Logradouro</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">Rua das Flores, 123</dd>
+                    </div>
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Cidade / Estado</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">São Paulo, SP</dd>
+                    </div>
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">CEP</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">01234-567</dd>
+                    </div>
+                </dl>
+                <div class="mt-6 mb-5 flex items-center justify-end">
+                    <a href="#" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">Editar</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção: Contas Conectadas -->
+        <div class="grid grid-cols-1 gap-x-8 gap-y-10 mb-10">
+            <div>
+                <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Contas Conectadas</h2>
+                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Gerencie os serviços de terceiros conectados à sua conta.</p>
+            </div>
+            <div>
+                 <div class="flex items-center justify-between rounded-lg border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+                    <div class="flex items-center gap-x-3">
+                        <svg class="h-6 w-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12.479,14.265v-3.279h11.049c0.108,0.571,0.164,1.247,0.164,1.979c0,2.46-0.672,5.502-2.84,7.669C18.744,22.829,16.051,24,12.483,24C5.869,24,0.308,18.613,0.308,12S5.869,0,12.483,0c3.659,0,6.265,1.436,8.223,3.307L18.392,5.62c-1.404-1.317-3.307-2.341-5.913-2.341C7.65,3.279,3.873,7.171,3.873,12s3.777,8.721,8.606,8.721c3.132,0,4.916-1.258,6.059-2.401c0.927-0.927,1.537-2.251,1.777-4.059L12.479,14.265z"/></svg>
+                        <div>
+                            <p class="font-semibold text-gray-900 dark:text-white">Google</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Conectado como {{ app.user.email }}</p>
+                        </div>
+                    </div>
+                    <button class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-red-400 dark:ring-slate-600 dark:hover:bg-slate-600">Desconectar</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
