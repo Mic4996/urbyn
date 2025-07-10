@@ -22,6 +22,15 @@ parameters:
     # Para arquivos que SÓ a APLICAÇÃO pode acessar (documentos, backups)
     private_storage_path: '%kernel.project_dir%/var/storage'
 
+    # Parâmetros para a foto de perfil do usuário
+    user.picture.formats: 'image/png, image/jpeg, image/jpg'
+    user.picture.formats_text: 'PNG, JPG ou JPEG'
+    user.picture.max_size: 1000000 # 1MB
+    user.picture.max_size_text: '1MB'
+    user.picture.min_width: 220
+    user.picture.min_height: 220
+    user.picture.default_path: '%default_avatar_path%' # Reutilizando o parâmetro que já temos!
+
 services:
     # default configuration for services in *this* file
     _defaults:
@@ -96,3 +105,15 @@ services:
 
     Cocur\Slugify\SlugifyInterface:
         alias: Cocur\Slugify\Slugify
+
+    # Configuração para o Form Type
+    App\Form\User\UserPictureFormType:
+        arguments:
+            $pictureFormats: '%user.picture.formats%'
+            $pictureFormatsText: '%user.picture.formats_text%'
+            $pictureMaxSize: '%user.picture.max_size%'
+            $pictureMaxSizeText: '%user.picture.max_size_text%'
+            $pictureMinWidth: '%user.picture.min_width%'
+            $pictureMinHeight: '%user.picture.min_height%'
+            $pictureDefaultPath: '%user.picture.default_path%'
+        tags: ['form.type'] # Tag para registrar como um tipo de formulário

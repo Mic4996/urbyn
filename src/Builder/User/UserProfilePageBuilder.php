@@ -3,8 +3,10 @@
 namespace App\Builder\User;
 
 use App\Builder\Contracts\PageBuilderInterface;
+use App\Form\User\UserPictureFormType;
 use App\Security\Voter\UserVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
@@ -12,6 +14,7 @@ use Twig\Environment;
 final class UserProfilePageBuilder extends AbstractController implements PageBuilderInterface
 {
     public function __construct(
+        private FormFactoryInterface $formFactory,
         private Environment $twig
     ) {}
 
@@ -26,6 +29,15 @@ final class UserProfilePageBuilder extends AbstractController implements PageBui
             ]);
         }
 
-        return new Response($this->twig->render("user/profile.html.twig"));
+        $pictureForm = $this->formFactory->create(UserPictureFormType::class);
+        $pictureForm->handleRequest($request);
+
+        if ($pictureForm->isSubmitted() && $pictureForm->isValid()){
+
+        }
+
+        return new Response($this->twig->render("user/profile.html.twig",[
+            'pictureForm' => $pictureForm->createView()
+        ]));
     }
 }

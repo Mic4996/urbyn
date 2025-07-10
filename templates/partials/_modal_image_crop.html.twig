@@ -1,0 +1,147 @@
+{# templates/partials/_modal_image_crop.html.twig #}
+{% extends 'components/modal.html.twig' %}
+
+{% set modal_id = 'crop-image-modal' %}
+{% set open_event = 'open-crop-modal' %}
+{% set modal_class = 'modalCrop relative z-50' %}
+{% set panel_class = 'relative transform overflow-hidden rounded-lg bg-white dark:bg-slate-800 text-left shadow-xl transition-all sm:my-8 w-full sm:max-w-lg' %}
+
+{% block modal_header %}
+    <!-- Cabeçalho -->
+    <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-3">
+        <button id="cropExit" @click="open = false" type="button" class="p-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-white">
+            <span class="sr-only">Fechar</span>
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+        </button>
+
+        <h3 class="text-base font-semibold leading-6 text-gray-900 dark:text-white" id="modal-title">
+            Cortar Imagem
+        </h3>
+
+        <button @click="open = false" id="cropSave" type="button" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+            Salvar
+        </button>
+    </div>
+{% endblock %}
+
+{% block modal_body %}
+    <!-- Corpo do Modal -->
+    <div class="modal-body demo-wrap upload-demo p-0 py-2"> 
+
+        <!-- Mensagem de Erro -->
+        <div id="uploadAlert" class="w-full text-white bg-red-500 text-center" role="alert"></div>
+
+        <!-- Instruções -->
+        <div class="upload-msg">
+            <div class="text-center mb-3">
+                <svg class="mx-auto" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="24" height="24">
+                    <path d="M19,4h-.508L16.308,1.168A3.023,3.023,0,0,0,13.932,0H10.068A3.023,3.023,0,0,0,7.692,1.168L5.508,4H5A5.006,5.006,0,0,0,0,9V19a5.006,5.006,0,0,0,5,5H19a5.006,5.006,0,0,0,5-5V9A5.006,5.006,0,0,0,19,4ZM9.276,2.39A1.006,1.006,0,0,1,10.068,2h3.864a1.008,1.008,0,0,1,.792.39L15.966,4H8.034ZM22,19a3,3,0,0,1-3,3H5a3,3,0,0,1-3-3V9A3,3,0,0,1,5,6H19a3,3,0,0,1,3,3Z"/>
+                    <path d="M12,8a6,6,0,1,0,6,6A6.006,6.006,0,0,0,12,8Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,12,18Z"/>
+                </svg>
+            </div>
+            <div>
+                <p>Por favor, selecione uma imagem nos formatos {{ definitions.allowedFilesFormatsText|raw }} com tamanho máximo de <strong>{{ definitions.maxSizeText }}</strong>.</p>
+            </div>
+        </div>
+
+        <!-- Área de Corte -->
+        <div class="upload-demo-wrap">
+            <div 
+                id="upload-demo" 
+                data-crop-options='{
+                    "maxFiles": {{ definitions.maxFileUploads }},
+                    "maxFileSize": {{ definitions.maxSize }},
+                    "maxFileSizeText": "{{ definitions.maxSizeText }}",
+                    "fileType": "{{ definitions.allowedFilesFormats }}",
+                    "viewPortDefault": {
+                        "width": {{ definitions.minWidth }},
+                        "height": {{ definitions.minHeight }}
+                    }
+                }'
+            ></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block modal_footer %}
+    <!-- Rodapé do Modal -->
+    <div class="controls flex items-center justify-between bg-gray-50 dark:bg-slate-800/50 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+
+        <div class="flex items-center gap-x-3">
+
+            <!-- Dropdown Corte -->
+            <div x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false" class="relative">
+                <button 
+                    @click="open = !open"
+                    type="button" 
+                    title="Selecionar proporção"
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600"
+                >
+                    <span class="sr-only">Opções de corte</span>
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+
+                <div 
+                    x-show="open"
+                    x-transition
+                    style="display: none;"
+                    class="absolute bottom-full left-0 z-10 mb-2 w-48 origin-bottom-left rounded-md bg-white dark:bg-slate-700 py-1 shadow-lg ring-0 focus:outline-none"
+                >
+                    <button type="button" data-viewport='{"width":{{ definitions.minWidth }}, "height":{{ definitions.minHeight }}}' class="viewport active group flex w-full items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-slate-600">
+                        1:1
+                        <svg class="ml-auto h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dropdown Zoom -->
+            <div x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false" class="relative">
+                <button 
+                    @click="open = !open"
+                    type="button" 
+                    title="Ajustar zoom"
+                    class="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600"
+                >
+                    <span class="sr-only">Zoom</span>
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
+                    </svg>
+                </button>
+
+                <div 
+                    x-show="open"
+                    x-transition
+                    style="display: none;"
+                    class="absolute bottom-full left-0 z-10 mb-2 w-48 origin-bottom-left rounded-md bg-white dark:bg-slate-700 p-4 shadow-lg ring-0 focus:outline-none"
+                >
+                    <input id="zoomRange" type="range" step="0.01" min="0.1" max="1.5" value="1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-600">
+                </div>
+            </div>
+        </div>
+
+        <!-- Botão Selecionar Arquivo -->
+        <div>
+            <button 
+                type="button"
+                class="locateFile rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600"
+            >
+                Selecionar imagem
+            </button>
+        </div>
+
+    </div>
+
+    <style type="text/css">
+    .upload-demo .upload-demo-wrap, .upload-demo.ready .upload-msg { display: none; }
+    .upload-demo.ready .upload-demo-wrap { display: block; }
+    .upload-demo-wrap { width: 100%; height: auto; margin: 0 auto; }
+    .upload-msg { text-align: center; font-size: 14px; color: #aaa; width: 260px; margin: 50px auto; border-radius: 15px; }
+    </style>
+{% endblock %}
+
