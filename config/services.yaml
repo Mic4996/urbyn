@@ -50,6 +50,11 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+
+    # Configuração para a nossa nova Runtime da extensão Twig
+    App\Twig\Runtime\AssetExtensionRuntime:
+        arguments:
+            $defaultAvatarPath: '%default_avatar_path%'
             
     # Esta configuração ensina o Symfony a criar o serviço FlashBagInterface
     Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface:
@@ -117,3 +122,9 @@ services:
             $pictureMinHeight: '%user.picture.min_height%'
             $pictureDefaultPath: '%user.picture.default_path%'
         tags: ['form.type'] # Tag para registrar como um tipo de formulário
+
+    # Configuração para o Action
+    App\Action\User\UpdateUserPictureAction:
+        arguments:
+            $pictureFormats: '%user.picture.formats%'
+            $pictureMaxSize: '%user.picture.max_size%'

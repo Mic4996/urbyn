@@ -31,11 +31,6 @@ final class UserProfilePageBuilder extends AbstractController implements PageBui
 
         $pictureForm = $this->formFactory->create(UserPictureFormType::class);
         $pictureForm->handleRequest($request);
-
-        if ($pictureForm->isSubmitted() && $pictureForm->isValid()){
-
-        }
-
         return new Response($this->twig->render("user/profile.html.twig",[
             'pictureForm' => $pictureForm->createView()
         ]));

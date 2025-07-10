@@ -302,15 +302,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * Retorna o avatar a ser exibido, dando prioridade ao local.
-     * O valor de retorno pode ser um URL completo ou um caminho de asset.
+     * Retorna o avatar a ser exibido.
+     * Pode ser um caminho de asset local (ex: 'uploads/avatars/...') ou uma URL completa.
      */
     public function getDisplayAvatar(): ?string
     {
-        // Para usar o caminho de um asset, você pode precisar de um prefixo.
-        // Ex: '/uploads/avatars/' . $this->localAvatarPath
-        // Este prefixo pode ser configurado em config/services.yaml e injetado onde necessário.
-        return $this->localAvatarPath ?? $this->avatarUrl;
+        // CORREÇÃO: Adicionamos a barra para formar um caminho válido como 'uploads/avatars/...'
+        return $this->localAvatarPath ? 'uploads/avatars/' . $this->localAvatarPath : $this->avatarUrl;
     }
     
     /**

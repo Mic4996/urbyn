@@ -11,7 +11,7 @@
             <!-- Saudação ao Usuário -->
             <div class="mb-12">
                 {# Avatar do usuário, um pouco maior para destaque #}
-                <img class="w-22 h-22 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-700 shadow-lg" src="{{ app.user.getDisplayAvatar() }}" alt="Avatar">
+                <img class="w-22 h-22 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-700 shadow-lg" src="{{ avatar_path(app.user) }}" alt="Avatar">
                 <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
                     Olá, {{ app.user.firstName }}!
                 </h1>
