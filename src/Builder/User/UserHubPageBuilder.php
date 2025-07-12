@@ -3,13 +3,11 @@
 namespace App\Builder\User;
 
 use App\Builder\Contracts\PageBuilderInterface;
-use App\Security\Voter\UserVoter;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 
-final class UserHubPageBuilder extends AbstractController implements PageBuilderInterface
+final class UserHubPageBuilder implements PageBuilderInterface
 {
     public function __construct(
         private Environment $twig
@@ -17,15 +15,6 @@ final class UserHubPageBuilder extends AbstractController implements PageBuilder
 
     public function build(Request $request, array $options = []): array|Response
     {
-        if (!$this->isGranted(UserVoter::VIEW_PROFILE, $options['handle'])) 
-        {
-            /** @var \App\Entity\User $loggedInUser */
-            $loggedInUser = $this->getUser();
-            return $this->redirectToRoute('user_profile', [
-                'handle' => $loggedInUser->getHandle(),
-            ]);
-        }
-
         return new Response($this->twig->render("user/hub.html.twig"));
     }
 }

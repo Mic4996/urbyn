@@ -45,7 +45,7 @@ final class UpdateUserPictureAction implements PageBuilderInterface
             $this->handleFormSubmission($form, $request, $user);
         }
 
-        return new RedirectResponse($this->router->generate('user_profile', ['handle' => $user->getHandle()]));
+        return new RedirectResponse($this->router->generate('app_profile_overview'));
     }
 
     private function getAuthenticatedUser(): User

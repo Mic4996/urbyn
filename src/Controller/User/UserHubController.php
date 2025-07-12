@@ -12,12 +12,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class UserHubController extends AbstractController
 {
-    #[Route('/@{handle}', name:"app_user_hub", methods:["GET"])]
+    #[Route('/app/me', name:"app_me_profile", methods:["GET"])]
     public function hub(
-        string $handle,
         Request $request, 
         UserHubPageBuilder $builder
         ): Response {
-        return $builder->build($request, ['handle' => $handle]);
+        return $builder->build($request);
     }
 }

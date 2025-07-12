@@ -85,6 +85,6 @@ final class ResendVerifyEmailToChangeAction implements ActionInterface
         }
         
         // Em todos os casos, redireciona de volta para a página de perfil.
-        return new RedirectResponse($this->urlGenerator->generate("user_profile", ['handle' => $user->getHandle()]));
+        return new RedirectResponse($this->urlGenerator->generate("app_profile_overview"));
     }
 }

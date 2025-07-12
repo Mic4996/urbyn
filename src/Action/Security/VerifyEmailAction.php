@@ -53,11 +53,11 @@ final class VerifyEmailAction implements ActionInterface
 
         // Determinamos o destino final do redirecionamento.
         $redirectRoute = 'app_login';
-        $redirectParams = [];
+        //$redirectParams = [];
         if ($loggedInUser) {
             // Se o usuário está logado, ele deve voltar para o seu hub/perfil.
-            $redirectRoute = 'app_user_hub';
-            $redirectParams = ['handle' => $loggedInUser->getHandle()];
+            $redirectRoute = 'app_me_profile';
+            //$redirectParams = ['handle' => $loggedInUser->getHandle()];
         }
 
         try {
@@ -116,6 +116,6 @@ final class VerifyEmailAction implements ActionInterface
             );
         }
 
-        return new RedirectResponse($this->router->generate($redirectRoute, $redirectParams));
+        return new RedirectResponse($this->router->generate($redirectRoute));
     }
 }

@@ -13,16 +13,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class UserProfileController extends AbstractController
 {
-    #[Route('/@{handle}/profile', name:"user_profile", methods:["GET"])]
+    #[Route('/app/me/profile', name:"app_profile_overview", methods:["GET"])]
     public function hub(
-        string $handle,
         Request $request, 
         UserProfilePageBuilder $builder
         ): Response {
-        return $builder->build($request, ['handle' => $handle]);
+        return $builder->build($request);
     }
 
-    #[Route('/users/me/picture', name: 'user_profile_picture_update', methods: ['POST'])]
+    #[Route('/app/me/picture', name: 'user_profile_picture_update', methods: ['POST'])]
     public function updatePicture(
         Request $request, 
         UpdateUserPictureAction $action
