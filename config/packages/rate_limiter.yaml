@@ -13,3 +13,9 @@ framework:
             policy: 'token_bucket'
             limit: 5
             rate: { interval: '15 minutes', amount: 1 }
+
+        # Reenvio de e-mail de verificação
+        email_verification_resend:
+            policy: 'fixed_window'
+            limit: 1 # Apenas 1 tentativa...
+            interval: '5 minutes' # ...a cada 5 minutos.

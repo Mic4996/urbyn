@@ -5,11 +5,12 @@ namespace App\Builder\Security;
 
 use App\Builder\Contracts\PageBuilderInterface;
 use App\DTO\Security\RequestPasswordResetDTO;
+use App\Enum\TokenPurpose;
 use App\Form\Security\ForgotPasswordRequestFormType;
+use App\Mailer\Security\PasswordResetMailer;
 use App\Repository\UserRepository;
 use App\Security\Exception\SocialAuthenticationOnlyException;
-use App\Service\Security\PasswordResetMailer;
-use App\Service\Security\PasswordResetTokenManager;
+use App\Service\Security\UserTokenManager;
 use App\Support\UI\Toast;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -26,7 +27,7 @@ final class ForgotPasswordRequestPageBuilder implements PageBuilderInterface
     public function __construct(
         private UserRepository $userRepository,
         private FormFactoryInterface $formFactory,
-        private PasswordResetTokenManager $tokenManager,
+        private UserTokenManager $tokenManager,
         private PasswordResetMailer $mailer,
         private UrlGeneratorInterface $urlGenerator,
         private FlashBagInterface $flashBag,
@@ -103,7 +104,7 @@ final class ForgotPasswordRequestPageBuilder implements PageBuilderInterface
         }
 
         // Se tudo estiver ok, criamos o token e enviamos o e-mail.
-        $token = $this->tokenManager->createToken($user);
+        $token = $this->tokenManager->createToken($user, TokenPurpose::PASSWORD_RESET, '+1 hour');
         $this->mailer->send($user, $token);
     }
 }

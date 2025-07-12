@@ -2,11 +2,18 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    close() {
-        // Adiciona uma classe para uma transição suave de desaparecimento
-        this.element.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+    static values = {
+        timeout: { type: Number, default: 5000 } // tempo padrão: 5 segundos
+    }
 
-        // Remove o elemento do DOM após a transição
+    connect() {
+        setTimeout(() => this.close(), this.timeoutValue);
+    }
+
+    close() {
+        this.element.classList.add('opacity-0', 'transition-opacity', 'duration-300', 'ease-in-out');
+
+        // Espera a transição antes de remover
         setTimeout(() => {
             this.element.remove();
         }, 350);

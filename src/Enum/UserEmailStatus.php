@@ -9,6 +9,7 @@ enum UserEmailStatus: string
      * Aplica-se tanto para novos registros quanto para trocas de e-mail.
      */
     case UNCONFIRMED = 'unconfirmed';
+    case UNCONFIRMED_NEW_ADDRESS = 'unconfirmed_new_address';
 
     /**
      * O e-mail foi verificado com sucesso pelo usuário.

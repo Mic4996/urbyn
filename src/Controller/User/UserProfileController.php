@@ -2,6 +2,7 @@
 
 namespace App\Controller\User;
 
+use App\Action\User\UpdateUserPictureAction;
 use App\Builder\User\UserProfilePageBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,5 +20,13 @@ class UserProfileController extends AbstractController
         UserProfilePageBuilder $builder
         ): Response {
         return $builder->build($request, ['handle' => $handle]);
+    }
+
+    #[Route('/users/me/picture', name: 'user_profile_picture_update', methods: ['POST'])]
+    public function updatePicture(
+        Request $request, 
+        UpdateUserPictureAction $action
+        ): Response {
+        return $action->build($request);
     }
 }

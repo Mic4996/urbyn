@@ -10,10 +10,11 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 class UserVoter extends Voter
 {
     public const VIEW_PROFILE = 'VIEW_PROFILE';
+    public const EDIT_PROFILE = 'EDIT_PROFILE';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        if ($attribute !== self::VIEW_PROFILE) {
+        if ($attribute !== self::VIEW_PROFILE && $attribute !== self::EDIT_PROFILE) {
             return false;
         }
         

@@ -1,0 +1,71 @@
+{# templates/partials/_email_status_alert.html.twig #}
+{# Lógica para verificar qual alerta mostrar #}
+{% if app.user %}
+    {% set alert_to_show = null %}
+    {% set alert_bg_class = '' %}
+    {% set alert_text_class = '' %}
+    {% set alert_icon = '' %}
+    {% set alert_title = '' %}
+    {% set alert_message = '' %}
+
+    {# E-mail de registro ainda não confirmado #}
+    {% if app.user.isEmailUnconfirmed() %}
+        {% set alert_to_show = 'unconfirmed' %}
+        {% set alert_bg_class = 'bg-yellow-50 border-yellow-400 dark:bg-yellow-900/20 dark:border-yellow-500/30' %}
+        {% set alert_text_class = 'text-yellow-800 dark:text-yellow-200' %}
+        {% set alert_icon %}
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" /></svg>
+        {% endset %}
+        {% set alert_title = 'Confirme seu E-mail' %}
+        {% set alert_message = 'Seu endereço de e-mail ainda não foi confirmado. Por favor, verifique sua caixa de entrada ou solicite um novo link de confirmação.' %}
+
+    {# Uma alteração de e-mail está pendente #}
+    {% elseif app.user.getPendingEmailChange() %}
+        {% set pending_change = app.user.getPendingEmailChange() %}
+        {% set alert_to_show = 'pending_change' %}
+        {% set alert_bg_class = 'bg-indigo-50 border-indigo-400 dark:bg-indigo-900/20 dark:border-indigo-500/30' %}
+        {% set alert_text_class = 'text-indigo-800 dark:text-indigo-200' %}
+        {% set alert_icon %}
+            <svg class="h-5 w-5" viewBox="0 0 40 40" fill="currentColor">
+               <path d="M20 3.33331C10.8 3.33331 3.33337 10.8 3.33337 20C3.33337 29.2 10.8 36.6666 20 36.6666C29.2 36.6666 36.6667 29.2 36.6667 20C36.6667 10.8 29.2 3.33331 20 3.33331ZM21.6667 28.3333H18.3334V25H21.6667V28.3333ZM21.6667 21.6666H18.3334V11.6666H21.6667V21.6666Z">
+                </path>
+            </svg>
+        {% endset %}
+        {% set alert_title = 'Ação Necessária: Confirme seu E-mail atual' %}
+        {% set alert_message = 'Enviamos um link de confirmação para <strong>' ~ pending_change.oldEmail ~ '</strong>. Você precisa clicar nesse link para concluir a alteração do seu e-mail.' %}
+    {% endif %}
+
+    {# Renderiza o alerta, se houver um para mostrar #}
+    {% if alert_to_show %}
+        <div class="rounded-md border-l-4 p-4 {{ alert_bg_class }}">
+            <div class="flex">
+                <div class="flex-shrink-0 {{ alert_text_class }}">
+                    {{ alert_icon|raw }}
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium {{ alert_text_class }}">{{ alert_title }}</h3>
+                    <div class="mt-2 text-sm {{ alert_text_class }}">
+                        <p>{{ alert_message|raw }}</p>
+                    </div>
+                    <div class="mt-4">
+                        <div class="-mx-2 -my-1.5 flex">
+                            {# Botões de Ação #}
+                            {% if alert_to_show == 'unconfirmed' %}
+                                <form action="{{ path('app_email_verify_resend') }}" method="post">
+                                    <button type="submit" class="rounded-md bg-white dark:bg-transparent px-2 py-1.5 text-sm font-medium text-yellow-800 dark:text-yellow-200 hover:bg-yellow-100 dark:hover:bg-yellow-900/40">Reenviar e-mail</button>
+                                </form>
+                            {% elseif alert_to_show == 'pending_change' %}
+                                <form action="{{ path('app_email_verify_change_resend') }}" method="post">
+                                    <button type="submit" class="rounded-md bg-white dark:bg-transparent px-2 py-1.5 text-sm font-medium text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 dark:hover:bg-indigo-900/40">Reenviar e-mail</button>
+                                </form>
+                                <form action="{{ path('app_email_change_cancel') }}" method="post" class="ml-3">
+                                    <button type="submit" class="rounded-md bg-white dark:bg-transparent px-2 py-1.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50">Cancelar alteração</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endif %}

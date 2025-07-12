@@ -1,0 +1,53 @@
+{# templates/security/emails/confirm_email_change.html.twig #}
+{% extends "emails/base_email.html.twig" %}
+
+{% block title %}Confirme seu E-mail - {{ parent() }}{% endblock %}
+
+{% block preheader %}Ação necessária: clique aqui para confirmar a alteração do seu endereço de e-mail.{% endblock %}
+
+{% block content_title %}Confirme seu E-mail{% endblock %}
+
+{% block content_body %}
+    <p style="font-size: 16px; line-height: 1.5;">
+        Olá, {{ user.firstName }}!
+    </p>
+    <p style="font-size: 16px; line-height: 1.5;">
+        Recebemos uma solicitação para alterar o e-mail da sua conta em <strong>{{ app_name }}</strong>. Para concluir o processo, por favor, clique no botão abaixo para confirmar.
+    </p>
+    <p style="font-size: 16px; line-height: 1.5;">
+        Se você não solicitou esta alteração, pode ignorar este e-mail com segurança. Sua conta permanecerá com o e-mail antigo.
+    </p>
+{% endblock %}
+
+{% block cta_button %}
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 30px 0;">
+        <tr>
+            <td align="center">
+                <table border="0" cellpadding="0" cellspacing="0">
+                    <tr>
+                        {# Usando a cor indigo que escolhemos #}
+                        <td align="center" style="background-color: #4f46e5; border-radius: 6px;">
+                            {# A variável `confirmation_url` deverá ser passada no contexto do e-mail #}
+                            <a href="{{ confirmation_url }}" target="_blank" style="font-size: 16px; font-weight: bold; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 6px; display: inline-block;">
+                                Confirmar Novo E-mail
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+{% endblock %}
+
+{% block fallback_link %}
+    <p style="font-size: 14px; line-height: 1.5; color: #475569;">
+        Se o botão não funcionar, copie e cole esta URL no seu navegador:
+    </p>
+    <p style="font-size: 12px; word-break: break-all; color: #94a3b8;">
+        <a href="{{ confirmation_url }}" target="_blank" style="color: #94a3b8;">{{ confirmation_url }}</a>
+    </p>
+{% endblock %}
+
+{% block footer_note %}
+    Você recebeu este e-mail porque uma solicitação de alteração de e-mail foi feita para sua conta.
+{% endblock %}

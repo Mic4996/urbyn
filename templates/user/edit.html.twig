@@ -1,0 +1,147 @@
+{# templates/user/profile.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Editar Perfil - {{ parent() }}{% endblock %}
+
+{% block body_javascript %}
+    <script src="{{ asset('js/jquery/3.1.0/jquery.min.js') }}"></script>
+    <script src="{{ asset('js/croppie/croppie.min.js') }}"></script>
+    <script src="{{ asset('js/croppie/util/single-crop.min.js') }}"></script>
+{% endblock %}  
+
+{% block body %}
+
+    {{ parent() }}
+
+<div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto">
+
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'user_profile',
+        params: {'handle': app.user.handle},
+        title: 'Editar Perfil',
+        breadcrumbs: [
+            { title: 'Perfil', route: 'user_profile', params: {'handle': app.user.handle} },
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <div class="space-y-8">
+    
+        {{ include('partials/_email_status_alert.html.twig') }}
+
+        {{ form_start(form, {
+            'method': 'POST',
+            'action': path('user_profile_edit', {'handle': app.user.handle})
+        }) }}
+
+            {# Grid para os campos do formulário #}
+            <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+                
+                <!-- Coluna de Título (opcional, para contexto) -->
+                <div>
+                    <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Informações Pessoais</h2>
+                    <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Atualize seus dados de contato e informações.</p>
+                </div>
+
+                <!-- Coluna de Campos -->
+                <div class="md:col-span-2">
+                    {# 
+                    Usamos um grid aqui também para posicionar os campos.
+                    - `grid-cols-1`: Uma coluna em telas pequenas.
+                    - `sm:grid-cols-6`: Um grid de 6 colunas em telas maiores para posicionar os campos.
+                    #}
+                    <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
+                        
+                        <!-- Campo Nome -->
+                        <div class="sm:col-span-3">
+                            {{ form_label(form.firstName) }}
+                            {{ form_widget(form.firstName) }}
+                            <div id="{{ form.firstName.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.firstName) }}</div>
+                        </div>
+
+                        <!-- Campo Sobrenome -->
+                        <div class="sm:col-span-3">
+                            {{ form_label(form.lastName) }}
+                            {{ form_widget(form.lastName) }}
+                            <div id="{{ form.lastName.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.lastName) }}</div>
+                        </div>
+
+                        <!-- Campo E-mail -->
+                        <div class="sm:col-span-4">
+                            {{ form_label(form.email) }}
+                            {# Para o campo com ícone, renderizamos manualmente #}
+                            <div class="relative mt-2">
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                        stroke="currentColor" class="w-5 h-5 text-gray-400" fill="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                                    </svg>
+                                </div>
+                                {# Adicione 'pl-10' nos atributos do widget de e-mail no seu FormType #}
+                                {{ form_widget(form.email) }}
+                            </div>
+                            {{ form_errors(form.email) }}
+                            <div class="text-red-500 text-xs mt-1" id="user_data_form_email_feedback">{{ form_errors(form.email) }}</div>
+                        </div>
+
+                        <!-- Campo Telefone -->
+                        <div class="sm:col-span-4">
+                            <div 
+                                x-data="{
+                                    phone: '{{ form.phone.vars.value }}',
+                                    error: '',
+
+                                    formatPhone() {
+                                        let cleaned = this.phone.replace(/\D/g, ''); // Remove tudo que não for número
+
+                                        if (cleaned.length > 11) {
+                                            cleaned = cleaned.substring(0, 11);
+                                        }
+
+                                        if (cleaned.length >= 2) {
+                                            cleaned = '(' + cleaned.substring(0, 2) + ') ' + cleaned.substring(2);
+                                        }
+                                        if (cleaned.length >= 10) {
+                                            cleaned = cleaned.substring(0, 10) + '-' + cleaned.substring(10);
+                                        }
+
+                                        this.phone = cleaned;
+                                        this.validatePhone();
+                                    },
+
+                                    validatePhone() {
+                                        const pattern = /^\(\d{2}\)\s\d{4,5}-\d{4}$/;
+                                        if (!pattern.test(this.phone) && this.phone.length > 0) {
+                                            this.error = 'Telefone inválido. Ex: (99) 99999-9999';
+                                        } else {
+                                            this.error = '';
+                                        }
+                                    }
+                                }"
+                            >
+                                {{ form_label(form.phone) }}
+                                
+                                {{ form_widget(form.phone) }}
+
+                                <template x-if="error">
+                                    <p class="text-red-500 text-sm mt-1" x-text="error"></p>
+                                </template>
+                                <div class="text-red-500 text-xs mt-1">{{ form_errors(form.phone) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="flex items-center justify-end gap-x-6 pt-6">
+                <a href="{{ path('user_profile', { 'handle': app.user.handle })}}" class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Cancelar</a>
+                {{ form_widget(form.submit) }}
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+
+</div>
+{% endblock %}  

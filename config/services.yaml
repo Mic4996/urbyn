@@ -97,7 +97,7 @@ services:
         arguments:
             $userSuperAdmin: '%app.super_admin%'
 
-    App\Service\Security\PasswordResetMailer:
+    App\Mailer\Security\PasswordResetMailer:
         arguments:
             $securitySenderEmail: '%app.security_sender_email%'
     App\Service\Security\PasswordChangedNotifier:
@@ -128,3 +128,10 @@ services:
         arguments:
             $pictureFormats: '%user.picture.formats%'
             $pictureMaxSize: '%user.picture.max_size%'
+            
+    App\Mailer\Security\EmailChangeMailer:
+        arguments:
+            $securitySenderEmail: '%app.security_sender_email%'
+    App\Mailer\Security\EmailVerificationMailer:
+        arguments:
+            $securitySenderEmail: '%app.security_sender_email%'

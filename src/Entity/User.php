@@ -72,12 +72,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: ExternalId::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $externalIds;
+
+    /**
+     * Mudanças de e-mail do usuário.
+     * 
+     * @var Collection<UserEmailChange>
+     */
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: UserEmailChange::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $emailChanges;
     //endregion
 
     public function __construct()
     {
         $this->externalIds = new ArrayCollection();
         $this->authenticationMethods = new ArrayCollection();
+        $this->emailChanges = new ArrayCollection();
         $this->addRole(UserRole::USER);
     }
 
@@ -165,8 +174,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getPhone(): ?string
     {
+        if (!$this->phone) {
+            return null;
+        }
+
+        // Garante que só lidamos com números válidos (8 ou 9 dígitos no telefone)
+        $number = preg_replace('/\D/', '', $this->phone);
+        if (strlen($number) === 11) {
+            // Ex: 11923456789 => (11) 92345-6789
+            return sprintf('(%s) %s-%s',
+                substr($number, 0, 2),
+                substr($number, 2, 5),
+                substr($number, 7)
+            );
+        }
+
+        // Se não for válido, retorna o número cru mesmo
         return $this->phone;
     }
+
 
     public function setPhone(?string $phone): self
     {
@@ -293,6 +319,79 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->googleAccount = $googleAccount;
     }
+
+    /**
+     * Obtem as mudanças de e-mail do usuário.
+     * 
+     * @return Collection<UserEmailChange>
+     */
+    public function getEmailChanges(): Collection
+    {
+        return $this->emailChanges;
+    }
+
+    /**
+     * Adiciona uma mudança de e-mail ao usuário.
+     * 
+     * @param UserEmailChange $emailChange Mudança de e-mail a ser adicionada.
+     * @return self
+     */
+    public function addEmailChange(UserEmailChange $emailChange): self
+    {
+        if (!$this->emailChanges->contains($emailChange)) {
+            $this->emailChanges[] = $emailChange;
+            $emailChange->setUser($this);
+        }
+
+        return $this;
+    }
+    /**
+     * Remove um registro de alteração de e-mail da coleção do usuário.
+     *
+     * @param UserEmailChange $emailChange O objeto de alteração a ser removido.
+     * @return $this
+     */
+    public function removeEmailChange(UserEmailChange $emailChange): static
+    {
+        // Verifica se a coleção contém o objeto a ser removido
+        if ($this->emailChanges->contains($emailChange)) {
+            // Remove o elemento da coleção
+            $this->emailChanges->removeElement($emailChange);
+            
+            // Garante que o lado "dono" da relação seja definido como nulo
+            // Isso é crucial se você tiver `orphanRemoval=true` na sua relação OneToMany
+            if ($emailChange->getUser() === $this) {
+                $emailChange->setUser(null);
+            }
+        }
+
+        return $this;
+    }
+    
+    /**
+     * Obtem a mudança de e-mail pendente do usuário.
+     * 
+     * @return UserEmailChange|null
+     */
+    public function getPendingEmailChange(): ?UserEmailChange
+    {
+        if ($this->emailStatus !== UserEmailStatus::UNCONFIRMED_NEW_ADDRESS) {
+            return null;
+        }
+
+        if ($this->emailChanges->isEmpty()) {
+            return null;
+        }
+
+        /** @var UserEmailChange $emailChange */
+        foreach ($this->emailChanges as $emailChange) {
+            if ($emailChange->getOldEmail() === $this->email && $emailChange->getConfirmedOldEmailAt() === null) {
+                return $emailChange;
+            }
+        }
+
+        return null;
+    }
     //endregion
 
     //region Business Logic / Helper Methods
@@ -332,6 +431,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             }
         }
         return false;
+    }
+
+    public function isEmailConfirmed(): bool {
+        return $this->emailStatus === UserEmailStatus::CONFIRMED;
+    }
+    public function isEmailUnconfirmed(): bool {
+        return $this->emailStatus === UserEmailStatus::UNCONFIRMED;
+    }
+    public function isEmailUnconfirmedNewAddress(): bool {
+        return $this->emailStatus === UserEmailStatus::UNCONFIRMED_NEW_ADDRESS;
     }
     //endregion
 

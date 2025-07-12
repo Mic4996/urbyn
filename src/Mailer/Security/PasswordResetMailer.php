@@ -1,7 +1,6 @@
 <?php
-// src/Service/Security/PasswordResetMailer.php
 
-namespace App\Service\Security;
+namespace App\Mailer\Security;
 
 use App\Entity\User;
 use App\Entity\UserToken;
