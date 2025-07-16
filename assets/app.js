@@ -1,21 +1,9 @@
-import './bootstrap.js';
-import './styles/app.css';
+import { Alpine } from './base.js';
 
-import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
-
-    const header = document.getElementById('app-header');
-    window.addEventListener('scroll', function () {
-      if (window.scrollY > 30) {
-        header.classList.add('header-shadow');
-      } else {
-        header.classList.remove('header-shadow');
-      }
-    });
-
 
     (function () {
         const inputs = document.querySelectorAll('[data-pattern]');

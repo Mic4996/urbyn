@@ -16,6 +16,10 @@ return [
         'path' => './assets/app.js',
         'entrypoint' => true,
     ],
+    'page-address' => [
+        'path' => './assets/js/page/address.js',
+        'entrypoint' => true,
+    ],
     '@hotwired/stimulus' => [
         'version' => '3.2.2',
     ],
@@ -27,5 +31,8 @@ return [
     ],
     'alpinejs' => [
         'version' => '3.14.9',
+    ],
+    '@googlemaps/js-api-loader' => [
+        'version' => '1.16.10',
     ],
 ];

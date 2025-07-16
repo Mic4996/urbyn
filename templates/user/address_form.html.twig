@@ -1,0 +1,188 @@
+{# templates/user/address.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Editar Endereço - {{ parent() }}{% endblock %}
+
+{% block javascripts %}
+    {% block importmap %}
+        {{ importmap('page-address') }}
+    {% endblock %}
+{% endblock %}
+
+{% block body_javascript %}
+<script>
+    window.googleMapsApiKey = "{{ google_maps_api_key }}";
+    window.statesAndCities = {{ statesAndCitiesJson|raw }};
+</script>
+{% endblock %}  
+
+{% block body %}
+
+    {{ parent() }}
+
+<div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto">
+
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'app_profile_overview',
+        title: 'Editar Perfil',
+        breadcrumbs: [
+            { title: 'Perfil', route: 'app_profile_overview'},
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <div 
+        id="geo-map"
+        x-data="geoMapComponent()"
+        x-init="initializeGoogleMaps()" 
+        class="space-y-8 xd">
+
+        {{ form_start(form, {
+            'method': 'POST',
+            'attr' : {
+                'data-turbo': 'false',
+                '@submit.prevent': 'submitForm'
+            },
+            'action': path('app_profile_address_edit')
+        }) }}
+
+            <div class="grid grid-cols-1 gap-y-10 gap-x-8 lg:grid-cols-3">
+                
+                <!-- Coluna de título -->
+                <div>
+                    <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">
+                        Seu Endereço
+                    </h2>
+                    <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
+                        Esses dados serão utilizados para processar compras, calcular frete e realizar entregas corretamente.
+                    </p>
+                </div>
+
+                <!-- Coluna de campos do formulário -->
+                <div class="lg:col-span-2">
+
+                    {% set lat = form.coordsLat.vars.value is not empty ? form.coordsLat.vars.value : 0 %}
+                    {% set lng = form.coordsLng.vars.value is not empty ? form.coordsLng.vars.value : 0 %}
+                    {% set meetMe = (lat == '0' and lng == '0') ? 'true' : 'false' %}
+                    <div class="space-y-4">
+                        <div
+                            id="content-alert"
+                            x-show="showAlert"
+                            class="flex flex-col lg:flex-row items-center justify-center text-center bg-red-600 text-white text-sm py-2 px-4 rounded-full space-y-2 lg:space-y-0 lg:space-x-4"
+                        >
+                            <div class="flex items-center">
+                                <i class="fi fi-tr-marker mr-2"></i>
+                                <span x-text="alertMessage"></span>
+                            </div>
+                            <button
+                                type="button"
+                                class="bg-white text-red-700 hover:bg-gray-100 text-sm font-medium py-1 px-4 rounded-md"
+                                @click="requestPermission()"
+                            >
+                                Solicitar novamente
+                            </button>
+                        </div>
+
+                        <div id="map" data-map='[{"meetMe":{{ meetMe }}, "disableUi": false, "draggable": true, "lat":{{ lat }}, "lng":{{ lng }} }]' class="iframe-map-size rounded-xl h-64 w-full hidden" x-ref="mapEl"></div>
+                        {{ form_widget(form.coordsLat, {'value': lat}) }}
+                        {{ form_widget(form.coordsLng, {'value': lng}) }}
+                        {% if form_errors(form.coordsLat) or form_errors(form.coordsLng) %}
+                            <div class="text-red-500 text-xs mt-1">
+                                Posicione o marcador o mais próximo possível do seu endereço.
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-y-8 gap-x-6 md:grid-cols-6">
+                        
+                        <div class="md:col-span-6">
+                            {{ form_label(form.street) }}
+                            {{ form_widget(form.street) }}
+                            <div id="{{ form.street.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.street) }}</div>
+                        </div>
+
+                        <div class="md:col-span-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                            <div class="w-full">
+                                {{ form_label(form.neighborhood) }}
+                                {{ form_widget(form.neighborhood) }}
+                                <div id="{{ form.neighborhood.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.neighborhood) }}</div>
+                            </div>
+
+                            <div class="w-full">
+                                {{ form_label(form.number) }}
+                                {{ form_widget(form.number) }}
+                                <div id="{{ form.number.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.number) }}</div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-6">
+                            {{ form_label(form.complement) }}
+                            {{ form_widget(form.complement) }}
+                            <div id="{{ form.complement.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.complement) }}</div>
+                        </div>
+
+                        <div 
+                            x-data="citySelector(window.statesAndCities, '{{ form.state.vars.value|e('js') }}', '{{ form.city.vars.value|e('js') }}')"
+                            class="md:col-span-6 grid grid-cols-1 gap-6 sm:grid-cols-2"
+                        >
+                            <div class="w-full">
+                                {{ form_label(form.state) }}
+                                {{ form_widget(form.state, {
+                                    'attr': {
+                                        'data-id': 'state',
+                                        'x-model': 'selectedState',
+                                        'x-ref':'state',
+                                        '@change': '$dispatch(\'state-changed\', {value: selectedState})',
+                                        'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 disabled:opacity-50 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
+                                    }
+                                }) | replace({
+                                    '<select': '<select x-model="selectedState"',
+                                    '<option value="">': '<option value="">' ~ form.state.vars.placeholder ~ '</option>'
+                                }) | raw }}
+                                <div id="{{ form.state.vars.id }}_feedback" class="text-red-500 text-xs mt-1">
+                                    {{ form_errors(form.state) }}
+                                </div>
+                            </div>
+                            <div class="w-full">
+                                {{ form_label(form.city) }}
+                                {{ form_widget(form.city, {
+                                    'attr': {
+                                        'data-id': 'city',
+                                        'x-model': 'selectedCity',
+                                        'x-ref':'city',
+                                        '@change': '$dispatch(\'city-changed\', {value: selectedCity, state: selectedState})',
+                                        ':disabled': '!selectedState',
+                                        'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 disabled:opacity-50 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
+                                    }
+                                }) | replace({
+                                    '<select': '<select x-model="selectedCity" :disabled="!selectedState"',
+                                    '<option value="">': '<option value="">' ~ form.city.vars.placeholder ~ '</option>',
+                                    '</select>': '<template x-for="city in filteredCities" :key="city"><option :value="city" x-text="city"></option></template></select>'
+                                }) | raw }}
+                                <div id="{{ form.city.vars.id }}_feedback" class="text-red-500 text-xs mt-1">
+                                    {{ form_errors(form.city) }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-6">
+                            {{ form_label(form.postalCode) }}
+                            {{ form_widget(form.postalCode) }}
+                            <div id="{{ form.postalCode.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.postalCode) }}</div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botões -->
+            <div class="flex items-center justify-end gap-x-6 pt-6">
+                <a href="{{ path('app_profile_overview')}}" class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Cancelar</a>
+                {{ form_widget(form.submit) }}       
+            </div>
+        {{ form_end(form) }}
+
+    </div>
+
+</div>
+{% endblock %}  

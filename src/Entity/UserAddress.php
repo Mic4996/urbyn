@@ -41,9 +41,9 @@ class UserAddress
     /**
      * Bairro do endereço.
      */
-    #[ORM\Column(type: 'binary', name: 'district', length: 512)]
+    #[ORM\Column(type: 'binary', name: 'neighborhood', length: 512)]
     #[EncryptedField]
-    private $district;
+    private $neighborhood;
     
     /**
      * Complemento do endereço.
@@ -145,15 +145,15 @@ class UserAddress
         return $this->number;
     }
 
-    public function setDistrict(string $district): self
+    public function setNeighborhood(string $neighborhood): self
     {
-        $this->district = $district;
+        $this->neighborhood = $neighborhood;
         return $this;
     }
 
-    public function getDistrict(): string
+    public function getNeighborhood(): string
     {
-        return $this->district;
+        return $this->neighborhood;
     }
 
     public function setComplement(?string $complement): self

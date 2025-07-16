@@ -1,9 +1,5 @@
 {# templates/partials/_flash_toast.html.twig #}
-
-{#
-  Este mapa traduz os tipos de flash (ex: 'success') para as classes de estilo do Tailwind.
-  Isso resolve o problema de não poder usar `border-{{ label }}` diretamente.
-#}
+{# Mapa de classes e ícones por tipo de flash #}
 {% set class_map = {
     'success': {
         'bg': 'bg-green-50 dark:bg-green-900',
@@ -24,20 +20,20 @@
         'icon': '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.636-1.213 2.43-1.213 3.066 0l5.857 11.166a2 2 0 01-1.533 2.985H3.933a2 2 0 01-1.533-2.985L8.257 3.099zM10 6a1 1 0 011 1v3a1 1 0 11-2 0V7a1 1 0 011-1zm-1 6a1 1 0 102 0 1 1 0 00-2 0z" clip-rule="evenodd"></path></svg>'
     }
 } %}
-
-{# Container para os toasts, posicionado no topo à direita da tela #}
+{# Container geral do toast #}
 <div aria-live="polite" aria-atomic="true" class="fixed top-0 right-0 z-50 p-4 w-full max-w-xs">
     <div class="space-y-3">
         {% for label, messages in app.flashes %}
-            {# Garante que estamos usando um label que existe no nosso mapa, ou usa 'warning' como padrão #}
             {% set alert_type = class_map[label] is defined ? label : 'warning' %}
             {% set classes = class_map[alert_type] %}
 
             {% for message in messages %}
-                {# O data-controller é para o Stimulus, um pequeno controlador JS para o comportamento de fechar #}
-                <div 
-                    data-controller="toast"
-                    class="w-full max-w-xs p-4 rounded-lg shadow-lg border-l-4 {{ classes.bg }} {{ classes.border }} {{ classes.text }}" 
+                <div
+                    x-data="{ show: true }"
+                    x-show="show"
+                    x-init="setTimeout(() => show = false, 5000)"
+                    x-transition
+                    class="w-full max-w-xs p-4 rounded-lg shadow-lg border-l-4 {{ classes.bg }} {{ classes.border }} {{ classes.text }}"
                     role="alert"
                 >
                     <div class="flex items-start">
@@ -45,11 +41,11 @@
                             {{ classes.icon|raw }}
                         </div>
                         <div class="ml-3 text-sm font-normal">{{ message|raw }}</div>
-                        <button 
-                            type="button" 
-                            class="ml-auto -mx-1.5 -my-1.5 rounded-lg focus:ring-2 p-1.5 inline-flex h-8 w-8 {{ classes.text }} hover:bg-gray-100 dark:hover:bg-gray-700" 
-                            data-action="toast#close"
-                            aria-label="Close"
+                        <button
+                            type="button"
+                            class="ml-auto -mx-1.5 -my-1.5 rounded-lg focus:ring-2 p-1.5 inline-flex h-8 w-8 {{ classes.text }} hover:bg-gray-100 dark:hover:bg-gray-700"
+                            @click="show = false"
+                            aria-label="Fechar"
                         >
                             <span class="sr-only">Fechar</span>
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
@@ -59,4 +55,39 @@
             {% endfor %}
         {% endfor %}
     </div>
+</div>
+
+
+{# Flash toast js #}
+<div
+  x-data="toastManager"
+  x-init="listen()"
+  class="fixed top-4 right-4 z-50 space-y-3 w-full max-w-xs"
+  aria-live="polite"
+  aria-atomic="true"
+>
+  <template x-for="(toast, index) in toasts" :key="toast.id">
+    <div
+      x-show="toast.show"
+      x-transition.duration.300ms
+      class="p-4 rounded-lg shadow-lg border-l-4"
+      :class="toast.class"
+      role="alert"
+    >
+      <div class="flex items-start">
+        <div class="inline-flex items-center justify-center flex-shrink-0 w-8 h-8" x-html="toast.icon"></div>
+        <div class="ml-3 text-sm font-normal" x-text="toast.message"></div>
+        <button
+          type="button"
+          class="ml-auto -mx-1.5 -my-1.5 rounded-lg focus:ring-2 p-1.5 inline-flex h-8 w-8 text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+          @click="closeToast(toast.id)"
+          aria-label="Fechar"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </template>
 </div>
