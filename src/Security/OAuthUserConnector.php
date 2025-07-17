@@ -63,7 +63,8 @@ class OAuthUserConnector implements AccountConnectorInterface
         }
 
         try {
-            $googleAccount = $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($user, $googleId, $email, $response): User {
+            
+            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($user, $googleId, $email, $response): void {
                 $googleAccount = $user->getGoogleAccount() ?? new UserGoogleAccount($user, $googleId);
 
                 $googleAccount
@@ -73,8 +74,6 @@ class OAuthUserConnector implements AccountConnectorInterface
 
                 $user->setGoogleAccount($googleAccount);
                 $em->persist($user);
-
-                return $user;
             });
 
             $this->flashBag->add(Toast::SUCCESS, 'Conta do Google conectada com sucesso.');
