@@ -49,4 +49,12 @@ class AuthenticationController extends AbstractController {
             "form" => $form->createView()
         ]);
     }
+
+    #[Route('/logout', name: 'app_logout', methods: ['GET'])]
+    public function logout()
+    {
+        // Este método pode ficar vazio.
+        // O firewall irá intercetar esta requisição e processar o logout.
+        throw new \LogicException('Algo deu errado. Verifique a sua configuração de logout...');
+    }
 }
