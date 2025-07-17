@@ -4,6 +4,7 @@ hwi_oauth:
 
     connect:
         account_connector: App\Security\OAuthUserConnector
+        confirmation: false
 
     resource_owners:
         google:

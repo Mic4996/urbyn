@@ -56,7 +56,7 @@ security:
                 use_forward: false  # Evita redirecionamento para página inicial
                 success_handler: App\Security\User\AuthenticationSuccessHandler
                 failure_handler: App\Security\User\AuthenticationFailureHandler
-                default_target_path: /user  # Página após login bem-sucedido
+                default_target_path: /app/me  # Página após login bem-sucedido
 
                 # Configuração para o provedor de usuários
                 oauth_user_provider:
@@ -73,9 +73,10 @@ security:
                 csrf_token_id: authenticate
                 success_handler: App\Security\User\AuthenticationSuccessHandler
                 failure_handler: App\Security\User\AuthenticationFailureHandler
-                default_target_path: /user  # Página após login bem-sucedido
+                default_target_path: /app/me  # Página após login bem-sucedido
             #json_login:
               #  check_path: app_signin
+
             logout:
                 path: /logout
 

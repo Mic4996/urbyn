@@ -13,22 +13,21 @@ use Doctrine\ORM\EntityManagerInterface;
 use HWI\Bundle\OAuthBundle\Connect\AccountConnectorInterface;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 class OAuthUserConnector implements AccountConnectorInterface
 {
-    private FlashBagInterface $flashBag;
-    public function __construct(private EntityManagerInterface $em, private LoggerInterface $logger, private RequestStack $requestStack,
-    private UserGoogleAccountRepository $googleAccountRepository,){
-        $this->flashBag = $this->requestStack->getSession()->getFlashBag();
-    }
+    public function __construct(
+        private EntityManagerInterface $em, 
+        private LoggerInterface $logger, 
+        private UserGoogleAccountRepository $googleAccountRepository,
+        private FlashBagInterface $flashBag){}
 
     /**
      * Conecta a resposta do OAuth ao usuário atualmente logado.
      */
-    public function connect(UserInterface $user, UserResponseInterface $response): ?UserGoogleAccount
+    public function connect(UserInterface $user, UserResponseInterface $response): ?User
     {
         // Garante que estamos lidando com a nossa entidade User
         if (!$user instanceof User) {
@@ -64,7 +63,7 @@ class OAuthUserConnector implements AccountConnectorInterface
         }
 
         try {
-            $googleAccount = $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($user, $googleId, $email, $response): UserGoogleAccount {
+            $googleAccount = $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($user, $googleId, $email, $response): User {
                 $googleAccount = $user->getGoogleAccount() ?? new UserGoogleAccount($user, $googleId);
 
                 $googleAccount
@@ -75,7 +74,7 @@ class OAuthUserConnector implements AccountConnectorInterface
                 $user->setGoogleAccount($googleAccount);
                 $em->persist($user);
 
-                return $googleAccount;
+                return $user;
             });
 
             $this->flashBag->add(Toast::SUCCESS, 'Conta do Google conectada com sucesso.');
@@ -86,7 +85,7 @@ class OAuthUserConnector implements AccountConnectorInterface
                 'email' => $email
             ]);
 
-            return $googleAccount;
+            return $user;
         } catch (\Throwable $e) {
             throw new GoogleAccountConnectionException(
                 context: [

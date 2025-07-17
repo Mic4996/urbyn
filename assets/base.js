@@ -2,10 +2,319 @@
 import './bootstrap.js';
 import './styles/app.css';
 import Alpine from 'alpinejs';
-import { headerShadow } from './js/components/header-shadow.js';
-import { toastManager } from './js/components/toast.js';
+import { headerShadow } from './js/components/alpine/header-shadow.js';
+import { toastManager } from './js/components/alpine/toast.js';
 
 Alpine.data('headerShadow', headerShadow);
 Alpine.data('toastManager', toastManager);
+
+document.addEventListener('DOMContentLoaded', () => {
+    
+    /**
+     * @file Copy to Clipboard
+     * @description Este script permite copiar texto para a área de transferência quando um elemento específico é clicado. 
+     * Os elementos devem ter o atributo `data-copy` com o texto a ser copiado.
+     *
+     * Quando o usuário clica em um elemento com o atributo `data-copy`, o texto especificado é copiado para a área de transferência,
+     * e a classe do elemento é temporariamente alterada para indicar que a cópia foi bem-sucedida.
+     *
+     * @example
+     * HTML:
+     * <button data-copy="Texto a ser copiado">Copiar</button>
+     *
+     * @version 1.0.0
+     * @date 2024-06-16
+     */
+
+    var dataCopy = (function() {
+        // Função para copiar texto para a área de transferência
+        function copy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        // Função para lidar com o clique no elemento de cópia
+        function handleCopyClick(event) {
+            const copyText = event.target.getAttribute('data-copy');
+            if (copyText) {
+                copy(copyText);
+                const originalClass = event.target.className;
+                event.target.className = 'fi fi-tr-check-circle fs-6';
+                setTimeout(() => {
+                    event.target.className = originalClass;
+                }, 2000);
+            }
+        }
+
+        // Adicionar evento de clique a todos os elementos com data-copy
+        const copyElements = document.querySelectorAll('[data-copy]');
+        copyElements.forEach(element => {
+            element.addEventListener('click', handleCopyClick);
+        });
+
+    })();
+
+    /**
+     * @file Smooth Scroll and Highlight
+     * @description Este script permite rolar suavemente até um elemento específico na página, 
+     * cujo ID é fornecido como um parâmetro na URL, e ajustar a posição do elemento para 
+     * considerar a altura de uma barra de navegação fixa.
+     *
+     * O script obtém o valor do parâmetro 'highlight' da URL e, se esse parâmetro corresponder 
+     * a um ID de elemento presente na página, rola suavemente até esse elemento quando a 
+     * página é carregada.
+     * 
+     * @example
+     * URL: https://www.exemplo.com/pagina?highlight=meuElemento
+     * HTML:
+     * <div id="meuElemento">Conteúdo a ser destacado</div>
+     *
+     * @version 1.0.0
+     * @date 2024-06-16
+     */
+        
+    // Função para rolar suavemente até o elemento e ajustar a posição
+    function smoothScrollTo(element, offset) {
+        const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+        const targetPosition = elementPosition - offset;
+        const startPosition = window.pageYOffset;
+        const distance = targetPosition - startPosition;
+        const duration = 1200; // duração em milissegundos
+        let startTime = null;
+
+        function animation(currentTime) {
+            if (startTime === null) startTime = currentTime;
+            const timeElapsed = currentTime - startTime;
+            const run = ease(timeElapsed, startPosition, distance, duration);
+            window.scrollTo(0, run);
+            if (timeElapsed < duration) requestAnimationFrame(animation);
+        }
+
+        function ease(t, b, c, d) {
+            t /= d / 2;
+            if (t < 1) return c / 2 * t * t + b;
+            t--;
+            return -c / 2 * (t * (t - 2) - 1) + b;
+        }
+
+        requestAnimationFrame(animation);
+    }
+    (function(){
+        // Seleciona todos os elementos com o atributo data-highlight
+        const elements = document.querySelectorAll('[data-highlight]');
+
+        // Adiciona o evento de clique a cada elemento
+        elements.forEach(element => {
+            element.addEventListener('click', function(event) {
+                event.preventDefault(); // Evita o comportamento padrão do clique
+
+                // Obtém o valor do atributo data-highlight
+                const targetId = element.getAttribute('data-highlight');
+                // Seleciona o elemento alvo pelo ID
+                const targetElement = document.getElementById(targetId);
+
+                if (targetElement) {
+                    // Chama a função smoothScrollTo passando o elemento alvo e o offset desejado (ajuste o valor do offset conforme necessário)
+                    smoothScrollTo(targetElement, 100); // Offset de 100 pixels
+                }
+            });
+        });
+    })();
+    var scroll__Id = (function() {
+        // Função para obter o parâmetro da URL
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+        // Obter o ID do parâmetro 'highlight' na URL
+        const elementId = getQueryParam('highlight');
+
+        if (elementId) {
+            // Localizar o elemento na página
+            const element = document.getElementById(elementId);
+
+            if (element) {
+                // Esperar que o DOM esteja completamente carregado antes de rolar
+                window.addEventListener("load", function() {
+                    // Rolar a página suavemente até a posição do elemento ajustando pela altura da navbar fixa
+                    smoothScrollTo(element, 80); // Ajustar a posição para considerar a navbar fixa
+                });
+            }
+        }
+    })();
+
+    /**
+     * Lógica de Confirmação de Submissão de Formulário
+     * * Procura por qualquer formulário na página que tenha o atributo 'data-confirm'
+     * e adiciona um diálogo de confirmação antes de o submeter.
+     * Isto evita o uso de JavaScript inline (onsubmit) e é compatível com CSP.
+     */
+    (function() {
+        // Seleciona todos os formulários que têm o nosso atributo especial
+        const formsToConfirm = document.querySelectorAll('form[data-confirm]');
+        if(!formsToConfirm){
+            return;
+        }
+
+        formsToConfirm.forEach(form => {
+            form.addEventListener('submit', function (event) {
+                // Previne a submissão imediata do formulário
+                event.preventDefault();
+
+                // Pega na mensagem de confirmação do atributo data-*
+                const confirmationMessage = event.target.dataset.confirm;
+
+                // Mostra o diálogo de confirmação do navegador
+                if (window.confirm(confirmationMessage)) {
+                    // Se o utilizador clicar em "OK", submete o formulário programaticamente.
+                    event.target.submit();
+                }
+            });
+        });
+    })();
+
+    /**
+     * Gerencia o comportamento de botões de envio em formulários.
+     *
+     * Esta função adiciona eventos de clique a botões de envio em formulários para:
+     * - Verificar se o formulário é válido antes de prosseguir.
+     * - Identificar inputs do tipo "file" e contabilizar os arquivos anexados por tipo.
+     * - Exibir uma mensagem de aviso caso o envio inclua muitos arquivos, indicando que pode demorar.
+     * - Atualizar o botão de envio com um indicador de carregamento e desativá-lo temporariamente.
+     *
+     * Requisitos:
+     * - Cada botão deve estar dentro de um formulário válido.
+     * - Inputs do tipo "file" devem ser utilizados para que a mensagem de aviso seja exibida.
+     * - O botão de envio deve possuir o atributo "data-loading" com o valor "true".
+     *
+     * Classes CSS necessárias:
+     * - "alert-danger", "fw-500", "disabled-pointer-events" e outras para estilo do aviso e botão.
+     *
+     * @returns {void}
+     */
+    var submits = (function() {
+        var submitButtons = document.querySelectorAll("form button[type=submit]");
+        if (submitButtons.length) {
+            
+            // Adiciona evento de clique a cada botão de submit
+            submitButtons.forEach(function(button) {
+                button.addEventListener("click", function(e) {
+                    if(button.dataset.loading === "false") {
+                        return;
+                    }
+                    var form = button.closest("form");
+                    
+                    if (!form.checkValidity()) return;
+                    
+                    // Verifica se há algum input do tipo file que não esteja vazio
+                    var fileInfo = {};
+                    var hasFiles = false;
+                    
+                    form.querySelectorAll("input[type=file]").forEach(function(fileInput) {
+                        if (fileInput.files.length > 0) {
+                            hasFiles = true;
+                            for (var i = 0; i < fileInput.files.length; i++) {
+                                var fileType = fileInput.files[i].type.split('/')[0]; // Obtém o tipo do arquivo (imagem, vídeo, etc.)
+                                fileInfo[fileType] = (fileInfo[fileType] || 0) + 1; // Conta a quantidade de arquivos por tipo
+                            }
+                        }
+                    });
+                    
+                    button.innerHTML = `
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Aguarde...
+                    `;
+                    button.classList.add("disabled-pointer-events");
+                    return true;
+                });
+            });
+        }
+    })();
+
+    /**
+     * Validação de Inputs com Regex e Exibição de Tooltips
+     *
+     * Este script aplica validação personalizada a campos de formulário que possuem o atributo `data-pattern`.
+     * A validação é feita utilizando uma expressão regular definida no atributo `data-pattern` e exibe 
+     * feedback ao usuário durante a digitação.
+     */
+    (function () {
+        const inputs = document.querySelectorAll('[data-pattern]');
+
+        if (inputs.length === 0) {
+            return;
+        }
+        inputs.forEach(input => {
+            const patternData = JSON.parse(input.getAttribute('data-pattern'));
+            const pattern = new RegExp(patternData.pattern);
+            const message = patternData.message;
+            const feedbackId = patternData['feedback-id'];
+            const feedback = feedbackId ? document.getElementById(feedbackId) : null;
+            //const initialValue = input.value.trim();
+            const debounceDelay = 1000;
+
+            let typingTimer = null;
+
+            const showMessage = (text) => {
+                if (feedback) {
+                    feedback.innerText = text;
+                    feedback.classList.remove('hidden');
+                }
+            };
+
+            const hideMessage = () => {
+                if (feedback) {
+                    feedback.innerText = '';
+                    feedback.classList.add('hidden');
+                }
+            };
+
+            const applyValidStyles = (input) => {
+                input.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+                input.classList.add('border-gray-300', 'focus:border-indigo-500', 'focus:ring-indigo-500');
+            };
+
+            const applyInvalidStyles = (input) => {
+                input.classList.remove('border-gray-300', 'focus:border-indigo-500', 'focus:ring-indigo-500');
+                input.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+            };
+
+            const validate = () => {
+                const value = input.value.trim();
+                //const hasChanged = value !== initialValue;
+
+                if (value === '') {
+                    input.setCustomValidity('');
+                    hideMessage();
+                    return;
+                }
+
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(() => {
+                    const isValid = pattern.test(value);
+
+                    if (isValid) {
+                        input.setCustomValidity('');
+                        hideMessage();
+                        applyValidStyles(input);
+                    } else {
+                        input.setCustomValidity(message);
+                        showMessage(message);
+                        applyInvalidStyles(input);
+                    }
+                }, debounceDelay);
+            };
+
+            input.addEventListener('input', validate);
+            input.addEventListener('change', validate);
+            input.addEventListener('focus', hideMessage);
+        });
+
+    })();
+
+});
 
 export { Alpine };

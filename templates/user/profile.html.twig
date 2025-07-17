@@ -288,15 +288,33 @@
                 <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Gerencie os serviços de terceiros conectados à sua conta.</p>
             </div>
             <div>
-                 <div class="bg-gray-100 flex items-center justify-between p-4 rounded-lg">
+                 {% set googleAccount = app.user.getGoogleAccount() %}
+                 <div id="googleAccount" class="bg-gray-100 flex items-center justify-between p-4 rounded-lg">
+                    
+                    {% if googleAccount is null %}
                     <div class="flex items-center gap-x-3">
                         <svg class="h-6 w-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12.479,14.265v-3.279h11.049c0.108,0.571,0.164,1.247,0.164,1.979c0,2.46-0.672,5.502-2.84,7.669C18.744,22.829,16.051,24,12.483,24C5.869,24,0.308,18.613,0.308,12S5.869,0,12.483,0c3.659,0,6.265,1.436,8.223,3.307L18.392,5.62c-1.404-1.317-3.307-2.341-5.913-2.341C7.65,3.279,3.873,7.171,3.873,12s3.777,8.721,8.606,8.721c3.132,0,4.916-1.258,6.059-2.401c0.927-0.927,1.537-2.251,1.777-4.059L12.479,14.265z"/></svg>
                         <div>
                             <p class="font-semibold text-gray-900 dark:text-white">Google</p>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">Conectado como {{ app.user.email }}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Acesse a {{ app_name }} usando sua conta do Google.</p>
                         </div>
                     </div>
-                    <button class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-red-400 dark:ring-slate-600 dark:hover:bg-slate-600">Desconectar</button>
+                    <a href="{{ path('google_connect_redirect') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-black-400 dark:ring-slate-600 dark:hover:bg-slate-600">Conectar</a>
+                    {% else %}
+                    <div class="flex items-center gap-x-3">
+                        <img 
+                            class="w-10 h-10 rounded-full" 
+                            draggable="false" 
+                            src="{{ googleAccount.getPictureUrl() }}" 
+                            alt="{{ googleAccount.getName() }}"
+                        >
+                        <div class="pl-3">
+                            <div class="text-base font-semibold mb-1">{{ googleAccount.getName() }}</div>
+                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ googleAccount.getEmail() }}</div>
+                        </div>
+                    </div>
+                    <a href="{{ path('google_disconnect') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-red-400 dark:ring-slate-600 dark:hover:bg-slate-600">Desconectar</a>
+                    {% endif %}
                 </div>
             </div>
         </div>

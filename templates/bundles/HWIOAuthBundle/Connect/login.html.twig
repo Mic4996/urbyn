@@ -3,39 +3,26 @@
 
 {% block title %}Conectando Conta - {{ parent() }}{% endblock %}
 
-{# Não precisamos de CSS ou JS em bloco, o AssetMapper/Importmap cuida de tudo #}
-{% block stylesheets %}{{ parent() }}{% endblock %}
-{% block javascripts %}{{ parent() }}{% endblock %}
-
 {# Removemos o header e footer para uma tela de processo focada #}
 {% block header %}{% endblock %}
 {% block footer %}{% endblock %}
 
 {% block body %}
-    {#
-       - Usamos Flexbox para centralizar o card de conteúdo perfeitamente na tela.
-       - Um fundo gradiente sutil substitui o jarallax para um visual moderno.
-    #}
-    <main class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div class="flex items-center justify-center min-h-screen">
         {#
            - O `data-controller="connect"` ativa nosso novo controller Stimulus.
            - Passamos a URL de redirecionamento para o controller via `data-connect-redirect-url-value`.
         #}
         <div 
-            class="w-full max-w-md p-8 space-y-6 bg-white dark:bg-gray-800 rounded-2xl shadow-xl text-center"
+            class="max-w-md p-8 space-y-6 text-center w-full"
             data-controller="connect"
-             {# and app.user.isEmailConfirmed() #} 
-            {% if app.user %}
+            {% if app.user and app.user.isEmailConfirmed()%}
                 data-connect-redirect-url-value="{{ hwi_oauth_login_url('google') }}"
             {% endif %}
         >
             {# Lógica para exibir a mensagem correta #}
-             {# and app.user.isEmailConfirmed() #} 
-            {% if app.user %}
-                
-                {# Estado de Sucesso / Espera #}
+            {% if app.user and app.user.isEmailConfirmed() %}
                 <div>
-                    {# Ícone de carregamento (spinner) estilizado com Tailwind #}
                     <div class="mx-auto h-12 w-12 text-blue-500">
                         <svg class="animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -49,8 +36,6 @@
                 </div>
 
             {% else %}
-
-                {# Estado de Erro #}
                 <div>
                     <div class="mx-auto h-12 w-12 text-red-500">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -62,13 +47,12 @@
                         Você precisa confirmar seu e-mail de registro antes de poder conectar uma conta social. Por favor, verifique sua caixa de entrada.
                     </p>
                     <div class="mt-6">
-                        <a href="{# {{ path('app_profile') }} #}" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700">
+                        <a href="{{ path('app_profile_overview') }}" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">
                             Voltar ao Perfil
                         </a>
                     </div>
                 </div>
-
             {% endif %}
         </div>
-    </main>
+    </div>
 {% endblock %}
