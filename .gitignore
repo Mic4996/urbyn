@@ -6,7 +6,12 @@
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /public/uploads/
-/var/
+# Evita que executáveis da tailwind entrem no git
+/var/tailwind/**/*.exe
+/var/tailwind/**/*.bin
+/var/cache
+/var/log
+/var/storage
 /vendor/
 ###< symfony/framework-bundle ###
 
@@ -19,3 +24,4 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+/.symfony.local.yaml
