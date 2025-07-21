@@ -69,19 +69,19 @@ class Remember
     public function validateCookieValue(string $cookieValue): string
     {
         // Verifica se o cookie existe no banco de dados
-        /** @var RememberToken|null $rememberToken */
-        $rememberToken = $this->userTokenRepository->findOneBy(['token' => $cookieValue, 'purpose' => TokenPurpose::REMEMBER_ME]);
+        /** @var UserToken|null $token */
+        $token = $this->userTokenRepository->findOneBy(['token' => $cookieValue, 'purpose' => TokenPurpose::REMEMBER_ME]);
 
-        if (!$rememberToken) {
+        if (!$token) {
             throw new AuthenticationException('Invalid remember token.');
         }
 
         // Verifica se o token expirou
-        if ($rememberToken->getExpiresAt() < new \DateTimeImmutable()) {
+        if ($token->getExpiresAt() < new \DateTimeImmutable()) {
             throw new AuthenticationException('Remember token expired.');
         }
 
-        return $rememberToken->getUserIdentifier();
+        return $token->getUser()->getId();
     }
 
     public function deleteRememberCookie(Response $response): void
