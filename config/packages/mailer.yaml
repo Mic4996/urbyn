@@ -7,13 +7,5 @@
 framework:
     mailer:
         transports:
-            main:
-                dsn: '%env(MAILER_DSN)%'
-                options:
-                    headers:
-                        X-Mailgun-Domain: 'mg.urbyn.com.br'
-            security:
-                dsn: '%env(SECURITY_MAILER_DSN)%'
-                options:
-                    headers:
-                        X-Mailgun-Domain: 'mg.urbyn.com.br'
+            main: '%env(MAILER_DSN)%'
+            security: '%env(SECURITY_MAILER_DSN)%'

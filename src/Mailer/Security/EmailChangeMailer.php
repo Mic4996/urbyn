@@ -44,6 +44,7 @@ class EmailChangeMailer
             // Adiciona cabeçalhos para tracking e para selecionar o transporte correto
             $email->getHeaders()->add(new TagHeader('change-email'));
             $email->getHeaders()->addTextHeader('X-Transport', 'security');
+            $email->getHeaders()->addTextHeader('X-Mailgun-Domain', 'mg.urbyn.com.br');
             
             $this->mailer->send($email);
             

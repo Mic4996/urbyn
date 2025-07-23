@@ -38,6 +38,7 @@ class PasswordChangedNotifier
             // Adiciona cabeçalhos para tracking e para o transporte 'security'
             $email->getHeaders()->add(new TagHeader('password-changed'));
             $email->getHeaders()->addTextHeader('X-Transport', 'security');
+            $email->getHeaders()->addTextHeader('X-Mailgun-Domain', 'mg.urbyn.com.br');
 
             $this->mailer->send($email);
 

@@ -49,6 +49,7 @@ class EmailVerificationMailer
             // Atualiza os cabeçalhos para refletir a nova finalidade
             $email->getHeaders()->add(new TagHeader('email-verification'));
             $email->getHeaders()->addTextHeader('X-Transport', 'security');
+            $email->getHeaders()->addTextHeader('X-Mailgun-Domain', 'mg.urbyn.com.br');
             
             $this->mailer->send($email);
             
