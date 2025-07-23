@@ -1,6 +1,11 @@
 # config/packages/mailer.yaml
+#framework:
+#    mailer:
+#        transports:
+#            main: '%env(MAILER_DSN)%'
+#            security: '%env(SECURITY_MAILER_DSN)%'
 framework:
     mailer:
-        transports:
-            main: '%env(MAILER_DSN)%'
-            security: '%env(SECURITY_MAILER_DSN)%'
+        dsn: '%env(MAILER_DSN)%'
+        headers:
+            X-Mailgun-Domain: 'mg.urbyn.com.br'

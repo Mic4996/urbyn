@@ -3,11 +3,14 @@ framework:
     secret: '%env(APP_SECRET)%'
     #csrf_protection: true
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
-
-    #esi: true
-    #fragments: true
+    session:
+        handler_id: null # Ou seu handler de sessão configurado
+        cookie_httponly: true
+        cookie_samesite: 'lax' # Ou 'strict' ou 'none' (com cookie_secure: true) dependendo da necessidade
+        cookie_secure: 'auto'   # Recomenda-se true se seu site sempre usa HTTPS
+        cookie_domain: '.%env(APP_DOMAIN_NAME)%'
+        cookie_path: '/'
+        # gc_maxlifetime: 1800 # Exemplo: tempo de vida da sessão em segundos
 
 when@test:
     framework:
