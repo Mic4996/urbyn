@@ -1,8 +1,6 @@
 
 # Site teste hostgator
 /.vscode
-/hml-9fa7/
-/hml-9fa7.urbyn.com.br/
 
 ###> symfony/framework-bundle ###
 /.env
@@ -11,6 +9,7 @@
 /.env.local.php
 /.env.*.local
 /.symfony.local.yaml
+/_env_backups/
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /public/uploads/
