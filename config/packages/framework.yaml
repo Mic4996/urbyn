@@ -11,7 +11,13 @@ framework:
         cookie_domain: '.%env(APP_DOMAIN_NAME)%'
         cookie_path: '/'
         # gc_maxlifetime: 1800 # Exemplo: tempo de vida da sessão em segundos
-
+when@dev:
+    framework:
+        session:
+            # Em dev, o domínio do cookie deve ser nulo para que o navegador use o host atual (127.0.0.1)
+            # Isso sobrescreve a configuração global de cookie_domain para o ambiente dev.
+            cookie_domain: ~ # ~ (til) significa null em YAML
+            
 when@test:
     framework:
         test: true

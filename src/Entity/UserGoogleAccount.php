@@ -7,11 +7,8 @@ use App\Repository\UserGoogleAccountRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: UserGoogleAccountRepository::class)]
-#[ORM\Table(name: 'user__google_accounts',
-    uniqueConstraints: [
-        new ORM\UniqueConstraint(name: 'unique_google_id', columns: ['googleId'])
-    ]
-)]
+#[ORM\Table(name: 'user__google_accounts')]
+#[ORM\UniqueConstraint(name: 'unique_google_id', columns: ['googleId'])]
 class UserGoogleAccount
 {
     #[ORM\Id]

@@ -81,7 +81,7 @@ class Remember
             throw new AuthenticationException('Remember token expired.');
         }
 
-        return $token->getUser()->getId();
+        return $token->getUser()->getUserIdentifier();
     }
 
     public function deleteRememberCookie(Response $response): void

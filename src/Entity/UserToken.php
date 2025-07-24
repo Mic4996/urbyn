@@ -6,11 +6,8 @@ use App\Repository\UserTokenRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: UserTokenRepository::class)]
-#[ORM\Table(name: 'user__tokens',
-    uniqueConstraints: [
-        new ORM\UniqueConstraint(name: 'unique_token', columns: ['token'])
-    ]
-)]
+#[ORM\Table(name: 'user__tokens')]
+#[ORM\UniqueConstraint(name: 'unique_token', columns: ['token'])]
 class UserToken
 {
     #[ORM\Id]

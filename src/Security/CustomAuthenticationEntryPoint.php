@@ -44,8 +44,8 @@ class CustomAuthenticationEntryPoint implements AuthenticationEntryPointInterfac
 
     private function authenticateUser(string $cookieValue, Request $request): Response
     {
-        $userId = $this->remember->validateCookieValue($cookieValue);
-        $user = $this->userProvider->loadUserByIdentifier($userId);
+        $identifier = $this->remember->validateCookieValue($cookieValue);
+        $user = $this->userProvider->loadUserByIdentifier($identifier);
 
         if (!$user) {
             return $this->redirectToLogin();

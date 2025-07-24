@@ -16,24 +16,20 @@ use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use HWI\Bundle\OAuthBundle\OAuth\Response\UserResponseInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 
 class GoogleOAuthUserResolver {
-
-    private FlashBagInterface $flashBag;
+    
     public function __construct(
         private string $userSuperAdmin,
-        private RequestStack $requestStack,
         private UserRepository $userRepository,
         private UserGoogleAccountRepository $googleAccountRepository,
         private LoggerInterface $logger,
         private SmartSlugGenerator $slugGenerator,
         private UserCryptoManager $userCryptoManager,
+        private FlashBagInterface $flashBag,
         private EntityManagerInterface $em
-    ) {
-        $this->flashBag = $requestStack->getSession()->getFlashBag();
-    }
+    ) {}
 
     public function resolveOrCreate(UserResponseInterface $response): ?User
     {

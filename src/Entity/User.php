@@ -12,10 +12,9 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\Table(name: 'users', uniqueConstraints: [
-    new ORM\UniqueConstraint(name: 'UNIQUE_EMAIL', columns: ['email']),
-    new ORM\UniqueConstraint(name: 'UNIQUE_HANDLE', columns: ['handle']),
-])]
+#[ORM\Table(name: 'users')]
+#[ORM\UniqueConstraint(name: 'UNIQUE_EMAIL', columns: ['email'])]
+#[ORM\UniqueConstraint(name: 'UNIQUE_HANDLE', columns: ['handle'])]
 #[ORM\HasLifecycleCallbacks]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
@@ -485,19 +484,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
     
+    #[\Deprecated(reason: 'Since Symfony 7.3, consider moving logic to __serialize() if needed.')] // Adicionado razão para clareza
     public function eraseCredentials(): void
     {
-        // Se você armazenar dados temporários sensíveis no usuário, apague-os aqui
+        // Seu método já está vazio, o que é o comportamento esperado se a lógica de limpeza for movida ou não for necessária.
     }
 
-    /**
-     * @deprecated since Symfony 5.3, use getUserIdentifier instead
-     */
+    #[\Deprecated(reason: 'Since Symfony 5.3, use getUserIdentifier() instead.')] // Adicionado razão para clareza
     public function getUsername(): string
     {
         return (string) $this->email;
     }
 
+    /**
+     * @see UserInterface
+     */
     public function getUserIdentifier(): string
     {
         return (string) $this->email;
