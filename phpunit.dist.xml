@@ -15,12 +15,6 @@
         <ini name="error_reporting" value="-1" />
         <server name="APP_ENV" value="test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
-
-        <!-- ###+ symfony/mailgun-mailer ### -->
-        <!-- MAILER_DSN=mailgun://KEY:DOMAIN@default?region=us -->
-        <!-- MAILER_DSN=mailgun+smtp://USERNAME:PASSWORD@default?region=us -->
-        <!-- ###- symfony/mailgun-mailer ### -->
-
         <!-- ###+ symfony/brevo-mailer ### -->
         <!-- MAILER_DSN=brevo+api://KEY@default -->
         <!-- MAILER_DSN=brevo+smtp://USERNAME:PASSWORD@default -->
