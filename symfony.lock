@@ -188,6 +188,15 @@
             "ref": "e1d25e0fab8778b977233aff6762d3791eab3155"
         }
     },
+    "symfony/maker-bundle": {
+        "version": "1.64",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "1.0",
+            "ref": "fadbfe33303a76e25cb63401050439aa9b1a9c7f"
+        }
+    },
     "symfony/messenger": {
         "version": "7.1",
         "recipe": {
