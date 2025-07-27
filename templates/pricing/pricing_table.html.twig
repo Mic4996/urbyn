@@ -1,0 +1,32 @@
+{# templates/pricing/pricing_table.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% set pageTitle = 'Tabela de preços' %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+
+    <div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto">
+
+        {{ include('/partials/_page_header.html.twig', {
+            route_name: 'app_me_profile',
+            title: pageTitle,
+            breadcrumbs: [
+                { title: 'Seu perfil', route: 'app_me_profile' },
+                { title: null, route: null }
+            ]
+        }) }}
+
+        <section class="mt-8">
+            <script async src="https://js.stripe.com/v3/pricing-table.js"></script>
+
+            <stripe-pricing-table
+                pricing-table-id="{{ stripe_pricing_table_id }}"
+                publishable-key="{{ stripe_public_key }}"
+                client-reference-id="{{ app.user.id }}"
+                customer-email="{{ app.user.email }}">
+            </stripe-pricing-table>
+        </section>
+    </div>
+{% endblock %}

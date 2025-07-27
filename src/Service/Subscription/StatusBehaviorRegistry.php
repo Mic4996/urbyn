@@ -1,0 +1,88 @@
+<?php
+// src/Service/Subscription/StatusBehaviorRegistry.php
+namespace App\Service\Subscription;
+
+use App\Context\UserContext;
+use App\DTO\Subscription\SubscriptionDTO;
+use App\Enum\SubscriptionStatus;
+use App\Service\Subscription\Behavior\StatusBehaviorInterface;
+
+class StatusBehaviorRegistry
+{
+    /**
+     * @var array<string, StatusBehaviorInterface>
+     */
+    private array $behaviors = [];
+
+    public function __construct(
+        iterable $behaviors,
+        private UserContext $userContext)
+    {
+        foreach ($behaviors as $behavior) {
+            if (!$behavior instanceof StatusBehaviorInterface) {
+                throw new \InvalidArgumentException(sprintf(
+                    'Comportamento inválido: %s não implementa StatusBehaviorInterface.',
+                    get_class($behavior)
+                ));
+            }
+
+            $this->behaviors[$behavior->getHandledStatus()->value] = $behavior;
+        }
+    }
+
+    /**
+     * Retorna o comportamento atual com base no status da assinatura do usuário.
+     *
+     * @return StatusBehaviorInterface|null
+     */
+    public function getCurrent(): ?StatusBehaviorInterface
+    {
+        $subscription = $this->userContext->getSubscription();
+    
+        $status = $subscription?->getSubscriptionStatus() ?? SubscriptionStatus::NONE;
+        $behavior = $this->behaviors[$status->value] ?? null;
+    
+        if ($behavior && $subscription) {
+            $behavior->setSubscription($subscription);
+        }
+    
+        return $behavior;
+    }
+
+    public function getSubscription(): ?SubscriptionDTO
+    {
+        $subscription = $this->userContext->getSubscription();
+        if (!$subscription) {
+            return null;
+        }
+
+        return new SubscriptionDTO($subscription);
+    }
+
+    public function isConfigurationLocked(): bool
+    {
+        $subscription = $this->userContext->getSubscription();
+
+        if (!$subscription) {
+            return false;
+        }
+
+        return !in_array(
+            $subscription->getSubscriptionStatus(),
+            [
+                SubscriptionStatus::ACTIVE,
+                SubscriptionStatus::TRIALING,
+                SubscriptionStatus::PAST_DUE,
+            ],
+            true
+        );
+    }
+    
+    /**
+     * @return StatusBehaviorInterface[]
+     */
+    public function getAll(): array
+    {
+        return array_values($this->behaviors);
+    }
+}

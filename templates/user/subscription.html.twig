@@ -1,0 +1,106 @@
+{# templates/user/subscription.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% set pageTitle = 'Assinatura' %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+
+    {# Container principal, centralizado e com padding #}
+    <div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto">
+
+        {# Inclui o cabeçalho da página (já atualizado para Tailwind) #}
+        {{ include('/partials/_page_header.html.twig', {
+            route_name: 'app_me_profile',
+            title: pageTitle,
+            breadcrumbs: [
+                { title: 'Seu perfil', route: 'app_me_profile' },
+                { title: pageTitle, route: null }
+            ]
+        }) }}
+
+        <section class="mt-8 bg-white dark:bg-slate-800 p-6 rounded-lg shadow-md space-y-6"> {# Container principal da seção #}
+
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 space-y-4 sm:space-y-0 sm:space-x-4">
+                <div class="flex-grow">
+                    <p class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-1">
+                        {{ subscription.getName() }}
+                        {% set badge = currentStatus.getStatusBadge() %} {# Assumindo que getStatusBadge() retorna um objeto com getBgClass(), getTextClass(), getLabel() #}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ badge.getBgClass() }} {{ badge.getTextClass() }} ml-2">
+                            {{ badge.getLabel() }}
+                        </span>
+                    </p>
+                    <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+                        R$ {{ (subscription.getPrice() / 100 )|number_format(2, ',', '.') }} por mês
+                    </h2>
+                    {% if subscription.getCurrentPeriodEnd() and subscription.isActive() %}
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-0">
+                            Sua assinatura será renovada em
+                            <strong>{{ subscription.getCurrentPeriodEnd()|format_brazilian_date }}</strong>.
+                        </p>
+                    {% endif %}
+                    {% if not subscription.isActive() %}
+                        {% set alert = currentStatus.getAlert() %} {# Assumindo que getAlert() retorna um objeto com getMessage() #}
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mb-0">
+                            {{ alert.getMessage() }}
+                        </p>
+                    {% endif %}
+                </div>
+
+                <div class="flex-shrink-0 mt-4 sm:mt-0"> {# Botão Gerenciar Assinatura #}
+                    {# {% set urlPortal = path('stripe_billing_portal_session', { backUrl: url('app_user_subscription') }) %} #}
+                    <a href="{# {{ urlPortal }} #}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                        Gerenciar assinatura
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6"> {# Layout responsivo para as colunas #}
+                {# Perfil do Plano #}
+                <div>
+                    <div class="text-sm text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Perfil do Plano</div>
+                    <div class="text-lg text-gray-800 dark:text-gray-200 mb-2">{{ subscription.getProfileTypeName() }}</div>
+
+                    {# Botão Acessar Painel (comentado no original) #}
+                    {#
+                    <a class="inline-flex items-center px-4 py-2 border border-indigo-600 text-indigo-600 text-sm font-medium rounded-md hover:bg-indigo-50 dark:hover:bg-indigo-900 transition-colors duration-200 mt-2" href="#">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="mr-2" width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 1a11.995 11.995 0 0 0-6.888 21.818l.259.182h13.258l.259-.182A11.995 11.995 0 0 0 12 1zm5.988 20H6.012a10 10 0 1 1 11.976 0zm2.012-8a7.939 7.939 0 0 1-2.406 5.715l-1.4-1.43a5.945 5.945 0 0 0 1.595-5.833l1.575-1.575A7.968 7.968 0 0 1 20 13zm-14 0a5.951 5.951 0 0 0 1.8 4.285l-1.4 1.43a8 8 0 0 1 8.717-13.08l-1.569 1.575a5.977 5.977 0 0 0-7.548 5.79zm7.926-.512a2.033 2.033 0 1 1-1.414-1.414l4.281-4.281 1.414 1.414z"/>
+                        </svg>
+                        Acessar painel
+                    </a>
+                    #}
+                </div>
+
+                {# Recursos do Plano #}
+                {% if subscription.getFeatures() is not empty %}
+                    <div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Recursos Incluídos</div>
+                        <ul class="list-none p-0 space-y-1"> {# Removed list-unstyled, added space-y-1 #}
+                            {% for productFeature in subscription.getFeatures() %}
+                                {% set feature = productFeature.getFeature() %}
+                                <li class="text-gray-800 dark:text-gray-200">
+                                    <span class="text-green-500 mr-2">✔️</span> {{ feature.getName() }}
+                                    {% if not feature.isActive() %}
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300 ml-1">Arquivado</span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Botão Área de Trabalho #}
+            {% if currentStatus.isSubscriber() %}
+                <div class="mt-8">
+                    <a href="{# {{ path("workspace") }} #}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                        Área de Trabalho
+                    </a>
+                </div>
+            {% endif %}
+
+        </section>
+    </div>
+{% endblock %}

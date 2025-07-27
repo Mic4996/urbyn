@@ -39,6 +39,8 @@ parameters:
     stripe.webhook_secret_customer: '%env(resolve:STRIPE_WEBHOOK_SECRET_CUSTOMER)%'
     stripe.webhook_secret_subscription: '%env(resolve:STRIPE_WEBHOOK_SECRET_SUBSCRIPTION)%'
     stripe.webhook_secret_payment_method: '%env(resolve:STRIPE_WEBHOOK_SECRET_PAYMENT_METHOD)%'
+    stripe.pricing_table_id: '%env(STRIPE_PRICING_TABLE_ID)%'
+    stripe.public_key: '%env(STRIPE_PUBLIC_KEY)%'
 
 services:
     # default configuration for services in *this* file
@@ -148,3 +150,24 @@ services:
     App\Mailer\Security\EmailVerificationMailer:
         arguments:
             $securitySenderEmail: '%app.security_sender_email%'
+
+    App\Service\Webhook\Handler\:
+        resource: '../src/Service/Webhook/Handler'
+        tags: [ 'app.stripe_webhook_handler' ]
+        autowire: true
+        autoconfigure: true
+
+    App\Service\Webhook\WebhookRegistry:
+        arguments:
+            $handlers: !tagged_iterator app.stripe_webhook_handler
+
+    App\Service\Subscription\Behavior\:
+        resource: '../src/Service/Subscription/Behavior'
+        tags: [ 'app.subscription_status_behavior' ]
+        autowire: true
+        autoconfigure: true
+
+    App\Service\Subscription\StatusBehaviorRegistry:
+        arguments:
+            $behaviors: !tagged_iterator app.subscription_status_behavior
+            $userContext: '@App\Context\UserContext'
