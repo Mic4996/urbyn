@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Entity\Embedded\RecurringOptions;
 use App\Enum\TaxBehavior;
 use App\Repository\PriceRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PriceRepository::class)]
@@ -73,11 +74,17 @@ class Price
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Product $product = null;
 
-    #[ORM\Column(type: 'datetime', name: 'created')]
-    private \DateTime $created;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created')]
+    private \DateTimeImmutable $created;
 
-    #[ORM\Column(type: 'datetime', name: 'updated')]
-    private \DateTime $updated;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'updated')]
+    private \DateTimeImmutable $updated;
+
+    public function __construct() {
+        $now = new \DateTimeImmutable();
+        $this->created = $now;
+        $this->updated = $now;
+    }
 
     public function getId(): ?int
     {
@@ -240,36 +247,36 @@ class Price
     }
 
     /**
-     * @return \DateTime
+     * @return \DateTimeImmutable
      */
-    public function getCreated(): \DateTime
+    public function getCreated(): \DateTimeImmutable
     {
         return $this->created;
     }
 
     /**
-     * @return \DateTime
-     */
-    public function getUpdated(): \DateTime
-    {
-        return $this->updated;
-    }
-
-    /**
-     * @param \DateTime $created
+     * @param \DateTimeImmutable $created
      * @return self
      */
-    public function setCreated(\DateTime $created): self
+    public function setCreated(\DateTimeImmutable $created): self
     {
         $this->created = $created;
         return $this;
     }
 
     /**
-     * @param \DateTime $updated
+     * @return \DateTimeImmutable
+     */
+    public function getUpdated(): \DateTimeImmutable
+    {
+        return $this->updated;
+    }
+
+    /**
+     * @param \DateTimeImmutable $updated
      * @return self
      */
-    public function setUpdated(\DateTime $updated): self
+    public function setUpdated(\DateTimeImmutable $updated): self
     {
         $this->updated = $updated;
         return $this;

@@ -1,0 +1,8 @@
+# Resources/config/routes.yaml
+app_panel:
+    resource:
+        path: ../../Controller/
+        namespace: App\Bundles\AppPanelBundle\Controller
+    type: attribute
+    prefix: /app-panel
+    name_prefix: app_panel.

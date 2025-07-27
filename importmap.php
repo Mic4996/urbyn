@@ -20,6 +20,10 @@ return [
         'path' => './assets/js/page/address.js',
         'entrypoint' => true,
     ],
+    'panel' => [
+        'path' => './assets/bundles/app_panel/panel.js',
+        'entrypoint' => true,
+    ],
     '@hotwired/stimulus' => [
         'version' => '3.2.2',
     ],

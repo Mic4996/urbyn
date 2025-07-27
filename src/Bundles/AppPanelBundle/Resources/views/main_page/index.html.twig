@@ -1,0 +1,69 @@
+{% extends '@AppPanel/base.html.twig' %}
+{% block title %}Painel - {{ app_name }}{% endblock %}
+
+{% block body %}
+
+    {{ parent() }}
+
+    <section class="min-h-screen flex items-center justify-center p-4 py-5">
+        <div class="w-full max-w-4xl mx-auto text-center">
+            <div class="mb-8">
+                <img class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-white dark:border-gray-700 shadow-lg" src="{{ avatar_path(app.user) }}" alt="Avatar">
+                <h1 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
+                    Olá, {{ app.user.firstName }}!
+                </h1>
+                <p class="mt-2 text-lg text-gray-600 dark:text-gray-400">
+                    O que você gostaria de gerenciar hoje?
+                </p>
+            </div>
+
+            <!-- Dropdown de Ações -->
+            <div x-data="{ isOpen: false }" class="relative inline-block text-left mb-6">
+                <!-- Botão do Dropdown -->
+                <button @click="isOpen = !isOpen" class="bg-white dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 dark:text-white flex font-medium font-semibold hover:bg-gray-50 items-center px-3 py-2 relative ring-1 ring-gray-300 ring-inset rounded-md shadow-md shadow-sm text-gray-700 text-gray-900 text-sm z-10">
+                    <span class="mx-1 whitespace-nowrap">Ações Administrativas</span>
+                    <svg class="w-5 h-5 mx-1 transition-transform duration-200" :class="{ 'rotate-180': isOpen }" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 15.713L18.01 9.70299L16.597 8.28799L12 12.888L7.40399 8.28799L5.98999 9.70199L12 15.713Z" fill="currentColor"></path>
+                    </svg>
+                </button>
+
+                <!-- Menu do Dropdown -->
+                <div x-show="isOpen"
+                    @click.away="isOpen = false"
+                    x-transition:enter="transition ease-out duration-100"
+                    x-transition:enter-start="opacity-0 scale-90"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transition ease-in duration-100"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-90"
+                    class="absolute right-0 z-20 w-64 mt-2 overflow-hidden origin-top-right bg-white dark:bg-slate-800 rounded-md shadow-xl border border-gray-200 dark:border-gray-700"
+                    style="display: none;">
+
+                    {% for option in dropdown_options %}
+                        <a href="{{ path(option.route) }}" class="capitalize dark:hover:bg-slate-700 dark:hover:text-white dark:text-gray-300 duration-300 flex hover:bg-gray-100 items-center p-3 px-4 py-2 text-gray-600 text-sm transform transition-colors">
+                            {{ option.icon|raw }}
+                            <span class="mx-1 whitespace-nowrap">{{ option.title }}</span>
+                        </a>
+                    {% endfor %}
+
+                    <hr class="border-gray-200 dark:border-gray-700">
+
+                    <a href="{{ path('app_logout') }}" class="capitalize dark:hover:bg-slate-700 dark:hover:text-white dark:text-gray-300 duration-300 flex hover:bg-gray-100 items-center p-3 px-4 py-2 text-gray-600 text-sm transform transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                        </svg>
+                        <span class="mx-1 whitespace-nowrap">Sair</span>
+                    </a>
+                </div>
+            </div>
+            <div class="text-center mt-12">
+                <a href="{{ path('app_me_profile') }}" class="inline-flex items-center gap-x-1.5 text-sm text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+                    </svg>
+                    <span>Voltar para o Hub do Usuário</span>
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

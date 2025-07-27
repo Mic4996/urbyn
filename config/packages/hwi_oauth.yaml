@@ -1,6 +1,6 @@
 # config/packeges/hwi_oauth.yaml
 hwi_oauth:
-    firewall_names: [main]
+    #firewall_names: [main]
 
     connect:
         account_connector: App\Security\OAuthUserConnector

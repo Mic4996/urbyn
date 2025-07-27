@@ -63,6 +63,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime')]
     private ?\DateTimeInterface $modifiedAt = null;
 
+    #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserSubscription::class, cascade: ['persist', 'remove'])]
+    private ?UserSubscription $subscription = null;
+
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserGoogleAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private ?UserGoogleAccount $googleAccount = null;
 
@@ -79,10 +82,19 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: UserEmailChange::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $emailChanges;
+
+    /**
+     * Cartões do usuário.
+     * 
+     * @var Collection<Card>
+     */
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Card::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $cards;
     //endregion
 
     public function __construct()
     {
+        $this->cards = new ArrayCollection();
         $this->externalIds = new ArrayCollection();
         $this->authenticationMethods = new ArrayCollection();
         $this->emailChanges = new ArrayCollection();
@@ -390,6 +402,77 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return null;
+    }
+
+    /**
+     * Obtem os cartões do usuário.
+     * 
+     * @return Collection<Card>
+     */
+    public function getCards(): Collection
+    {
+        return $this->cards;
+    }
+
+    /**
+     * Obtem o cartão padrão do usuário.
+     * 
+     * @return Card|null
+     */
+    public function getDefaultCard(): ?Card
+    {
+        /** @var Card $card */
+        foreach ($this->cards as $card) {
+            if ($card->isDefaultCard()) {
+                return $card;
+            }
+        }
+    
+        return null;
+    }
+
+    /**
+     * Adiciona um cartão ao usuário.
+     * 
+     * @param Card $card Cartão a ser adicionado.
+     * @return self
+     */
+    public function addCard(Card $card): self
+    {
+        if (!$this->cards->contains($card)) {
+            $this->cards[] = $card;
+            $card->setUser($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Obtem a assinatura do usuário.
+     * 
+     * @return UserSubscription|null
+     */
+    public function getSubscription(): ?UserSubscription
+    {
+        return $this->subscription;
+    }
+
+    /**
+     * Define a assinatura do usuário.
+     * 
+     * @param UserSubscription $userSubscription Assinatura do usuário.
+     * @return self
+     */
+    public function setSubscription(UserSubscription $userSubscription): self
+    {
+        // Definir o lado inverso da relação
+        if ($userSubscription && $userSubscription->getUser() !== $this) {
+            $userSubscription->setUser($this);
+        }
+
+        $this->subscription = $userSubscription;
+
+        return $this;
     }
     //endregion
 

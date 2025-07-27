@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Builder\Contracts;
 
 use Symfony\Component\HttpFoundation\Request;
@@ -8,8 +9,7 @@ interface PageBuilderInterface
 {
     /**
      * Constrói e retorna os dados da página.
-     * Pode ser um array de dados para o template ou uma Response.
-     * @return array|Response
+     * @return Response
      */
-    public function build(Request $request, array $options = []): array|Response;
+    public function build(Request $request, array $options = []): Response;
 }

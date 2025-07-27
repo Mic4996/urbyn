@@ -13,7 +13,7 @@ final class UserHubPageBuilder implements PageBuilderInterface
         private Environment $twig
     ) {}
 
-    public function build(Request $request, array $options = []): array|Response
+    public function build(Request $request, array $options = []): Response
     {
         return new Response($this->twig->render("user/hub.html.twig"));
     }

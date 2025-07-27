@@ -3,3 +3,8 @@ controllers:
         path: ../src/Controller/
         namespace: App\Controller
     type: attribute
+
+# Importa as rotas do bundle do painel do app
+app_panel:
+    resource: ../src/Bundles/AppPanelBundle/Resources/config/routes.yaml
+    type: yaml

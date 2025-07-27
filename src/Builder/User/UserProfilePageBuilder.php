@@ -21,7 +21,7 @@ final class UserProfilePageBuilder implements PageBuilderInterface
         private AddressManager $addressManager
     ) {}
 
-    public function build(Request $request, array $options = []): array|Response
+    public function build(Request $request, array $options = []): Response
     {
         /** @var \App\Entity\User|null $user */
         $user = $this->security->getUser();

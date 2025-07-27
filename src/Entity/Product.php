@@ -7,6 +7,7 @@ use App\Repository\ProductRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 #[ORM\Table(name: 'products')]
@@ -67,11 +68,11 @@ class Product
     #[ORM\Column(type: 'string', name: 'taxCode', length: 255, nullable: true)]
     private ?string $taxCode = null;
 
-    #[ORM\Column(type: 'datetime', name: 'created')]
-    private \DateTime $created;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created')]
+    private \DateTimeImmutable $created;
 
-    #[ORM\Column(type: 'datetime', name: 'updated')]
-    private \DateTime $updated;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'updated')]
+    private \DateTimeImmutable $updated;
 
     #[ORM\OneToOne(mappedBy: 'product', targetEntity: Price::class, cascade: ['persist'])]
     private ?Price $price = null;
@@ -87,15 +88,17 @@ class Product
     )]
     private Collection $productFeatures;
 
-    public function __construct()
-    {
+    public function __construct() {
         $this->productFeatures = new ArrayCollection();
+        $now = new \DateTimeImmutable();
+        $this->created = $now;
+        $this->updated = $now;
     }
 
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $now = new \DateTime();
+        $now = new \DateTimeImmutable();
         $this->created = $now;
         $this->updated = $now;
     }
@@ -103,7 +106,7 @@ class Product
     #[ORM\PreUpdate]
     public function onPreUpdate(): void
     {
-        $this->updated = new \DateTime();
+        $this->updated = new \DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -247,36 +250,36 @@ class Product
     }
 
     /**
-     * @return \DateTime
+     * @return \DateTimeImmutable
      */
-    public function getCreated(): \DateTime
+    public function getCreated(): \DateTimeImmutable
     {
         return $this->created;
     }
 
     /**
-     * @param \DateTime $created
+     * @param \DateTimeImmutable $created
      * @return self
      */
-    public function setCreated(\DateTime $created): self
+    public function setCreated(\DateTimeImmutable $created): self
     {
         $this->created = $created;
         return $this;
     }
 
     /**
-     * @return \DateTime
+     * @return \DateTimeImmutable
      */
-    public function getUpdated(): \DateTime
+    public function getUpdated(): \DateTimeImmutable
     {
         return $this->updated;
     }
 
     /**
-     * @param \DateTime $updated
+     * @param \DateTimeImmutable $updated
      * @return self
      */
-    public function setUpdated(\DateTime $updated): self
+    public function setUpdated(\DateTimeImmutable $updated): self
     {
         $this->updated = $updated;
         return $this;

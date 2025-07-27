@@ -12,6 +12,7 @@ parameters:
     app.super_admin: '%env(USER_SUPER_ADMIN)%'
     app.security_sender_email: '%env(SECURITY_SENDER_EMAIL)%'
     app.support_sender_email: '%env(SUPPORT_SENDER_EMAIL)%'
+    app.default_timezone: 'America/Sao_Paulo'
 
     # Segurança e acesso
     security.password_pattern: '%env(SECURITY_PASSWORD_PATTERN)%'
@@ -33,6 +34,11 @@ parameters:
 
     # API
     api.google_maps_api_key: '%env(GOOGLE_MAPS_API_KEY)%'
+    stripe.secret_key: '%env(resolve:STRIPE_SECRET_KEY)%'
+    stripe.webhook_secret_catalog: '%env(resolve:STRIPE_WEBHOOK_SECRET_CATALOG)%'
+    stripe.webhook_secret_customer: '%env(resolve:STRIPE_WEBHOOK_SECRET_CUSTOMER)%'
+    stripe.webhook_secret_subscription: '%env(resolve:STRIPE_WEBHOOK_SECRET_SUBSCRIPTION)%'
+    stripe.webhook_secret_payment_method: '%env(resolve:STRIPE_WEBHOOK_SECRET_PAYMENT_METHOD)%'
 
 services:
     # default configuration for services in *this* file
@@ -53,6 +59,10 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+
+    App\Service\DateTimeHelper:
+        arguments:
+            $defaultTimezone: '%app.default_timezone%' # Injeta o timezone padrão do Symfony
 
     # Configuração para a nossa nova Runtime da extensão Twig
     App\Twig\Runtime\AssetExtensionRuntime:
