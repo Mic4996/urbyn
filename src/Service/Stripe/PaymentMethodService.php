@@ -5,9 +5,11 @@ namespace App\Service\Stripe;
 use App\Entity\Card;
 use App\Entity\User;
 use App\Enum\FundingType;
-use App\Repository\UserRepository;
+use App\Entity\ExternalId;
+use App\Repository\ExternalIdRepository;
 use Stripe\Customer as StripeCustomer;
 use Stripe\PaymentMethod as StripePaymentMethod;
+use App\Service\Stripe\StripeCustomerManager;
 
 /**
  * Gerencia a sincronização dos Meios de Pagamento (PaymentMethod) do Stripe
@@ -17,8 +19,8 @@ class PaymentMethodService
 {
     public function __construct(
         private readonly StripeCustomerService $stripeCustomerService,
-        private readonly UserRepository $userRepository,
         private readonly CardService $cardService,
+        private readonly ExternalIdRepository $externalIdRepository
     ) {}
 
     /**
@@ -62,14 +64,30 @@ class PaymentMethodService
     /**
      * Busca um usuário no banco de dados local a partir do ID do cliente Stripe.
      *
+     * @param string $stripeCustomerId O ID do cliente Stripe.
+     * @return User O objeto User associado.
      * @throws \RuntimeException Se o usuário não for encontrado.
      */
     private function findUserByStripeCustomerId(string $stripeCustomerId): User
     {
-        $user = $this->userRepository->getUserByCustomerId($stripeCustomerId);
-        if ($user === null) {
-            throw new \RuntimeException("Erro! Usuário não encontrado para o customer ID: {$stripeCustomerId}");
+        // Busca o ExternalId que corresponde ao stripeCustomerId e ao provedor Stripe Customer
+        /** @var ExternalId|null $externalId */
+        $externalId = $this->externalIdRepository->findOneBy([
+            'identifier' => $stripeCustomerId,
+            'provider' => StripeCustomerManager::PROVIDER_STRIPE_CUSTOMER
+        ]);
+
+        if ($externalId === null) {
+            throw new \RuntimeException("Erro! ExternalId não encontrado para o customer ID: {$stripeCustomerId}");
         }
+
+        $user = $externalId->getUser();
+
+        if ($user === null) {
+            // Isso não deveria acontecer se o JoinColumn for nullable=false, mas é uma boa verificação
+            throw new \RuntimeException("Erro! Usuário associado ao ExternalId {$externalId->getId()} (Stripe Customer ID: {$stripeCustomerId}) não encontrado.");
+        }
+
         return $user;
     }
 
