@@ -31,7 +31,7 @@ class StatusBehaviorRegistry
     }
 
     /**
-     * Retorna o comportamento atual com base no status da assinatura do usuário.
+     * Retorna o comportamento atual com base no status da assinatura.
      *
      * @return StatusBehaviorInterface|null
      */

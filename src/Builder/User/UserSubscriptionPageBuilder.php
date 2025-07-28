@@ -18,6 +18,7 @@ final class UserSubscriptionPageBuilder implements PageBuilderInterface
         private Environment $twig
     ) {}
 
+    // Builder
     public function build(Request $request, array $options = []): Response
     {
         $current = $this->statusBehaviorRegistry->getCurrent();
