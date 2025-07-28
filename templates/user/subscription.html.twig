@@ -37,7 +37,8 @@
                     {% if subscription.getCurrentPeriodEnd() and subscription.isActive() %}
                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-0">
                             Sua assinatura será renovada em
-                            <strong>{{ subscription.getCurrentPeriodEnd()|format_brazilian_date }}</strong>.
+                            {# |format_brazilian_date #}
+                            <strong>{{ subscription.getCurrentPeriodEnd() }}</strong>.
                         </p>
                     {% endif %}
                     {% if not subscription.isActive() %}
