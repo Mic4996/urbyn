@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class StatusCanceled implements StatusBehaviorInterface
@@ -45,15 +45,15 @@ class StatusCanceled implements StatusBehaviorInterface
     {
         if ($this->subscription && $this->subscription->isTrial()) {
             return new Badge(
-                Bootstrap::BG_WARNING,
-                Bootstrap::TEXT_WHITE,
+                TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
+                TailwindColors::TEXT_WHITE, // Usar TailwindColors
                 "Cancelada (período de teste)"
             );
         }
     
         return new Badge(
-            Bootstrap::BG_DANGER,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_DANGER, // Usar TailwindColors (vermelho)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
             "Cancelada"
         );
     }
@@ -64,18 +64,19 @@ class StatusCanceled implements StatusBehaviorInterface
         return new Alert(
             "Assinatura cancelada",
             "Sua assinatura em {$product->getName()} foi cancelada. Você não será mais cobrado e não terá acesso aos recursos do plano.",
-            Bootstrap::BG_SECONDARY,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_SECONDARY, // Usar TailwindColors (cinza)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );
     }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('pricing_table');
+        $url = $this->router->generate('pricing_table'); // Rota para a tabela de preços
         return new Button(
             "Ver planos",
             $url,
-            Bootstrap::BTN_PRIMARY
+            TailwindColors::BTN_PRIMARY_BG, // Usar TailwindColors para background do botão
+            TailwindColors::TEXT_WHITE // Usar TailwindColors para texto do botão
         );
     }
 }

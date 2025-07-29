@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class StatusPastDue implements StatusBehaviorInterface
@@ -44,8 +44,8 @@ class StatusPastDue implements StatusBehaviorInterface
     public function getStatusBadge(): Badge
     {
         return new Badge(
-            Bootstrap::BG_WARNING,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
             "Atrasado"
         );
     }
@@ -53,21 +53,23 @@ class StatusPastDue implements StatusBehaviorInterface
     public function getAlert(): Alert
     {
         $product = $this->getProduct();
+        $productName = $product ? $product->getName() : 'seu plano'; // Fallback
         return new Alert(
-            $product->getName(),
+            $productName, // Título do alerta com o nome do produto
             "Seu plano está atrasado. Atualize seu pagamento para continuar aproveitando os recursos.",
-            Bootstrap::BG_PRIMARY,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_PRIMARY, // Usar TailwindColors (índigo), como o Bootstrap::BG_PRIMARY anterior
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );
     }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('user_cards');
+        $url = $this->router->generate('user_cards'); // Rota para gerenciar cartões
         return new Button(
             "Atualizar Pagamento",
             $url,
-            Bootstrap::BTN_PRIMARY
+            TailwindColors::BTN_PRIMARY_BG, // Usar TailwindColors para background do botão
+            TailwindColors::TEXT_WHITE // Usar TailwindColors para texto do botão
         );
     }
 }

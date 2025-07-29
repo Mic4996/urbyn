@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class DefaultStatus implements StatusBehaviorInterface
@@ -44,8 +44,8 @@ class DefaultStatus implements StatusBehaviorInterface
     public function getStatusBadge(): Badge
     {
         return new Badge(
-            Bootstrap::BG_DARK,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_SECONDARY, // Cinza para "sem plano"
+            TailwindColors::TEXT_DARK, // Texto escuro
             "Sem Plano"
         );
     }
@@ -55,18 +55,19 @@ class DefaultStatus implements StatusBehaviorInterface
         return new Alert(
             "Conheça nossos planos",
             "Encontre o plano ideal para o seu momento e desbloqueie recursos exclusivos.",
-            Bootstrap::BG_WARNING,
-            Bootstrap::TEXT_DARK,
+            TailwindColors::BG_INFO, // Azul claro para informação/sugestão
+            TailwindColors::TEXT_DARK, // Texto escuro
         );
     }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('pricing_table');
+        $url = $this->router->generate('pricing_table'); // Rota para a tabela de preços
         return new Button(
             "Tabela de preços",
             $url,
-            Bootstrap::BTN_PRIMARY
+            TailwindColors::BTN_PRIMARY_BG, // Botão primário
+            TailwindColors::TEXT_WHITE
         );
     }
 }

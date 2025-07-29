@@ -106,14 +106,15 @@ class StripeSubscriptionService
      */
     private function syncAndPersistSubscriptionData(UserSubscription $userSubscription, StripeSubscription $stripeSubscription, Product $product): void
     {
+
         $userSubscription
             ->setSubscriptionId($stripeSubscription->id)
             ->setSubscriptionStatus($stripeSubscription->status)
             ->setTrialEndsAt($stripeSubscription->trial_end)
-            ->setCurrentPeriodStart($stripeSubscription->current_period_start)
-            ->setCurrentPeriodEnd($stripeSubscription->current_period_end)
+            ->setCurrentPeriodStart($stripeSubscription->items->data[0]->current_period_start)
+            ->setCurrentPeriodEnd($stripeSubscription->items->data[0]->current_period_end)
             ->setProduct($product);
-
+            
         $this->em->wrapInTransaction(fn(EntityManagerInterface $em) => $em->persist($userSubscription));
     }
 

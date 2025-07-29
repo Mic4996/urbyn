@@ -10,10 +10,10 @@ class Alert
     private string $textColor;
 
     /**
-     * @var string $title Título do alerta.
-     * @var string $message Mensagem do alerta.
-     * @var string $bgColor Cor de fundo do alerta.
-     * @var string $textColor Cor do texto do alerta.
+     * @param string $title Título do alerta.
+     * @param string $message Mensagem do alerta.
+     * @param string $bgColor Classes Tailwind CSS para a cor de fundo (ex: TailwindColors::BG_DANGER).
+     * @param string $textColor Classes Tailwind CSS para a cor do texto (ex: TailwindColors::TEXT_WHITE).
      */
     public function __construct(string $title, string $message, string $bgColor, string $textColor)
     {
@@ -52,5 +52,4 @@ class Alert
             'text' => $this->getTextColor(),
         ];
     }
-
 }

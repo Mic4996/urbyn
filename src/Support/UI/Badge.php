@@ -4,13 +4,13 @@ namespace App\Support\UI;
 
 class Badge
 {
-
     private string $bgColor;
     private string $textColor;
     private string $label;
+
     /**
-     * @param string $bgColor Class color Bootstrap de fundo do badge.
-     * @param string $textColor Class color Bootstrap do texto do badge.
+     * @param string $bgColor Classes Tailwind CSS de fundo do badge (ex: TailwindColors::BG_DANGER).
+     * @param string $textColor Classes Tailwind CSS do texto do badge (ex: TailwindColors::TEXT_WHITE).
      * @param string $label Texto do badge.
      */
     public function __construct(string $bgColor, string $textColor, string $label)
@@ -34,5 +34,4 @@ class Badge
     {
         return $this->label;
     }
-
 }

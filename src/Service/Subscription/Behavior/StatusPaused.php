@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class StatusPaused implements StatusBehaviorInterface
@@ -44,8 +44,8 @@ class StatusPaused implements StatusBehaviorInterface
     public function getStatusBadge(): Badge
     {
         return new Badge(
-            Bootstrap::BG_WARNING,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
             "Pausado"
         );
     }
@@ -53,21 +53,23 @@ class StatusPaused implements StatusBehaviorInterface
     public function getAlert(): Alert
     {
         $product = $this->getProduct();
+        $productName = $product ? $product->getName() : 'seu plano'; // Fallback
         return new Alert(
-            $product->getName(),
+            $productName, // Título do alerta com o nome do produto
             "Seu plano está pausado. Alguns recursos podem não estar disponíveis.",
-            Bootstrap::BG_WARNING,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo), como o Bootstrap::BG_WARNING anterior
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );
     }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('user_subscription');
+        $url = $this->router->generate('app_user_subscription'); // Rota para ver a assinatura (onde pode haver opção de retomar)
         return new Button(
             "Ver Assinatura",
             $url,
-            Bootstrap::BTN_SECONDARY
+            TailwindColors::BTN_SECONDARY_BG, // Usar TailwindColors para background do botão secundário
+            TailwindColors::TEXT_DARK // Usar TailwindColors para texto do botão secundário
         );
     }
 }

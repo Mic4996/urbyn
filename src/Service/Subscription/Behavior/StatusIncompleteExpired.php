@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class StatusIncompleteExpired implements StatusBehaviorInterface
@@ -45,37 +45,39 @@ class StatusIncompleteExpired implements StatusBehaviorInterface
     {
         if ($this->subscription && $this->subscription->isTrial()) {
             return new Badge(
-                Bootstrap::BG_WARNING,
-                Bootstrap::TEXT_WHITE,
+                TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
+                TailwindColors::TEXT_WHITE, // Usar TailwindColors
                 "Teste gratuito expirado"
             );
         }
     
         return new Badge(
-            Bootstrap::BG_DANGER,
-            Bootstrap::TEXT_WHITE,
-            "Cancelada",
+            TailwindColors::BG_DANGER, // Usar TailwindColors (vermelho)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
+            "Cancelada", // Ou "Expirada" para ser mais específico
         );
     }
 
     public function getAlert(): Alert
     {
         $product = $this->getProduct();
+        $productName = $product ? $product->getName() : 'seu plano'; // Fallback
         return new Alert(
             "Assinatura cancelada",
-            "Seu plano {$product->getName()} foi cancelado porque não conseguimos processar seu pagamento.",
-            Bootstrap::BG_DANGER,
-            Bootstrap::TEXT_WHITE,
+            "Seu plano {$productName} foi cancelado porque não conseguimos processar seu pagamento.",
+            TailwindColors::BG_DANGER, // Usar TailwindColors (vermelho)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );
     }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('pricing_table');
+        $url = $this->router->generate('pricing_table'); // Rota para a tabela de preços
         return new Button(
             "Ver planos",
             $url,
-            Bootstrap::BTN_PRIMARY
+            TailwindColors::BTN_PRIMARY_BG, // Usar TailwindColors para background do botão
+            TailwindColors::TEXT_WHITE // Usar TailwindColors para texto do botão
         );
     }
 }

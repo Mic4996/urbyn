@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class StatusUnpaid implements StatusBehaviorInterface
@@ -44,29 +44,32 @@ class StatusUnpaid implements StatusBehaviorInterface
     public function getStatusBadge(): Badge
     {
         return new Badge(
-            Bootstrap::BG_DANGER,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_DANGER, // Usar TailwindColors (vermelho)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
             "Não Pago",
         );
     }
 
     public function getAlert(): Alert
     {
+        $product = $this->getProduct();
+        $productName = $product ? $product->getName() : 'seu plano'; // Fallback
         return new Alert(
             "Pagamento em atraso",
-            "Não conseguimos processar seu pagamento. Os recursos do seu plano foram temporariamente suspensos. Atualize seus dados de pagamento.",
-            Bootstrap::BG_DANGER,
-            Bootstrap::TEXT_WHITE,
+            "Não conseguimos processar seu pagamento. Os recursos do seu plano {$productName} foram temporariamente suspensos. Atualize seus dados de pagamento.",
+            TailwindColors::BG_DANGER, // Usar TailwindColors (vermelho)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );
-    }    
+    }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('user_cards');
+        $url = $this->router->generate('user_cards'); // Rota para gerenciar cartões
         return new Button(
             "Atualizar Cartão",
             $url,
-            Bootstrap::BTN_PRIMARY
+            TailwindColors::BTN_PRIMARY_BG, // Usar TailwindColors para background do botão primário
+            TailwindColors::TEXT_WHITE // Usar TailwindColors para texto do botão
         );
     }
 

@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class StatusIncomplete implements StatusBehaviorInterface
@@ -44,8 +44,8 @@ class StatusIncomplete implements StatusBehaviorInterface
     public function getStatusBadge(): Badge
     {
         return new Badge(
-            Bootstrap::BG_WARNING,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
             "Aguardando pagamento",
         );
     }
@@ -53,21 +53,25 @@ class StatusIncomplete implements StatusBehaviorInterface
     public function getAlert(): Alert
     {
         $product = $this->getProduct();
+        // Adicionando um fallback se o produto não for encontrado (pode acontecer em status incompleto)
+        $productName = $product ? $product->getName() : 'seu plano'; 
         return new Alert(
             "Pagamento pendente",
-            "Seu pagamento está pendente. Assim que o pagamento for confirmado, você terá acesso total ao seu plano {$product->getName()}.",
-            Bootstrap::BG_WARNING,
-            Bootstrap::TEXT_WHITE,
+            "Seu pagamento para o plano {$productName} está pendente. Assim que for confirmado, você terá acesso total.",
+            TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );
     }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('user_cards');
+        // Rota para a página de gerenciamento de cartões ou de checkout para tentar novamente o pagamento
+        $url = $this->router->generate('user_cards'); 
         return new Button(
             "Meus Cartões",
             $url,
-            Bootstrap::BTN_PRIMARY
+            TailwindColors::BTN_PRIMARY_BG, // Usar TailwindColors para background do botão
+            TailwindColors::TEXT_WHITE // Usar TailwindColors para texto do botão
         );
     }
 }

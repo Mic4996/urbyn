@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class StatusTrialing implements StatusBehaviorInterface
@@ -44,33 +44,37 @@ class StatusTrialing implements StatusBehaviorInterface
     public function getStatusBadge(): Badge
     {
         return new Badge(
-            Bootstrap::BG_WARNING,
-            Bootstrap::TEXT_DARK,
+            TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
+            TailwindColors::TEXT_DARK, // Usar TailwindColors (texto escuro)
             "Teste grátis",
         );
     }
 
     public function getAlert(): Alert
     {
-        $product = $this->subscription->getProduct();
+        $product = $this->subscription->getProduct(); // Assumindo que subscription e product não são null aqui
+        $productName = $product ? $product->getName() : 'seu plano'; // Fallback
+        $trialDaysLeft = $this->subscription->getTrialDaysLeft();
+
         return new Alert(
-            $product->getName(),
+            $productName, // Título do alerta com o nome do produto
             sprintf(
                 "Você está em um período de teste gratuito. Você tem %s restantes.",
-                $this->subscription->getTrialDaysLeft() > 1 ? $this->subscription->getTrialDaysLeft() . " dias" : "menos de um dia"
+                $trialDaysLeft > 1 ? $trialDaysLeft . " dias" : "menos de um dia"
             ),
-            Bootstrap::BG_PRIMARY,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_PRIMARY, // Usar TailwindColors (índigo)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );
     }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('user_subscription');
+        $url = $this->router->generate('user_subscription'); // Rota para gerenciar assinatura
         return new Button(
             "Gerenciar assinatura",
             $url,
-            Bootstrap::BTN_PRIMARY
+            TailwindColors::BTN_PRIMARY_BG, // Usar TailwindColors para background do botão primário
+            TailwindColors::TEXT_WHITE // Usar TailwindColors para texto do botão
         );
     }
 }

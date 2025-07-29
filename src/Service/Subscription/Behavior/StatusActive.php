@@ -7,8 +7,8 @@ use App\Entity\UserSubscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
-use App\Support\UI\Bootstrap;
 use App\Support\UI\Button;
+use App\Support\UI\TailwindColors;
 use Symfony\Component\Routing\RouterInterface;
 
 class StatusActive implements StatusBehaviorInterface
@@ -44,8 +44,8 @@ class StatusActive implements StatusBehaviorInterface
     public function getStatusBadge(): Badge
     {
         return new Badge(
-            Bootstrap::BG_SUCCESS,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_SUCCESS, // Usar TailwindColors
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
             "Ativo"
         );
     }
@@ -54,20 +54,21 @@ class StatusActive implements StatusBehaviorInterface
     {
         $product = $this->getProduct();
         return new Alert(
-            $product->getName(),
+            $product->getName(), // Título do alerta com o nome do produto
             "Gerencie os recursos do seu plano e vá mais longe.",
-            Bootstrap::BG_PRIMARY,
-            Bootstrap::TEXT_WHITE,
+            TailwindColors::BG_PRIMARY, // Usar TailwindColors (índigo)
+            TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );
     }
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('user_subscription');
+        $url = $this->router->generate('app_user_subscription'); // Ajustado para a rota de assinatura do usuário
         return new Button(
             "Ver Assinatura",
             $url,
-            Bootstrap::BTN_SECONDARY
+            TailwindColors::BTN_SECONDARY_BG, // Usar TailwindColors para background do botão
+            TailwindColors::TEXT_DARK // Usar TailwindColors para texto do botão secundário
         );
     }
 }

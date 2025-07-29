@@ -16,7 +16,7 @@ class StripeCustomerManager
 
     public function __construct(
         private EntityManagerInterface $em,
-        private ExternalIdRepository $externalIdRepository
+        private ExternalIdRepository $externalIdRepository,
     ) {}
 
     /**
@@ -120,4 +120,5 @@ class StripeCustomerManager
             ));
         }
     }
+
 }
