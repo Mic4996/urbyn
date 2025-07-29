@@ -1,0 +1,64 @@
+{# templates/legal/terms_of_use.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ pageTitle }} - {{ app_name }}{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+
+    <div class="container mx-auto px-4 py-8 max-w-3xl bg-white dark:bg-slate-800 rounded-lg shadow-md mt-8 mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">{{ pageTitle }}</h1>
+
+        {# Removida a classe 'prose' e 'dark:prose-invert' #}
+        <div class="text-gray-700 dark:text-gray-300 space-y-4"> {# Adicionado space-y para espaçamento entre blocos #}
+            <p class="mb-4 leading-relaxed"> {# Adicionado mb-4 para parágrafos e leading-relaxed para espaçamento de linha #}
+                Bem-vindo aos Termos de Uso da Urbyn. Ao acessar e utilizar nosso site e serviços, você concorda em cumprir
+                e estar vinculado aos seguintes termos e condições. Por favor, leia-os atentamente.
+            </p>
+            
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">1. Aceitação dos Termos</h2> {# Estilo para h2 #}
+            <p class="mb-4 leading-relaxed">
+                Ao utilizar os serviços da Urbyn, você reconhece que leu, entendeu e concorda em estar vinculado a estes Termos de Uso.
+                Se você não concordar com estes termos, por favor, não utilize nossos serviços.
+            </p>
+
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">2. Uso dos Serviços</h2>
+            <p class="mb-4 leading-relaxed">
+                Os serviços da Urbyn são fornecidos para fins de gestão de negócios e perfis comerciais. Você concorda em usar os serviços
+                apenas para fins lícitos e de maneira que não infrinja os direitos de, restrinja ou iniba o uso e o desfrute dos serviços por terceiros.
+            </p>
+
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">3. Sua Conta</h2>
+            <p class="mb-4 leading-relaxed">
+                Você é responsável por manter a confidencialidade de sua conta e senha e por restringir o acesso ao seu computador.
+                Você concorda em aceitar a responsabilidade por todas as atividades que ocorram em sua conta ou senha.
+            </p>
+
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">4. Propriedade Intelectual</h2>
+            <p class="mb-4 leading-relaxed">
+                Todo o conteúdo presente nos serviços da Urbyn, incluindo textos, gráficos, logotipos, ícones, imagens, clipes de áudio,
+                downloads digitais, compilações de dados e software, é propriedade da Urbyn ou de seus fornecedores de conteúdo e é protegido por leis de direitos autorais.
+            </p>
+
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">5. Limitação de Responsabilidade</h2>
+            <p class="mb-4 leading-relaxed">
+                A Urbyn não será responsável por quaisquer danos diretos, indiretos, incidentais, especiais, consequenciais ou exemplares,
+                incluindo, mas não se limitando a, danos por perda de lucros, boa vontade, uso, dados ou outras perdas intangíveis,
+                resultantes do uso ou da incapacidade de usar os serviços.
+            </p>
+
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">6. Alterações nos Termos</h2>
+            <p class="mb-4 leading-relaxed">
+                A Urbyn reserva-se o direito de, a seu exclusivo critério, modificar ou substituir estes Termos de Uso a qualquer momento.
+                É sua responsabilidade revisar estes Termos periodicamente para quaisquer alterações.
+            </p>
+
+            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">7. Contato</h2>
+            <p class="mb-4 leading-relaxed">
+                Se você tiver alguma dúvida sobre estes Termos de Uso, por favor, entre em contato conosco através do nosso formulário de suporte.
+            </p>
+
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-8">Última atualização: 29 de Julho de 2025</p>
+        </div>
+    </div>
+{% endblock %}

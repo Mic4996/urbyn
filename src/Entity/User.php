@@ -566,6 +566,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
         return $this;
     }
+
+    /**
+     * Verifica se o usuário possui uma role específica.
+     */
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->getRoles(), true);
+    }
     
     #[\Deprecated(reason: 'Since Symfony 7.3, consider moving logic to __serialize() if needed.')] // Adicionado razão para clareza
     public function eraseCredentials(): void

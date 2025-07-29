@@ -7,7 +7,6 @@ use App\Entity\UserAuthenticationMethod;
 use App\Entity\UserGoogleAccount;
 use App\Enum\UserAuthenticationMethodType;
 use App\Enum\UserEmailStatus;
-use App\Enum\UserRole;
 use App\Repository\UserGoogleAccountRepository;
 use App\Repository\UserRepository;
 use App\Security\User\UserCryptoManager;
@@ -21,7 +20,6 @@ use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 class GoogleOAuthUserResolver {
     
     public function __construct(
-        private string $userSuperAdmin,
         private UserRepository $userRepository,
         private UserGoogleAccountRepository $googleAccountRepository,
         private LoggerInterface $logger,
@@ -52,11 +50,6 @@ class GoogleOAuthUserResolver {
                         ->setPictureUrl($response->getProfilePicture());
 
                     $user->setGoogleAccount($googleAccount);
-                    $update = true;
-                }
-
-                if($email === $this->userSuperAdmin) {
-                    $user->addRole(UserRole::SUPER_ADMIN);
                     $update = true;
                 }
 
