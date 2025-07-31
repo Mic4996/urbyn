@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Bundles\Workspace\Contracts;
+
+use App\Entity\User;
+
+/**
+ * Interface para perfis de workspace (ex: perfil comercial, perfil de afiliado).
+ * Garante que qualquer perfil de workspace possa ser identificado e associado a um usuário.
+ */
+interface WorkspaceProfileInterface
+{
+    /**
+     * Retorna o ID único do perfil de workspace.
+     */
+    public function getId(): ?int;
+
+    /**
+     * Retorna o usuário associado a este perfil de workspace.
+     */
+    public function getUser(): User;
+
+    /**
+     * Retorna o nome de exibição do perfil (ex: nome da empresa, nome do afiliado).
+     */
+    public function getName(): string;
+
+}

@@ -114,8 +114,16 @@ class StripeSubscriptionService
             ->setCurrentPeriodStart($stripeSubscription->items->data[0]->current_period_start)
             ->setCurrentPeriodEnd($stripeSubscription->items->data[0]->current_period_end)
             ->setProduct($product);
-            
-        $this->em->wrapInTransaction(fn(EntityManagerInterface $em) => $em->persist($userSubscription));
+           
+        $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($userSubscription, $product) {
+            $user = $userSubscription->getUser();
+            $role = $product->getProductProfileType()->getRole();
+            if(!$user->hasRole($role->value)){
+                $user->addRole($role);
+                $em->persist($user);
+            }
+            $em->persist($userSubscription);
+        });
     }
 
     /**

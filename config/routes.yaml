@@ -8,3 +8,8 @@ controllers:
 app_panel:
     resource: ../src/Bundles/AppPanelBundle/Resources/config/routes.yaml
     type: yaml
+
+# Importa as rotas do bundle de araea de trabalho comercial
+app_business:
+    resource: ../src/Bundles/Workspace/AppBusinessBundle/Resources/config/routes.yaml
+    type: yaml

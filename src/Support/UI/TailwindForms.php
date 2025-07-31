@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Support\UI;
+
+/**
+ * Define classes Tailwind CSS para elementos de formulário e botões,
+ * garantindo consistência visual em todo o site.
+ */
+class TailwindForms
+{
+    // Classes base para INPUTS (Text, Email, Password, Number, etc.)
+    public const INPUT_BASE_CLASSES = 'block w-full mt-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 placeholder-gray-400/70 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 dark:focus:border-indigo-300';
+    public const INPUT_DISABLED_CLASSES = 'disabled:opacity-50 bg-gray-100 dark:bg-slate-700'; // Para inputs readonly/disabled
+
+    // Classes base para TEXTAREAS
+    public const TEXTAREA_BASE_CLASSES = 'block w-full mt-1 rounded-lg border border-gray-200 bg-white px-3 h-32 py-2 text-gray-700 placeholder-gray-400/70 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-300';
+
+    // Classes base para SELECTS
+    public const SELECT_BASE_CLASSES = 'bg-white block border border-gray-200 dark:bg-gray-900 dark:border-gray-600 dark:focus:border-indigo-300 dark:text-gray-300 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 mt-1 placeholder-gray-400/70 px-3 py-2 rounded-lg text-gray-700 w-full';
+
+    // Classes base para LABELS
+    public const LABEL_BASE_CLASSES = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
+
+    // Classes base para TEXTOS DE AJUDA (form-text)
+    public const HELP_TEXT_BASE_CLASSES = 'mt-2 text-xs text-gray-400 dark:text-gray-600';
+
+    // Classes base para BOTÕES PRIMÁRIOS (Cor Índigo)
+    public const BUTTON_PRIMARY_BASE_CLASSES = 'bg-indigo-600 border border-transparent cursor-pointer duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 font-medium hover:bg-indigo-700 inline-flex items-center next-step px-6 py-1.5 rounded-lg shadow-sm text-base text-white transition-colors';
+
+    // Classes base para BOTÕES SECUNDÁRIOS (Cor Cinza/Branco)
+    public const BUTTON_SECONDARY_BASE_CLASSES = 'inline-flex items-center px-6 py-1.5 border border-gray-300 text-base font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600 dark:hover:bg-slate-600';
+
+    // Classes para BOTÕES DE ÍCONE (menores, arredondados)
+    public const BUTTON_ICON_BASE_CLASSES = 'inline-flex items-center p-2 border border-transparent rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors duration-200';
+
+    // Classes para BADGES (Status, etc.)
+    public const BADGE_BASE_CLASSES = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ml-1';
+
+    /**
+     * Combina classes base com classes adicionais.
+     */
+    public static function combineClasses(string $baseClasses, ?string $additionalClasses = null): string
+    {
+        return trim($baseClasses . ' ' . $additionalClasses);
+    }
+}
