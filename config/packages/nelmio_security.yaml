@@ -1,0 +1,78 @@
+# config/packages/nelmio_security.yaml
+nelmio_security:
+    # Previne clickjacking
+    clickjacking:
+        paths:
+            '^/.*': DENY
+
+    # Previne sniffing de MIME-type
+    content_type:
+        nosniff: true
+
+    # Política de Referrer
+    referrer_policy:
+        enabled: true
+        policies:
+            - 'no-referrer'
+            - 'strict-origin-when-cross-origin'
+
+    # Content Security Policy (CSP)
+    csp:
+        # A política CSP padrão
+        content_security_policy:
+            default-src: ["'self'"]
+            script-src: ["'self'", 'https://js.stripe.com', 'https://maps.googleapis.com', 'https://maps.gstatic.com', 'https://js.stripe.com/v3/', '%env(APP_DOMAIN)%', "'unsafe-inline'", "'unsafe-eval'"]
+            style-src: ["'self'", 'https://maps.googleapis.com', 'https://fonts.googleapis.com', '%env(APP_DOMAIN)%', "'unsafe-inline'"]
+            style-src-elem: ["'self'", 'https://fonts.googleapis.com', 'https://maps.googleapis.com', '%env(APP_DOMAIN)%', "'unsafe-inline'"]
+            img-src: ["'self'", 'https://lh3.googleusercontent.com', 'https://maps.googleapis.com', 'https://maps.gstatic.com', 'data:', '%env(APP_DOMAIN)%']
+            font-src: ["'self'", 'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https:', '*.%env(APP_DOMAIN_NAME)%']
+            connect-src: ["'self'", 'https://maps.googleapis.com', '*.%env(APP_DOMAIN_NAME)%', 'wss://servidor-chat.fly.dev']
+            manifest-src: ["'self'", '%env(APP_DOMAIN)%']
+            frame-src: ["'self'", 'https://js.stripe.com', 'https://hooks.stripe.com', 'https://www.google.com/', 'https://maps.google.com/', 'data:']
+            object-src: ["'self'"] # Mantido
+            base-uri: ["'self'"]
+            form-action: ["'self'", '%env(APP_DOMAIN)%', 'https:', '*.%env(APP_DOMAIN_NAME)%']
+
+            # NOVO: Injeção automática de nonce.
+            # O Nelmio lida com isso de forma transparente, não é necessário configurar aqui.
+            # Apenas adicione `nonce` nos seus scripts Twig.
+
+        # Políticas customizadas (para usar em rotas específicas)
+        custom_sources:
+            # Política para o chat de suporte
+            chat_support:
+                connect-src: ['wss://servidor-chat.fly.dev/ws/support']
+                style-src: ["'unsafe-inline'"] # para permitir estilos inline do chat
+
+            # Política para Stripe JS
+            stripe_js:
+                script-src: ['https://js.stripe.com', 'https://js.stripe.com/v3/', "'unsafe-inline'", "'unsafe-eval'"]
+                style-src: ["'unsafe-inline'"]
+                img-src: ['data:']
+                frame-src: ['https://js.stripe.com', 'https://hooks.stripe.com']
+
+            # Política para Google Maps JS
+            google_map_js:
+                script-src: ['https://maps.googleapis.com', 'https://maps.gstatic.com', "'unsafe-inline'", "'unsafe-eval'"]
+                style-src: ["'unsafe-inline'"] # para permitir estilos inline do mapa
+
+            # Política para Google Maps IFRAME
+            google_map_iframe:
+                frame-src: ['https://www.google.com/', 'https://maps.google.com/', 'data:']
+
+            # Política para o AssetMapper/Alpine/etc. que precisa de 'unsafe-inline'
+            asset_mapper:
+                script-src: ["'unsafe-inline'", "'unsafe-eval'"] # Para o importmap e scripts inline
+
+
+        # Aplicação de políticas customizadas por rota (muito útil!)
+        enforce_on_form_request:
+            # Exemplo de como você aplicaria a política customizada na sua rota
+            app_login: ['@asset_mapper'] # Aplica a política 'asset_mapper' para a rota de login
+
+        enforce_on_redirect: true # Garante que a política seja enviada em redirecionamentos
+
+    # Opções do CSP Header
+    # csp_report:
+    #     report_uri: '%env(CSP_REPORT_URI)%'
+    #     report_only: false # Mudar para true em ambiente de desenvolvimento para testar
