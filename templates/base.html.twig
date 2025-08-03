@@ -31,7 +31,8 @@
 
     {% block javascripts %}
         {% block importmap %}
-          {{ importmap('app', {'nonce': csp_nonce('script')}) }}
+          {{ importmap('app') }}
+          {# {{ importmap('app', {'nonce': csp_nonce('script')}) }} #}
         {% endblock %}
     {% endblock %}
 </head>

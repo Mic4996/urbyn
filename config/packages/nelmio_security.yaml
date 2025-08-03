@@ -1,4 +1,6 @@
 nelmio_security:
+   # signed_cookie:
+  #      names: ['*'] # Beware: Login won't work if all cookies are signed.
     clickjacking:
         paths:
             '^/.*': DENY

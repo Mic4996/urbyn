@@ -94,32 +94,40 @@
 
                     </div>
 
-                    <div class="grid grid-cols-1 gap-y-8 gap-x-6 md:grid-cols-6">
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-6">
                         
                         <div class="md:col-span-6">
-                            {{ form_label(form.street) }}
-                            {{ form_widget(form.street) }}
-                            <div id="{{ form.street.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.street) }}</div>
+                            {{ form_label(form.street, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(form.street, {
+                                attr: { class: ui_input_classes() }
+                            }) }}
+                            <div id="{{ form.street.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.street) }}</div>
                         </div>
 
                         <div class="md:col-span-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
                             <div class="w-full">
-                                {{ form_label(form.neighborhood) }}
-                                {{ form_widget(form.neighborhood) }}
-                                <div id="{{ form.neighborhood.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.neighborhood) }}</div>
+                                {{ form_label(form.neighborhood, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                {{ form_widget(form.neighborhood, {
+                                    attr: { class: ui_input_classes() }
+                                }) }}
+                                <div id="{{ form.neighborhood.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.neighborhood) }}</div>
                             </div>
 
                             <div class="w-full">
-                                {{ form_label(form.number) }}
-                                {{ form_widget(form.number) }}
-                                <div id="{{ form.number.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.number) }}</div>
+                                {{ form_label(form.number, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                {{ form_widget(form.number, {
+                                    attr: { class: ui_input_classes() }
+                                }) }}
+                                <div id="{{ form.number.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.number) }}</div>
                             </div>
                         </div>
 
                         <div class="md:col-span-6">
-                            {{ form_label(form.complement) }}
-                            {{ form_widget(form.complement) }}
-                            <div id="{{ form.complement.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.complement) }}</div>
+                            {{ form_label(form.complement, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(form.complement, {
+                                attr: { class: ui_input_classes() }
+                            }) }}
+                            <div id="{{ form.complement.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.complement) }}</div>
                         </div>
 
                         <div 
@@ -127,25 +135,25 @@
                             class="md:col-span-6 grid grid-cols-1 gap-6 sm:grid-cols-2"
                         >
                             <div class="w-full">
-                                {{ form_label(form.state) }}
+                                {{ form_label(form.state, null, {'label_attr': {'class': ui_label_classes() }}) }}
                                 {{ form_widget(form.state, {
                                     'attr': {
                                         'data-id': 'state',
                                         'x-model': 'selectedState',
                                         'x-ref':'state',
                                         '@change': '$dispatch(\'state-changed\', {value: selectedState})',
-                                        'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 disabled:opacity-50 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
+                                        'class': ui_select_classes(),
                                     }
                                 }) | replace({
                                     '<select': '<select x-model="selectedState"',
                                     '<option value="">': '<option value="">' ~ form.state.vars.placeholder ~ '</option>'
                                 }) | raw }}
-                                <div id="{{ form.state.vars.id }}_feedback" class="text-red-500 text-xs mt-1">
+                                <div id="{{ form.state.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                                     {{ form_errors(form.state) }}
                                 </div>
                             </div>
                             <div class="w-full">
-                                {{ form_label(form.city) }}
+                                {{ form_label(form.city, null, {'label_attr': {'class': ui_label_classes() }}) }}
                                 {{ form_widget(form.city, {
                                     'attr': {
                                         'data-id': 'city',
@@ -153,22 +161,24 @@
                                         'x-ref':'city',
                                         '@change': '$dispatch(\'city-changed\', {value: selectedCity, state: selectedState})',
                                         ':disabled': '!selectedState',
-                                        'class': 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 disabled:opacity-50 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm',
+                                        'class': ui_select_classes(),
                                     }
                                 }) | replace({
                                     '<select': '<select x-model="selectedCity" :disabled="!selectedState"',
                                     '<option value="">': '<option value="">' ~ form.city.vars.placeholder ~ '</option>',
                                     '</select>': '<template x-for="city in filteredCities" :key="city"><option :value="city" x-text="city"></option></template></select>'
                                 }) | raw }}
-                                <div id="{{ form.city.vars.id }}_feedback" class="text-red-500 text-xs mt-1">
+                                <div id="{{ form.city.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                                     {{ form_errors(form.city) }}
                                 </div>
                             </div>
                         </div>
                         <div class="md:col-span-6">
-                            {{ form_label(form.postalCode) }}
-                            {{ form_widget(form.postalCode) }}
-                            <div id="{{ form.postalCode.vars.id }}_feedback" class="text-red-500 text-xs mt-1">{{ form_errors(form.postalCode) }}</div>
+                            {{ form_label(form.postalCode, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(form.postalCode, {
+                                attr: { class: ui_input_classes() }
+                            }) }}
+                            <div id="{{ form.postalCode.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.postalCode) }}</div>
                         </div>
 
                     </div>
@@ -178,7 +188,7 @@
             <!-- Botões -->
             <div class="flex items-center justify-end gap-x-6 pt-6">
                 <a href="{{ path('app_profile_overview')}}" class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Cancelar</a>
-                {{ form_widget(form.submit) }}       
+                {{ form_widget(form.submit, {attr: { class: ui_button_primary_classes() } }) }}   
             </div>
         {{ form_end(form) }}
 
