@@ -26,13 +26,12 @@
 
     {# Bloco de CSS #}
     {% block stylesheets %}
-        {# <link rel="stylesheet" href="{{ asset('styles/app.css') }}"> #}
+        <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
     {% endblock %}
 
     {% block javascripts %}
         {% block importmap %}
-          {# {{ importmap('app') }} #}
-          {{ importmap('app', {'nonce': csp_nonce()}) }}
+          {{ importmap('app', {'nonce': csp_nonce('script')}) }}
         {% endblock %}
     {% endblock %}
 </head>

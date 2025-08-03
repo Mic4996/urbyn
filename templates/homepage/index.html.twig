@@ -1,0 +1,28 @@
+{# templates/homepage/index.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Bem-vindo à Homepage!{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+
+    <div class="container mx-auto px-4 py-8 text-center">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">Bem-vindo ao Urbyn!</h1>
+        <p class="text-lg text-gray-600 dark:text-gray-400">Esta é a homepage do site.</p>
+        
+        <div class="mt-8">
+            {% if not app.user %}
+                <a href="{{ path('app_login') }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                    Entrar
+                </a>
+                <a href="{{ path('app_register') }}" class="ml-4 inline-flex items-center px-6 py-3 border border-gray-300 text-base font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600 dark:hover:bg-slate-600">
+                    Criar conta
+                </a>
+            {% else %}
+                <a href="{{ path('app_me_profile') }}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                    Ir para meu Hub
+                </a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

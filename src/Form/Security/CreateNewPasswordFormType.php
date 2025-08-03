@@ -23,11 +23,11 @@ class CreateNewPasswordFormType extends AbstractType
                 'second_options' => ['label' => 'Confirmar Nova Senha'],
                 'constraints' => [
                     new Assert\NotBlank(),
-                    new Assert\Length(['min' => 8, 'minMessage' => 'Sua senha deve ter pelo menos {{ limit }} caracteres']),
-                    new Assert\Regex(['pattern' => '/[A-Z]/', 'message' => 'Sua senha deve conter pelo menos uma letra maiúscula.']),
-                    new Assert\Regex(['pattern' => '/[a-z]/', 'message' => 'Sua senha deve conter pelo menos uma letra minúscula.']),
-                    new Assert\Regex(['pattern' => '/\d/', 'message' => 'Sua senha deve conter pelo menos um número.']),
-                    new Assert\Regex(['pattern' => '/[!@#$%^&*]+/', 'message' => 'Sua senha deve conter pelo menos um caractere especial.']),
+                    new Assert\Length(min: 8, minMessage: 'Sua senha deve ter pelo menos {{ limit }} caracteres'),
+                    new Assert\Regex(pattern: '/[A-Z]/',  message: 'Sua senha deve conter pelo menos uma letra maiúscula.'),
+                    new Assert\Regex(pattern: '/[a-z]/', message: 'Sua senha deve conter pelo menos uma letra minúscula.'),
+                    new Assert\Regex(pattern: '/\d/', message: 'Sua senha deve conter pelo menos um número.'),
+                    new Assert\Regex(pattern: '/[!@#$%^&*]+/', message: 'Sua senha deve conter pelo menos um caractere especial.'),
                 ],
             ])
         ;

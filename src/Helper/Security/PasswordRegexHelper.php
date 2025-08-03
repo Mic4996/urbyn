@@ -45,10 +45,10 @@ class PasswordRegexHelper
      */
     public function getRegexConstraint(): Regex
     {
-        return new Regex([
-            'pattern' => $this->getFormattedPattern(),
-            'message' => $this->message,
-        ]);
+        return new Regex(
+            pattern: $this->getFormattedPattern(),
+            message: $this->message,
+        );
     }
 
     /**

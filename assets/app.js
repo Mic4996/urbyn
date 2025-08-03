@@ -3,7 +3,7 @@ import { Alpine } from './base.js';
 window.Alpine = Alpine;
 Alpine.start();
 
-document.addEventListener('DOMContentLoaded', () => {
+/* document.addEventListener('DOMContentLoaded', () => {
 
     (function () {
         const inputs = document.querySelectorAll('[data-pattern]');
@@ -56,9 +56,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                /* if (hasChanged && feedback && feedback.innerText !== 'Verificando...') {
-                    showMessage('Verificando...');
-                } */
 
                 clearTimeout(typingTimer);
                 typingTimer = setTimeout(() => {
@@ -83,5 +80,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
     })();
 
-});
+}); */
 

@@ -38,14 +38,14 @@ class LoginFormType extends AbstractType
                     
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'O e-mail é obrigatório.']),
-                    new Length([
-                        'min' => 5,
-                        'max' => 255,
-                        'minMessage' => 'O e-mail deve ter pelo menos {{ limit }} caracteres.',
-                        'maxMessage' => 'O e-mail não pode ter mais de {{ limit }} caracteres.',
-                    ]),
-                    new Email(['message' => 'O endereço de e-mail {{ value }} não é válido.']),
+                    new NotBlank(message: 'O e-mail é obrigatório.'),
+                    new Length(
+                        min: 5,
+                        max: 255,
+                        minMessage: 'O e-mail deve ter pelo menos {{ limit }} caracteres.',
+                        maxMessage: 'O e-mail não pode ter mais de {{ limit }} caracteres.',
+                    ),
+                    new Email(message: 'O endereço de e-mail {{ value }} não é válido.'),
                 ],
             ])
             ->add('_password', PasswordType::class, [
@@ -66,13 +66,13 @@ class LoginFormType extends AbstractType
                     
                 ],
                 'constraints' => [
-                    new NotBlank(['message' => 'A senha é obrigatória.']),
-                    new Length([
-                        'min' => 8,
-                        'max' => 12,
-                        'minMessage' => 'A senha deve ter pelo menos {{ limit }} caracteres.',
-                        'maxMessage' => 'A senha não pode ter mais de {{ limit }} caracteres.',
-                    ]),
+                    new NotBlank(message: 'A senha é obrigatória.'),
+                    new Length(
+                        min: 8,
+                        max: 12,
+                        minMessage: 'A senha deve ter pelo menos {{ limit }} caracteres.',
+                        maxMessage: 'A senha não pode ter mais de {{ limit }} caracteres.',
+                    ),
                     $this->passwordRegexHelper->getRegexConstraint()
                 ]
             ]);
