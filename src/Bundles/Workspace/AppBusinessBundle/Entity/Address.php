@@ -1,0 +1,186 @@
+<?php
+
+namespace App\Bundles\Workspace\AppBusinessBundle\Entity;
+
+use App\Bundles\Workspace\AppBusinessBundle\Repository\AddressRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: AddressRepository::class)]
+#[ORM\Table(name: 'commercial_account_addresses')]
+#[ORM\HasLifecycleCallbacks]
+class Address
+{
+    public const MAX_ADDRESSES = 2;
+    
+    #[ORM\Id]
+    #[ORM\Column(type: 'integer', name: 'id')]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne(targetEntity: CommercialAccount::class, inversedBy: 'addresses', cascade: ['persist'])]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private CommercialAccount $profile;
+
+    /**
+     * Nome do Enderço por exemplo: Sede da empresa, Filial 1, Filial 2, etc.
+     * @var string
+     */
+    #[ORM\Column(type: 'string', name: 'name', length: 80)]
+    private string $name;
+
+    /**
+     * Rua do endereço.
+     * @var string
+     */
+    #[ORM\Column(type: 'string', name: 'street', length: 100)]
+    private string $street;
+
+    /**
+     * Número do endereço.
+     * @var string|null
+     */
+    #[ORM\Column(type: 'string', name: 'number', length: 10, nullable: true)]
+    private ?string $number = null;
+
+    /**
+     * Bairro do endereço.
+     * @var string
+     */
+    #[ORM\Column(type: 'string', name: 'district', length: 100)]
+    private string $district;
+
+    /**
+     * Complemento do endereço.
+     * @var string|null
+     */
+    #[ORM\Column(type: 'string', name: 'complement', length: 100, nullable: true)]
+    private ?string $complement = null;
+
+    /**
+     * Cidade do endereço.
+     * @var string
+     */
+    #[ORM\Column(type: 'string', name: 'city', length: 100)]
+    private string $city;
+
+    /**
+     * Estado do endereço.
+     * @var string
+     */
+    #[ORM\Column(type: 'string', name: 'state', length: 2)]
+    private string $state;
+
+    /**
+     * Código postal do endereço.
+     * @var string
+     */
+    #[ORM\Column(type: 'string', name: 'postalCode', length: 10)]
+    private string $postalCode;
+
+    /**
+     * Coordenada de latitude do endereço.
+     * @var string
+     */
+    #[ORM\Column(type: 'decimal', name: 'coordsLat', precision: 10, scale: 8)]
+    private string $coordsLat;
+
+    /**
+     * Coordenada de longitude do endereço.
+     * @var string
+     */
+    #[ORM\Column(type: 'decimal', name: 'coordsLng', precision: 10, scale: 8)]
+    private string $coordsLng;
+
+    #[ORM\Column(type: 'datetime_immutable', name: 'modifiedAt')]
+    private \DateTimeImmutable $modifiedAt;
+
+    #[ORM\Column(type: 'datetime_immutable', name: 'createdAt')]
+    private \DateTimeImmutable $createdAt;
+
+    /**
+     * Define se o endereço principal.
+     * @var bool
+     */
+    #[ORM\Column(type: 'boolean', name: 'isMainAddress', options: ['default' => false])]
+    private bool $isMainAddress = false;
+
+    #[ORM\PrePersist]
+    public function onPrePersist(): void
+    {
+        $this->createdAt = new \DateTimeImmutable();
+        $this->modifiedAt = new \DateTimeImmutable();
+    }
+
+    #[ORM\PreUpdate]
+    public function onPreUpdate(): void
+    {
+        $this->modifiedAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): ?int { return $this->id; }
+
+    /**
+     * Define o valor de `profile` na entidade.
+     * @param CommercialAccount $profile O perfil associado ao endereço.
+     * @return self
+     */
+    public function setProfile(CommercialAccount $profile): self
+    {
+        $this->profile = $profile;
+        return $this;
+    }
+
+    public function getProfile(): CommercialAccount { return $this->profile; }
+    public function setStreet(string $street): self { $this->street = $street; return $this; }
+    public function getStreet(): string { return $this->street; }
+    public function setNumber(?string $number): self { $this->number = $number; return $this; }
+    public function getNumber(): ?string { return $this->number; }
+    public function setDistrict(string $district): self { $this->district = $district; return $this; }
+    public function getDistrict(): string { return $this->district; }
+    public function setComplement(?string $complement): self { $this->complement = $complement; return $this; }
+    public function getComplement(): ?string { return $this->complement; }
+    public function getCity(): string { return $this->city; }
+    public function setCity(string $city): self { $this->city = $city; return $this; }
+    public function getState(): string { return $this->state; }
+    public function setState(string $state): self { $this->state = $state; return $this; }
+    public function getPostalCode(): ?string { return $this->postalCode; }
+    public function setPostalCode(?string $postalCode): self { $this->postalCode = $postalCode; return $this; }
+    public function setCoordsLat(string $coordsLat): self { $this->coordsLat = $coordsLat; return $this; }
+    public function getCoordsLat(): string { return $this->coordsLat; }
+    public function setCoordsLng(string $coordsLng): self { $this->coordsLng = $coordsLng; return $this; }
+    public function getCoordsLng(): string { return $this->coordsLng; }
+    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
+    public function setCreatedAt(\DateTimeImmutable $createdAt): self { $this->createdAt = $createdAt; return $this; }
+    public function getModifiedAt(): \DateTimeImmutable { return $this->modifiedAt; }
+    public function setModifiedAt(\DateTimeImmutable $modifiedAt): self { $this->modifiedAt = $modifiedAt; return $this; }
+    public function isMainAddress(): bool { return $this->isMainAddress; }
+    public function setIsMainAddress(bool $isMainAddress): self { $this->isMainAddress = $isMainAddress; return $this; }
+    public function getName(): string { return $this->name; }
+    public function setName(string $name): self { $this->name = $name; return $this; }
+    
+    /**
+     * Retorna o endereço formatado para exibição ao usuário.
+     * @return string O endereço formatado.
+     */
+    public function getFormattedAddress(): string
+    {
+        $street = $this->getStreet();
+        $number = $this->getNumber();
+        $complement = $this->getComplement();
+        $district = $this->getDistrict();
+        $city = $this->getCity();
+        $state = $this->getState();
+        $postalCode = $this->getPostalCode();
+
+        return sprintf(
+            "%s, %s%s\n%s - %s\n%s, %s",
+            $street,
+            $number,
+            $complement ? " ($complement)" : "",
+            $district,
+            $city,
+            $state,
+            $postalCode
+        );
+    }
+}

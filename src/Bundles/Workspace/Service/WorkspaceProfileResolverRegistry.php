@@ -33,7 +33,7 @@ class WorkspaceProfileResolverRegistry
             foreach (ProductProfileType::cases() as $type) {
                 if ($resolver->supportsType($type)) {
                     $this->resolversMap[$type->value] = $resolver;
-                    $this->logger->info(sprintf('Resolver "%s" registrado para ProductProfileType: %s', get_class($resolver), $type->value));
+                    //$this->logger->info(sprintf('Resolver "%s" registrado para ProductProfileType: %s', get_class($resolver), $type->value));
                 }
             }
         }

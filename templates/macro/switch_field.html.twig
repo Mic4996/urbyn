@@ -1,0 +1,46 @@
+{% macro switch_field(field) %}
+    <div
+        x-data="{ checked: {{ field.vars.data == '1' ? 'true' : 'false' }}, disabled: {{ field.vars.disabled ? 'true' : 'false' }} }"
+        class="flex items-start mb-4"
+    >
+        <label
+            for="{{ field.vars.id }}"
+            class="flex items-center"
+            :class="disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'"
+        >
+            <div class="relative">
+                {{ form_widget(field, {
+                    attr: {
+                        class: 'sr-only',
+                        id: field.vars.id,
+                        'x-model': 'checked',
+                        ':disabled': 'disabled'
+                    }
+                }) }}
+
+                <div
+                    class="block w-10 h-3.5 bg-[#ebe6e7] dark:bg-slate-600 rounded-full shadow-inner"
+                    :class="checked ? '!bg-[#4f39f6]' : '', disabled ? 'opacity-90' : ''"
+                ></div>
+
+                <div
+                    class="-left-1 -top-1 absolute bg-white border border-gray-300 dot h-5.5 rounded-full shadow transition w-5.5"
+                    :class="[
+                        checked ? 'translate-x-full' : ''
+                    ]"
+                ></div>
+            </div>
+
+            <div class="ml-3 flex flex-col">
+                <span class="text-gray-700 dark:text-gray-100 font-medium">
+                    {{ field.vars.label }}
+                </span>
+                {% if field.vars.attr.description is defined %}
+                    <span class="text-sm text-gray-500 dark:text-gray-400">
+                        {{ field.vars.attr.description|raw }}
+                    </span>
+                {% endif %}
+            </div>
+        </label>
+    </div>
+{% endmacro %}

@@ -6,6 +6,8 @@ use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
 use App\Bundles\Workspace\Enum\CategoryType;
 use App\Entity\User;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -81,12 +83,21 @@ class CommercialAccount implements WorkspaceProfileInterface
     #[ORM\Column(type: 'datetime', name: 'modifiedAt')]
     private \DateTimeInterface $modifiedAt;
 
+    /**
+     * Obter as configurações do perfil.
+     */
+    #[ORM\OneToOne(targetEntity: CommercialAccountSettings::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
+    private ?CommercialAccountSettings $settings = null;
+
+    #[ORM\OneToMany(targetEntity: Address::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
+    private Collection $addresses;
+
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $now = new \DateTime();
-        $this->createdAt = $now;
-        $this->modifiedAt = $now;
+        $this->addresses = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->modifiedAt = new \DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
@@ -295,4 +306,108 @@ class CommercialAccount implements WorkspaceProfileInterface
         return $this->logoPath ? 'uploads/business/logo/' . $this->logoPath : $this->logoPath;
     }
     
+
+    /**
+     * Recupera as configurações do perfil.
+     * @return CommercialAccountSettings|null
+     */
+    public function getSettings(): ?CommercialAccountSettings
+    {
+        return $this->settings;
+    }
+
+    /**
+     * Define as configurações do perfil.
+     * @param CommercialAccountSettings|null $settings
+     * @return self
+     */
+    public function setSettings(?CommercialAccountSettings $settings): self
+    {
+        // Garante a relação bidirecional
+        if ($settings && $settings->getProfile() !== $this) {
+            $settings->setProfile($this);
+        }
+        $this->settings = $settings;
+        return $this;
+    }
+
+    /**
+     * Obtém os endereços do perfil, ordenados pelo endereço principal primeiro.
+     * @return Collection
+     */
+    public function getAddresses(): Collection
+    {
+        // Converte a coleção para um array
+        $addressesArray = $this->addresses->toArray();
+
+        // Ordena o array pelo campo isMainAddress (endereço principal primeiro)
+        uasort($addressesArray, function (Address $a, Address $b) {
+            // Se $a for o endereço principal, ele vem antes de $b
+            if ($a->isMainAddress() && !$b->isMainAddress()) {
+                return -1;
+            }
+            // Se $b for o endereço principal, ele vem antes de $a
+            if (!$a->isMainAddress() && $b->isMainAddress()) {
+                return 1;
+            }
+            // Se ambos forem principais ou não principais, mantém a ordem original
+            return 0;
+        });
+
+        // Retorna uma nova coleção com os endereços ordenados
+        return new ArrayCollection($addressesArray);
+    }
+
+    /**
+     * Obtém o endereço principal do perfil.
+     * @return Address|null
+     */
+    public function getMainAddress(): ?Address
+    {
+        if ($this->addresses->isEmpty()) {
+            return null;
+        }
+        
+        foreach ($this->addresses as $address) {
+            if ($address->isMainAddress()) {
+                return $address;
+            }
+        }
+        return null;
+    }
+
+
+    /**
+     * Adiciona um endereço ao perfil.
+     * @param Address $address
+     * @return self
+     */
+    public function addAddress(Address $address): self
+    {
+        if (!$this->addresses->contains($address)) {
+            $this->addresses->add($address);
+            $address->setProfile($this);
+        }
+        return $this;
+    }
+
+    /**
+     * Conta os endereços do perfil.
+     * 
+     * @return int
+     */
+    public function countAddresses(): int
+    {
+        return $this->addresses->count();
+    }
+
+    /**
+     * Verifica se é possível adicionar mais endereços.
+     * 
+     * @return bool
+     */
+    public function canAddMoreAddresses(): bool
+    {
+        return $this->countAddresses() < Address::MAX_ADDRESSES;
+    }
 }

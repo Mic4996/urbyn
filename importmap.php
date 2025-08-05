@@ -39,4 +39,7 @@ return [
     '@googlemaps/js-api-loader' => [
         'version' => '1.16.10',
     ],
+    '@alpinejs/persist' => [
+        'version' => '3.14.9',
+    ],
 ];

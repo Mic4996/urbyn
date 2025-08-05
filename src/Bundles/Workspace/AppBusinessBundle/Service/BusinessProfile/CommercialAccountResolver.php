@@ -48,6 +48,6 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
      */
     public function getDashboardRoute(): string
     {
-        return 'app_business.dashboard';
+        return 'app_business.workspace';
     }
 }

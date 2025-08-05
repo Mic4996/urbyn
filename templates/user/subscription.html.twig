@@ -47,7 +47,7 @@
 
                 <div class="flex-shrink-0 mt-4 sm:mt-0">
                     {% set urlPortal = path('stripe_billing_portal_session', { _returnUrl: 'user_subscription' }) %}
-                    <a href="{{ urlPortal }}" class="bg-white dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 dark:text-white font-semibold hover:bg-gray-50 px-6 py-2 ring-1 ring-gray-300 ring-inset rounded-md shadow-sm text-gray-900 text-sm">
+                    <a href="{{ urlPortal }}" class="{{ ui_button_secondary_classes() }}">
                         Gerenciar assinatura
                     </a>
                 </div>
@@ -81,7 +81,7 @@
                 <div class="mt-8">
                     {% set dashboardRoute = workspace_profile_resolver_registry.getDashboardRouteForCurrentUser() %}
                     {% if dashboardRoute %}
-                    <a href="{{ path(dashboardRoute) }}" class="bg-indigo-600 duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 font-medium hover:bg-indigo-700 px-6 py-2 rounded-md shadow-sm text-base text-sm text-white transition-colors">
+                    <a href="{{ path(dashboardRoute) }}" class="{{ ui_button_primary_classes() }}">
                         Área de Trabalho
                     </a>
                     {% endif %}

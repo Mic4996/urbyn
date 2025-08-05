@@ -1,18 +1,18 @@
 <?php
 
-// src/Twig/Runtime/AssetExtensionRuntime.php
-
 namespace App\Twig\Runtime;
 
 use App\Entity\User;
 use Symfony\Component\Asset\Packages;
 use Twig\Extension\RuntimeExtensionInterface;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 
 class AssetExtensionRuntime implements RuntimeExtensionInterface
 {
     public function __construct(
         private Packages $assetPackages,
-        private string $defaultAvatarPath // Injetaremos o caminho do avatar padrão
+        private string $defaultAvatarPath,
+        private string $defaultLogoBusinessPath
     ) {
     }
 
@@ -22,23 +22,40 @@ class AssetExtensionRuntime implements RuntimeExtensionInterface
     public function getAvatarPath(?User $user): string
     {
         if (!$user) {
-            // Se não houver usuário, retorna o avatar padrão
             return $this->assetPackages->getUrl($this->defaultAvatarPath);
         }
 
         $path = $user->getDisplayAvatar();
 
-        // Se o caminho for nulo ou vazio, retorna o avatar padrão
         if (empty($path)) {
             return $this->assetPackages->getUrl($this->defaultAvatarPath);
         }
 
-        // Se o caminho for uma URL completa (http ou https), retorna diretamente
         if (filter_var($path, FILTER_VALIDATE_URL)) {
             return $path;
         }
         
-        // Se não for uma URL, usa o sistema de assets do Symfony para gerar o caminho correto
         return $this->assetPackages->getUrl($path);
+    }
+
+    /**
+     * Recebe um objeto CommercialAccount e retorna a URL correta para a sua logo.
+     */
+    public function getLogoBusinessPath(?CommercialAccount $commercialAccount): string
+    {
+        if (!$commercialAccount) {
+            // Se não houver perfil comercial, retorna a logo padrão
+            return $this->assetPackages->getUrl($this->defaultLogoBusinessPath);
+        }
+
+        $path = $commercialAccount->getDisplayLogo();
+
+        if (empty($path)) {
+            // Se o perfil não tem uma logo, retorna a logo padrão
+            return $this->assetPackages->getUrl($this->defaultLogoBusinessPath);
+        }
+        
+        // Assumimos que o getLogoUrl() já retorna uma URL completa
+        return $path;
     }
 }

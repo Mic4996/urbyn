@@ -1,0 +1,229 @@
+{# @AppBusiness/business_profile/index.html.twig #}
+{% extends '@AppBusiness/base.html.twig' %}
+
+{% set pageTitle = 'Área de Trabalho' %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+     <link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
+     <style>
+        img.fileUploadPreview {
+            max-width: 91px !important;
+            max-height: 91px !important;
+        }
+    </style>
+{% endblock %}
+
+{% block body_javascript %}
+    <script src="{{ asset('js/jquery/3.1.0/jquery.min.js') }}"></script>
+    <script src="{{ asset('js/croppie/croppie.min.js') }}"></script>
+    <script src="{{ asset('js/croppie/util/single-crop.min.js') }}"></script>
+{% endblock %} 
+
+{% block content %}
+  
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'app_me_profile',
+        title: 'Área de Trabalho', 
+        breadcrumbs: [
+            { title: 'Seu perfil', route: 'app_me_profile' },
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <div class="space-y-4">
+        {# Alerta 1: Perfil sem endereço #}
+        {% if commercial_account.getAddresses() is empty %}
+            {% set alert = {
+                'title': 'Endereço Pendente',
+                'message': 'Seu perfil precisa de um endereço para ser visível aos visitantes.',
+                'link': { 'url': '#', 'label': 'Adicionar Endereço Agora' }
+            } %}
+            <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
+                <span class="flex-shrink-0 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="18" height="18">
+                        <path d="M12,6a4,4,0,1,0,4,4A4,4,0,0,0,12,6Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,12Z"></path>
+                        <path d="M12,24a5.271,5.271,0,0,1-4.311-2.2c-3.811-5.257-5.744-9.209-5.744-11.747a10.055,10.055,0,0,1,20.11,0c0,2.538-1.933,6.49-5.744,11.747A5.271,5.271,0,0,1,12,24ZM12,2.181a7.883,7.883,0,0,0-7.874,7.874c0,2.01,1.893,5.727,5.329,10.466a3.145,3.145,0,0,0,5.09,0c3.436-4.739,5.329-8.456,5.329-10.466A7.883,7.883,0,0,0,12,2.181Z"></path>
+                    </svg>
+                </span>
+                <span class="text-sm">
+                    {{ alert.message }}
+                    <a href="{{ alert.link.url }}" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200">
+                        {{ alert.link.label }}
+                    </a>
+                </span>
+            </div>
+        {% endif %}
+
+        {# Alerta 2: Perfil inativo e pode ser ativado #}
+        {% set profileSettings = commercial_account.getSettings() %}
+        {% set isConfigurationBlocked = business_context.config.isConfigurationBlocked %}
+        {% set needsActivation = (profileSettings is null or not profileSettings.getIsActive()) %}
+
+        {% if not isConfigurationBlocked and needsActivation %}
+            {% set alert = {
+                'title': 'Perfil Inativo',
+                'message': 'Para o seu perfil ser visível aos visitantes, você precisa ativá-lo.',
+                'link': { 'url': path('app_business.settings'), 'label': 'Ativar Perfil Agora' }
+            } %}
+            <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
+                <span class="flex-shrink-0 mr-3">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="18" height="18">
+                        <path d="M12,8a4,4,0,1,0,4,4A4,4,0,0,0,12,8Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,14Z"></path>
+                        <path d="M21.294,13.9l-.444-.256a9.1,9.1,0,0,0,0-3.29l.444-.256a3,3,0,1,0-3-5.2l-.445.257A8.977,8.977,0,0,0,15,3.513V3a3,3,0,0,0-6,0v.513A8.977,8.977,0,0,0,6.152,5.159L5.705,4.9a3,3,0,0,0-3,5.2l.444.256a9.1,9.1,0,0,0,0,3.29l-.444.256a3,3,0,1,0,3,5.2l.445-.257A8.977,8.977,0,0,0,9,20.487V21a3,3,0,0,0,6,0v-.513a8.977,8.977,0,0,0,2.848-1.646l.447.258a3,3,0,0,0,3-5.2Zm-2.548-3.776a7.048,7.048,0,0,1,0,3.75,1,1,0,0,0,.464,1.133l1.084.626a1,1,0,0,1-1,1.733l-1.086-.628a1,1,0,0,0-1.215.165,6.984,6.984,0,0,1-3.243,1.875,1,1,0,0,0-.751.969V21a1,1,0,0,1-2,0V19.748a1,1,0,0,0-.751-.969A6.984,6.984,0,0,1,7.006,16.9a1,1,0,0,0-1.215-.165l-1.084.627a1,1,0,1,1-1-1.732l1.084-.626a1,1,0,0,0,.464-1.133,7.048,7.048,0,0,1,0-3.75A1,1,0,0,0,4.79,8.992L3.706,8.366a1,1,0,0,1,1-1.733l1.086.628A1,1,0,0,0,7.006,7.1a6.984,6.984,0,0,1,3.243-1.875A1,1,0,0,0,11,4.252V3a1,1,0,0,1,2,0V4.252a1,1,0,0,0,.751.969A6.984,6.984,0,0,1,16.994,7.1a1,1,0,0,0,1.215.165l1.084-.627a1,1,0,1,1,1,1.732l-1.084.626A1,1,0,0,0,18.746,10.125Z"></path>
+                    </svg>
+                </span>
+                <span class="text-sm">
+                    {{ alert.message }}
+                    <a href="{{ alert.link.url }}" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200">
+                        {{ alert.link.label }}
+                    </a>
+                </span>
+            </div>
+        {% endif %}
+
+    {# <div class="flex items-center gap-x-2">
+        <img class="object-cover w-16 h-16 rounded-full" src="{{ logo_business_path(commercial_account) }}" draggable="false" alt="Logo do Negócio">
+        <div>
+            <h1 class="text-xl font-semibold text-gray-700 capitalize dark:text-white">{{ commercial_account.getName() }}</h1>
+            <p class="text-base text-gray-500 dark:text-gray-400">{{ commercial_account.getHandle() }}</p>
+            {% if commercial_account.getSlogan() %}
+                <div class="text-sm text-gray-500 dark:text-gray-400">{{ commercial_account.getSlogan() }}</div>
+            {% endif %}
+        </div>
+    </div> #}
+
+    <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
+
+        <!-- Seção Unificada: Perfil e Segurança -->
+        <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
+            {# <div>
+                <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Perfil</h2>
+                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Suas informações de perfil, contato e segurança.</p>
+            </div> #}
+            <div class="singleCrop md:col-span-2">
+                {# <div class="flex items-center gap-x-6 mb-8"> #}
+                {{ form_start(pictureForm, {
+                    'action': path('user_profile_picture_update'),
+                    'method': 'post',
+                    'attr': {
+                        'class': 'fieldCrop flex items-center gap-x-6 mb-8',
+                        'x-data' : '{ 
+                            hasFile: false,
+                            deletePicture() {
+                                this.$refs.checkbox.checked = true;
+                                this.$refs.submitButton.disabled = false;
+                                this.$refs.submitButton.click();
+                            }
+                        }' 
+                    }
+                }) }}
+
+                    {% set widgetPicture = pictureForm.picture %}
+                    {% set attrs = widgetPicture.vars.attr %}
+
+                    {# Modal de recorte - Definições #}
+                    {% set definitions = {
+                        maxFileUploads: 1,
+                        maxSize: attrs['data-max-size'],
+                        maxSizeText: attrs['data-max-size-text'],
+                        allowedFilesFormats: attrs['data-formats'],
+                        allowedFilesFormatsText: attrs['data-formats-text'],
+                        minWidth: attrs['data-min-width'],
+                        minHeight: attrs['data-min-height'],
+                    } %}
+
+                    {% include 'partials/_modal_image_crop.html.twig' %}
+
+                    {{ form_widget(widgetPicture) }}
+
+                    <div class="flex items-center gap-x-6">
+                        <div class="relative w-24 h-24">
+                            <img class="bg-white border border-gray-200 fileUploadPreview flex-none h-24 object-cover rounded-full w-24" src="{{ logo_business_path(commercial_account) }}" alt="Logo do negocio">
+                            <div x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+
+                                <button 
+                                    type="button" 
+                                    @click="open = !open"
+                                    class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4"
+                                    {{ app.user.isEmailConfirmed() ?: 'disabled' }}>
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="15" height="15">
+                                        <path d="M19,4h-.508L16.308,1.168A3.023,3.023,0,0,0,13.932,0H10.068A3.023,3.023,0,0,0,7.692,1.168L5.508,4H5A5.006,5.006,0,0,0,0,9V19a5.006,5.006,0,0,0,5,5H19a5.006,5.006,0,0,0,5-5V9A5.006,5.006,0,0,0,19,4ZM9.276,2.39A1.006,1.006,0,0,1,10.068,2h3.864a1.008,1.008,0,0,1,.792.39L15.966,4H8.034ZM22,19a3,3,0,0,1-3,3H5a3,3,0,0,1-3-3V9A3,3,0,0,1,5,6H19a3,3,0,0,1,3,3Z"/>
+                                        <path d="M12,8a6,6,0,1,0,6,6A6.006,6.006,0,0,0,12,8Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,12,18Z"/>
+                                    </svg>
+                                </button>
+
+                                <div 
+                                    x-show="open"
+                                    x-transition:enter="transition ease-out duration-100"
+                                    x-transition:enter-start="transform opacity-0 scale-95"
+                                    x-transition:enter-end="transform opacity-100 scale-100"
+                                    x-transition:leave="transition ease-in duration-75"
+                                    x-transition:leave-start="transform opacity-100 scale-100"
+                                    x-transition:leave-end="transform opacity-0 scale-95"
+                                    @click="open = false"
+                                    class="absolute left-0 z-20 w-48 py-2 mt-2 origin-top-left bg-white rounded-md shadow-xl dark:bg-gray-800"
+                                    style="display: none;"
+                                >
+                                    <button @click="$dispatch('open-crop-modal')" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                                        <svg class="w-5 h-5 mx-1" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <g clip-path="url(#clip0_3098_154395)">
+                                            <path d="M13.3333 13.3332L9.99997 9.9999M9.99997 9.9999L6.66663 13.3332M9.99997 9.9999V17.4999M16.9916 15.3249C17.8044 14.8818 18.4465 14.1806 18.8165 13.3321C19.1866 12.4835 19.2635 11.5359 19.0351 10.6388C18.8068 9.7417 18.2862 8.94616 17.5555 8.37778C16.8248 7.80939 15.9257 7.50052 15 7.4999H13.95C13.6977 6.52427 13.2276 5.61852 12.5749 4.85073C11.9222 4.08295 11.104 3.47311 10.1817 3.06708C9.25943 2.66104 8.25709 2.46937 7.25006 2.50647C6.24304 2.54358 5.25752 2.80849 4.36761 3.28129C3.47771 3.7541 2.70656 4.42249 2.11215 5.23622C1.51774 6.04996 1.11554 6.98785 0.935783 7.9794C0.756025 8.97095 0.803388 9.99035 1.07431 10.961C1.34523 11.9316 1.83267 12.8281 2.49997 13.5832" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"></path>
+                                            </g>
+                                            <defs>
+                                            <clipPath id="clip0_3098_154395">
+                                            <rect width="20" height="20" fill="white"></rect>
+                                            </clipPath>
+                                            </defs>
+                                        </svg>
+                                        <span class="mx-1">Nova foto</span>
+                                    </button>
+                                    {% if app.user.getLocalAvatarPath() != null and asset(app.user.getLocalAvatarPath()) != asset(attrs['data-default-picture-path']) %}
+                                        <button type="button" @click="deletePicture"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mx-1">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                            </svg>
+                                            <span class="mx-1">Remover foto</span>
+                                        </button>
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+                        </div>
+                        <div>
+                            <button :disabled="!hasFile" x-ref="submitButton" class="disabled:opacity-50 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">
+                                Salvar
+                            </button>
+                            <p class="mt-2 text-xs leading-5 text-gray-400">{{ definitions.allowedFilesFormatsText|raw }}. Máx {{ definitions.maxSizeText }}.</p>
+                        </div>
+                    </div>
+
+                {{ form_end(pictureForm) }}
+
+                <!-- Sub-seção: Informações do negocio -->
+                <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Nome</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getName() }}</dd>
+                    </div>
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Slogan</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getSlogan() ?: 'Não informado' }}</dd>
+                    </div>
+                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Handle</dt>
+                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getHandle() }}</dd>
+                    </div>
+                </dl>
+                <div class="mt-6 mb-5 flex items-center justify-end">
+                    <a href="{{ path('app_profile_edit') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">Editar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+   
+{% endblock %}

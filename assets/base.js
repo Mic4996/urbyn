@@ -4,6 +4,9 @@ import Alpine from 'alpinejs';
 import { headerShadow } from './js/components/alpine/header-shadow.js';
 import { toastManager } from './js/components/alpine/toast.js';
 
+import persist from '@alpinejs/persist';
+Alpine.plugin(persist);
+
 Alpine.data('headerShadow', headerShadow);
 Alpine.data('toastManager', toastManager);
 

@@ -1,0 +1,23 @@
+{% macro textarea_field(field) %}
+    <div class="mb-4">
+
+        {% if field.vars.label is not same as(false) %}
+            <label for="{{ field.vars.id }}" class="{{ ui_label_classes() }}">
+                {{ field.vars.label }}
+            </label>
+        {% endif %}
+        
+        {{ form_widget(field, {
+            attr: {
+                class: ui_textarea_classes(field.vars.attr.class|default(''))
+            }
+        }) }}
+        {# Feedback JS #}
+        <div id="{{ field_id(field) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}"></div>
+        {% if field.vars.errors|length > 0 %}
+            <div class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                {{ form_errors(field) }}
+            </div>
+        {% endif %}
+    </div>
+{% endmacro %}

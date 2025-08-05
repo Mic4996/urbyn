@@ -14,6 +14,7 @@ class AssetExtension extends AbstractExtension
     {
         return [
             new TwigFunction('avatar_path', [AssetExtensionRuntime::class, 'getAvatarPath']),
+            new TwigFunction('logo_business_path', [AssetExtensionRuntime::class, 'getLogoBusinessPath']),
         ];
     }
 }

@@ -16,6 +16,7 @@ class StatusBehaviorRegistry
 
     public function __construct(
         iterable $behaviors,
+        private SubscriptionFeatureChecker $subscriptionFeatureChecker,
         private UserContext $userContext)
     {
         foreach ($behaviors as $behavior) {
@@ -56,10 +57,10 @@ class StatusBehaviorRegistry
             return null;
         }
 
-        return new SubscriptionDTO($subscription);
+        return new SubscriptionDTO($subscription, $this->subscriptionFeatureChecker);
     }
 
-    public function isConfigurationLocked(): bool
+    public function isConfigurationBlocked(): bool
     {
         $subscription = $this->userContext->getSubscription();
 

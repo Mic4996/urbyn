@@ -7,13 +7,16 @@ use App\Entity\Product;
 use App\Entity\ProductFeature;
 use App\Entity\User;
 use App\Entity\UserSubscription;
+use App\Enum\FeatureLookupKey;
 use App\Enum\ProductProfileType;
+use App\Service\Subscription\SubscriptionFeatureChecker;
 use Doctrine\Common\Collections\Collection;
 
 class SubscriptionDTO
 {
     public function __construct(
         private readonly UserSubscription $subscription,
+        private readonly SubscriptionFeatureChecker $featureChecker,
     ) {}
 
     public function getName(): string
@@ -63,12 +66,12 @@ class SubscriptionDTO
     /**
      * Verifica se a assinatura possui uma funcionalidade específica.
      *
-     * @param string $lookupKey O código da funcionalidade a ser verificada.
+     * @param FeatureLookupKey|string $featureLookupKey A funcionalidade a ser verificada.
      * @return bool Retorna true se a funcionalidade estiver presente, caso contrário, false.
      */
-    public function hasFeature(string $lookupKey): bool
+    public function hasFeature(FeatureLookupKey|string $featureLookupKey): bool
     {
-        return $this->getFeatures()->exists(fn ($k, ProductFeature $pf) => $pf->getFeature()?->getLookupKey() === $lookupKey);
+        return $this->featureChecker->hasFeature($this->subscription, $featureLookupKey);
     }
 
     // Helpers

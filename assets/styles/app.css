@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
+/* assets/styles/app.css */
+
+/* Diretivas do Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Regra CSS customizada para o modo escuro (se você não tiver uma classe base) */
+/* Isso garante que a cor do fundo do corpo mude */
 body {
-   background-color: #fff !important;
+    @apply bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100;
 }
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 .brand-logo {
     width: 113px;
