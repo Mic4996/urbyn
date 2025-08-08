@@ -2,7 +2,7 @@
 
 namespace App\Controller\User;
 
-use App\Action\User\UpdateUserPictureAction;
+use App\Action\User\UpdateUserAvatarAction;
 use App\Builder\User\UserAddressPageBuilder;
 use App\Builder\User\UserProfilePageBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -23,10 +23,10 @@ class UserProfileController extends AbstractController
         return $builder->build($request);
     }
 
-    #[Route('/picture', name: 'user_profile_picture_update', methods: ['POST'])]
+    #[Route('/picture', name: 'user_avatar_update', methods: ['POST'])]
     public function updatePicture(
         Request $request, 
-        UpdateUserPictureAction $action
+        UpdateUserAvatarAction $action
         ): Response {
         return $action->build($request);
     }

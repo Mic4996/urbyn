@@ -82,7 +82,7 @@ final class LogoUpdaterAction implements PageBuilderInterface
         $finalFilePath = $this->logoManager->saveCroppedLogo($uploadedFile, $cropData);
 
         // Obter o tipo de proporção da imagem
-        $imageProporcionType = $this->logoManager->getImageProporcionType($cropData['width'], $cropData['height']);
+        $imageProporcionType = $this->logoManager->getImageProportionType($cropData['width'], $cropData['height']);
         $this->updateLogo($commercialAccount, $finalFilePath, $imageProporcionType);
     }
 

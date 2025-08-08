@@ -31,7 +31,7 @@ class BusinessLogoFormType extends AbstractType
                     'data-formats-text' => $this->logoConfig->getFormatsText(),
                     'data-max-size' => $this->logoConfig->getMaxSize(),
                     'data-max-size-text' => $this->logoConfig->getMaxSizeText(),
-                    'data-default-picture-path' => $this->logoConfig->getDefaultPath(),
+                    'data-default-avatar-path' => $this->logoConfig->getDefaultPath(),
                     'data-view-ports' => json_encode($this->logoConfig->getViewports($currentLogoProportion), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     'data-view-port-default' => $this->logoConfig->getViewPortDefault($currentLogoProportion),
                     '@change' => 'hasFile = $event.target.files.length > 0'

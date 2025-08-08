@@ -5,7 +5,8 @@ namespace App\Action\User;
 use App\Builder\Contracts\PageBuilderInterface;
 use App\Core\Storage\User\UserStorageManager;
 use App\Entity\User;
-use App\Form\User\UserPictureFormType;
+use App\Form\User\UserAvatarFormType;
+use App\Service\User\AvatarConfiguration;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -20,11 +21,10 @@ use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
-final class UpdateUserPictureAction implements PageBuilderInterface
+final class UpdateUserAvatarAction implements PageBuilderInterface
 {
     public function __construct(
-        private string $pictureFormats,
-        private int $pictureMaxSize,
+        private AvatarConfiguration $avatarConfig,
         private FormFactoryInterface $formFactory,
         private Security $security,
         private UserStorageManager $storageManager,
@@ -38,7 +38,7 @@ final class UpdateUserPictureAction implements PageBuilderInterface
     public function build(Request $request, array $options = []): Response
     {
         $user = $this->getAuthenticatedUser();
-        $form = $this->formFactory->create(UserPictureFormType::class);
+        $form = $this->formFactory->create(UserAvatarFormType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
@@ -74,13 +74,13 @@ final class UpdateUserPictureAction implements PageBuilderInterface
     private function processValidForm($form, Request $request, User $user): void
     {
         /** @var UploadedFile|null $uploadedFile */
-        $uploadedFile = $form->get('picture')->getData();
+        $uploadedFile = $form->get('avatar')->getData();
 
         if ($uploadedFile instanceof UploadedFile) {
             $this->processFileUpload($uploadedFile, $request, $user);
             $this->flashBag->add(Toast::SUCCESS, 'Foto de perfil atualizada com sucesso!');
-        } elseif ($form->get('delete_picture')->getData()) {
-            $this->removePicture($user);
+        } elseif ($form->get('delete_avatar')->getData()) {
+            $this->removeAvatar($user);
             $this->flashBag->add(Toast::SUCCESS, 'Foto de perfil removida com sucesso!');
         }
     }
@@ -100,12 +100,12 @@ final class UpdateUserPictureAction implements PageBuilderInterface
         if (!$this->isAllowedMimeType($file)) {
             $this->logger->error('Tentativa de upload de arquivo não permitido', [
                 'mimeType' => $file->getMimeType(),
-                'allowedTypes' => $this->pictureFormats
+                'allowedTypes' => $this->avatarConfig->getFormats()
             ]);
             throw new ExtensionFileException('Tipo de arquivo não suportado.');
         }
 
-        if ($file->getSize() > $this->pictureMaxSize) {
+        if ($file->getSize() > $this->avatarConfig->getMaxSize()) {
             throw new \RuntimeException('O arquivo é muito grande. Tamanho máximo permitido: 5MB.');
         }
 
@@ -145,7 +145,7 @@ final class UpdateUserPictureAction implements PageBuilderInterface
         });
     }
 
-    private function removePicture(User $user): void
+    private function removeAvatar(User $user): void
     {
         if ($user->getLocalAvatarPath()) {
             $this->storageManager->deleteAvatar($user->getLocalAvatarPath());
@@ -155,9 +155,9 @@ final class UpdateUserPictureAction implements PageBuilderInterface
 
     private function isAllowedMimeType(UploadedFile $file): bool
     {
-        $allowedTypes = is_string($this->pictureFormats) 
-            ? explode(', ', $this->pictureFormats) 
-            : $this->pictureFormats;
+        $allowedTypes = is_string($this->avatarConfig->getFormats()) 
+            ? explode(', ', $this->avatarConfig->getFormats()) 
+            : $this->avatarConfig->getFormats();
             
         return in_array($file->getMimeType(), $allowedTypes, true);
     }

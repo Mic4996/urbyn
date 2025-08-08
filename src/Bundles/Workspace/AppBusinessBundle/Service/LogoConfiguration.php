@@ -55,6 +55,9 @@ class LogoConfiguration
     {
         $viewports = [];
         foreach (['square', 'rectangle'] as $type) {
+            if (!isset($this->logoConfig[$type])) {
+                continue;
+            }
             $config = $this->logoConfig[$type];
             $viewports[] = (new ViewportDefinition(
                 width: $config['width'],
@@ -74,6 +77,9 @@ class LogoConfiguration
     public function getViewPortDefault(string $currentProportionName): string
     {
         foreach (['square', 'rectangle'] as $type) {
+            if (!isset($this->logoConfig[$type])) {
+                continue;
+            }
             $config = $this->logoConfig[$type];
             if ($currentProportionName === $config['proportion_name']) {
                 $viewport = new ViewportDefinition(

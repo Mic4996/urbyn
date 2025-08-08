@@ -4,7 +4,7 @@ namespace App\Builder\User;
 
 use App\Builder\Contracts\PageBuilderInterface;
 use App\Form\Security\ConfirmActionFormType;
-use App\Form\User\UserPictureFormType;
+use App\Form\User\UserAvatarFormType;
 use App\Service\User\AddressManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -35,12 +35,12 @@ final class UserProfilePageBuilder implements PageBuilderInterface
         $address = $this->addressManager->getAddress($user);
 
         // Cria os outros formulários que a página precisa
-        $pictureForm = $this->formFactory->create(UserPictureFormType::class);
+        $avatarForm = $this->formFactory->create(UserAvatarFormType::class);
         $passwordRequestForm = $this->formFactory->create(ConfirmActionFormType::class);
 
         // Passa todas as variáveis necessárias para o template.
         return new Response($this->twig->render("user/profile.html.twig",[
-            'pictureForm' => $pictureForm->createView(),
+            'avatarForm' => $avatarForm->createView(),
             'passwordRequestForm' => $passwordRequestForm->createView(),
             'address' => $address
         ]));
