@@ -9,7 +9,9 @@
 {% block body %}
     {{ parent() }}
     <div class="flex flex-col lg:flex-row px-4 pt-4 pb-12 lg:px-6 lg:pt-8 lg:pb-12">
-        {% include '@AppBusiness/partials/_business_sidebar.html.twig' %}
+        {% block business_sidebar %}
+            {% include '@AppBusiness/partials/_business_sidebar.html.twig' %}
+        {% endblock %}
         {# Conteúdo principal da página #}
         <div class="flex-grow w-full lg:w-9/12 lg:pl-6 mt-8 lg:mt-0">
             {% block content %}{% endblock %}
