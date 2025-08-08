@@ -36,8 +36,10 @@ parameters:
     user.picture.formats_text: 'PNG, JPG ou JPEG'
     user.picture.max_size: 1000000 # 1MB
     user.picture.max_size_text: '1MB'
-    user.picture.min_width: 220
-    user.picture.min_height: 220
+    user.picture.dimensions:
+       square:
+          width: 200
+          height: 200
     user.picture.default_path: '%default_avatar_path%'
 
     # Parâmetros para a logo do perfil comercial
@@ -167,8 +169,7 @@ services:
             $pictureFormatsText: '%user.picture.formats_text%'
             $pictureMaxSize: '%user.picture.max_size%'
             $pictureMaxSizeText: '%user.picture.max_size_text%'
-            $pictureMinWidth: '%user.picture.min_width%'
-            $pictureMinHeight: '%user.picture.min_height%'
+            $pictureDimensions: '%user.picture.dimensions%'
             $pictureDefaultPath: '%user.picture.default_path%'
         tags: ['form.type'] # Tag para registrar como um tipo de formulário
 

@@ -14,4 +14,15 @@ enum LogoType: string
             self::RECTANGLE => 'Retangular',
         };
     }
+
+    public function isSquare(): bool
+    {
+        return $this === self::SQUARE;
+    }
+
+    public function isRectangle(): bool
+    {
+        return $this === self::RECTANGLE;
+    }
 }
+

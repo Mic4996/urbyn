@@ -52,7 +52,7 @@
                     "maxFileSize": {{ definitions.maxSize }},
                     "maxFileSizeText": "{{ definitions.maxSizeText }}",
                     "fileType": "{{ definitions.allowedFilesFormats }}",
-                    "viewPortDefault": {{ definitions.viewports|filter(v => v.default??false)|first|json_encode|raw }}
+                    "viewPortDefault": {{ definitions.viewPortDefault|json_encode|raw }}
                 }'
             ></div>
         </div>
@@ -84,9 +84,9 @@
                 class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
             >
                 <div id="viewportList" class="py-1 divide-y divide-gray-200 dark:divide-gray-700">
-                {% set viewports = definitions.viewports ?? [] %}
+                {% set viewports = definitions.viewPorts ?? [] %}
                 {% if viewports is not empty %}
-                    {% for viewport in viewports %}
+                    {% for viewport in viewports|json_decode %}
                     <button type="button"
                             data-viewport='{"width":{{ viewport.width }}, "height":{{ viewport.height }}, "proportion_name":"{{ viewport.proportion_name }}"}'
                             class="viewport group cursor-pointer flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-slate-600 {% if viewport.default == true %}active{% endif %}">

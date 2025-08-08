@@ -17,7 +17,7 @@
 {% block body_javascript %}
     <script src="{{ asset('js/jquery/3.1.0/jquery.min.js') }}"></script>
     <script src="{{ asset('js/croppie/croppie.min.js') }}"></script>
-    <script src="{{ asset('js/croppie/util/single-crop.min.js') }}"></script>
+    <script src="{{ asset('js/croppie/util/single-crop.js') }}"></script>
 {% endblock %}  
 
 {% block body %}
@@ -73,8 +73,8 @@
                         maxSizeText: attrs['data-max-size-text'],
                         allowedFilesFormats: attrs['data-formats'],
                         allowedFilesFormatsText: attrs['data-formats-text'],
-                        minWidth: attrs['data-min-width'],
-                        minHeight: attrs['data-min-height'],
+                        viewPorts: attrs['data-view-ports'],
+                        viewPortDefault: attrs['data-view-port-default']
                     } %}
 
                     {% include 'partials/_modal_image_crop.html.twig' %}
@@ -83,12 +83,11 @@
 
                     <div class="flex items-center gap-x-6">
                         <div class="relative w-24 h-24">
-                            <img class="bg-white border border-gray-200 fileUploadPreview flex-none h-24 object-cover rounded-full w-24" src="{{ avatar_path(app.user) }}" alt="Foto de perfil">
-                            <div x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+                            <img class="bg-white border border-gray-200 fileUploadPreview flex-none h-24 object-cover rounded-full w-24" src="{{ avatar_path(app.user) }}" alt="Foto de perfil" draggable="false" data-proportion="square">
+                            <el-dropdown class="inline-block">
 
                                 <button 
-                                    type="button" 
-                                    @click="open = !open"
+                                    type="button"
                                     class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4"
                                     {{ app.user.isEmailConfirmed() ?: 'disabled' }}>
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="15" height="15">
@@ -96,44 +95,38 @@
                                         <path d="M12,8a6,6,0,1,0,6,6A6.006,6.006,0,0,0,12,8Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,12,18Z"/>
                                     </svg>
                                 </button>
-
-                                <div 
-                                    x-show="open"
-                                    x-transition:enter="transition ease-out duration-100"
-                                    x-transition:enter-start="transform opacity-0 scale-95"
-                                    x-transition:enter-end="transform opacity-100 scale-100"
-                                    x-transition:leave="transition ease-in duration-75"
-                                    x-transition:leave-start="transform opacity-100 scale-100"
-                                    x-transition:leave-end="transform opacity-0 scale-95"
-                                    @click="open = false"
-                                    class="absolute left-0 z-20 w-48 py-2 mt-2 origin-top-left bg-white rounded-md shadow-xl dark:bg-gray-800"
-                                    style="display: none;"
-                                >
-                                    <button @click="$dispatch('open-crop-modal')" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
-                                        <svg class="w-5 h-5 mx-1" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <g clip-path="url(#clip0_3098_154395)">
-                                            <path d="M13.3333 13.3332L9.99997 9.9999M9.99997 9.9999L6.66663 13.3332M9.99997 9.9999V17.4999M16.9916 15.3249C17.8044 14.8818 18.4465 14.1806 18.8165 13.3321C19.1866 12.4835 19.2635 11.5359 19.0351 10.6388C18.8068 9.7417 18.2862 8.94616 17.5555 8.37778C16.8248 7.80939 15.9257 7.50052 15 7.4999H13.95C13.6977 6.52427 13.2276 5.61852 12.5749 4.85073C11.9222 4.08295 11.104 3.47311 10.1817 3.06708C9.25943 2.66104 8.25709 2.46937 7.25006 2.50647C6.24304 2.54358 5.25752 2.80849 4.36761 3.28129C3.47771 3.7541 2.70656 4.42249 2.11215 5.23622C1.51774 6.04996 1.11554 6.98785 0.935783 7.9794C0.756025 8.97095 0.803388 9.99035 1.07431 10.961C1.34523 11.9316 1.83267 12.8281 2.49997 13.5832" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"></path>
-                                            </g>
-                                            <defs>
-                                            <clipPath id="clip0_3098_154395">
-                                            <rect width="20" height="20" fill="white"></rect>
-                                            </clipPath>
-                                            </defs>
-                                        </svg>
-                                        <span class="mx-1">Nova foto</span>
-                                    </button>
-                                    {% if app.user.getLocalAvatarPath() != null and asset(app.user.getLocalAvatarPath()) != asset(attrs['data-default-picture-path']) %}
-                                        <button type="button" @click="deletePicture"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mx-1">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                            <el-menu
+                                anchor="top start"
+                                popover
+                                class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+                            >
+                                    <div class="divide-y divide-gray-200 dark:divide-white/10">
+                                        <button command="show-modal" commandfor="crop-image-modal" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                                            <svg class="w-5 h-5 mx-1" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <g clip-path="url(#clip0_3098_154395)">
+                                                <path d="M13.3333 13.3332L9.99997 9.9999M9.99997 9.9999L6.66663 13.3332M9.99997 9.9999V17.4999M16.9916 15.3249C17.8044 14.8818 18.4465 14.1806 18.8165 13.3321C19.1866 12.4835 19.2635 11.5359 19.0351 10.6388C18.8068 9.7417 18.2862 8.94616 17.5555 8.37778C16.8248 7.80939 15.9257 7.50052 15 7.4999H13.95C13.6977 6.52427 13.2276 5.61852 12.5749 4.85073C11.9222 4.08295 11.104 3.47311 10.1817 3.06708C9.25943 2.66104 8.25709 2.46937 7.25006 2.50647C6.24304 2.54358 5.25752 2.80849 4.36761 3.28129C3.47771 3.7541 2.70656 4.42249 2.11215 5.23622C1.51774 6.04996 1.11554 6.98785 0.935783 7.9794C0.756025 8.97095 0.803388 9.99035 1.07431 10.961C1.34523 11.9316 1.83267 12.8281 2.49997 13.5832" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </g>
+                                                <defs>
+                                                <clipPath id="clip0_3098_154395">
+                                                <rect width="20" height="20" fill="white"></rect>
+                                                </clipPath>
+                                                </defs>
                                             </svg>
-                                            <span class="mx-1">Remover foto</span>
+                                            <span class="mx-1">Nova foto</span>
                                         </button>
-                                    {% endif %}
+                                        {% if app.user.getLocalAvatarPath() != null and asset(app.user.getLocalAvatarPath()) != asset(attrs['data-default-picture-path']) %}
+                                            <button type="button" @click="deletePicture"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mx-1">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                                </svg>
+                                                <span class="mx-1">Remover foto</span>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </el-menu>
+                            </el-dropdown>
 
-                                </div>
 
-                            </div>
                         </div>
                         <div>
                             <button :disabled="!hasFile" x-ref="submitButton" class="disabled:opacity-50 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">
@@ -163,57 +156,57 @@
                         <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Senha</dt>
                         <dd class="flex items-center justify-between mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
                             <span>************</span>
-<div x-data="{ isOpen: false }" class="relative flex justify-center">
-    <button @click="isOpen = true" class="cursor-pointer font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
-        {{ app.user.hasNativeAuth ? 'Alterar' : 'Definir' }}
-    </button>
+                            <div class="relative flex justify-center">
+                                <button command="show-modal" commandfor="confirm-password-modal" class="cursor-pointer font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+                                    {{ app.user.hasNativeAuth ? 'Alterar' : 'Definir' }}
+                                </button>
+                            <el-dialog>
+                            <dialog
+                                id="confirm-password-modal"
+                                role="dialog"
+                                aria-labelledby="dialog-title"
+                                class="modalCrop fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent"
+                            >
+                                <el-dialog-backdrop
+                                class="fixed inset-0 bg-gray-900/80 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"
+                                ></el-dialog-backdrop>
 
-    <div x-show="isOpen" 
-        x-transition:enter="transition duration-300 ease-out"
-        x-transition:enter-start="translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95"
-        x-transition:enter-end="translate-y-0 opacity-100 sm:scale-100"
-        x-transition:leave="transition duration-150 ease-in"
-        x-transition:leave-start="translate-y-0 opacity-100 sm:scale-100"
-        x-transition:leave-end="translate-y-4 opacity-0 sm:translate-y-0 sm:scale-95"
-        class="fixed inset-0 bg-gray-900/80 z-50 transition-opacity" 
-        aria-labelledby="modal-title" role="dialog" aria-modal="true"
-        style="display: none;"
-    >
-        <div class="flex items-end justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+                                <div tabindex="0" class="flex min-h-full items-end justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
+                                <el-dialog-panel
+                                    class="bg-white data-closed:opacity-0 data-closed:sm:scale-95 data-closed:sm:translate-y-0 data-closed:translate-y-4 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in overflow-hidden py-5 px-4 relative rounded-lg shadow-xl sm:max-w-lg sm:my-8 sm:p-6 sm:pb-4 sm:w-full text-left transform transition-all"
+                                >
+                                    <div>
+                                        <div class="flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"></path>
+                                            </svg>
+                                        </div>
+                                        <div class="mt-2 text-center">
+                                            <h3 class="text-lg font-medium leading-6 text-gray-800 capitalize dark:text-white" id="modal-title">Confirmação de Segurança</h3>
+                                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
+                                                Para proteger sua conta, a solicitação de alteração de senha precisa ser confirmada através do seu e-mail. Deseja continuar e receber as instruções por e-mail?
+                                            </p>
+                                        </div>
+                                    </div>
 
-            <div class="relative inline-block px-4 pt-5 pb-4 overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl rtl:text-right dark:bg-gray-900 sm:my-8 sm:align-middle sm:max-w-sm sm:w-full sm:p-6">
-                <div>
-                    <div class="flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"></path>
-                        </svg>
-                    </div>
-                    <div class="mt-2 text-center">
-                        <h3 class="text-lg font-medium leading-6 text-gray-800 capitalize dark:text-white" id="modal-title">Confirmação de Segurança</h3>
-                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                            Para proteger sua conta, a solicitação de alteração de senha precisa ser confirmada através do seu e-mail. Deseja continuar e receber as instruções por e-mail?
-                        </p>
-                    </div>
-                </div>
+                                    <div class="mt-5">
+                                        <div class="flex justify-end">
+                                            <button command="close" commandfor="confirm-password-modal" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-red-400 dark:ring-slate-600 dark:hover:bg-slate-600">
+                                                Cancelar
+                                            </button>
 
-                <div class="mt-5">
-                    <div class="flex justify-end">
-                        <button @click="isOpen = false" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-red-400 dark:ring-slate-600 dark:hover:bg-slate-600">
-                            Cancelar
-                        </button>
-
-                        {{ form_start(passwordRequestForm, {'action': path('user.forgot_password_request'), 'method': 'post'}) }}
-                        <button type="submit" class="ml-2 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">
-                            Sim
-                        </button>
-                        {{ form_end(passwordRequestForm) }}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+                                            {{ form_start(passwordRequestForm, {'action': path('user.forgot_password_request'), 'method': 'post'}) }}
+                                            <button type="submit" class="ml-2 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">
+                                                Sim
+                                            </button>
+                                            {{ form_end(passwordRequestForm) }}
+                                        </div>
+                                    </div>
+                                </el-dialog-panel>
+                                </div>
+                            </dialog>
+                            </el-dialog>
+                            </div>
                         </dd>
                     </div>
                 </dl>
