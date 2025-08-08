@@ -7,6 +7,7 @@ use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Enum\LogoType;
 use App\Bundles\Workspace\AppBusinessBundle\File\Logo\LogoManager;
 use App\Bundles\Workspace\AppBusinessBundle\Form\BusinessLogoFormType;
+use App\Bundles\Workspace\AppBusinessBundle\Service\LogoConfiguration;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -23,9 +24,7 @@ use Symfony\Component\Form\FormInterface;
 final class LogoUpdaterAction implements PageBuilderInterface
 {
     public function __construct(
-        private string $pictureFormats,
-        private int $pictureMaxSize,
-        private string $pictureMaxSizeText,
+        private LogoConfiguration $logoConfig,
         private LogoManager $logoManager,
         private FormFactoryInterface $formFactory,
         private EntityManagerInterface $em,
@@ -64,12 +63,12 @@ final class LogoUpdaterAction implements PageBuilderInterface
     private function processValidForm(FormInterface $form, Request $request, CommercialAccount $commercialAccount): void
     {
         /** @var UploadedFile|null $uploadedFile */
-        $uploadedFile = $form->get('picture')->getData();
+        $uploadedFile = $form->get('logo')->getData();
 
         if ($uploadedFile instanceof UploadedFile) {
             $this->processFileUpload($uploadedFile, $request, $commercialAccount);
             $this->flashBag->add(Toast::SUCCESS, 'Logo atualizada com sucesso!');
-        } elseif ($form->get('delete_picture')->getData()) {
+        } elseif ($form->get('delete_logo')->getData()) {
             $this->removeLogo($commercialAccount);
             $this->flashBag->add(Toast::SUCCESS, 'Logo removida com sucesso!');
         }
@@ -92,13 +91,13 @@ final class LogoUpdaterAction implements PageBuilderInterface
         if (!$this->isAllowedMimeType($file)) {
             $this->logger->error('Tentativa de upload de arquivo não permitido', [
                 'mimeType' => $file->getMimeType(),
-                'allowedTypes' => $this->pictureFormats
+                'allowedTypes' => $this->logoConfig->getFormats()
             ]);
             throw new ExtensionFileException('Tipo de arquivo não suportado.');
         }
 
-        if ($file->getSize() > $this->pictureMaxSize) {
-            throw new \RuntimeException('O arquivo é muito grande. Tamanho máximo permitido: ' . $this->pictureMaxSizeText);
+        if ($file->getSize() > $this->logoConfig->getMaxSize()) {
+            throw new \RuntimeException('O arquivo é muito grande. Tamanho máximo permitido: ' . $this->logoConfig->getMaxSizeText());
         }
 
         if ($file->getError() !== UPLOAD_ERR_OK) {
@@ -144,9 +143,9 @@ final class LogoUpdaterAction implements PageBuilderInterface
 
     private function isAllowedMimeType(UploadedFile $file): bool
     {
-        $allowedTypes = is_string($this->pictureFormats) 
-            ? array_map('trim', explode(',', $this->pictureFormats))
-            : $this->pictureFormats;
+        $allowedTypes = is_string($this->logoConfig->getFormats()) 
+            ? array_map('trim', explode(',', $this->logoConfig->getFormats()))
+            : $this->logoConfig->getFormats();
 
         return in_array($file->getMimeType(), $allowedTypes, true);
     }

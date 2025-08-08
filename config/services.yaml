@@ -5,7 +5,7 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     default_avatar_path: '/images/avatar.png' 
-    default_logo_business_path: '/images/store-alt.png' 
+    app.default_logo_business_path: '/images/store-alt.png' 
     app_name: '%env(APP_NAME)%'
     app.short_name: '%env(APP_NAME)%'
     app.theme_color: '#4F46E5' # A cor índigo
@@ -41,20 +41,6 @@ parameters:
           width: 200
           height: 200
     user.picture.default_path: '%default_avatar_path%'
-
-    # Parâmetros para a logo do perfil comercial
-    business.picture.formats: 'image/png, image/jpeg, image/jpg'
-    business.picture.formats_text: 'PNG, JPG ou JPEG'
-    business.picture.max_size: 1000000 # 1MB
-    business.picture.max_size_text: '1MB'
-    business.logo.dimensions:
-       square:
-          width: 200
-          height: 200
-       rectangle:
-          width: 300
-          height: 100
-    business.picture.default_path: '%default_logo_business_path%'
 
     # API
     api.google_maps_api_key: '%env(GOOGLE_MAPS_API_KEY)%'
@@ -96,24 +82,11 @@ services:
     App\Twig\Runtime\AssetExtensionRuntime:
         arguments:
             $defaultAvatarPath: '%default_avatar_path%'
-            $defaultLogoBusinessPath: '%default_logo_business_path%'
+            $defaultLogoBusinessPath: '%app.default_logo_business_path%'
             
     # Esta configuração ensina o Symfony a criar o serviço FlashBagInterface
     Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface:
         factory: ['@App\Factory\FlashBagFactory', 'create']
-
-    # Configuração para o Action
-    App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile\LogoUpdaterAction:
-        arguments:
-            $pictureFormats: '%business.picture.formats%'
-            $pictureMaxSize: '%business.picture.max_size%'
-            $pictureMaxSizeText: '%business.picture.max_size_text%'
-
-    App\Bundles\Workspace\AppBusinessBundle\File\Logo\LogoManager:
-        arguments:
-            $baseUploadsDir: '%app.uploads_dir%'
-            $baseInternalFilesDir: '%app.internal_files_dir%'
-            $logoDimensions: '%business.logo.dimensions%'
 
     App\Core\Storage\User\UserStorageManager:
         arguments:
@@ -173,16 +146,6 @@ services:
             $pictureDefaultPath: '%user.picture.default_path%'
         tags: ['form.type'] # Tag para registrar como um tipo de formulário
 
-    # Configuração para o Form Type
-    App\Bundles\Workspace\AppBusinessBundle\Form\BusinessLogoFormType:
-        arguments:
-            $pictureFormats: '%business.picture.formats%'
-            $pictureFormatsText: '%business.picture.formats_text%'
-            $pictureMaxSize: '%business.picture.max_size%'
-            $pictureMaxSizeText: '%business.picture.max_size_text%'
-            $pictureDefaultPath: '%business.picture.default_path%'
-        tags: ['form.type'] # Tag para registrar como um tipo de formulário
-
     # Configuração para o Action
     App\Action\User\UpdateUserPictureAction:
         arguments:
@@ -228,3 +191,27 @@ services:
     # Registra a extensão Twig
     App\Bundles\Workspace\AppBusinessBundle\Twig\Extension\AppBusinessExtension:
         tags: ['twig.extension']
+
+    App\Bundles\Workspace\AppBusinessBundle\Service\LogoConfiguration:
+        arguments:
+            $logoConfig:
+                default_path: '%app.default_logo_business_path%'
+                formats: 'image/png, image/jpeg, image/jpg'
+                formats_text: 'PNG, JPG ou JPEG'
+                max_size: 1000000
+                max_size_text: '1MB'
+                square:
+                    width: 200
+                    height: 200
+                    label: '1:1'
+                    proportion_name: 'square'
+                rectangle:
+                    width: 300
+                    height: 100
+                    label: '3:1'
+                    proportion_name: 'rectangle'
+
+    App\Bundles\Workspace\AppBusinessBundle\File\Logo\LogoManager:
+        arguments:
+            $baseUploadsDir: '%app.uploads_dir%'
+            $baseInternalFilesDir: '%app.internal_files_dir%'

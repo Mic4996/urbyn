@@ -32,10 +32,11 @@ class CommercialAccountDashboardPageBuilder implements PageBuilderInterface
             return new Response($this->urlGenerator->generate("user_subscription"));
         }
 
-        $pictureForm = $this->formFactory->create(BusinessLogoFormType::class);
+        $commercialAccount = $options['commercial_account'];
+        $logoForm = $this->formFactory->create(BusinessLogoFormType::class, ['current_logo_proportion' => $commercialAccount->getLogoType()->value]);
         return new Response(
             $this->twig->render('@AppBusiness/business_profile/index.html.twig',[
-                'pictureForm' => $pictureForm->createView(),
+                'logoForm' => $logoForm->createView(),
             ])
         );
     }

@@ -3,6 +3,7 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\File\Logo;
 
 use App\Bundles\Workspace\AppBusinessBundle\Enum\LogoType;
+use App\Bundles\Workspace\AppBusinessBundle\Service\LogoConfiguration;
 use App\Context\UserContext;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;
@@ -18,34 +19,34 @@ use Psr\Log\LoggerInterface;
 final class LogoManager extends AbstractUploadManager implements UserStorageInterface
 {
     private const LOGO_DIRECTORY = 'logos';
-    private array $logoSquareDimensions;
-    private array $logoRectangleDimensions;
+    private array $logoSquare;
+    private array $logoRectangle;
 
     public function __construct(
         string $baseUploadsDir,
         string $baseInternalFilesDir,
-        array $logoDimensions,
+        LogoConfiguration $logoConfig,
         UserContext $userContext,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
         parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userContext, $filesystem, $logger);
-        $this->logoSquareDimensions = $logoDimensions['square'];
-        $this->logoRectangleDimensions = $logoDimensions['rectangle'];
+        $this->logoSquare = $logoConfig->getSquare();
+        $this->logoRectangle = $logoConfig->getRectangle();
     }
 
     // Obter tipo de proporção para height e width de imagem
-    public function getImageProporcionType(int $width, int $height): LogoType {
-        if ($width === $height && $this->logoSquareDimensions['width'] === $width && $this->logoSquareDimensions['height'] === $height) {
+    public function getImageProportionType(int $width, int $height): LogoType {
+        if ($width === $height && $this->logoSquare['width'] === $width && $this->logoSquare['height'] === $height) {
             return LogoType::SQUARE;
-        } elseif ($width > $height && $this->logoRectangleDimensions['width'] === $width && $this->logoRectangleDimensions['height'] === $height) {
+        } elseif ($width > $height && $this->logoRectangle['width'] === $width && $this->logoRectangle['height'] === $height) {
             return LogoType::RECTANGLE;
         }
         $this->logger->warning("Dimensões de logo não permitidas", [
             'width' => $width,
             'height' => $height,
-            'allowedSquare' => $this->logoSquareDimensions,
-            'allowedRectangle' => $this->logoRectangleDimensions
+            'allowedSquareData' => $this->logoSquare,
+            'allowedRectangleData' => $this->logoRectangle
         ]);
         throw new \InvalidArgumentException("As dimensões da imagem não são permitidas.");
     }
@@ -74,7 +75,7 @@ final class LogoManager extends AbstractUploadManager implements UserStorageInte
             }
 
             // Validar dimensões da logo
-            $this->getImageProporcionType($cropData['width'] ??= 0, $cropData['height'] ??= 0);
+            $this->getImageProportionType($cropData['width'] ??= 0, $cropData['height'] ??= 0);
 
             $this->logger->info("Iniciando processamento da logo para usuário {userId}", ['userId' => $userId]);
 

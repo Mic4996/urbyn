@@ -2,51 +2,50 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Form;
 
+use App\Bundles\Workspace\AppBusinessBundle\Service\LogoConfiguration;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints as Assert;
-
+use Symfony\Component\Validator\Constraints\Image;
 class BusinessLogoFormType extends AbstractType
 {
     public function __construct(
-        private string $pictureFormats,
-        private string $pictureFormatsText,
-        private int $pictureMaxSize,
-        private string $pictureMaxSizeText,
-        private string $pictureDefaultPath
+        private readonly LogoConfiguration $logoConfig
     ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $currentLogoProportion = $options['current_logo_proportion'] ?? 'square';
+
         $builder
-            ->add('picture', FileType::class, [
+            ->add('logo', FileType::class, [
                 'label' => false,
                 'required' => false,
-                // Usamos as propriedades injetadas em vez das constantes
                 'attr' => [
-                    'accept' => $this->pictureFormats,
+                    'accept' => $this->logoConfig->getFormats(),
                     'class' => 'fileUpload',
                     'hidden' => true,
-                    'data-formats' => $this->pictureFormats,
-                    'data-formats-text' => $this->pictureFormatsText,
-                    'data-max-size' => $this->pictureMaxSize,
-                    'data-max-size-text' => $this->pictureMaxSizeText,
-                    'data-default-picture-path' => $this->pictureDefaultPath,
+                    'data-formats' => $this->logoConfig->getFormats(),
+                    'data-formats-text' => $this->logoConfig->getFormatsText(),
+                    'data-max-size' => $this->logoConfig->getMaxSize(),
+                    'data-max-size-text' => $this->logoConfig->getMaxSizeText(),
+                    'data-default-picture-path' => $this->logoConfig->getDefaultPath(),
+                    'data-view-ports' => json_encode($this->logoConfig->getViewports($currentLogoProportion), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'data-view-port-default' => $this->logoConfig->getViewPortDefault($currentLogoProportion),
                     '@change' => 'hasFile = $event.target.files.length > 0'
                 ],
-                // Adicionamos a validação do lado do servidor aqui também!
                 'constraints' => [
-                    new Assert\Image([
-                        'maxSize' => $this->pictureMaxSize,
-                        'mimeTypes' => explode(', ', $this->pictureFormats),
-                        'mimeTypesMessage' => 'Por favor, envie uma imagem válida (PNG, JPG).',
-                    ])
+                    new Image(
+                        maxSize: $this->logoConfig->getMaxSize(),
+                        mimeTypes: explode(', ', $this->logoConfig->getFormats()),
+                        maxSizeMessage: 'A imagem é muito grande. O tamanho máximo é ' . $this->logoConfig->getMaxSizeText(),
+                        mimeTypesMessage: 'Por favor, envie uma imagem válida (PNG, JPG).',
+                    )
                 ]
             ])
-            ->add('delete_picture', CheckboxType::class, [
+            ->add('delete_logo', CheckboxType::class, [
                 'label' => false,
                 'required' => false,
                 'attr' => [
@@ -60,7 +59,9 @@ class BusinessLogoFormType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => null
+            'data_class' => null,
+            'current_logo_proportion' => 'square'
         ]);
+        $resolver->setAllowedTypes('current_logo_proportion', 'string');
     }
 }

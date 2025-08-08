@@ -87,14 +87,14 @@
             </div> #}
             <div class="singleCrop md:col-span-2">
                 {# <div class="flex items-center gap-x-6 mb-8"> #}
-                {{ form_start(pictureForm, {
+                {{ form_start(logoForm, {
                     'action': path('app_business.logo_update'),
                     'method': 'post',
                     'attr': {
                         'class': 'fieldCrop flex items-center gap-x-6 mb-8',
                         'x-data' : '{ 
                             hasFile: false,
-                            deletePicture() {
+                            deleteLogo() {
                                 this.$refs.checkbox.checked = true;
                                 this.$refs.submitButton.disabled = false;
                                 this.$refs.submitButton.click();
@@ -103,38 +103,23 @@
                     }
                 }) }}
 
-                    {% set widgetPicture = pictureForm.picture %}
-                    {% set attrs = widgetPicture.vars.attr %}
+                    {% set widgetLogo = logoForm.logo %}
+                    {% set attrs = widgetLogo.vars.attr %}
 
+                    {# Modal de recorte - Definições #}
                     {% set definitions = {
                         maxFileUploads: 1,
                         maxSize: attrs['data-max-size'],
                         maxSizeText: attrs['data-max-size-text'],
                         allowedFilesFormats: attrs['data-formats'],
                         allowedFilesFormatsText: attrs['data-formats-text'],
-                        viewports: [
-                            {
-                                width: 200,
-                                height: 200,
-                                label: '1:1',
-                                proportion_name: 'square',
-                                default: commercial_account.getLogoType().value == 'square',
-                                svg: '<svg class="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="2" ry="2" /></svg>'
-                            },
-                            {
-                                width: 300,
-                                height: 100,
-                                label: '3:1',
-                                proportion_name: 'rectangle',
-                                default: commercial_account.getLogoType().value == 'rectangle',
-                                svg: '<svg class="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="9" width="18" height="6" rx="1" ry="1" /></svg>'
-                            }
-                        ]
+                        viewPorts: attrs['data-view-ports'],
+                        viewPortDefault: attrs['data-view-port-default']
                     } %}
 
                     {% include 'partials/_modal_image_crop.html.twig' with { definitions: definitions } only %}
 
-                    {{ form_widget(widgetPicture) }}
+                    {{ form_widget(widgetLogo) }}
 
                     <div class="flex items-center gap-x-6">
                         <div class="relative">
@@ -174,7 +159,7 @@
                                         <span class="mx-1">Nova foto</span>
                                     </button>
                                     {% if commercial_account.getLogoPath() != null and asset(commercial_account.getLogoPath()) != asset(attrs['data-default-picture-path']) %}
-                                        <button type="button" @click="deletePicture"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
+                                        <button type="button" @click="deleteLogo"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mx-1">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                             </svg>
@@ -194,7 +179,7 @@
                         </div>
                     </div>
 
-                {{ form_end(pictureForm) }}
+                {{ form_end(logoForm) }}
 
                 <!-- Sub-seção: Informações do negocio -->
                 <dl class="divide-y divide-gray-200 dark:divide-gray-700">
