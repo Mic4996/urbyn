@@ -3,15 +3,13 @@
 
 namespace App\Security\User;
 
-use App\Core\Storage\User\UserStorageFactory;
 use App\Entity\User;
+use App\File\EncryptionKey\EncryptionKeyManager;
 use App\Security\Crypto\EncryptedVault;
-use App\Security\EncryptionKeyManager;
 
 class UserCryptoManager
 {
     public function __construct(
-        private UserStorageFactory $userStorageFactory,
         private EncryptionKeyManager $encryptionKeyManager,
         private EncryptedVault $encryptedVault
     ) {
@@ -22,8 +20,7 @@ class UserCryptoManager
      */
     public function generateAndStoreUserKey(User $user): void
     {
-        $userStorage = $this->userStorageFactory->create($user);
-        $this->encryptionKeyManager->generateAndStore($userStorage->getPrivateDirectory());
+        $this->encryptionKeyManager->generateAndStore($user->getId());
     }
 
     /**
@@ -57,9 +54,7 @@ class UserCryptoManager
      */
     private function getUserEncryptionKey(User $user): string
     {
-        $userStorage = $this->userStorageFactory->create($user);
-        
-        return $this->encryptionKeyManager->get($userStorage->getPrivateDirectory());
+        return $this->encryptionKeyManager->get($user->getId());
     }
 
     /**

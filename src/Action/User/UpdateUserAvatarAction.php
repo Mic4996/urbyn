@@ -3,8 +3,8 @@
 namespace App\Action\User;
 
 use App\Builder\Contracts\PageBuilderInterface;
-use App\Core\Storage\User\UserStorageManager;
 use App\Entity\User;
+use App\File\Avatar\AvatarManager;
 use App\Form\User\UserAvatarFormType;
 use App\Service\User\AvatarConfiguration;
 use App\Support\UI\Toast;
@@ -25,9 +25,9 @@ final class UpdateUserAvatarAction implements PageBuilderInterface
 {
     public function __construct(
         private AvatarConfiguration $avatarConfig,
+        private AvatarManager $avatarManager,
         private FormFactoryInterface $formFactory,
         private Security $security,
-        private UserStorageManager $storageManager,
         private EntityManagerInterface $em,
         private FlashBagInterface $flashBag,
         private UrlGeneratorInterface $router,
@@ -90,7 +90,7 @@ final class UpdateUserAvatarAction implements PageBuilderInterface
         $this->validateFile($uploadedFile);
         
         $cropData = $this->extractCropData($request);
-        $finalFilePath = $this->storageManager->saveCroppedAvatar($uploadedFile, $cropData, $user->getId());
+        $finalFilePath = $this->avatarManager->saveCroppedAvatar($uploadedFile, $cropData);
         
         $this->updateUserAvatar($user, $finalFilePath);
     }
@@ -135,7 +135,7 @@ final class UpdateUserAvatarAction implements PageBuilderInterface
         $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($user, $filePath) {
             // Remove a foto antiga se existir
             if ($user->getLocalAvatarPath()) {
-                $this->storageManager->deleteAvatar($user->getLocalAvatarPath());
+                $this->avatarManager->deleteAvatar($user->getLocalAvatarPath());
             }
             
             $user->setLocalAvatarPath($filePath)
@@ -148,7 +148,7 @@ final class UpdateUserAvatarAction implements PageBuilderInterface
     private function removeAvatar(User $user): void
     {
         if ($user->getLocalAvatarPath()) {
-            $this->storageManager->deleteAvatar($user->getLocalAvatarPath());
+            $this->avatarManager->deleteAvatar($user->getLocalAvatarPath());
             $this->updateUserAvatar($user, null);
         }
     }

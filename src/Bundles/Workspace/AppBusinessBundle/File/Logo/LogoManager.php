@@ -56,7 +56,7 @@ final class LogoManager extends AbstractUploadManager implements UserStorageInte
      *
      * @param UploadedFile $file O arquivo enviado
      * @param array $cropData Dados de corte (topLeftX, topLeftY, bottomRightX, bottomRightY, zoom)
-     * @return string Caminho relativo da logo salva (ex: userId/filename)
+     * @return string Caminho relativo da logo salva (ex: userId/logos/filename)
      *
      * @throws \InvalidArgumentException Se os dados de corte forem inválidos
      * @throws \RuntimeException Se ocorrer erro ao processar ou mover a imagem

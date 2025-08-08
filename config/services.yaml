@@ -77,11 +77,6 @@ services:
     Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface:
         factory: ['@App\Factory\FlashBagFactory', 'create']
 
-    App\Core\Storage\User\UserStorageManager:
-        arguments:
-            $publicUploadsDirectory: '%public_uploads_path%'
-            $privateStorageDirectory: '%private_storage_path%'
-
     # Configuração do serviço de autenticação OAuth2
     oauth_aware.user.provider:
         class: HWI\Bundle\OAuthBundle\Security\Core\User\EntityUserProvider
@@ -198,3 +193,13 @@ services:
                     height: 200
                     label: '1:1'
                     proportion_name: 'square'
+
+    App\File\Avatar\AvatarManager:
+        arguments:
+            $baseUploadsDir: '%app.uploads_dir%'
+            $baseInternalFilesDir: '%app.internal_files_dir%'
+
+    App\File\EncryptionKey\EncryptionKeyManager:
+        arguments:
+            $baseUploadsDir: '%app.uploads_dir%'
+            $baseInternalFilesDir: '%app.internal_files_dir%'

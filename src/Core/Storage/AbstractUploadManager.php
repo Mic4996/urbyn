@@ -29,14 +29,14 @@ abstract class AbstractUploadManager
         }
     }
 
-    public function getUserUploadsDir(): string
+    public function getUserUploadsDir(?int $userId = null): string
     {
-        return rtrim($this->baseUploadsDir, '/') . '/' . $this->userContext->getUser()->getId();
+        return rtrim($this->baseUploadsDir, '/') . '/' . ($userId ?? $this->userContext->getUser()->getId());
     }
 
-    public function getUserInternalFilesDir(): string
+    public function getUserInternalFilesDir(?int $userId = null): string
     {
-        return rtrim($this->baseInternalFilesDir, '/') . '/' . $this->userContext->getUser()->getId();
+        return rtrim($this->baseInternalFilesDir, '/') . '/' . ($userId ?? $this->userContext->getUser()->getId());
     }
 
     public function deleteFile(?string $relativePath): void
