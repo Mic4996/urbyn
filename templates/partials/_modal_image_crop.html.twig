@@ -6,7 +6,7 @@
 {% block modal_header %}
     <!-- Cabeçalho -->
     <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-3">
-        <button id="cropExit" command="close" commandfor="{{ modal_id }}"  type="button" class="p-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-white">
+        <button id="cropExit" command="close" commandfor="{{ modal_id }}"  type="button" class="cursor-pointer p-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-white">
             <span class="sr-only">Fechar</span>
             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -17,7 +17,7 @@
             Cortar Imagem
         </h3>
 
-        <button command="close" commandfor="{{ modal_id }}" id="cropSave" type="button" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+        <button command="close" commandfor="{{ modal_id }}" id="cropSave" type="button" class="cursor-pointer text-sm font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
             Salvar
         </button>
     </div>
@@ -69,7 +69,7 @@
             <el-dropdown class="inline-block">
             <button 
                 type="button"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 title="Selecionar proporção"
             >
                 <span class="sr-only">Opções de corte</span>
@@ -110,7 +110,7 @@
             <button 
                 type="button"
                 disabled="true"
-                class="crop-button-action inline-flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600"
+                class="crop-button-action inline-flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 title="Zoom"
             >
                     <span class="sr-only">Zoom</span>
