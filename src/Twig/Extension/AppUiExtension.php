@@ -26,9 +26,9 @@ class AppUiExtension extends AbstractExtension
     public function getInputClasses(?string $additionalClasses = null, bool $isDisabled = false): string
     {
         $classes = TailwindForms::INPUT_BASE_CLASSES;
-        if ($isDisabled) {
+        /* if ($isDisabled) {
             $classes = TailwindForms::combineClasses($classes, TailwindForms::INPUT_DISABLED_CLASSES);
-        }
+        } */
         return TailwindForms::combineClasses($classes, $additionalClasses);
     }
 
