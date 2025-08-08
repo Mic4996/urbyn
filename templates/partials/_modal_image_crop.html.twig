@@ -2,14 +2,11 @@
 {% extends 'components/modal.html.twig' %}
 
 {% set modal_id = 'crop-image-modal' %}
-{% set open_event = 'open-crop-modal' %}
-{% set modal_class = 'modalCrop relative z-50' %}
-{% set panel_class = 'relative transform overflow-hidden rounded-lg bg-white dark:bg-slate-800 text-left shadow-xl transition-all sm:my-8 w-full sm:max-w-lg' %}
 
 {% block modal_header %}
     <!-- Cabeçalho -->
     <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-700 px-4 py-3">
-        <button id="cropExit" @click="open = false" type="button" class="p-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-white">
+        <button id="cropExit" command="close" commandfor="{{ modal_id }}"  type="button" class="p-1 rounded-full text-gray-400 hover:text-gray-600 dark:hover:text-white">
             <span class="sr-only">Fechar</span>
             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -20,7 +17,7 @@
             Cortar Imagem
         </h3>
 
-        <button @click="open = false" id="cropSave" type="button" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
+        <button command="close" commandfor="{{ modal_id }}" id="cropSave" type="button" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300">
             Salvar
         </button>
     </div>
@@ -28,7 +25,7 @@
 
 {% block modal_body %}
     <!-- Corpo do Modal -->
-    <div class="modal-body demo-wrap upload-demo p-0 py-2"> 
+    <div class="modal-body demo-wrap upload-demo p-0 py-2 h-55"> 
 
         <!-- Mensagem de Erro -->
         <div id="uploadAlert" class="w-full text-white bg-red-500 text-center" role="alert"></div>
@@ -55,10 +52,7 @@
                     "maxFileSize": {{ definitions.maxSize }},
                     "maxFileSizeText": "{{ definitions.maxSizeText }}",
                     "fileType": "{{ definitions.allowedFilesFormats }}",
-                    "viewPortDefault": {
-                        "width": {{ definitions.minWidth }},
-                        "height": {{ definitions.minHeight }}
-                    }
+                    "viewPortDefault": {{ definitions.viewports|filter(v => v.default??false)|first|json_encode|raw }}
                 }'
             ></div>
         </div>
@@ -67,62 +61,74 @@
 
 {% block modal_footer %}
     <!-- Rodapé do Modal -->
-    <div class="controls flex items-center justify-between bg-gray-50 dark:bg-slate-800/50 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
+    <div class="controls flex items-center justify-between bg-gray-50 dark:bg-slate-800/50 px-4 py-3">
 
         <div class="flex items-center gap-x-3">
 
             <!-- Dropdown Corte -->
-            <div x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false" class="relative">
-                <button 
-                    @click="open = !open"
-                    type="button" 
-                    title="Selecionar proporção"
-                    class="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600"
-                >
-                    <span class="sr-only">Opções de corte</span>
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                </button>
+            <el-dropdown class="inline-block">
+            <button 
+                type="button"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600"
+                title="Selecionar proporção"
+            >
+                <span class="sr-only">Opções de corte</span>
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+            </button>
 
-                <div 
-                    x-show="open"
-                    x-transition
-                    style="display: none;"
-                    class="absolute bottom-full left-0 z-10 mb-2 w-48 origin-bottom-left rounded-md bg-white dark:bg-slate-700 py-1 shadow-lg ring-0 focus:outline-none"
-                >
-                    <button type="button" data-viewport='{"width":{{ definitions.minWidth }}, "height":{{ definitions.minHeight }}}' class="viewport active group flex w-full items-center px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-slate-600">
-                        1:1
-                        <svg class="ml-auto h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <el-menu
+                anchor="top start"
+                popover
+                class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+            >
+                <div id="viewportList" class="py-1 divide-y divide-gray-200 dark:divide-gray-700">
+                {% set viewports = definitions.viewports ?? [] %}
+                {% if viewports is not empty %}
+                    {% for viewport in viewports %}
+                    <button type="button"
+                            data-viewport='{"width":{{ viewport.width }}, "height":{{ viewport.height }}, "proportion_name":"{{ viewport.proportion_name }}"}'
+                            class="viewport group cursor-pointer flex w-full items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-white dark:hover:bg-slate-600 {% if viewport.default == true %}active{% endif %}">
+                        {{ viewport.svg|raw }}
+                        {{ viewport.label }}
+                        <svg class="ml-auto h-5 w-5 text-gray-400 checkmark" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+                        {% if not viewport.default == true %}style="display: none;"{% endif %}>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                     </button>
+                    {% endfor %}
+                {% else %}
+                <p class="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">Nenhuma proporção definida.</p>
+                {% endif %}
                 </div>
-            </div>
+            </el-menu>
+            </el-dropdown>
 
             <!-- Dropdown Zoom -->
-            <div x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false" class="relative">
-                <button 
-                    @click="open = !open"
-                    type="button" 
-                    title="Ajustar zoom"
-                    class="flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600"
-                >
+            <el-dropdown class="inline-block">
+            <button 
+                type="button"
+                disabled="true"
+                class="crop-button-action inline-flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-slate-700 text-gray-500 dark:text-gray-300 ring-1 ring-inset ring-gray-300 dark:ring-slate-600 hover:bg-gray-50 dark:hover:bg-slate-600"
+                title="Zoom"
+            >
                     <span class="sr-only">Zoom</span>
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
                     </svg>
-                </button>
+            </button>
 
-                <div 
-                    x-show="open"
-                    x-transition
-                    style="display: none;"
-                    class="absolute bottom-full left-0 z-10 mb-2 w-48 origin-bottom-left rounded-md bg-white dark:bg-slate-700 p-4 shadow-lg ring-0 focus:outline-none"
-                >
-                    <input id="zoomRange" type="range" step="0.01" min="0.1" max="1.5" value="1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-600">
+            <el-menu
+                anchor="top start"
+                popover
+                class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+            >
+                <div class="px-4 py-3">
+                    <input id="zoomRange" type="range" step="0.01" min="0.1" max="1.5" value="1" class="bg-gray-200 cursor-pointer dark:bg-gray-600 w-full">
                 </div>
-            </div>
+            </el-menu>
+            </el-dropdown>
         </div>
 
         <!-- Botão Selecionar Arquivo -->

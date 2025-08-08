@@ -1,6 +1,7 @@
 <?php
 namespace App\Bundles\Workspace\AppBusinessBundle\Entity;
 
+use App\Bundles\Workspace\AppBusinessBundle\Enum\LogoType;
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
@@ -8,6 +9,7 @@ use App\Bundles\Workspace\Enum\CategoryType;
 use App\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -33,6 +35,9 @@ class CommercialAccount implements WorkspaceProfileInterface
      */
     #[ORM\Column(type: 'string', name: 'logoPath', length: 255, nullable: true)]
     private ?string $logoPath = null;
+
+    #[ORM\Column(type: Types::STRING, enumType: LogoType::class, name: 'logoType', length: 10, options: ['default' => LogoType::SQUARE])]
+    private LogoType $type = LogoType::SQUARE;
 
     /**
      * Handle do perfil.
@@ -293,17 +298,36 @@ class CommercialAccount implements WorkspaceProfileInterface
     public function setLogoPath(?string $path): static
     {
         $this->logoPath = $path;
-        if ($path !== null) {
-            $this->logoPath = null;
-        }
         return $this;
     }
+
+    public function getLogoPath(): ?string
+    {
+        return $this->logoPath;
+    }
+
+    public function setLogoType(string|LogoType $type): static
+    {
+        if (is_string($type)) {
+            $type = LogoType::from($type);
+        }
+
+        $this->type = $type;
+
+        return $this;
+    }
+
+    public function getLogoType(): LogoType
+    {
+        return $this->type;
+    }
+
     /**
      * Retorna a logo a ser exibido.
      */
     public function getDisplayLogo(): ?string
     {
-        return $this->logoPath ? 'uploads/business/logo/' . $this->logoPath : $this->logoPath;
+        return $this->logoPath ? '/uploads/' . $this->logoPath : $this->logoPath;
     }
     
 

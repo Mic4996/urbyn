@@ -16,6 +16,12 @@ parameters:
     app.support_sender_email: '%env(SUPPORT_SENDER_EMAIL)%'
     app.default_timezone: 'America/Sao_Paulo'
 
+    # --- Armazenamento ---
+    # Diretório para arquivos enviados por usuários ou enviados para uso publico como (imagens, documentos etc.)
+    app.uploads_dir: '%kernel.project_dir%/public/uploads'
+    # Diretório interno para arquivos gerados pela aplicação (temporários, logs, etc.)
+    app.internal_files_dir: '%kernel.project_dir%/var/files'
+
     # Segurança e acesso
     security.password_pattern: '%env(SECURITY_PASSWORD_PATTERN)%'
     security.password_pattern_info: '%env(SECURITY_PASSWORD_PATTERN_INFO)%'
@@ -39,8 +45,13 @@ parameters:
     business.picture.formats_text: 'PNG, JPG ou JPEG'
     business.picture.max_size: 1000000 # 1MB
     business.picture.max_size_text: '1MB'
-    business.picture.min_width: 220
-    business.picture.min_height: 220
+    business.logo.dimensions:
+       square:
+          width: 200
+          height: 200
+       rectangle:
+          width: 300
+          height: 100
     business.picture.default_path: '%default_logo_business_path%'
 
     # API
@@ -88,6 +99,19 @@ services:
     # Esta configuração ensina o Symfony a criar o serviço FlashBagInterface
     Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface:
         factory: ['@App\Factory\FlashBagFactory', 'create']
+
+    # Configuração para o Action
+    App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile\LogoUpdaterAction:
+        arguments:
+            $pictureFormats: '%business.picture.formats%'
+            $pictureMaxSize: '%business.picture.max_size%'
+            $pictureMaxSizeText: '%business.picture.max_size_text%'
+
+    App\Bundles\Workspace\AppBusinessBundle\File\Logo\LogoManager:
+        arguments:
+            $baseUploadsDir: '%app.uploads_dir%'
+            $baseInternalFilesDir: '%app.internal_files_dir%'
+            $logoDimensions: '%business.logo.dimensions%'
 
     App\Core\Storage\User\UserStorageManager:
         arguments:
@@ -155,8 +179,6 @@ services:
             $pictureFormatsText: '%business.picture.formats_text%'
             $pictureMaxSize: '%business.picture.max_size%'
             $pictureMaxSizeText: '%business.picture.max_size_text%'
-            $pictureMinWidth: '%business.picture.min_width%'
-            $pictureMinHeight: '%business.picture.min_height%'
             $pictureDefaultPath: '%business.picture.default_path%'
         tags: ['form.type'] # Tag para registrar como um tipo de formulário
 

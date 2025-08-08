@@ -31,3 +31,25 @@ body {
   background-size: 1px 7px;
   background-repeat: repeat-x;
 }
+
+img[data-proportion="rectangle"] {
+    max-width: 160px;
+    aspect-ratio: 16 / 9;
+}
+
+img[data-proportion="square"] {
+    max-width: 100px;
+    aspect-ratio: 1 / 1;
+}
+
+img.fileUploadPreview[data-proportion="square"] {
+    height: calc(var(--spacing) * 22);
+    width: calc(var(--spacing) * 22);
+/*     border-radius: calc(infinity * 1px);
+    border-style: var(--tw-border-style);
+    border-width: 4px;
+    border-color: var(--color-white);
+    --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow); */
+}
+

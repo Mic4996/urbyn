@@ -7,18 +7,12 @@
 {% block stylesheets %}
     {{ parent() }}
      <link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
-     <style>
-        img.fileUploadPreview {
-            max-width: 91px !important;
-            max-height: 91px !important;
-        }
-    </style>
 {% endblock %}
 
 {% block body_javascript %}
     <script src="{{ asset('js/jquery/3.1.0/jquery.min.js') }}"></script>
     <script src="{{ asset('js/croppie/croppie.min.js') }}"></script>
-    <script src="{{ asset('js/croppie/util/single-crop.min.js') }}"></script>
+    <script src="{{ asset('js/croppie/util/single-crop.js') }}"></script>
 {% endblock %} 
 
 {% block content %}
@@ -83,17 +77,6 @@
             </div>
         {% endif %}
 
-    {# <div class="flex items-center gap-x-2">
-        <img class="object-cover w-16 h-16 rounded-full" src="{{ logo_business_path(commercial_account) }}" draggable="false" alt="Logo do Negócio">
-        <div>
-            <h1 class="text-xl font-semibold text-gray-700 capitalize dark:text-white">{{ commercial_account.getName() }}</h1>
-            <p class="text-base text-gray-500 dark:text-gray-400">{{ commercial_account.getHandle() }}</p>
-            {% if commercial_account.getSlogan() %}
-                <div class="text-sm text-gray-500 dark:text-gray-400">{{ commercial_account.getSlogan() }}</div>
-            {% endif %}
-        </div>
-    </div> #}
-
     <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
 
         <!-- Seção Unificada: Perfil e Segurança -->
@@ -105,7 +88,7 @@
             <div class="singleCrop md:col-span-2">
                 {# <div class="flex items-center gap-x-6 mb-8"> #}
                 {{ form_start(pictureForm, {
-                    'action': path('user_profile_picture_update'),
+                    'action': path('app_business.logo_update'),
                     'method': 'post',
                     'attr': {
                         'class': 'fieldCrop flex items-center gap-x-6 mb-8',
@@ -123,29 +106,46 @@
                     {% set widgetPicture = pictureForm.picture %}
                     {% set attrs = widgetPicture.vars.attr %}
 
-                    {# Modal de recorte - Definições #}
                     {% set definitions = {
                         maxFileUploads: 1,
                         maxSize: attrs['data-max-size'],
                         maxSizeText: attrs['data-max-size-text'],
                         allowedFilesFormats: attrs['data-formats'],
                         allowedFilesFormatsText: attrs['data-formats-text'],
-                        minWidth: attrs['data-min-width'],
-                        minHeight: attrs['data-min-height'],
+                        viewports: [
+                            {
+                                width: 200,
+                                height: 200,
+                                label: '1:1',
+                                proportion_name: 'square',
+                                default: commercial_account.getLogoType().value == 'square',
+                                svg: '<svg class="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="2" ry="2" /></svg>'
+                            },
+                            {
+                                width: 300,
+                                height: 100,
+                                label: '3:1',
+                                proportion_name: 'rectangle',
+                                default: commercial_account.getLogoType().value == 'rectangle',
+                                svg: '<svg class="h-5 w-5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="9" width="18" height="6" rx="1" ry="1" /></svg>'
+                            }
+                        ]
                     } %}
 
-                    {% include 'partials/_modal_image_crop.html.twig' %}
+                    {% include 'partials/_modal_image_crop.html.twig' with { definitions: definitions } only %}
 
                     {{ form_widget(widgetPicture) }}
 
                     <div class="flex items-center gap-x-6">
-                        <div class="relative w-24 h-24">
-                            <img class="bg-white border border-gray-200 fileUploadPreview flex-none h-24 object-cover rounded-full w-24" src="{{ logo_business_path(commercial_account) }}" alt="Logo do negocio">
-                            <div x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+                        <div class="relative">
+                            <img
+                                class="bg-white fileUploadPreview border-gray-200 object-contain rounded-lg"
+                                src="{{ logo_business_path(commercial_account) }}"
+                                alt="Logo do negócio" data-proportion="{{ commercial_account.getLogoType().value }}">
 
+                            <el-dropdown class="inline-block">
                                 <button 
-                                    type="button" 
-                                    @click="open = !open"
+                                    type="button"
                                     class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4"
                                     {{ app.user.isEmailConfirmed() ?: 'disabled' }}>
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="15" height="15">
@@ -154,19 +154,13 @@
                                     </svg>
                                 </button>
 
-                                <div 
-                                    x-show="open"
-                                    x-transition:enter="transition ease-out duration-100"
-                                    x-transition:enter-start="transform opacity-0 scale-95"
-                                    x-transition:enter-end="transform opacity-100 scale-100"
-                                    x-transition:leave="transition ease-in duration-75"
-                                    x-transition:leave-start="transform opacity-100 scale-100"
-                                    x-transition:leave-end="transform opacity-0 scale-95"
-                                    @click="open = false"
-                                    class="absolute left-0 z-20 w-48 py-2 mt-2 origin-top-left bg-white rounded-md shadow-xl dark:bg-gray-800"
-                                    style="display: none;"
-                                >
-                                    <button @click="$dispatch('open-crop-modal')" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                            <el-menu
+                                anchor="top start"
+                                popover
+                                class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+                            >
+                                <div class="divide-y divide-gray-200 dark:divide-white/10">
+                                    <button command="show-modal" commandfor="crop-image-modal" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
                                         <svg class="w-5 h-5 mx-1" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <g clip-path="url(#clip0_3098_154395)">
                                             <path d="M13.3333 13.3332L9.99997 9.9999M9.99997 9.9999L6.66663 13.3332M9.99997 9.9999V17.4999M16.9916 15.3249C17.8044 14.8818 18.4465 14.1806 18.8165 13.3321C19.1866 12.4835 19.2635 11.5359 19.0351 10.6388C18.8068 9.7417 18.2862 8.94616 17.5555 8.37778C16.8248 7.80939 15.9257 7.50052 15 7.4999H13.95C13.6977 6.52427 13.2276 5.61852 12.5749 4.85073C11.9222 4.08295 11.104 3.47311 10.1817 3.06708C9.25943 2.66104 8.25709 2.46937 7.25006 2.50647C6.24304 2.54358 5.25752 2.80849 4.36761 3.28129C3.47771 3.7541 2.70656 4.42249 2.11215 5.23622C1.51774 6.04996 1.11554 6.98785 0.935783 7.9794C0.756025 8.97095 0.803388 9.99035 1.07431 10.961C1.34523 11.9316 1.83267 12.8281 2.49997 13.5832" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -179,18 +173,18 @@
                                         </svg>
                                         <span class="mx-1">Nova foto</span>
                                     </button>
-                                    {% if app.user.getLocalAvatarPath() != null and asset(app.user.getLocalAvatarPath()) != asset(attrs['data-default-picture-path']) %}
-                                        <button type="button" @click="deletePicture"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                                    {% if commercial_account.getLogoPath() != null and asset(commercial_account.getLogoPath()) != asset(attrs['data-default-picture-path']) %}
+                                        <button type="button" @click="deletePicture"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
                                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mx-1">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                             </svg>
                                             <span class="mx-1">Remover foto</span>
                                         </button>
                                     {% endif %}
-
                                 </div>
+                            </el-menu>
+                            </el-dropdown>
 
-                            </div>
                         </div>
                         <div>
                             <button :disabled="!hasFile" x-ref="submitButton" class="disabled:opacity-50 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">

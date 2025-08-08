@@ -16,8 +16,6 @@ class BusinessLogoFormType extends AbstractType
         private string $pictureFormatsText,
         private int $pictureMaxSize,
         private string $pictureMaxSizeText,
-        private int $pictureMinWidth,
-        private int $pictureMinHeight,
         private string $pictureDefaultPath
     ) {}
 
@@ -36,8 +34,6 @@ class BusinessLogoFormType extends AbstractType
                     'data-formats-text' => $this->pictureFormatsText,
                     'data-max-size' => $this->pictureMaxSize,
                     'data-max-size-text' => $this->pictureMaxSizeText,
-                    'data-min-width' => $this->pictureMinWidth,
-                    'data-min-height' => $this->pictureMinHeight,
                     'data-default-picture-path' => $this->pictureDefaultPath,
                     '@change' => 'hasFile = $event.target.files.length > 0'
                 ],
@@ -46,9 +42,6 @@ class BusinessLogoFormType extends AbstractType
                     new Assert\Image([
                         'maxSize' => $this->pictureMaxSize,
                         'mimeTypes' => explode(', ', $this->pictureFormats),
-                        'minWidth' => $this->pictureMinWidth,
-                        'minHeight' => $this->pictureMinHeight,
-                        'maxSizeMessage' => 'A imagem é muito grande. O tamanho máximo é {{ limit }} {{ suffix }}.',
                         'mimeTypesMessage' => 'Por favor, envie uma imagem válida (PNG, JPG).',
                     ])
                 ]

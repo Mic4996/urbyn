@@ -115,7 +115,7 @@
 
                 function calculateScale(boundaryWidth, boundaryHeight) {
                     const bodyWidth = $modalBody.width() - boundaryWidth;
-                    const bodyHeight = $modalBody.height() - boundaryWidth;
+                    const bodyHeight = $modalBody.height() - boundaryHeight;
 
                     return Math.min(
                         bodyHeight / viewPortSizes.height,
@@ -165,10 +165,19 @@
                 $('.viewport', $modalViewportList).on('click', function () {
                     $('.viewport', $modalViewportList).removeClass('active');
                     $(this).addClass('active');
+
+                    // Atualiza ícones de checkmark
+                    $('.viewport .checkmark', $modalViewportList).hide();
+                    $('.checkmark', this).show();
+
+                    // Aplica novo viewport
                     viewPortSizes = $(this).data('viewport');
                     initializeCrop(viewPortSizes);
 
-                    $croppieContainer.croppie('bind', { url: loadedFile });
+                    // Verificar se ja e possivel usar o croppie
+                    if (loadedFile) {
+                        $croppieContainer.croppie('bind', { url: loadedFile });
+                    }
                 });
 
                 $modalBtnCropExit.on('click', function () {
@@ -202,13 +211,16 @@
                         size: { width: viewPortSizes.width, height: viewPortSizes.height }
                     }).then(function (resp) {
                         if (resp !== "data:," && $fileUpload.val()) {
-                            $('.controls [data-bs-toggle="dropdown"]').prop('disabled', true);
+                            $('.crop-button-action').prop('disabled', true);
 
                             $fileUploadPreview.attr({
                                 src: resp,
                                 width: viewPortSizes.width * cropScale,
                                 height: viewPortSizes.height * cropScale
                             });
+
+                            // Alterar proporção de visualização
+                            $fileUploadPreview.attr('data-proportion', viewPortSizes.proportion_name);
 
                             saveCrop();
                             resetPreview();
@@ -242,7 +254,7 @@
                                                 $croppieContainer.croppie('bind', { url: loadedFile })
                                                 .then(function () {
                                                     $modalBtnCropSave.prop('disabled', false);
-                                                    $('.controls [data-bs-toggle="dropdown"]').prop('disabled', false);
+                                                    $('.crop-button-action').prop('disabled', false);
                                                 })
                                                 .catch(function (error) {
                                                     resetPreview();

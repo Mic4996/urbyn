@@ -1,6 +1,8 @@
 // base.js
 import './bootstrap.js';
+import '@tailwindplus/elements';
 import Alpine from 'alpinejs';
+
 import { headerShadow } from './js/components/alpine/header-shadow.js';
 import { toastManager } from './js/components/alpine/toast.js';
 

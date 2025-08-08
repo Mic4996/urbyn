@@ -128,7 +128,87 @@ class ResizeImage
           return $img;
       }
 
-      public function cropImageByPointsOnZoom($points, $zoom, $maxX, $maxY) 
+    public function cropImageByPointsOnZoom($points, $zoom, $maxX, $maxY): void
+    {
+        if (empty($points) || empty($zoom)) {
+            return;
+        }
+
+        [$topLeftX, $topLeftY, $bottomRightX, $bottomRightY] = $points;
+
+        $width = $bottomRightX - $topLeftX;
+        $height = $bottomRightY - $topLeftY;
+
+        $minZoom = $zoom;
+        $maxZoom = 200;
+
+        $_X = ($width / $maxX) * 100;
+        $_Y = ($height / $maxY) * 100;
+
+        $_K = min($_X, $_Y);
+        $_K = max(min($_K, 10000 / $minZoom), 10000 / $maxZoom);
+
+        $newX = round(($width / $_K) * 100);
+        $newY = round(($height / $_K) * 100);
+
+        // Cria imagem final com fundo branco
+        $this->imageResized = imagecreatetruecolor($maxX, $maxY);
+        $background = imagecolorallocate($this->imageResized, 255, 255, 255); // fundo branco
+        imagefill($this->imageResized, 0, 0, $background);
+
+        // Cria imagem temporária redimensionada
+        $resizedImage = imagecreatetruecolor($newX, $newY);
+        $resizedBg = imagecolorallocate($resizedImage, 255, 255, 255);
+        imagefill($resizedImage, 0, 0, $resizedBg);
+
+        // Ajusta proporção
+        $ratio_orig = $newX / $newY;
+        if ($width / $height > $ratio_orig) {
+            $width = round($height * $ratio_orig);
+        } else {
+            $height = round($width / $ratio_orig);
+        }
+
+        // Recorta a imagem original para a nova imagem temporária
+        imagecopyresampled(
+            $resizedImage,
+            $this->image,
+            0,
+            0,
+            $topLeftX,
+            $topLeftY,
+            $newX,
+            $newY,
+            $width,
+            $height
+        );
+
+        // Aplica filtro de nitidez
+        $matrix = [
+            [-1, -1, -1],
+            [-1, 18, -1],
+            [-1, -1, -1],
+        ];
+        $divisor = array_sum(array_map('array_sum', $matrix));
+        imageconvolution($resizedImage, $matrix, $divisor, 0);
+
+        // Copia imagem temporária para a imagem final no tamanho desejado
+        imagecopyresampled(
+            $this->imageResized,
+            $resizedImage,
+            0,
+            0,
+            0,
+            0,
+            $maxX,
+            $maxY,
+            $newX,
+            $newY
+        );
+    }
+
+
+/*       public function cropImageByPointsOnZoom($points, $zoom, $maxX, $maxY) 
         {
             if (!empty($points) && !empty($zoom)) 
             {
@@ -197,7 +277,7 @@ class ResizeImage
                 // Copy the resized image to the output image
                 imagecopy($this->imageResized, $resizedImage, 0, 0, 0, 0, $maxX, $maxY);
             }
-        }
+        } */
 
 
       ## --------------------------------------------------------

@@ -42,4 +42,7 @@ return [
     '@alpinejs/persist' => [
         'version' => '3.14.9',
     ],
+    '@tailwindplus/elements' => [
+        'version' => '1.0.7',
+    ],
 ];
