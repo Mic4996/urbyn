@@ -88,6 +88,10 @@ class CommercialAccount implements WorkspaceProfileInterface
     #[ORM\Column(type: 'datetime', name: 'modifiedAt')]
     private \DateTimeInterface $modifiedAt;
 
+    // Relacionar com a entidade de Contato
+    #[ORM\OneToOne(targetEntity: Contact::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
+    private ?Contact $contact = null;
+
     /**
      * Obter as configurações do perfil.
      */
@@ -330,6 +334,29 @@ class CommercialAccount implements WorkspaceProfileInterface
         return $this->logoPath ? '/uploads/' . $this->logoPath : $this->logoPath;
     }
     
+    /**
+     * Obtém o contato do perfil.
+     * @return Contact|null
+     */
+    public function getContact(): ?Contact
+    {
+        return $this->contact;
+    }
+
+    /**
+     * Define o contato do perfil.
+     * @param Contact|null $contact
+     * @return self
+     */
+    public function setContact(?Contact $contact): self
+    {
+        // Garante a relação bidirecional
+        if ($contact && $contact->getCommercialAccount() !== $this) {
+            $contact->setCommercialAccount($this);
+        }
+        $this->contact = $contact;
+        return $this;
+    }
 
     /**
      * Recupera as configurações do perfil.

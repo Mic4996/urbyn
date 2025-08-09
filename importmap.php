@@ -24,6 +24,10 @@ return [
         'path' => './assets/bundles/app_panel/panel.js',
         'entrypoint' => true,
     ],
+    'subcategory-manager' => [
+        'path' => './assets/bundles/app_business/js/subcategory-manager.js',
+        'entrypoint' => true,
+    ],
     '@hotwired/stimulus' => [
         'version' => '3.2.2',
     ],

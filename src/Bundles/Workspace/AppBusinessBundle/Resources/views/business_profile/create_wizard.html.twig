@@ -78,7 +78,7 @@
         <div class="mb-4">
             {{ form_row(form.category, {
                 label_attr: { class: ui_label_classes() },
-                attr: { class: ui_select_classes() }
+                attr: { class: ui_select_classes('form_category') }
             }) }}
             <div id="{{ field_id(form.category) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                {{ form_errors(form.category) }}
@@ -88,7 +88,7 @@
         <div class="mb-4">
             {{ form_row(form.subcategory, {
                 label_attr: { class: ui_label_classes() },
-                attr: { class: ui_select_classes() }
+                attr: { class: ui_select_classes('form_subcategory') }
             }) }}
             <div id="{{ field_id(form.subcategory) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                {{ form_errors(form.subcategory) }}
@@ -110,66 +110,7 @@
 
 {% block javascripts %}
     {{ parent() }}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const categorySelect = document.getElementById("{{ form.category.vars.id }}");
-            const subcategorySelect = document.getElementById("{{ form.subcategory.vars.id }}");
-
-            // Para evitar URLs fixas no JS, pegamos a rota da API de um atributo data-* no HTML.
-            const apiEndpoint = categorySelect.dataset.subcategoriesUrl;
-            if (!apiEndpoint) {
-                console.error('O atributo data-subcategories-url não foi definido no select de categoria.');
-                return;
-            }
-
-            // Função para carregar subcategorias
-            async function loadSubcategories(selectedCategory, initialSubcategoryValue = null) {
-                subcategorySelect.innerHTML = '<option value="">Carregando...</option>';
-                subcategorySelect.disabled = true;
-
-                if (!selectedCategory) {
-                    subcategorySelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
-                    return;
-                }
-
-                try {
-                    const response = await fetch(`${apiEndpoint}/${selectedCategory}`);
-                    const subcategories = await response.json();
-
-                    subcategorySelect.innerHTML = '<option value="">Selecione uma subcategoria...</option>';
-                    subcategories.forEach(item => {
-                        const option = document.createElement('option');
-                        option.value = item.value;
-                        option.textContent = item.label;
-                        if (initialSubcategoryValue && item.value === initialSubcategoryValue) {
-                            option.selected = true;
-                        }
-                        subcategorySelect.appendChild(option);
-                    });
-
-                    subcategorySelect.disabled = false;
-                } catch (error) {
-                    subcategorySelect.innerHTML = '<option value="">Erro ao carregar subcategorias</option>';
-                    console.error('Erro ao buscar subcategorias:', error);
-                }
-            }
-
-            // Inicializa subcategorias se uma categoria já estiver selecionada (para edição)
-            const initialCategoryValue = categorySelect.value;
-            const initialSubcategoryValue = subcategorySelect.value; // Pega o valor inicial da subcategoria
-            if (initialCategoryValue) {
-                loadSubcategories(initialCategoryValue, initialSubcategoryValue);
-            } else {
-                subcategorySelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
-                subcategorySelect.disabled = true;
-            }
-
-            categorySelect.addEventListener('change', function () {
-                loadSubcategories(this.value);
-            });
-        });
-    </script>
-
+    {{ importmap('subcategory-manager') }}
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const steps = Array.from(document.querySelectorAll('.step'));

@@ -1,0 +1,61 @@
+{# @AppBusiness/business_profile/edit.html.twig #}
+{% extends '@AppBusiness/base.html.twig' %}
+
+{% set pageTitle = 'Dados de Contato do Negócio' %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block body_javascript %}
+   
+{% endblock %} 
+
+{% block content %}
+  
+    {# Crie o page header correto #}
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'app_business.workspace',
+        title: 'Dados de Contato',
+        breadcrumbs: [
+            { title: 'Seu Negócio', route: 'app_business.workspace' },
+            { title: null, route: null }
+        ]
+    }) }}
+
+   <div class="space-y-6 w-full lg:w-9/12">
+        {{ form_start(form, {
+            'attr': {
+                'class': 'space-y-6',
+                'action': path('app_business.contact'),
+                'method': 'post'
+            }
+        }) }}
+            
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div>
+                {{ form_label(form.phone, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.phone, {'attr': {'class': ui_input_classes() }}) }}
+                <div id="{{ field_id(form.phone) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phone) }}</div>
+            </div>
+
+            <div>
+                {{ form_label(form.email, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.email, {'attr': {'class': ui_input_classes() }}) }}
+                <div id="{{ field_id(form.email) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.email) }}</div>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <div class="flex items-center">
+                {{ form_widget(form.phoneIsWhatsapp, {'attr': {'class': 'h-4 w-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500'}}) }}
+                <label for="{{ form.phoneIsWhatsapp.vars.id }}" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">{{ form.phoneIsWhatsapp.vars.label }}</label>
+            </div>
+            <div id="{{ field_id(form.phoneIsWhatsapp) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phoneIsWhatsapp) }}</div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+            <button type="submit" class="{{ ui_button_primary_classes() }}">Salvar</button>
+        </div>
+
+        {{ form_end(form) }}
+   </div> 
+   
+{% endblock %}

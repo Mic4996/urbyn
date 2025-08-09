@@ -3,7 +3,6 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\Controller\BusinessProfile;
 
 use App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile\LogoUpdaterAction;
-use App\Bundles\Workspace\AppBusinessBundle\Builder\BusinessProfile\CommercialAccountDashboardPageBuilder;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessContext;
 use App\Support\UI\Toast;
@@ -19,7 +18,6 @@ class LogoUpdaterController extends AbstractController
 {
     public function __construct(
         private readonly BusinessContext $businessContext,
-        private readonly CommercialAccountDashboardPageBuilder $pageBuilder,
         private readonly LoggerInterface $logger
     ) {}
 
