@@ -24,8 +24,8 @@ return [
         'path' => './assets/bundles/app_panel/panel.js',
         'entrypoint' => true,
     ],
-    'subcategory-manager' => [
-        'path' => './assets/bundles/app_business/js/subcategory-manager.js',
+    'app_business' => [
+        'path' => './assets/bundles/app_business/business.js',
         'entrypoint' => true,
     ],
     '@hotwired/stimulus' => [

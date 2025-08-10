@@ -1,0 +1,62 @@
+{# templates/macros/drawer.html.twig #}
+{% macro right_drawer(button_label, header, content, id = null) %}
+<div x-data="{ open: false }" 
+      x-init="
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('drawer') === '{{ id ?? 'right-drawer' }}') {
+              open = true;
+          }
+      "
+     x-effect="open ? document.body.classList.add('overflow-hidden') : document.body.classList.remove('overflow-hidden')"
+     class="relative z-50"
+>
+  <!-- Botão para abrir -->
+  <button 
+    @click="open = true" 
+    class="{{ ui_button_secondary_classes() }}">
+    {{ button_label|raw }}
+  </button>
+
+  <!-- Backdrop -->
+  <div 
+    x-show="open" 
+    x-transition.opacity
+    @click="open = false"
+    class="fixed inset-0 bg-black/50"
+    style="display: none">
+  </div>
+
+  <!-- Menu lateral (direita) -->
+  <div 
+    x-show="open"
+    x-transition:enter="transform transition ease-in-out duration-300"
+    x-transition:enter-start="translate-x-full"
+    x-transition:enter-end="translate-x-0"
+    x-transition:leave="transform transition ease-in-out duration-300"
+    x-transition:leave-start="translate-x-0"
+    x-transition:leave-end="translate-x-full"
+    class="fixed right-0 top-0 h-full w-full bg-white shadow-lg overflow-y-auto max-w-[90%] lg:max-w-[42rem]"
+    style="display: none"
+  >
+    <div 
+    class="bg-white flex items-center justify-between p-6 py-4 shadow-sm sticky top-0 z-10"
+    >
+    <div class="flex items-center justify-between w-full">
+        <div class="pr-2">
+        {{ header|raw }}
+        </div>
+        <div class="flex justify-end">
+        <button @click="open = false" class="{{ ui_button_secondary_classes('!px-2 !py-2') }}">
+            <svg @click="open = false" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 511.991 511.991" class="w-3 h-3 cursor-pointer">
+            <path d="M286.161,255.867L505.745,36.283c8.185-8.474,7.951-21.98-0.523-30.165c-8.267-7.985-21.375-7.985-29.642,0   L255.995,225.702L36.411,6.118c-8.475-8.185-21.98-7.95-30.165,0.524c-7.985,8.267-7.985,21.374,0,29.641L225.83,255.867   L6.246,475.451c-8.328,8.331-8.328,21.835,0,30.165l0,0c8.331,8.328,21.835,8.328,30.165,0l219.584-219.584l219.584,219.584   c8.331,8.328,21.835,8.328,30.165,0l0,0c8.328-8.331,8.328-21.835,0-30.165L286.161,255.867z"/>
+            </svg>
+        </button>
+        </div>
+    </div>
+    </div>
+    <div class="px-6 py-8">
+       {{ content|raw }}
+    </div>
+  </div>
+</div>
+{% endmacro %}

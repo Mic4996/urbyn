@@ -1,6 +1,7 @@
 {# @AppBusiness/business_profile/index.html.twig #}
 {% extends '@AppBusiness/base.html.twig' %}
 {% import 'macros/icons.html.twig' as icon %}
+{% import 'macros/drawer.html.twig' as drawer %}
 
 {% set pageTitle = 'Área de Trabalho' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
@@ -9,12 +10,6 @@
     {{ parent() }}
      <link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
 {% endblock %}
-
-{% block body_javascript %}
-    <script src="{{ asset('js/jquery/3.1.0/jquery.min.js') }}"></script>
-    <script src="{{ asset('js/croppie/croppie.min.js') }}"></script>
-    <script src="{{ asset('js/croppie/util/single-crop.min.js') }}"></script>
-{% endblock %} 
 
 {% block content %}
   
@@ -179,12 +174,77 @@
                     </div>
                 </dl>
                 <div class="mt-6 mb-5 flex items-center justify-end">
-                    <a href="{{ path('app_business.profile_edit') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">Editar</a>
+                    {% set titleDrawer %}
+                        <h2 class="text-lg font-semibold">Atualizar perfil de negócio</h2>
+                        {# <p class="text-sm text-gray-500">Atualize as informações do seu perfil e o endereço de e-mail.</p> #}
+                    {% endset %}
+
+                    {% set drawerId = 'pf_drawer'%}
+                    {% set contentDrawer %}
+                        {{ form_start(formProfile, {
+                            'attr': { 
+                                'action': path('app_business.profile_edit'),
+                                'method': 'post',
+                            }
+                        }) }}
+
+                        <div class="mb-4">
+                            {{ form_label(formProfile.name, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(formProfile.name, {
+                                attr: { class: ui_input_classes() }
+                            }) }}
+                            <div id="{{ field_id(formProfile.name) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(formProfile.name) }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form_label(formProfile.slogan, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(formProfile.slogan, {
+                                attr: { class: ui_textarea_classes() }
+                            }) }}
+                            <div id="{{ field_id(formProfile.slogan) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(formProfile.slogan) }}
+                            </div>
+                            {{ form_help(formProfile.slogan, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form_row(formProfile.category, {
+                                label_attr: { class: ui_label_classes() },
+                                attr: { class: ui_select_classes('form_category') }
+                            }) }}
+                            <div id="{{ field_id(formProfile.category) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(formProfile.category) }}
+                            </div>
+                            <p class="{{ ui_help_text_classes() }}">Selecione a categoria que melhor descreve seu negócio.</p>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form_row(formProfile.subcategory, {
+                                label_attr: { class: ui_label_classes() },
+                                attr: { class: ui_select_classes('form_subcategory') }
+                            }) }}
+                            <div id="{{ field_id(formProfile.subcategory) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(formProfile.subcategory) }}
+                            </div>
+                            <p class="{{ ui_help_text_classes() }}">Opcional, mas recomendado para maior precisão.</p>
+                        </div>
+
+                        <div class="mt-6 flex justify-end">
+                            <button type="button" @click="open = false" class="{{ ui_button_secondary_classes() }} mr-2">Cancelar</button>
+                            <button class="{{ ui_button_primary_classes() }}" type="submit">Salvar Alterações</button>
+                        </div>
+                        <input type="hidden" name="drawer_id" value="{{ drawerId }}">
+                        {{ form_end(formProfile) }}
+                    {% endset %}
+
+                    {{ drawer.right_drawer('Editar', titleDrawer, contentDrawer, drawerId) }}
                 </div>
             </div>
         </div>
     </div>
 
     </div>
-   
+
 {% endblock %}
