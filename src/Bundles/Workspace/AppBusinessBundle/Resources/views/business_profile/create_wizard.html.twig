@@ -108,9 +108,8 @@
 </div>
 {% endblock %}
 
-{% block body_javascripts %}
-    {{ parent() }}
-    <script nonce="{{ csp_nonce() }}">
+{% block body_javascript %}
+    <script nonce="{{ csp_nonce('script') }}">
         document.addEventListener("DOMContentLoaded", function () {
             const steps = Array.from(document.querySelectorAll('.step'));
             let currentStepIndex = steps.findIndex(step => step.classList.contains('active'));
