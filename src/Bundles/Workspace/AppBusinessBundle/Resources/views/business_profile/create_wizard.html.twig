@@ -108,10 +108,9 @@
 </div>
 {% endblock %}
 
-{% block javascripts %}
+{% block body_javascripts %}
     {{ parent() }}
-    {{ importmap('subcategory-manager') }}
-    <script>
+    <script nonce="{{ csp_nonce() }}">
         document.addEventListener("DOMContentLoaded", function () {
             const steps = Array.from(document.querySelectorAll('.step'));
             let currentStepIndex = steps.findIndex(step => step.classList.contains('active'));
