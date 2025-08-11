@@ -1,6 +1,5 @@
 {# @AppBusiness/business_profile/index.html.twig #}
 {% extends '@AppBusiness/base.html.twig' %}
-{% import 'macros/icons.html.twig' as icon %}
 {% import 'macros/drawer.html.twig' as drawer %}
 
 {% set pageTitle = 'Área de Trabalho' %}
@@ -33,10 +32,7 @@
             } %}
             <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                 <span class="flex-shrink-0 mr-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M12,6a4,4,0,1,0,4,4A4,4,0,0,0,12,6Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,12Z"></path>
-                        <path d="M12,24a5.271,5.271,0,0,1-4.311-2.2c-3.811-5.257-5.744-9.209-5.744-11.747a10.055,10.055,0,0,1,20.11,0c0,2.538-1.933,6.49-5.744,11.747A5.271,5.271,0,0,1,12,24ZM12,2.181a7.883,7.883,0,0,0-7.874,7.874c0,2.01,1.893,5.727,5.329,10.466a3.145,3.145,0,0,0,5.09,0c3.436-4.739,5.329-8.456,5.329-10.466A7.883,7.883,0,0,0,12,2.181Z"></path>
-                    </svg>
+                    {{ ux_icon('lucide:map-pin', { class: 'size-5' }) }}
                 </span>
                 <span class="text-sm">
                     {{ alert.message }}
@@ -60,10 +56,7 @@
             } %}
             <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                 <span class="flex-shrink-0 mr-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="18" height="18">
-                        <path d="M12,8a4,4,0,1,0,4,4A4,4,0,0,0,12,8Zm0,6a2,2,0,1,1,2-2A2,2,0,0,1,12,14Z"></path>
-                        <path d="M21.294,13.9l-.444-.256a9.1,9.1,0,0,0,0-3.29l.444-.256a3,3,0,1,0-3-5.2l-.445.257A8.977,8.977,0,0,0,15,3.513V3a3,3,0,0,0-6,0v.513A8.977,8.977,0,0,0,6.152,5.159L5.705,4.9a3,3,0,0,0-3,5.2l.444.256a9.1,9.1,0,0,0,0,3.29l-.444.256a3,3,0,1,0,3,5.2l.445-.257A8.977,8.977,0,0,0,9,20.487V21a3,3,0,0,0,6,0v-.513a8.977,8.977,0,0,0,2.848-1.646l.447.258a3,3,0,0,0,3-5.2Zm-2.548-3.776a7.048,7.048,0,0,1,0,3.75,1,1,0,0,0,.464,1.133l1.084.626a1,1,0,0,1-1,1.733l-1.086-.628a1,1,0,0,0-1.215.165,6.984,6.984,0,0,1-3.243,1.875,1,1,0,0,0-.751.969V21a1,1,0,0,1-2,0V19.748a1,1,0,0,0-.751-.969A6.984,6.984,0,0,1,7.006,16.9a1,1,0,0,0-1.215-.165l-1.084.627a1,1,0,1,1-1-1.732l1.084-.626a1,1,0,0,0,.464-1.133,7.048,7.048,0,0,1,0-3.75A1,1,0,0,0,4.79,8.992L3.706,8.366a1,1,0,0,1,1-1.733l1.086.628A1,1,0,0,0,7.006,7.1a6.984,6.984,0,0,1,3.243-1.875A1,1,0,0,0,11,4.252V3a1,1,0,0,1,2,0V4.252a1,1,0,0,0,.751.969A6.984,6.984,0,0,1,16.994,7.1a1,1,0,0,0,1.215.165l1.084-.627a1,1,0,1,1,1,1.732l-1.084.626A1,1,0,0,0,18.746,10.125Z"></path>
-                    </svg>
+                    {{ ux_icon('lucide:check-circle-2', { class: 'size-5' }) }}
                 </span>
                 <span class="text-sm">
                     {{ alert.message }}
@@ -124,7 +117,7 @@
                                     type="button"
                                     class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4"
                                     {{ app.user.isEmailConfirmed() ?: 'disabled' }}>
-                                    {{ icon.camera('w-4 h-4') }}
+                                    {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
                                 </button>
 
                             <el-menu
@@ -134,12 +127,12 @@
                             >
                                 <div class="divide-y divide-gray-200 dark:divide-white/10">
                                     <button command="show-modal" commandfor="crop-image-modal" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
-                                        {{ icon.upload() }}
+                                        {{ ux_icon('lucide:upload', { class: 'size-4' }) }}
                                         <span class="mx-1">Nova foto</span>
                                     </button>
                                     {% if commercial_account.getLogoPath() != null and asset(commercial_account.getLogoPath()) != asset(attrs['data-default-logo-path']) %}
                                         <button type="button" @click="deleteLogo"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
-                                            {{ icon.trash() }}
+                                            {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
                                             <span class="mx-1">Remover foto</span>
                                         </button>
                                     {% endif %}
@@ -183,7 +176,7 @@
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Handle</dt>
                             <dd class="mt-1 text-sm font-semibold">
-                                <a href="#" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
+                                <a href="{{ path('app_business.handle') }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
                                     {{ commercial_account.getHandle() }}
                                 </a>
                             </dd>
@@ -212,7 +205,7 @@
                 
                 <div class="flex justify-end mt-6">
                     {% set titleDrawer %}
-                        <h2 class="text-lg font-semibold">Atualizar perfil de negócio</h2>
+                        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Atualizar perfil de negócio</h2>
                     {% endset %}
 
                     {% set drawerId = 'pf_drawer'%}

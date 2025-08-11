@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const subcategorySelect = document.querySelector('.form_subcategory');
 
     if (!categorySelect || !subcategorySelect) {
-        console.warn('Subcategories dynamic JS: Selects de categoria/subcategoria não encontrados.');
+        //console.warn('Subcategories dynamic JS: Selects de categoria/subcategoria não encontrados.');
         return;
     }
 
