@@ -44,12 +44,12 @@ class ProfileUpdateAction implements ActionInterface
         $form = $options['form'];
         $commercialAccount = $options['commercial_account'];
 
-        // Obter o id do drawer do form se existir
+       /*  // Obter o id do drawer do form se existir
         $drawer = $request->request->get('drawer_id', null);
         $drawerParam = [];
         if($drawer !== null){
             $drawerParam['drawer'] = $drawer;
-        }
+        } */
 
         try {
             $this->update($form, $commercialAccount);
@@ -61,7 +61,7 @@ class ProfileUpdateAction implements ActionInterface
         }
 
         // Com parametros para abrir o drawer
-        return new RedirectResponse($this->urlGenerator->generate('app_business.workspace', $drawerParam));
+        return new RedirectResponse($this->urlGenerator->generate('app_business.workspace', /* $drawerParam */));
     }
 
     /**

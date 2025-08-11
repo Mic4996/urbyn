@@ -239,12 +239,13 @@
                         {{ form_end(formProfile) }}
                     {% endset %}
 
-                    {{ drawer.right_drawer('Editar', titleDrawer, contentDrawer, drawerId) }}
+                    <button command="show-modal" commandfor="{{ drawerId }}" type="button" class="{{ ui_button_secondary_classes() }}">Editar</button>
+                    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
                 </div>
             </div>
         </div>
     </div>
 
     </div>
-
 {% endblock %}
+

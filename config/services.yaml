@@ -63,6 +63,15 @@ services:
             - '../src/Entity/'
             - '../src/Kernel.php'
 
+    # Registro do listener para aplicar a Content Security Policy (CSP)
+    # - `name: kernel.event_listener`: Define que este serviço é um listener de eventos.
+    # - `event: kernel.response`: Especifica que o listener será acionado no evento de resposta.
+    # - `method: onKernelResponse`: Indica o método a ser chamado quando o evento ocorrer.
+    App\EventListener\Security\CSP\ContentSecurityPolicyListener:
+        tags:
+            - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest }
+            - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse }
+
     App\Service\DateTimeHelper:
         arguments:
             $defaultTimezone: '%app.default_timezone%' # Injeta o timezone padrão do Symfony

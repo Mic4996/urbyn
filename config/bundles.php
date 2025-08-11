@@ -18,4 +18,5 @@ return [
     App\Bundles\AppPanelBundle\AppPanelBundle::class => ['all' => true],
     App\Bundles\Workspace\AppBusinessBundle\AppBusinessBundle::class => ['all' => true],
     Nelmio\SecurityBundle\NelmioSecurityBundle::class => ['all' => true],
+    Symfony\UX\Icons\UXIconsBundle::class => ['all' => true],
 ];
