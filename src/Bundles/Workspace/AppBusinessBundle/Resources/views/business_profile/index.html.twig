@@ -158,90 +158,126 @@
 
                 {{ form_end(logoForm) }}
 
-                <!-- Sub-seção: Informações do negocio -->
-                <dl class="divide-y divide-gray-200 dark:divide-gray-700">
-                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Nome</dt>
-                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getName() }}</dd>
+                <div>
+                    
+                    <!-- Seção: Informações Básicas -->
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-4">
+                        {{ ux_icon('lucide:store', { class: 'size-6 mr-1 text-indigo-500'}) }}
+                        Informações Básicas
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <!-- Nome -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Nome</dt>
+                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ commercial_account.getName() }}</dd>
+                        </div>
+                        
+                        <!-- Slogan -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Slogan</dt>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ commercial_account.getSlogan() ?: 'Não informado' }}</dd>
+                        </div>
+                        
+                        <!-- Handle -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Handle</dt>
+                            <dd class="mt-1 text-sm font-semibold">
+                                <a href="#" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
+                                    {{ commercial_account.getHandle() }}
+                                </a>
+                            </dd>
+                        </div>
                     </div>
-                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Slogan</dt>
-                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getSlogan() ?: 'Não informado' }}</dd>
+
+                    <!-- Seção: Categoria -->
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-4">
+                        {{ ux_icon('lucide:tags', { class: 'size-6 mr-1 text-indigo-500'}) }}Categoria
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Categoria -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Categoria</dt>
+                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ commercial_account.getCategoryLabel() }}</dd>
+                        </div>
+                        
+                        <!-- Subcategoria -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Subcategoria</dt>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ commercial_account.getSubcategoryLabel() ? commercial_account.getSubcategoryLabel() : 'Não informado' }}</dd>
+                        </div>
                     </div>
-                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                        <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Handle</dt>
-                        <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getHandle() }}</dd>
-                    </div>
-                </dl>
-                <div class="mt-6 mb-5 flex items-center justify-end">
+                </div>
+                
+                <div class="flex justify-end mt-6">
                     {% set titleDrawer %}
                         <h2 class="text-lg font-semibold">Atualizar perfil de negócio</h2>
-                        {# <p class="text-sm text-gray-500">Atualize as informações do seu perfil e o endereço de e-mail.</p> #}
                     {% endset %}
 
                     {% set drawerId = 'pf_drawer'%}
                     {% set contentDrawer %}
                         {{ form_start(formProfile, {
-                            'attr': { 
+                            'attr': {
                                 'action': path('app_business.profile_edit'),
                                 'method': 'post',
                             }
                         }) }}
-
+                        
                         <div class="mb-4">
                             {{ form_label(formProfile.name, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                            {{ form_widget(formProfile.name, {
-                                attr: { class: ui_input_classes() }
-                            }) }}
+                            {{ form_widget(formProfile.name, { attr: { class: ui_input_classes() } }) }}
                             <div id="{{ field_id(formProfile.name) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                            {{ form_errors(formProfile.name) }}
+                                {{ form_errors(formProfile.name) }}
                             </div>
                         </div>
-
+                        
                         <div class="mb-4">
                             {{ form_label(formProfile.slogan, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                            {{ form_widget(formProfile.slogan, {
-                                attr: { class: ui_textarea_classes() }
-                            }) }}
+                            {{ form_widget(formProfile.slogan, { attr: { class: ui_textarea_classes() } }) }}
                             <div id="{{ field_id(formProfile.slogan) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                            {{ form_errors(formProfile.slogan) }}
+                                {{ form_errors(formProfile.slogan) }}
                             </div>
                             {{ form_help(formProfile.slogan, { 'help_attr': { class: ui_help_text_classes() }}) }}
                         </div>
-
+                        
                         <div class="mb-4">
                             {{ form_row(formProfile.category, {
                                 label_attr: { class: ui_label_classes() },
                                 attr: { class: ui_select_classes('form_category') }
                             }) }}
                             <div id="{{ field_id(formProfile.category) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                            {{ form_errors(formProfile.category) }}
+                                {{ form_errors(formProfile.category) }}
                             </div>
                             <p class="{{ ui_help_text_classes() }}">Selecione a categoria que melhor descreve seu negócio.</p>
                         </div>
-
+                        
                         <div class="mb-4">
                             {{ form_row(formProfile.subcategory, {
                                 label_attr: { class: ui_label_classes() },
                                 attr: { class: ui_select_classes('form_subcategory') }
                             }) }}
                             <div id="{{ field_id(formProfile.subcategory) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                            {{ form_errors(formProfile.subcategory) }}
+                                {{ form_errors(formProfile.subcategory) }}
                             </div>
                             <p class="{{ ui_help_text_classes() }}">Opcional, mas recomendado para maior precisão.</p>
                         </div>
-
+                        
                         <div class="mt-6 flex justify-end">
-                            <button type="button" @click="open = false" class="{{ ui_button_secondary_classes() }} mr-2">Cancelar</button>
+                            <button type="button"  command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }} mr-2">Cancelar</button>
                             <button class="{{ ui_button_primary_classes() }}" type="submit">Salvar Alterações</button>
                         </div>
-                        <input type="hidden" name="drawer_id" value="{{ drawerId }}">
+                        {# <input type="hidden" name="drawer_id" value="{{ drawerId }}"> #}
                         {{ form_end(formProfile) }}
                     {% endset %}
-
-                    <button command="show-modal" commandfor="{{ drawerId }}" type="button" class="{{ ui_button_secondary_classes() }}">Editar</button>
+                    
+                    <button command="show-modal" commandfor="{{ drawerId }}" type="button" class="{{ ui_button_secondary_classes() }}">
+                        {{ ux_icon('lucide:pen', { class: 'size-4 mr-1' }) }}Editar
+                    </button>
+                    
                     {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
                 </div>
+
             </div>
         </div>
     </div>

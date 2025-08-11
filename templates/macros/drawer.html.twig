@@ -31,30 +31,4 @@
     </div>
   </dialog>
 </el-dialog>
-{#<script>
-  document.addEventListener('DOMContentLoaded', () => {
-      /**
-       * Tenta abrir um drawer (elemento <dialog>) se o seu ID for encontrado em um parâmetro
-       * de consulta da URL.
-       *
-       * A função procura por um parâmetro chamado 'drawer' na URL.
-       */
-      function openDrawerFromUrl() {
-          // Cria um objeto URLSearchParams a partir da parte da query da URL.
-          const urlParams = new URLSearchParams(window.location.search);
-          // Obtém o valor do parâmetro 'drawerId'.
-          const drawerId = urlParams.get('drawer');
-          // Se um ID foi encontrado na URL...
-          if (drawerId) {
-              const drawerElement = document.getElementById(drawerId);
-              // Verifica se o elemento existe e se é um <dialog>.
-              if (drawerElement && drawerElement.tagName === 'DIALOG') {
-                  drawerElement.showModal();
-              }
-          }
-      }
-      // Chama a função para executar a lógica assim que a página estiver pronta.
-      openDrawerFromUrl();
-  });
-</script> #}
 {% endmacro %}
