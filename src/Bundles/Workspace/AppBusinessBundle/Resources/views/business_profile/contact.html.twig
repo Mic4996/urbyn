@@ -54,7 +54,8 @@
                 </dl>
                 
                 <div class="mt-6 flex justify-end">
-                    <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="inline-flex items-center gap-2 px-6 py-3 border border-transparent text-sm font-medium rounded-xl shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-300">
+                    <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">
+                        {# Ícone e texto do botão de editar #}
                         {{ ux_icon('lucide:pen', { class: 'size-5' }) }}
                         Editar
                     </button>
