@@ -1,6 +1,6 @@
 {% extends '@AppBusiness/base.html.twig' %}
 
-{% set pageTitle = 'Área de Trabalho - Handle' %}
+{% set pageTitle = 'Perfil Comercial - Handle' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
 
 {% block content %}
@@ -9,104 +9,106 @@
         route_name: 'app_business.profile',
         title: 'Handle',
         breadcrumbs: [
-            { title: 'Área de Trabalho', route: 'app_business.profile' },
+            { title: 'Perfil Comercial', route: 'app_business.profile' },
             { title: null, route: null }
         ]
     }) }}
 
-    <div class="space-y-6 w-full lg:w-9/12">
-        <!-- Descrição da seção -->
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-            O handle é um identificador único para o seu negócio. Ele é utilizado para criar a URL do seu perfil.
-            <br>Exemplo: <a href="{{ app_domain }}/{{ commercial_account.getHandle() }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ app_domain }}/{{ commercial_account.getHandle() }}</a>
-        </p>
+    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+        <div class="md:col-span-2 space-y-6">
+            <!-- Descrição da seção -->
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                O handle é um identificador único para o seu negócio. Ele é utilizado para criar a URL do seu perfil.
+                <br>Exemplo: <a href="{{ app_domain }}/{{ commercial_account.getHandle() }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ app_domain }}/{{ commercial_account.getHandle() }}</a>
+            </p>
 
-        <!-- Formulário ou Aviso de Alteração de Handle -->
-        {% if lastHandle is null or lastHandle.isAllowedToChangeHandle() %}
+            <!-- Formulário ou Aviso de Alteração de Handle -->
+            {% if lastHandle is null or lastHandle.isAllowedToChangeHandle() %}
 
-            {{ form_start(form, {
-                'attr': {
-                    'class': 'handle-form mb-4 p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700',
-                    'action': path('app_business.handle'),
-                },
-                'method': 'post'
-            }) }}
+                {{ form_start(form, {
+                    'attr': {
+                        'class': 'handle-form mb-4 p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700',
+                        'action': path('app_business.handle'),
+                    },
+                    'method': 'post'
+                }) }}
 
-                <div class="mb-4">
-                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Novo Handle</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Escolha um novo handle para seu negócio. Ele deve ser único.</p>
-                    
-                    {{ form_label(form.handle, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                    {{ form_widget(form.handle, {
-                        'attr': {
-                            'class': ui_input_classes('form-input'),
-                            'placeholder': 'ex: meu.negocio.online'
-                        }
-                    }) }}
-                    {% if form_errors(form.handle) %}
-                        <div class="{{ ui_label_classes('text-red-600') }}">
-                            {{ form_errors(form.handle) }}
-                        </div>
-                    {% endif %}
-                    <div id="handle-feedback" class="{{ ui_help_text_classes('!mt-1 font-semibold') }}"></div>
+                    <div class="mb-4">
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Novo Handle</h3>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Escolha um novo handle para seu negócio. Ele deve ser único.</p>
+                        
+                        {{ form_label(form.handle, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                        {{ form_widget(form.handle, {
+                            'attr': {
+                                'class': ui_input_classes('form-input'),
+                                'placeholder': 'ex: meu.negocio.online'
+                            }
+                        }) }}
+                        {% if form_errors(form.handle) %}
+                            <div class="{{ ui_label_classes('text-red-600') }}">
+                                {{ form_errors(form.handle) }}
+                            </div>
+                        {% endif %}
+                        <div id="handle-feedback" class="{{ ui_help_text_classes('!mt-1 font-semibold') }}"></div>
+                    </div>
+
+                    <button type="submit" class="{{ ui_button_primary_classes() }}">
+                        Salvar Handle
+                    </button>
+
+                {{ form_end(form) }}
+
+            {% else %}
+                <!-- Aviso quando não é permitido alterar o handle -->
+                <div class="flex items-start p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 border-l-4 border-indigo-500 text-indigo-800 dark:text-indigo-300">
+                    <span class="flex-shrink-0 mt-0.5 mr-3">
+                        {{ ux_icon('lucide:lock', { class: 'size-5' }) }}
+                    </span>
+                    <span class="text-sm">
+                        Só será possível alterar novamente a partir de <strong class="font-bold">{{ (lastHandle.getChangedAt()|date_modify('+30 days'))|date('d/m/Y') }}</strong>.
+                    </span>
                 </div>
 
-                <button type="submit" class="{{ ui_button_primary_classes() }}">
-                    Salvar Handle
-                </button>
+                <div class="py-4 text-center">
+                    <p class="text-sm mb-1 text-gray-500 dark:text-gray-400">Seu handle atual</p>
+                    <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ commercial_account.getHandle(true) }}</h3>
+                </div>
+            {% endif %}
 
-            {{ form_end(form) }}
-
-        {% else %}
-            <!-- Aviso quando não é permitido alterar o handle -->
-            <div class="flex items-start p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 border-l-4 border-indigo-500 text-indigo-800 dark:text-indigo-300">
-                <span class="flex-shrink-0 mt-0.5 mr-3">
-                    {{ ux_icon('lucide:lock', { class: 'size-5' }) }}
-                </span>
-                <span class="text-sm">
-                    Só será possível alterar novamente a partir de <strong class="font-bold">{{ (lastHandle.getChangedAt()|date_modify('+30 days'))|date('d/m/Y') }}</strong>.
-                </span>
-            </div>
-
-            <div class="py-4 text-center">
-                <p class="text-sm mb-1 text-gray-500 dark:text-gray-400">Seu handle atual</p>
-                <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ commercial_account.getHandle(true) }}</h3>
-            </div>
-        {% endif %}
-
-        <!-- Histórico de alterações -->
-        {% if history is not empty %}
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Histórico de alterações</h3>
-            <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                    <thead class="bg-gray-50 dark:bg-gray-900">
-                        <tr>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                Handle
-                            </th>
-                            <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                                Data da alteração
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                        {% for row in history %}
-                            <tr class="{% if loop.index is odd %}bg-gray-50 dark:bg-gray-700{% endif %}">
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-white">
-                                    {{ row.handle }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300 text-right">
-                                    {{ row.changedAt|date('d/m/Y H:i') }}
-                                </td>
+            <!-- Histórico de alterações -->
+            {% if history is not empty %}
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Histórico de alterações</h3>
+                <div class="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
+                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                        <thead class="bg-gray-50 dark:bg-gray-900">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                    Handle
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                    Data da alteração
+                                </th>
                             </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% endif %}
+                        </thead>
+                        <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                            {% for row in history %}
+                                <tr class="{% if loop.index is odd %}bg-gray-50 dark:bg-gray-700{% endif %}">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-white">
+                                        {{ row.handle }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300 text-right">
+                                        {{ row.changedAt|date('d/m/Y H:i') }}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
 
-        {% include 'partials/_pagination.html.twig' with { 'pagination': pagination } %}
+            {% include 'partials/_pagination.html.twig' with { 'pagination': pagination } %}
 
+        </div>
     </div>
 {% endblock %}
 

@@ -2,7 +2,7 @@
 {% extends '@AppBusiness/base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
 
-{% set pageTitle = 'Área de Trabalho' %}
+{% set pageTitle = 'Perfil Comercial' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
 
 {% block stylesheets %}
@@ -14,59 +14,65 @@
   
     {{ include('partials/_page_header.html.twig', {
         route_name: 'app_me_profile',
-        title: 'Área de Trabalho', 
+        title: 'Perfil Comercial', 
         breadcrumbs: [
-            { title: 'Perfil', route: 'app_me_profile' },
-            { title: 'Seu Negócio', route: null },
+            { title: 'Perfil Pessoal', route: 'app_me_profile' },
+            { title: 'Área de Trabalho', route: null },
             { title: null, route: null }
         ]
     }) }}
 
     <div class="space-y-4">
-        {# Alerta 1: Perfil sem endereço #}
-        {% if commercial_account.getAddresses() is empty %}
-            {% set alert = {
-                'title': 'Endereço Pendente',
-                'message': 'Seu perfil comercial precisa de um endereço para ser visível aos visitantes.',
-                'link': { 'url': '#', 'label': 'Adicionar Endereço Agora' }
-            } %}
-            <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
-                <span class="flex-shrink-0 mr-3">
-                    {{ ux_icon('lucide:map-pin', { class: 'size-5' }) }}
-                </span>
-                <span class="text-sm">
-                    {{ alert.message }}
-                    <a href="{{ alert.link.url }}" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200">
-                        {{ alert.link.label }}
-                    </a>
-                </span>
+
+       <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+            <div class="md:col-span-2 space-y-4">
+                {# Alerta 1: Perfil sem endereço #}
+                {% if commercial_account.getAddresses() is empty %}
+                    {% set alert = {
+                        'title': 'Endereço Pendente',
+                        'message': 'Seu perfil comercial precisa de um endereço para ser visível aos visitantes.',
+                        'link': { 'url': '#', 'label': 'Adicionar Endereço Agora' }
+                    } %}
+                    <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
+                        <span class="flex-shrink-0 mr-3">
+                            {{ ux_icon('lucide:map-pin', { class: 'size-5' }) }}
+                        </span>
+                        <span class="text-sm">
+                            {{ alert.message }}
+                            <a href="{{ alert.link.url }}" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200">
+                                {{ alert.link.label }}
+                            </a>
+                        </span>
+                    </div>
+                {% endif %}
+
+                {# Alerta 2: Perfil inativo e pode ser ativado #}
+                {% set profileSettings = commercial_account.getSettings() %}
+                {% set isConfigurationBlocked = business_context.config.isConfigurationBlocked %}
+                {% set needsActivation = (profileSettings is null or not profileSettings.getIsActive()) %}
+
+                {% if not isConfigurationBlocked and needsActivation %}
+                    {% set alert = {
+                        'title': 'Perfil Inativo',
+                        'message': 'Para o seu perfil comercial ser visível aos visitantes, você precisa ativá-lo.',
+                        'link': { 'url': path('app_business.settings'), 'label': 'Ativar Perfil Agora' }
+                    } %}
+                    <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
+                        <span class="flex-shrink-0 mr-3">
+                            {{ ux_icon('lucide:check-circle-2', { class: 'size-5' }) }}
+                        </span>
+                        <span class="text-sm">
+                            {{ alert.message }}
+                            <a href="{{ alert.link.url }}" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200">
+                                {{ alert.link.label }}
+                            </a>
+                        </span>
+                    </div>
+                {% endif %}
             </div>
-        {% endif %}
+        </div>
 
-        {# Alerta 2: Perfil inativo e pode ser ativado #}
-        {% set profileSettings = commercial_account.getSettings() %}
-        {% set isConfigurationBlocked = business_context.config.isConfigurationBlocked %}
-        {% set needsActivation = (profileSettings is null or not profileSettings.getIsActive()) %}
-
-        {% if not isConfigurationBlocked and needsActivation %}
-            {% set alert = {
-                'title': 'Perfil Inativo',
-                'message': 'Para o seu perfil comercial ser visível aos visitantes, você precisa ativá-lo.',
-                'link': { 'url': path('app_business.settings'), 'label': 'Ativar Perfil Agora' }
-            } %}
-            <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
-                <span class="flex-shrink-0 mr-3">
-                    {{ ux_icon('lucide:check-circle-2', { class: 'size-5' }) }}
-                </span>
-                <span class="text-sm">
-                    {{ alert.message }}
-                    <a href="{{ alert.link.url }}" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200">
-                        {{ alert.link.label }}
-                    </a>
-                </span>
-            </div>
-        {% endif %}
-
+    
     <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
         <!-- Seção Unificada: Perfil e Segurança -->
         <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">

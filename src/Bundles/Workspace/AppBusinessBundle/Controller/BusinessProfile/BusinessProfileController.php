@@ -28,7 +28,7 @@ class BusinessProfileController extends AbstractController
     /**
      * Exibe a página do perfil comercial com todos os dados e formulários.
      */
-    #[Route('/', name: 'workspace', methods: ['GET'])]
+    #[Route('/', name: 'profile', methods: ['GET'])]
     public function profile(): Response
     {
         $commercialAccount = $this->getCommercialAccountOrRedirect();

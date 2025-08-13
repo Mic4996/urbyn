@@ -3,12 +3,8 @@
 {% import 'macros/drawer.html.twig' as drawer %}
 {% import 'macros/switch_field.html.twig' as switch %}
 
-{% set pageTitle = 'Dados de Contato do Negócio' %}
+{% set pageTitle = 'Perfil Comercial - Dados de Contato' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
-
-{% block body_javascript %}
-    
-{% endblock %} 
 
 {% block content %}
     
@@ -17,106 +13,108 @@
         route_name: 'app_business.profile',
         title: 'Dados de Contato',
         breadcrumbs: [
-            { title: 'Seu Negócio', route: 'app_business.profile' },
+            { title: 'Perfil Comercial', route: 'app_business.profile' },
             { title: null, route: null }
         ]
     }) }}
 
-    <div class="space-y-6 w-full lg:w-9/12">
-        {% set drawerId = 'contact_drawer' %}
-        
-        {# Se o telefone ou e-mail existirem, mostre os dados e o botão de editar #}
-        {% if commercial_account.getContact() and (commercial_account.getContact().getPhone() or commercial_account.getContact().getEmail()) %}
-            <div class="py-6">
-                <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Informações de Contato</h3>
-                
-                <dl class="divide-y divide-gray-200 dark:divide-gray-700">
-                    {% if commercial_account.getContact().getPhone() %}
-                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-                            <dt class="text-sm font-medium text-gray-900 dark:text-white">Telefone</dt>
-                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getContact().getPhone() }}</dd>
-                        </div>
-                    {% endif %}
-
-                    {% if commercial_account.getContact().getEmail() %}
-                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-                            <dt class="text-sm font-medium text-gray-900 dark:text-white">E-mail</dt>
-                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getContact().getEmail() }}</dd>
-                        </div>
-                    {% endif %}
+    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+        <div class="md:col-span-2 space-y-6">
+            {% set drawerId = 'contact_drawer' %}
+            
+            {# Se o telefone ou e-mail existirem, mostre os dados e o botão de editar #}
+            {% if commercial_account.getContact() and (commercial_account.getContact().getPhone() or commercial_account.getContact().getEmail()) %}
+                <div class="py-6">
+                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Informações de Contato</h3>
                     
-                    <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
-                        <dt class="text-sm font-medium text-gray-900 dark:text-white">É WhatsApp?</dt>
-                        <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
-                            {{ commercial_account.getContact().getPhoneIsWhatsapp() ? 'Sim' : 'Não' }}
-                        </dd>
+                    <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% if commercial_account.getContact().getPhone() %}
+                            <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+                                <dt class="text-sm font-medium text-gray-900 dark:text-white">Telefone</dt>
+                                <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getContact().getPhone() }}</dd>
+                            </div>
+                        {% endif %}
+
+                        {% if commercial_account.getContact().getEmail() %}
+                            <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+                                <dt class="text-sm font-medium text-gray-900 dark:text-white">E-mail</dt>
+                                <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial_account.getContact().getEmail() }}</dd>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
+                            <dt class="text-sm font-medium text-gray-900 dark:text-white">É WhatsApp?</dt>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
+                                {{ commercial_account.getContact().getPhoneIsWhatsapp() ? 'Sim' : 'Não' }}
+                            </dd>
+                        </div>
+                    </dl>
+                    
+                    <div class="mt-6 flex justify-end">
+                        <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">
+                            {# Ícone e texto do botão de editar #}
+                            {{ ux_icon('lucide:pen', { class: 'size-4 mr-1' }) }}
+                            Editar
+                        </button>
                     </div>
-                </dl>
+                </div>
                 
-                <div class="mt-6 flex justify-end">
-                    <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">
-                        {# Ícone e texto do botão de editar #}
-                        {{ ux_icon('lucide:pen', { class: 'size-4 mr-1' }) }}
-                        Editar
+            {% else %}
+                {# Se não houver dados, mostre uma mensagem e o botão para adicionar #}
+                <div class="p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 text-center">
+                    <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700 inline-block mb-4">
+                        {{ ux_icon('lucide:mail-search', { class: 'size-10 text-indigo-500' }) }}
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Nenhum dado de contato cadastrado</h3>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Cadastre seu telefone e e-mail para que os visitantes possam entrar em contato com você.</p>
+                    <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="{{ ui_button_primary_classes() }}">
+                        Adicionar Dados de Contato
                     </button>
                 </div>
-            </div>
-            
-        {% else %}
-            {# Se não houver dados, mostre uma mensagem e o botão para adicionar #}
-            <div class="p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 text-center">
-                <div class="p-4 rounded-xl bg-gray-50 dark:bg-gray-700 inline-block mb-4">
-                    {{ ux_icon('lucide:mail-search', { class: 'size-10 text-indigo-500' }) }}
+            {% endif %}
+
+            {# --- O Drawer (modal) com o formulário de contato --- #}
+            {% set titleDrawer %}
+                <h2 class="text-lg font-semibold">
+                    {{ commercial_account.getContact() and (commercial_account.getContact().getPhone() or commercial_account.getContact().getEmail()) ? 'Editar Dados de Contato' : 'Adicionar Dados de Contato' }}
+                </h2>
+            {% endset %}
+
+            {% set contentDrawer %}
+                {{ form_start(form, {
+                    'attr': {
+                        'class': 'space-y-6',
+                        'action': path('app_business.contact_update'),
+                        'method': 'post'
+                    }
+                }) }}
+                    
+                <div class="space-y-6">
+                    <div>
+                        {{ form_label(form.phone, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                        {{ form_widget(form.phone, {'attr': {'class': ui_input_classes('js-phone-input') }}) }}
+                        <div id="{{ field_id(form.phone) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phone) }}</div>
+                    </div>
+
+                    <div>
+                        {{ form_label(form.email, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                        {{ form_widget(form.email, {'attr': {'class': ui_input_classes() }}) }}
+                        <div id="{{ field_id(form.email) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.email) }}</div>
+                    </div>
                 </div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Nenhum dado de contato cadastrado</h3>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">Cadastre seu telefone e e-mail para que os visitantes possam entrar em contato com você.</p>
-                <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="{{ ui_button_primary_classes() }}">
-                    Adicionar Dados de Contato
-                </button>
-            </div>
-        {% endif %}
-
-        {# --- O Drawer (modal) com o formulário de contato --- #}
-        {% set titleDrawer %}
-            <h2 class="text-lg font-semibold">
-                {{ commercial_account.getContact() and (commercial_account.getContact().getPhone() or commercial_account.getContact().getEmail()) ? 'Editar Dados de Contato' : 'Adicionar Dados de Contato' }}
-            </h2>
-        {% endset %}
-
-        {% set contentDrawer %}
-            {{ form_start(form, {
-                'attr': {
-                    'class': 'space-y-6',
-                    'action': path('app_business.contact_update'),
-                    'method': 'post'
-                }
-            }) }}
                 
-            <div class="space-y-6">
-                <div>
-                    {{ form_label(form.phone, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                    {{ form_widget(form.phone, {'attr': {'class': ui_input_classes('js-phone-input') }}) }}
-                    <div id="{{ field_id(form.phone) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phone) }}</div>
+                {{ switch.switch_field(form.phoneIsWhatsapp) }}
+
+                <div class="mt-6 flex justify-end">
+                    <button type="submit" class="{{ ui_button_primary_classes() }}">Salvar</button>
                 </div>
+                
+                {{ form_end(form) }}
+            {% endset %}
 
-                <div>
-                    {{ form_label(form.email, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                    {{ form_widget(form.email, {'attr': {'class': ui_input_classes() }}) }}
-                    <div id="{{ field_id(form.email) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.email) }}</div>
-                </div>
-            </div>
-            
-            {{ switch.switch_field(form.phoneIsWhatsapp) }}
+            {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
 
-            <div class="mt-6 flex justify-end">
-                <button type="submit" class="{{ ui_button_primary_classes() }}">Salvar</button>
-            </div>
-            
-            {{ form_end(form) }}
-        {% endset %}
-
-        {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
-
+        </div>
     </div>
     
 {% endblock %}

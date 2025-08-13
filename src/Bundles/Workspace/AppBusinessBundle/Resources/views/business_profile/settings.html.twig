@@ -2,7 +2,7 @@
 {% extends '@AppBusiness/base.html.twig' %}
 {% import 'macros/switch_field.html.twig' as switch %}
 
-{% set pageTitle = 'Área de Trabalho - Configurações' %}
+{% set pageTitle = 'Perfil Comercial - Configurações' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
 
 {% block content %}
@@ -11,23 +11,25 @@
         route_name: 'app_business.profile',
         title: 'Configurações',
         breadcrumbs: [
-            { title: 'Área de Trabalho', route: 'app_business.profile' },
+            { title: 'Perfil Comercial', route: 'app_business.profile' },
             { title: null, route: null }
         ]
     }) }}
 
-    <div class="space-y-6 w-full lg:w-9/12">
-        {{ form_start(form, {
-            'attr': {
-                'action': path('app_business.settings')
-            },
-            'method': 'post'
-        }) }}
-        
-            {{ switch.switch_field(form.isActive) }}
+       <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+            <div class="md:col-span-2 space-y-6">
+            {{ form_start(form, {
+                'attr': {
+                    'action': path('app_business.settings')
+                },
+                'method': 'post'
+            }) }}
+            
+                {{ switch.switch_field(form.isActive) }}
 
-            {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
+                {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
 
-        {{ form_end(form) }}
+            {{ form_end(form) }}
+        </div>
     </div>
 {% endblock %}
