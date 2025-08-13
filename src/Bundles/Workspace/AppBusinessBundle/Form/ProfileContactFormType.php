@@ -42,14 +42,13 @@ class ProfileContactFormType extends AbstractType
                     'maxlength' => 17,
                     'data-pattern' => json_encode([
                         'pattern' => "^\d{2} \d{2} \d{4,5}-\d{4}$",
-                        'message' => 'Formato esperado: 55 11 91234-5678'
-                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                    'data-format' => '{"numericOnly": true, "delimiters": [" ", " ", "-", " "], "blocks": [2, 2, 5, 4]}'
+                        'message' => 'Formato esperado para o telefone: 55 11 91234-5678'
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
                 ],
                 'constraints' => [
                     new Regex(
                         pattern: "/^\d{2} \d{2} \d{4,5}-\d{4}$/",
-                        message: 'Formato esperado: 55 11 91234-5678',
+                        message: 'Formato esperado para o telefone: 55 11 91234-5678',
                     ),
                 ],
             ])

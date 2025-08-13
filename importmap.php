@@ -49,4 +49,7 @@ return [
     '@tailwindplus/elements' => [
         'version' => '1.0.7',
     ],
+    'cleave.js' => [
+        'version' => '1.6.0',
+    ],
 ];

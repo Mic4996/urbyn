@@ -85,7 +85,7 @@ class Contact
         return $this;
     }
 
-    public function getPhone(bool $format = false): string
+    public function getPhone(bool $format = true): string
     {
         if ($format) {
             // Formata o telefone para o padrão brasileiro

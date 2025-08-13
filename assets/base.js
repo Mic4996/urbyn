@@ -1,6 +1,7 @@
 // base.js
 import './bootstrap.js';
 import '@tailwindplus/elements';
+import Cleave from 'cleave.js';
 import Alpine from 'alpinejs';
 
 import { headerShadow } from './js/components/alpine/header-shadow.js';
@@ -13,6 +14,30 @@ Alpine.data('headerShadow', headerShadow);
 Alpine.data('toastManager', toastManager);
 
 document.addEventListener('DOMContentLoaded', () => {
+
+    (function() {
+        // Função para inicializar o Cleave em um campo de telefone
+        const initializePhoneInput = (element) => {
+            if (element) {
+                new Cleave(element, {
+                    numericOnly: true,
+                    delimiters: [' ', ' ', '-', ' '],
+                    blocks: [2, 2, 5, 4]
+                });
+            }
+        };
+
+        // Inicializa o Cleave para os elementos que já existem na página
+        document.querySelectorAll('.js-phone-input').forEach(initializePhoneInput);
+
+        // Ouve por mudanças no campo de telefone, caso ele seja adicionado dinamicamente
+        const phoneInput = document.querySelector('.js-phone-input');
+        if (phoneInput) {
+        phoneInput.addEventListener('input', () => {
+            initializePhoneInput(phoneInput);
+        });
+        }
+    })();
     
     /**
      * @file Copy to Clipboard
