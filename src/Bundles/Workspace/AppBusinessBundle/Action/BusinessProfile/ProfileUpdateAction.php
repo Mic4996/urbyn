@@ -4,7 +4,6 @@ namespace App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile;
 
 use App\Builder\Contracts\ActionInterface;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\AppBusinessBundle\Form\BusinessProfileFormType;
 use App\Support\UI\Toast;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,29 +26,10 @@ class ProfileUpdateAction implements ActionInterface
         private readonly EntityManagerInterface $em,
     ) {}
 
-    /**
-     * @param Request $request
-     * @param CommercialAccount $commercialAccount
-     * @return FormInterface
-     */
-    public function getForm(Request $request, CommercialAccount $commercialAccount): FormInterface
-    {
-        $form = $this->formFactory->create(BusinessProfileFormType::class, $commercialAccount);
-        $form->handleRequest($request);
-        return $form;
-    }
-
     public function execute(Request $request, array $options = []): Response
     {
         $form = $options['form'];
         $commercialAccount = $options['commercial_account'];
-
-       /*  // Obter o id do drawer do form se existir
-        $drawer = $request->request->get('drawer_id', null);
-        $drawerParam = [];
-        if($drawer !== null){
-            $drawerParam['drawer'] = $drawer;
-        } */
 
         try {
             $this->update($form, $commercialAccount);
@@ -61,7 +41,7 @@ class ProfileUpdateAction implements ActionInterface
         }
 
         // Com parametros para abrir o drawer
-        return new RedirectResponse($this->urlGenerator->generate('app_business.workspace', /* $drawerParam */));
+        return new RedirectResponse($this->urlGenerator->generate('app_business.profile'));
     }
 
     /**

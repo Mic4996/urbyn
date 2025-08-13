@@ -31,8 +31,8 @@ class ProfileCreationController extends AbstractController
         try {
             $existingProfile = $this->workspaceProfileResolverRegistry->resolveForCurrentUser();
             if ($existingProfile) {
-                $this->addFlash('info', "Você já possui um perfil comercial. Redirecionando para o seu dashboard.");
-                return $this->redirectToRoute('app_business.workspace');
+                $this->addFlash(Toast::INFO, "Você já possui um perfil comercial. Redirecionando para o seu dashboard.");
+                return $this->redirectToRoute('app_business.profile');
             }
         } catch (\App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountNotFoundException $e) {
             // Captura a exceção específica e continua para a criação.
@@ -52,7 +52,7 @@ class ProfileCreationController extends AbstractController
                 $this->addFlash(Toast::SUCCESS, "Perfil de negócio criado com sucesso!");
                 
                 // Sucesso: Redireciona para o dashboard do perfil comercial
-                return $this->redirectToRoute('app_business.workspace');
+                return $this->redirectToRoute('app_business.profile');
             } catch (UserFacingException $e) {
                 $this->addFlash(Toast::ERROR, $e->getMessage());
             } catch (\Throwable $th) {

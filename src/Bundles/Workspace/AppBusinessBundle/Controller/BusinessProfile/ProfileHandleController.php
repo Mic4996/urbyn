@@ -33,7 +33,7 @@ class ProfileHandleController extends AbstractController
             $this->logger->error('CommercialAccount nulo após resolução. Redirecionando para criação.');
             $this->addFlash(Toast::ERROR, 'Não foi possivel acessar a pagina de handles.');
             // Redireciona para a rota de criação do perfil comercial
-            return $this->redirectToRoute('app_business.workspace');
+            return $this->redirectToRoute('app_business.profile');
         } 
 
         $form = $this->createForm(ProfileHandleFormType::class, $commercialAccount);

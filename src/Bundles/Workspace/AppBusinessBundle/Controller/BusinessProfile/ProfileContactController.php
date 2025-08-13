@@ -34,7 +34,7 @@ class ProfileContactController extends AbstractController
     {
         $commercialAccount = $this->getCommercialAccountOrRedirect();
         if ($commercialAccount === null) {
-            return $this->redirectToRoute('app_business.workspace');
+            return $this->redirectToRoute('app_business.profile');
         }
 
         $form = $this->getForm($commercialAccount);
@@ -56,7 +56,7 @@ class ProfileContactController extends AbstractController
     {
         $commercialAccount = $this->getCommercialAccountOrRedirect();
         if ($commercialAccount === null) {
-            return $this->redirectToRoute('app_business.workspace');
+            return $this->redirectToRoute('app_business.profile');
         }
 
         $form = $this->getForm($commercialAccount);
