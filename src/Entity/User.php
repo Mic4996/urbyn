@@ -66,6 +66,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserSubscription::class, cascade: ['persist', 'remove'])]
     private ?UserSubscription $subscription = null;
 
+    #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserPreference::class, cascade: ['persist', 'remove'])]
+    private ?UserPreference $preference = null;
+
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserGoogleAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private ?UserGoogleAccount $googleAccount = null;
 
@@ -329,6 +332,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setGoogleAccount(?UserGoogleAccount $googleAccount): void
     {
         $this->googleAccount = $googleAccount;
+    }
+
+    public function getPreference(): ?UserPreference
+    {
+        return $this->preference;
+    }
+
+    public function setPreference(?UserPreference $preference): self
+    {
+        if ($preference && $preference->getUser() !== $this) {
+            $preference->setUser($this);
+        }
+
+        $this->preference = $preference;
+        return $this;
     }
 
     /**

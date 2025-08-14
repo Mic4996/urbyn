@@ -33,7 +33,14 @@
      * <script src="path/to/thisScript.js"></script>
      */
 
-   (function() {
+    // Chama a função no carregamento inicial da página.
+    document.addEventListener('DOMContentLoaded', singleCrop);
+
+    // Chama a função em cada navegação do Turbo.
+    // Isso garante que o listener seja reanexado ao novo DOM.
+    document.addEventListener('turbo:load', singleCrop);
+
+   function singleCrop() {
     // Exibir erro no console
     function displayError(message) {
         console.error(message);
@@ -300,4 +307,4 @@
             }
         });
     }
-})();
+   };

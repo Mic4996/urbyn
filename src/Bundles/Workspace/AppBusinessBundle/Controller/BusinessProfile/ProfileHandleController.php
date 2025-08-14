@@ -24,49 +24,22 @@ class ProfileHandleController extends AbstractController
         private readonly LoggerInterface $logger
     ) {}
 
-    #[Route("/handle", name: "handle", methods: ["POST", "GET"])]
+    /**
+     * Exibe a página de gerenciamento do handle.
+     */
+    #[Route("/handle", name: "handle", methods: ["GET"])]
     public function handle(Request $request): Response
     {
-        /** @var CommercialAccount|null $commercialAccount */
-        $commercialAccount = $this->businessContext->getCommercialAccount();
+        $commercialAccount = $this->getCommercialAccountOrRedirect();
         if ($commercialAccount === null) {
-            $this->logger->error('CommercialAccount nulo após resolução. Redirecionando para criação.');
-            $this->addFlash(Toast::ERROR, 'Não foi possivel acessar a pagina de handles.');
-            // Redireciona para a rota de criação do perfil comercial
             return $this->redirectToRoute('app_business.profile');
-        } 
-
-        $form = $this->createForm(ProfileHandleFormType::class, $commercialAccount);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                $this->handleService->update($form, $commercialAccount);
-                $this->addFlash(
-                    Toast::SUCCESS, 
-                    "Alterações salvas com sucesso."
-                );
-                return $this->redirectToRoute('app_business.handle');
-            } catch(UserFacingException $ufe) {
-                $this->addFlash(
-                    Toast::INFO, 
-                    $ufe->getMessage()
-                );
-            } catch (\Throwable $e) {
-                $this->addFlash(
-                    Toast::ERROR, 
-                    "Algo deu errado, Não foi possível salvar as alterações."
-                ); 
-            }
         }
 
-        // Obtém o último histórico de handle
-        $lastHandle = $this->handleService->getLastHandleByProfile($commercialAccount);
+        $form = $this->createForm(ProfileHandleFormType::class, $commercialAccount);
 
-        // Obtém o histórico de handle paginado
+        $lastHandle = $this->handleService->getLastHandleByProfile($commercialAccount);
         $result = $this->handleService->getPaginatedHistory($commercialAccount, $request);
 
-        // Renderiza o template com o formulário.
         return $this->render('@AppBusiness/business_profile/handle.html.twig', [
             'commercial_account' => $commercialAccount,
             'form' => $form->createView(),
@@ -74,5 +47,54 @@ class ProfileHandleController extends AbstractController
             'history' => $result['history'],
             'pagination' => $result['pagination'],
         ]);
+    }
+    
+    /**
+     * Processa a submissão do formulário para atualizar o handle.
+     */
+    #[Route("/handle/update", name: "handle_update", methods: ["POST"])]
+    public function updateHandle(Request $request): Response
+    {
+        $commercialAccount = $this->getCommercialAccountOrRedirect();
+        if ($commercialAccount === null) {
+            return $this->redirectToRoute('app_business.profile');
+        }
+
+        $form = $this->createForm(ProfileHandleFormType::class, $commercialAccount);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $this->handleService->update($form, $commercialAccount);
+                $this->addFlash(Toast::SUCCESS, "Alterações salvas com sucesso.");
+            } catch(UserFacingException $ufe) {
+                $this->addFlash(Toast::INFO, $ufe->getMessage());
+            } catch (\Throwable $e) {
+                $this->logger->error('Erro ao salvar handle.', ['exception' => $e->getMessage()]);
+                $this->addFlash(Toast::ERROR, "Algo deu errado, não foi possível salvar as alterações.");
+            }
+        } elseif ($form->isSubmitted() && !$form->isValid()) {
+             $errors = $form->getErrors(true);
+             $firstError = $errors->current();
+             $errorMessage = $firstError ? $firstError->getMessage() : 'O formulário contém erros.';
+             $this->addFlash(Toast::ERROR, $errorMessage);
+             $this->logger->error('Formulário de handle inválido.', ['errors' => $errors]);
+        }
+
+        return $this->redirectToRoute('app_business.handle');
+    }
+
+    /**
+     * Obtém o perfil comercial ou adiciona um flash e retorna nulo se não encontrado.
+     */
+    private function getCommercialAccountOrRedirect(): ?CommercialAccount
+    {
+        $commercialAccount = $this->businessContext->getCommercialAccount();
+        if ($commercialAccount === null) {
+            $this->logger->error('CommercialAccount nulo após a requisição.');
+            $this->addFlash(Toast::ERROR, 'Não foi possível acessar seu perfil comercial.');
+        }
+
+        return $commercialAccount;
     }
 }

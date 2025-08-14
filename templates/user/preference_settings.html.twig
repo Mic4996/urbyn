@@ -1,0 +1,39 @@
+{# templates/preferenca/settings.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Preferências{% endblock %}
+
+{% block body %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-4">Configurações de Preferência</h1>
+
+    {{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
+        <div class="p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Tema e Privacidade</h3>
+            
+            <div class="space-y-4">
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">Tema do Site:</p>
+                    <div class="mt-2 flex space-x-4">
+                        {{ form_widget(form.themeDark) }}
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white">Cookies:</p>
+                    <div class="mt-2">
+                        <div class="flex items-center">
+                            {{ form_widget(form.cookieConsent, {'attr': {'class': 'h-4 w-4 text-indigo-600 rounded border-gray-300 dark:border-gray-600 focus:ring-indigo-500'}}) }}
+                            <label for="{{ form.cookieConsent.vars.id }}" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">{{ form.cookieConsent.vars.label }}</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 flex justify-end">
+                <button type="submit" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">Salvar Preferências</button>
+            </div>
+        </div>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

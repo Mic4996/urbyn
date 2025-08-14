@@ -13,7 +13,67 @@ Alpine.plugin(persist);
 Alpine.data('headerShadow', headerShadow);
 Alpine.data('toastManager', toastManager);
 
-document.addEventListener('DOMContentLoaded', () => {
+// Chama a função no carregamento inicial da página.
+document.addEventListener('DOMContentLoaded', theme);
+// Isso garante que o listener seja reanexado ao novo DOM.
+document.addEventListener('turbo:load', theme);
+
+function theme() {
+
+    /**
+     * Gerencia o tema claro/escuro da aplicação.
+     **/
+    (function () {
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('sun-icon');
+        const moonIcon = document.getElementById('moon-icon');
+        const themeText = document.getElementById('theme-text');
+        if (!themeToggleBtn || !sunIcon || !moonIcon || !themeText) {
+            return;
+        }
+
+        // Carrega o estado do tema a partir do localStorage ou usa o padrão 'light'
+        let isDark = localStorage.getItem('theme') === 'dark';
+
+        /**
+         * Aplica ou remove o tema escuro e salva no localStorage.
+         * @param {boolean} dark Indica se o tema escuro deve ser ativado.
+         */
+        function applyTheme(dark) {
+            isDark = dark;
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            }
+            updateButtonState();
+        }
+
+        /**
+         * Atualiza o ícone e o texto do botão com base no estado atual do tema.
+         */
+        function updateButtonState() {
+            if (isDark) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                themeText.textContent = 'Modo Claro';
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                themeText.textContent = 'Modo Escuro';
+            }
+        }
+
+        // Define o tema inicial na primeira carga da página
+        applyTheme(isDark);
+
+        // Adiciona o listener de clique para alternar o tema
+        themeToggleBtn.addEventListener('click', () => {
+            applyTheme(!isDark);
+        });
+    })();
 
     (function() {
         // Função para inicializar o Cleave em um campo de telefone
@@ -87,32 +147,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     })();
 
-    /**
-     * @file Smooth Scroll and Highlight
-     * @description Este script permite rolar suavemente até um elemento específico na página, 
-     * cujo ID é fornecido como um parâmetro na URL, e ajustar a posição do elemento para 
-     * considerar a altura de uma barra de navegação fixa.
-     *
-     * O script obtém o valor do parâmetro 'highlight' da URL e, se esse parâmetro corresponder 
-     * a um ID de elemento presente na página, rola suavemente até esse elemento quando a 
-     * página é carregada.
-     * 
-     * @example
-     * URL: https://www.exemplo.com/pagina?highlight=meuElemento
-     * HTML:
-     * <div id="meuElemento">Conteúdo a ser destacado</div>
-     *
-     * @version 1.0.0
-     * @date 2024-06-16
-     */
-        
     // Função para rolar suavemente até o elemento e ajustar a posição
-    function smoothScrollTo(element, offset) {
+    function smoothScrollTo(element, offset, timeDuration = 1200) {
         const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
         const targetPosition = elementPosition - offset;
         const startPosition = window.pageYOffset;
         const distance = targetPosition - startPosition;
-        const duration = 1200; // duração em milissegundos
+        const duration = timeDuration;
         let startTime = null;
 
         function animation(currentTime) {
@@ -132,6 +173,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
         requestAnimationFrame(animation);
     }
+
+    /**
+     * @file Scroll to Top Button
+     */
+    (function() {
+        const button = document.getElementById('scrollToTopBtn');
+        if (!button) {
+            return;
+        }
+
+        // Mostra/esconde o botão com base na posição da rolagem
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                button.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                button.classList.remove('opacity-100', 'pointer-events-auto');
+            }
+        });
+
+        // Adiciona o evento de clique para rolar ao topo
+        button.addEventListener('click', () => {
+            smoothScrollTo(document.body, 0, 1000);
+        });
+    })();
+
+    /**
+     * @file Smooth Scroll and Highlight
+     * @description Este script permite rolar suavemente até um elemento específico na página, 
+     * cujo ID é fornecido como um parâmetro na URL, e ajustar a posição do elemento para 
+     * considerar a altura de uma barra de navegação fixa.
+     *
+     * O script obtém o valor do parâmetro 'highlight' da URL e, se esse parâmetro corresponder 
+     * a um ID de elemento presente na página, rola suavemente até esse elemento quando a 
+     * página é carregada.
+     * 
+     * @example
+     * URL: https://www.exemplo.com/pagina?highlight=meuElemento
+     * HTML:
+     * <div id="meuElemento">Conteúdo a ser destacado</div>
+     *
+     * @version 1.0.0
+     * @date 2024-06-16
+     */
     (function(){
         // Seleciona todos os elementos com o atributo data-highlight
         const elements = document.querySelectorAll('[data-highlight]');
@@ -343,7 +427,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
     })();
-
-});
+}
 
 export { Alpine };

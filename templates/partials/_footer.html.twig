@@ -18,32 +18,20 @@
             </a>
         </div>
 
-        <div x-data="{
-            isDark: $persist(false),
-            toggleTheme() {
-                this.isDark = !this.isDark;
-                if (this.isDark) {
-                    document.documentElement.classList.add('dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                }
-            }
-        }" x-init="
-            document.documentElement.classList.toggle('dark', isDark);
-        ">
-            <button @click="toggleTheme()"
-                    class="dark:hover:bg-slate-700 dark:text-gray-300 duration-200 flex focus:outline-none hover:bg-gray-100 items-center mx-auto px-4 py-2 rounded-md text-gray-700 text-sm transition-colors">
-                <span x-show="!isDark">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-                    </svg>
-                </span>
-                <span x-show="isDark">
+        <div>
+            <button id="theme-toggle"
+                class="dark:hover:bg-slate-700 dark:text-gray-300 duration-200 flex focus:outline-none hover:bg-gray-100 items-center mx-auto px-4 py-2 rounded-md text-gray-700 text-sm transition-colors">
+                <span id="sun-icon" class="hidden">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.354 5.354l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
                     </svg>
                 </span>
-                <span class="ml-2" x-text="isDark ? 'Modo Claro' : 'Modo Escuro'"></span>
+                <span id="moon-icon" class="hidden">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </span>
+                <span id="theme-text" class="ml-2"></span>
             </button>
         </div>
         
@@ -56,18 +44,9 @@
 
     {# Botão "Scroll to Top" #}
     <button 
-        x-data="{ visible: false }"
-        x-init="
-            window.addEventListener('scroll', () => {
-                visible = window.scrollY > 300;
-            })
-        "
-        x-show="visible"
-        @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
-        x-transition
-        class="fixed bottom-5 right-5 z-50 p-2 rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all opacity-0"
-        :class="visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'"
+        id="scrollToTopBtn"
         aria-label="Voltar ao topo"
+        class="fixed bottom-5 right-5 z-50 p-2 rounded-full bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all opacity-0"
     >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
