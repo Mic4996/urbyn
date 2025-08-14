@@ -2,14 +2,14 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Entity;
 
-use App\Bundles\Workspace\AppBusinessBundle\Repository\HandleHistoryRepository;
+use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialHandleHistoryRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Entity(repositoryClass: HandleHistoryRepository::class)]
+#[ORM\Entity(repositoryClass: CommercialHandleHistoryRepository::class)]
 #[ORM\Table(name: 'commercial_account__handle_history')]
 #[ORM\HasLifecycleCallbacks]
-class HandleHistory
+class CommercialHandleHistory
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer', name:'id')]

@@ -2,13 +2,13 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Entity;
 
-use App\Bundles\Workspace\AppBusinessBundle\Repository\AddressRepository;
+use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: AddressRepository::class)]
-#[ORM\Table(name: 'commercial_account_addresses')]
+#[ORM\Entity(repositoryClass: CommercialAccountRepository::class)]
+#[ORM\Table(name: 'commercial__addresses')]
 #[ORM\HasLifecycleCallbacks]
-class Address
+class CommercialAddress
 {
     public const MAX_ADDRESSES = 2;
     

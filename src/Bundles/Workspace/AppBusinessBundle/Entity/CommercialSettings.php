@@ -2,14 +2,14 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Entity;
 
-use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountSettingsRepository;
+use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialSettingsRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Entity(repositoryClass: CommercialAccountSettingsRepository::class)]
-#[ORM\Table(name: 'commercial_account_settings')]
+#[ORM\Entity(repositoryClass: CommercialSettingsRepository::class)]
+#[ORM\Table(name: 'commercial__settings')]
 #[ORM\HasLifecycleCallbacks]
-class CommercialAccountSettings
+class CommercialSettings
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer')]

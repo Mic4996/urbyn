@@ -5,7 +5,7 @@ namespace App\Bundles\Workspace\AppBusinessBundle\Builder\BusinessProfile;
 use App\Builder\Contracts\PageBuilderInterface;
 use App\Bundles\Workspace\AppBusinessBundle\Form\ProfileSettingsFormType;
 use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessContext;
-use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\SettingsService;
+use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\CommercialSettingsService;
 use App\Support\UI\Toast;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -24,7 +24,7 @@ class ProfileSettingsPageBuilder implements PageBuilderInterface
 
     public function __construct(
         private readonly BusinessContext $businessContext,
-        private readonly SettingsService $settingsService,
+        private readonly CommercialSettingsService $settingsService,
         private readonly FlashBagInterface $flashBag,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly FormFactoryInterface $formFactory,

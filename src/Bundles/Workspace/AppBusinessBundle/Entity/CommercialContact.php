@@ -2,13 +2,13 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Entity;
 
-use App\Bundles\Workspace\AppBusinessBundle\Repository\ContactRepository;
+use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialContactRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: ContactRepository::class)]
-#[ORM\Table(name: 'commercial_account__contacts')]
+#[ORM\Entity(repositoryClass: CommercialContactRepository::class)]
+#[ORM\Table(name: 'commercial__contacts')]
 #[ORM\HasLifecycleCallbacks]
-class Contact
+class CommercialContact
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]

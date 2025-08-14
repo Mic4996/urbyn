@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Form;
 
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccountSettings;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialSettings;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -90,7 +90,7 @@ class ProfileSettingsFormType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => CommercialAccountSettings::class,
+            'data_class' => CommercialSettings::class,
             'csrf_protection' => false,
             'visible_fields' => null, // null = mostrar tudo
             'disabled_form' => false,

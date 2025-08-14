@@ -3,7 +3,7 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\Controller\API;
 
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
-use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\HandleService;
+use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\CommercialHandleService;
 use App\Service\SmartSlugGenerator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,7 +21,7 @@ class CheckHandleController extends AbstractController
     #[Route('/check-handle', name: 'check_handle', methods: ['GET'])]
     public function check(
         Request $request,
-        HandleService $handleService,
+        CommercialHandleService $handleService,
         CommercialAccountRepository $commercialAccountRepository,
         SmartSlugGenerator $slugGenerator,
     ): JsonResponse

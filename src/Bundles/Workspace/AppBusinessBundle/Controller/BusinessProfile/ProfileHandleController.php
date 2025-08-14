@@ -5,7 +5,7 @@ namespace App\Bundles\Workspace\AppBusinessBundle\Controller\BusinessProfile;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Form\ProfileHandleFormType;
 use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessContext;
-use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\HandleService;
+use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\CommercialHandleService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -20,7 +20,7 @@ class ProfileHandleController extends AbstractController
 {
     public function __construct(
         private readonly BusinessContext $businessContext,
-        private readonly HandleService $handleService,
+        private readonly CommercialHandleService $handleService,
         private readonly LoggerInterface $logger
     ) {}
 

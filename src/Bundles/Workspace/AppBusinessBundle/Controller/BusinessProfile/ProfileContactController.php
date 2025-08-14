@@ -5,7 +5,7 @@ namespace App\Bundles\Workspace\AppBusinessBundle\Controller\BusinessProfile;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Form\ProfileContactFormType;
 use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessContext;
-use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\ContactService;
+use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\CommercialContactService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -48,11 +48,11 @@ class ProfileContactController extends AbstractController
      * Atualiza os dados de contato do perfil comercial.
      *
      * @param Request $request
-     * @param ContactService $contactService
+     * @param CommercialContactService $contactService
      * @return Response
      */
     #[Route('/contact/update', name: 'contact_update', methods: ['POST'])]
-    public function update(Request $request, ContactService $contactService): Response
+    public function update(Request $request, CommercialContactService $contactService): Response
     {
         $commercialAccount = $this->getCommercialAccountOrRedirect();
         if ($commercialAccount === null) {

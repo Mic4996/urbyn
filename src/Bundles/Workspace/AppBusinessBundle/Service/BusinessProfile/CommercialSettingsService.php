@@ -3,14 +3,14 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile;
 
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccountSettings;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialSettings;
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Routing\RouterInterface;
 
-class SettingsService {
+class CommercialSettingsService {
 
     public function __construct(
         private RouterInterface $router,
@@ -24,15 +24,15 @@ class SettingsService {
      * 
      * @param FormInterface $form O formulário com as configurações.
      * @param CommercialAccount $commercialAccount O perfil associado às configurações.
-     * @param CommercialAccountSettings|null $settings As configurações do perfil.
+     * @param CommercialSettings|null $settings As configurações do perfil.
      * @param array|null $options Opções para o método.
      */
-    public function updateSettings(FormInterface $form, CommercialAccount $commercialAccount, ?CommercialAccountSettings $settings = null, ?array $options = null): void 
+    public function updateSettings(FormInterface $form, CommercialAccount $commercialAccount, ?CommercialSettings $settings = null, ?array $options = null): void 
     {
         try {
             // Se não existir configurações, cria uma nova
             if ($settings === null) {
-                $settings = new CommercialAccountSettings();
+                $settings = new CommercialSettings();
                 $settings->setProfile($commercialAccount);
             }
 

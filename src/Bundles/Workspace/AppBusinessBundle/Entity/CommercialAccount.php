@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CommercialAccountRepository::class)]
-#[ORM\Table(name: 'commercial_accounts')]
+#[ORM\Table(name: 'commercial__accounts')]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\UniqueConstraint(name: 'UNIQUE_HANDLE', columns: ['handle'])]
 class CommercialAccount implements WorkspaceProfileInterface
@@ -89,16 +89,16 @@ class CommercialAccount implements WorkspaceProfileInterface
     private \DateTimeInterface $modifiedAt;
 
     // Relacionar com a entidade de Contato
-    #[ORM\OneToOne(targetEntity: Contact::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
-    private ?Contact $contact = null;
+    #[ORM\OneToOne(targetEntity: CommercialContact::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
+    private ?CommercialContact $contact = null;
 
     /**
      * Obter as configurações do perfil.
      */
-    #[ORM\OneToOne(targetEntity: CommercialAccountSettings::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
-    private ?CommercialAccountSettings $settings = null;
+    #[ORM\OneToOne(targetEntity: CommercialSettings::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
+    private ?CommercialSettings $settings = null;
 
-    #[ORM\OneToMany(targetEntity: Address::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: CommercialAddress::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
     private Collection $addresses;
 
     #[ORM\PrePersist]
@@ -336,19 +336,19 @@ class CommercialAccount implements WorkspaceProfileInterface
     
     /**
      * Obtém o contato do perfil.
-     * @return Contact|null
+     * @return CommercialContact|null
      */
-    public function getContact(): ?Contact
+    public function getContact(): ?CommercialContact
     {
         return $this->contact;
     }
 
     /**
      * Define o contato do perfil.
-     * @param Contact|null $contact
+     * @param CommercialContact|null $contact
      * @return self
      */
-    public function setContact(?Contact $contact): self
+    public function setContact(?CommercialContact $contact): self
     {
         // Garante a relação bidirecional
         if ($contact && $contact->getCommercialAccount() !== $this) {
@@ -360,9 +360,9 @@ class CommercialAccount implements WorkspaceProfileInterface
 
     /**
      * Recupera as configurações do perfil.
-     * @return CommercialAccountSettings|null
+     * @return CommercialSettings|null
      */
-    public function getSettings(): ?CommercialAccountSettings
+    public function getSettings(): ?CommercialSettings
     {
         return $this->settings;
     }
@@ -372,7 +372,7 @@ class CommercialAccount implements WorkspaceProfileInterface
      * @param CommercialAccountSettings|null $settings
      * @return self
      */
-    public function setSettings(?CommercialAccountSettings $settings): self
+    public function setSettings(?CommercialSettings $settings): self
     {
         // Garante a relação bidirecional
         if ($settings && $settings->getProfile() !== $this) {
@@ -392,7 +392,7 @@ class CommercialAccount implements WorkspaceProfileInterface
         $addressesArray = $this->addresses->toArray();
 
         // Ordena o array pelo campo isMainAddress (endereço principal primeiro)
-        uasort($addressesArray, function (Address $a, Address $b) {
+        uasort($addressesArray, function (CommercialAddress $a, CommercialAddress $b) {
             // Se $a for o endereço principal, ele vem antes de $b
             if ($a->isMainAddress() && !$b->isMainAddress()) {
                 return -1;
@@ -411,9 +411,9 @@ class CommercialAccount implements WorkspaceProfileInterface
 
     /**
      * Obtém o endereço principal do perfil.
-     * @return Address|null
+     * @return CommercialAddress|null
      */
-    public function getMainAddress(): ?Address
+    public function getMainAddress(): ?CommercialAddress
     {
         if ($this->addresses->isEmpty()) {
             return null;
@@ -430,10 +430,10 @@ class CommercialAccount implements WorkspaceProfileInterface
 
     /**
      * Adiciona um endereço ao perfil.
-     * @param Address $address
+     * @param CommercialAccountAddress $address
      * @return self
      */
-    public function addAddress(Address $address): self
+    public function addAddress(CommercialAddress $address): self
     {
         if (!$this->addresses->contains($address)) {
             $this->addresses->add($address);
@@ -459,6 +459,6 @@ class CommercialAccount implements WorkspaceProfileInterface
      */
     public function canAddMoreAddresses(): bool
     {
-        return $this->countAddresses() < Address::MAX_ADDRESSES;
+        return $this->countAddresses() < CommercialAddress::MAX_ADDRESSES;
     }
 }

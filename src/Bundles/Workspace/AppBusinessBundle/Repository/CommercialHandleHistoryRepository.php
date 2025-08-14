@@ -3,18 +3,18 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\Repository;
 
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\HandleHistory;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialHandleHistory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<HandleHistory>
+ * @extends ServiceEntityRepository<CommercialHandleHistory>
  */
-class HandleHistoryRepository extends ServiceEntityRepository
+class CommercialHandleHistoryRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, HandleHistory::class);
+        parent::__construct($registry, CommercialHandleHistory::class);
     }
 
 
@@ -22,9 +22,9 @@ class HandleHistoryRepository extends ServiceEntityRepository
      * Obtem um histórico pelo handle.
      * 
      * @param string $handle O handle.
-     * @return HandleHistory|null
+     * @return CommercialHandleHistory|null
      */
-    public function getByHandle(string $handle): ?HandleHistory
+    public function getByHandle(string $handle): ?CommercialHandleHistory
     {
         return $this->createQueryBuilder('phh')
             ->where('phh.handle = :handle')
@@ -37,9 +37,9 @@ class HandleHistoryRepository extends ServiceEntityRepository
      * Obtém o último histórico de handle para um perfil.
      * 
      * @param CommercialAccount $commercialAccount
-     * @return HandleHistory|null
+     * @return CommercialHandleHistory|null
      */
-    public function getLastHandleHistory(CommercialAccount $commercialAccount): ?HandleHistory
+    public function getLastHandleHistory(CommercialAccount $commercialAccount): ?CommercialHandleHistory
     {
         return $this->createQueryBuilder('phh')
             ->where('phh.commercialAccount = :commercialAccount')

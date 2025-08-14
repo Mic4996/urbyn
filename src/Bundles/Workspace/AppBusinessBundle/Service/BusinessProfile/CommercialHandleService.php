@@ -3,9 +3,9 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile;
 
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\HandleHistory;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialHandleHistory;
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
-use App\Bundles\Workspace\AppBusinessBundle\Repository\HandleHistoryRepository;
+use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialHandleHistoryRepository;
 use App\Exception\UserFacingException;
 use App\Helper\RequestHelper;
 use App\Service\SmartSlugGenerator;
@@ -14,17 +14,17 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 
-class HandleService
+class CommercialHandleService
 {
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly HandleHistoryRepository $handleHistoryRepository,
+        private readonly CommercialHandleHistoryRepository $handleHistoryRepository,
         private readonly CommercialAccountRepository $commercialAccountRepository,
         private readonly SmartSlugGenerator $slugGenerator,
         private readonly EntityManagerInterface $em
     ) {}
 
-    public function getHandleHistoryByHandle(string $handle): ?HandleHistory {
+    public function getHandleHistoryByHandle(string $handle): ?CommercialHandleHistory {
         return $this->handleHistoryRepository->findOneBy(['handle' => $handle]);
     }
 
@@ -61,7 +61,7 @@ class HandleService
                 $em->persist($commercialAccount);
 
                 // Salvar o novo handle no histórico
-                $history = new HandleHistory($commercialAccount, $handle);
+                $history = new CommercialHandleHistory($commercialAccount, $handle);
                 $em->persist($history);
             });
 
@@ -102,9 +102,9 @@ class HandleService
      * Obtém o último histórico de handle.
      * 
      * @param CommercialAccount $commercialAccount
-     * @return HandleHistory|null
+     * @return CommercialHandleHistory|null
      */
-    public function getLastHandleByProfile(CommercialAccount $commercialAccount): ?HandleHistory {
+    public function getLastHandleByProfile(CommercialAccount $commercialAccount): ?CommercialHandleHistory {
         return $this->handleHistoryRepository->getLastHandleHistory($commercialAccount);
     }
 }

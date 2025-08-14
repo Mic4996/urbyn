@@ -3,18 +3,18 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile;
 
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\Contact;
-use App\Bundles\Workspace\AppBusinessBundle\Repository\ContactRepository;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialContact;
+use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialContactRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormInterface;
 use App\Exception\UserFacingException;
 
-class ContactService
+class CommercialContactService
 {
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly ContactRepository $contactRepository,
+        private readonly CommercialContactRepository $contactRepository,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -30,7 +30,7 @@ class ContactService
     {
         try {
             // Cria um novo contato ou usa o existente
-            $contact = $commercialAccount->getContact() ?? (new Contact())->setCommercialAccount($commercialAccount);
+            $contact = $commercialAccount->getContact() ?? (new CommercialContact())->setCommercialAccount($commercialAccount);
 
             $email = $form->get('email')->getData();
             $phone = $form->get('phone')->getData();

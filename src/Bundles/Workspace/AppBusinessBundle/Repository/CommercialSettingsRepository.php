@@ -2,17 +2,17 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Repository;
 
-use App\Bundles\Workspace\AppBusinessBundle\Entity\Contact;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialSettings;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Contact>
+ * @extends ServiceEntityRepository<CommercialSettings>
  */
-class ContactRepository extends ServiceEntityRepository
+class CommercialSettingsRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Contact::class);
+        parent::__construct($registry, CommercialSettings::class);
     }
 }
