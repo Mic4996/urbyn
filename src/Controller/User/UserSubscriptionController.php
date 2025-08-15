@@ -12,7 +12,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class UserSubscriptionController extends AbstractController
 {
-    #[Route("/app/me/subscription", name:"user_subscription", methods:["GET"])]
+    #[Route("/app/me/subscription", name:"app_user.subscription", methods:["GET"])]
     public function subscription(
         Request $request, 
         UserSubscriptionPageBuilder $builder

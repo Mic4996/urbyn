@@ -69,7 +69,7 @@ class StatusTrialing implements StatusBehaviorInterface
 
     public function getActionButton(): ?Button
     {
-        $url = $this->router->generate('user_subscription'); // Rota para gerenciar assinatura
+        $url = $this->router->generate('app_user.subscription'); // Rota para gerenciar assinatura
         return new Button(
             "Gerenciar assinatura",
             $url,

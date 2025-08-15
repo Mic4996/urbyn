@@ -24,7 +24,7 @@ class StripeBillingPortalController extends AbstractController
         private readonly LoggerInterface $logger
     ) {}
 
-    #[Route('/session/{_returnUrl}', name: 'session', defaults: ['_returnUrl' => 'user_subscription'])] // Rota completa: /stripe/billing-portal/session/{_returnUrl}
+    #[Route('/session/{_returnUrl}', name: 'session', defaults: ['_returnUrl' => 'app_user.subscription'])] // Rota completa: /stripe/billing-portal/session/{_returnUrl}
     public function createSession(string $_returnUrl): Response 
     {
         /** @var User $user */

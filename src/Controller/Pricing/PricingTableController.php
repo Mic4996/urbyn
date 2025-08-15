@@ -22,7 +22,7 @@ class PricingTableController extends AbstractController
         // Verifica se o usuário tem uma assinatura ativa
         $current = $this->statusBehaviorRegistry->getCurrent();
         if ($current && !$current->shouldShowPricingTable()) {
-            return $this->redirectToRoute('user_subscription');
+            return $this->redirectToRoute('app_user.subscription');
         }
 
         return $this->render('pricing/pricing_table.html.twig');

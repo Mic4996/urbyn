@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="flex-shrink-0 mt-4 sm:mt-0">
-                    {% set urlPortal = path('stripe_billing_portal_session', { _returnUrl: 'user_subscription' }) %}
+                    {% set urlPortal = path('stripe_billing_portal_session', { _returnUrl: 'app_user.subscription' }) %}
                     <a href="{{ urlPortal }}" class="{{ ui_button_secondary_classes() }}">
                         Gerenciar assinatura
                     </a>
