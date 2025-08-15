@@ -41,7 +41,7 @@ class OAuthRedirectController extends AbstractController
                 Toast::ERROR, 
                 'Por favor, confirme seu e-mail antes de conectar sua conta do Google.'
             );
-            return new RedirectResponse($urlGenerator->generate('app_profile_overview'));
+            return new RedirectResponse($urlGenerator->generate('app_user.profile'));
         }
 
         if ($googleAccountManager->isConnected($currentUser)) {
@@ -49,7 +49,7 @@ class OAuthRedirectController extends AbstractController
                 Toast::INFO, 
                 'Sua conta do Google já está conectada.'
             );
-            return new RedirectResponse($urlGenerator->generate('app_profile_overview', [
+            return new RedirectResponse($urlGenerator->generate('app_user.preferences', [
                 'highlight' => 'googleAccount'
             ]));
         }
@@ -75,7 +75,7 @@ class OAuthRedirectController extends AbstractController
                 Toast::INFO, 
                 'Sua conta do Google já está desconectada.'
             );
-            return new RedirectResponse($urlGenerator->generate('app_profile_overview', [
+            return new RedirectResponse($urlGenerator->generate('app_user.preferences', [
                 'highlight' => 'googleAccount'
             ]));
         }
@@ -91,10 +91,10 @@ class OAuthRedirectController extends AbstractController
                 Toast::ERROR, 
                 $e->getMessage()
             );
-            return new RedirectResponse($urlGenerator->generate('app_profile_overview'));
+            return new RedirectResponse($urlGenerator->generate('app_user.preferences'));
         }
 
-        return new RedirectResponse($urlGenerator->generate('app_profile_overview', [
+        return new RedirectResponse($urlGenerator->generate('app_user.preferences', [
             'highlight' => 'googleAccount'
         ]));
     }

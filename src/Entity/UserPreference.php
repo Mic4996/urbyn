@@ -36,7 +36,12 @@ class UserPreference
         return $this;
     }
 
-    public function getTheme(): ?string
+    public function getThemeDark(): ?bool
+    {
+        return $this->themeDark;
+    }
+
+    public function getTheme(): string
     {
         return $this->themeDark ? 'dark' : 'light';
     }

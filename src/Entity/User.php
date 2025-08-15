@@ -334,9 +334,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->googleAccount = $googleAccount;
     }
 
-    public function getPreference(): ?UserPreference
+    public function getPreference(): UserPreference
     {
-        return $this->preference;
+        return $this->preference ?? new UserPreference();
     }
 
     public function setPreference(?UserPreference $preference): self

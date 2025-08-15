@@ -2,6 +2,10 @@
 {% extends 'base.html.twig' %}
 {% block title %}Bem-vindo ao {{ app_name }}{% endblock %}
 
+{# Sidebar #}
+{% block sidebar %}{% endblock %}
+
+{# Conteúdo principal #}
 {% block body %}
     {{ parent() }}
 
@@ -55,11 +59,11 @@
             </div>
 
             {# Link de Preferências #}
-            <div class="text-center mt-12">
+           {#  <div class="text-center mt-12">
                 <a href="{{ path('app_preference_settings') }}" class="dark:hover:text-indigo-400 gap-x-1.5 hover:text-indigo-600 inline-flex items-center text-gray-500 text-sm transition-colors">
                     {{ ux_icon('lucide:settings', { class: 'size-5 mr-1' }) }}Preferências
                 </a>
-            </div>
+            </div> #}
             {# Link de Sair #}
             <div class="text-center mt-5">
                 <a href="{{ path('app_logout') }}" class="inline-flex items-center gap-x-1.5 text-sm text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">

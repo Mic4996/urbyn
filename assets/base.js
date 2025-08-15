@@ -20,55 +20,66 @@ document.addEventListener('turbo:load', theme);
 
 function theme() {
 
+    // Switches personalizados
+    (function () {
+        const switches = document.querySelectorAll('.js-switch-input');
+        if (switches.length === 0) {
+            return;
+        }
+        // Itera sobre todos os switches na página
+        switches.forEach(input => {
+            // Função para atualizar a aparência visual do switch
+            const updateSwitchAppearance = () => {
+                const parentLabel = input.closest('label');
+                const track = parentLabel.querySelector('.switch-track');
+                const dot = parentLabel.querySelector('.dot');
+                
+                if (input.checked) {
+                    // Ativa o estado visual
+                    track.classList.add('bg-indigo-600');
+                    track.classList.remove('bg-slate-200', 'dark:bg-slate-600');
+                    dot.classList.add('translate-x-full');
+                } else {
+                    // Desativa o estado visual
+                    track.classList.remove('bg-indigo-600');
+                    track.classList.add('bg-slate-200', 'dark:bg-slate-600');
+                    dot.classList.remove('translate-x-full');
+                }
+            };
+
+            // Executa a função na carga inicial da página
+            updateSwitchAppearance();
+
+            // Adiciona o listener de evento para reagir às mudanças
+            input.addEventListener('change', updateSwitchAppearance);
+        });
+    })();
+
     /**
-     * Gerencia o tema claro/escuro da aplicação.
+     * Gerencia o tema claro/escuro da aplicação para teste no botao switch pois a preferencia e usada para a aplicação.
      **/
     (function () {
-        const themeToggleBtn = document.getElementById('theme-toggle');
-        const sunIcon = document.getElementById('sun-icon');
-        const moonIcon = document.getElementById('moon-icon');
-        const themeText = document.getElementById('theme-text');
-        if (!themeToggleBtn || !sunIcon || !moonIcon || !themeText) {
+        const themeToggleBtn = document.querySelector('.js-theme-toggle');
+        if (!themeToggleBtn) {
             return;
         }
 
-        // Carrega o estado do tema a partir do localStorage ou usa o padrão 'light'
-        let isDark = localStorage.getItem('theme') === 'dark';
+        let isDark = document.documentElement.classList.contains('dark');
 
         /**
-         * Aplica ou remove o tema escuro e salva no localStorage.
+         * Aplica ou remove o tema escuro.
          * @param {boolean} dark Indica se o tema escuro deve ser ativado.
          */
         function applyTheme(dark) {
             isDark = dark;
             if (isDark) {
+                document.documentElement.classList.remove('light');
                 document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
             } else {
                 document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            }
-            updateButtonState();
-        }
-
-        /**
-         * Atualiza o ícone e o texto do botão com base no estado atual do tema.
-         */
-        function updateButtonState() {
-            if (isDark) {
-                sunIcon.classList.remove('hidden');
-                moonIcon.classList.add('hidden');
-                themeText.textContent = 'Modo Claro';
-            } else {
-                sunIcon.classList.add('hidden');
-                moonIcon.classList.remove('hidden');
-                themeText.textContent = 'Modo Escuro';
+                document.documentElement.classList.add('light');
             }
         }
-
-        // Define o tema inicial na primeira carga da página
-        applyTheme(isDark);
-
         // Adiciona o listener de clique para alternar o tema
         themeToggleBtn.addEventListener('click', () => {
             applyTheme(!isDark);

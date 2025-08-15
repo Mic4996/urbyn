@@ -20,7 +20,7 @@ class PreferenceService
      * @param User $user
      * @return UserPreference
      */
-    public function getOrCreatePreferencesForUser(User $user): UserPreference
+    public function getOrCreatePreferenceForUser(User $user): UserPreference
     {
         $preferencia = $this->preferenceRepository->findOneBy(['user' => $user]);
 
@@ -39,10 +39,14 @@ class PreferenceService
      * Atualiza as preferências do usuário.
      *
      * @param UserPreference $preference
+     * @param User $user
      * @return void
      */
-    public function savePreferences(UserPreference $preference): void
+    public function savePreferences(UserPreference $preference, User $user): void
     {
+        if($preference->getId() === null){
+            $preference->setUser($user);
+        }
         $this->entityManager->wrapInTransaction(function (EntityManagerInterface $em) use ($preference) {
             $em->persist($preference);
         });

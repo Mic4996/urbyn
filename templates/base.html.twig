@@ -1,6 +1,6 @@
 {# templates/base.html.twig #}
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html class="{{ app.user ? app.user.preference.theme : 'light' }}" lang="pt-BR">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,7 +32,6 @@
     {% block javascripts %}
         {% block importmap %}
           {{ importmap('app') }}
-          {# {{ importmap('app', {'nonce': csp_nonce('script')}) }} #}
         {% endblock %}
     {% endblock %}
 </head>
@@ -46,20 +45,19 @@
     {# Conteúdo principal total da página #}
     {% block wrapper %}
     <div class="page-wrapper flex flex-col min-h-screen">
-        <main class="flex-grow">
-            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <main class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row px-4 pt-4 pb-12 lg:px-6 lg:pt-8 lg:pb-12">
                 {# Sidebar #}
                 {% block sidebar %}
-                    {% if app.user %}
-                        {# {{ include('partials/_sidebar.html.twig') }} #}
-                    {% endif %}
+                    {% include 'partials/_app_sidebar.html.twig' %}
                 {% endblock %}
-
-                {# Main Content #}
-                {% block body %}
-                    {# Exibe as mensagens flash como toasts #}
-                    {{ include('partials/_flash_toast.html.twig') }}
-                {% endblock %}
+                <div class="flex-grow w-full lg:w-9/12 lg:pl-6 mt-8 lg:mt-0">
+                    {# Main Content #}
+                    {% block body %}
+                        {# Exibe as mensagens flash como toasts #}
+                        {% include 'partials/_flash_toast.html.twig' %}
+                    {% endblock %}
+                </div>
             </div>
         </main>
         {# Rodapé #}

@@ -1,0 +1,67 @@
+{% import 'macros/drawer.html.twig' as drawer %}
+
+{# Menu de Perfil #}
+{% set sidebar_options %}
+    <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
+        <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Perfil</h4>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#" aria-disabled="true">
+            {{ ux_icon('lucide:user-round', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Perfil
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#" aria-disabled="true">
+            {{ ux_icon('lucide:map-pin', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Endereço
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
+            {{ ux_icon('lucide:badge-check', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Assinatura
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_user.preferences') }}">
+            {{ ux_icon('lucide:settings', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Preferências
+        </a>
+    </nav>
+    {# Nav com opçoes de sair (logout) e ajuda. #}
+    <nav class="flex flex-col pt-4">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_logout') }}">
+            {{ ux_icon('lucide:log-out', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Sair
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#" aria-disabled="true">
+            {{ ux_icon('lucide:help-circle', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Ajuda
+        </a>
+    </nav>
+    
+{% endset %}
+
+<div class="w-full lg:w-3/12 lg:flex-shrink-0 lg:pr-6 max-w-md">
+    <div class="lg:sticky lg:top-8 lg:h-screen lg:overflow-y-auto">
+
+        {# Botão para abrir a sidebar em telas pequenas #}
+        <button type="button" command="show-modal" commandfor="sidebar-drawer" 
+            class="lg:hidden fixed bottom-4 left-4 p-3 z-30 bg-indigo-600 rounded-full text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform duration-200 hover:scale-105">
+            {{ ux_icon('lucide:menu', { class: 'size-6' }) }}
+        </button>
+
+        {# Sidebar principal (para desktop) #}
+        <aside class="hidden lg:block lg:relative lg:w-72 lg:shadow-none lg:p-0 lg:!pt-[80px]">
+            <!-- Conteúdo da Sidebar (menu) para desktop -->
+            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
+                {{ sidebar_options }}
+            </div>
+        </aside>
+
+        {# Sidebar (drawer) para mobile #}
+        {% set sidebarHeader %}
+            <div class="flex-shrink-0">
+                <a href="{{ path('app_me_profile') }}" class="text-slate-800 dark:text-white">
+                    {% include 'partials/svg/logo.svg.twig' %}
+                </a>
+            </div>
+        {% endset %}
+
+        {% set sidebarContent %}
+            <!-- Conteúdo da Sidebar (menu) para mobile -->
+            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
+                {{ sidebar_options }}
+            </div>
+        {% endset %}
+
+        {{ drawer.left_drawer(sidebarHeader, sidebarContent, 'sidebar-drawer') }}
+    </div>
+</div>

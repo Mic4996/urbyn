@@ -5,6 +5,7 @@ namespace App\Form\User;
 use App\Entity\UserPreference;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -18,8 +19,14 @@ class UserPreferenceType extends AbstractType
                 'required' => false,
             ])
             ->add('cookieConsent', CheckboxType::class, [
-                'label'    => 'Aceitar cookies do site',
+                'label' => 'Aceitar cookies do site',
+                'attr' => [
+                    'description' => 'Permite o uso de cookies para melhorar sua experiência de navegação e personalizar o conteúdo do site.'
+                ],
                 'required' => false,
+            ])
+            ->add('submit', SubmitType::class, [
+                'label' => 'Salvar Alterações',
             ]);
     }
 

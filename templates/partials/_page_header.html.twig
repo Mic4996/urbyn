@@ -17,7 +17,7 @@
 
                             {# Lógica para criar um link ou apenas texto #}
                             {% if crumb.route is defined and crumb.route %}
-                                <a href="{{ path(crumb.route, crumb.params|default({})) }}" class="ml-2 text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">
+                                <a href="{{ path(crumb.route, crumb.params|default({})) }}" class="{{ not loop.first ? 'ml-2' : '' }} text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">
                                     {{ crumb.title }}
                                 </a>
                             {% else %}
