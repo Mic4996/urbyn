@@ -1,7 +1,7 @@
 {# templates/user/address.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Editar Endereço - {{ parent() }}{% endblock %}
+{% block title %}Endereço - Perfil Pessoal | {{ parent() }}{% endblock %}
 
 {% block javascripts %}
     {% block importmap %}
@@ -20,13 +20,13 @@
 
     {{ parent() }}
 
-<div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto">
+<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'app_profile_overview',
-        title: 'Editar Perfil',
+        route_name: 'app_user.profile',
+        title: 'Endereço',
         breadcrumbs: [
-            { title: 'Perfil', route: 'app_profile_overview'},
+            { title: 'Perfil Pessoal', route: 'app_user.profile'},
             { title: null, route: null }
         ]
     }) }}
@@ -43,21 +43,11 @@
                 'data-turbo': 'false',
                 '@submit.prevent': 'submitForm'
             },
-            'action': path('app_profile_address_edit')
+            'action': path('app_user.address_update')
         }) }}
 
-            <div class="grid grid-cols-1 gap-y-10 gap-x-8 lg:grid-cols-3">
+            <div class="mt-8">
                 
-                <!-- Coluna de título -->
-                <div>
-                    <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">
-                        Seu Endereço
-                    </h2>
-                    <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
-                        Esses dados serão utilizados para processar compras, calcular frete e realizar entregas corretamente.
-                    </p>
-                </div>
-
                 <!-- Coluna de campos do formulário -->
                 <div class="lg:col-span-2">
 
@@ -187,7 +177,7 @@
 
             <!-- Botões -->
             <div class="flex items-center justify-end gap-x-6 pt-6">
-                <a href="{{ path('app_profile_overview')}}" class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Cancelar</a>
+                <a href="{{ path('app_user.profile')}}" class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Cancelar</a>
                 {{ form_widget(form.submit, {attr: { class: ui_button_primary_classes() } }) }}   
             </div>
         {{ form_end(form) }}

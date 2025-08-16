@@ -502,12 +502,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * Retorna o avatar a ser exibido.
-     * Pode ser um caminho de asset local (ex: 'uploads/avatars/...') ou uma URL completa.
+     * Pode ser um caminho de asset local (ex: 'uploads/...') ou uma URL completa.
      */
     public function getDisplayAvatar(): ?string
     {
-        // CORREÇÃO: Adicionamos a barra para formar um caminho válido como 'uploads/avatars/...'
-        return $this->localAvatarPath ? 'uploads/avatars/' . $this->localAvatarPath : $this->avatarUrl;
+        // CORREÇÃO: Adicionamos a barra para formar um caminho válido como 'uploads/...'
+        return $this->localAvatarPath ? 'uploads/' . $this->localAvatarPath : $this->avatarUrl;
     }
     
     /**

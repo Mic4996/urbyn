@@ -60,6 +60,6 @@ final class CancelEmailChangeAction implements ActionInterface
         }
         
         // Redireciona de volta para a página de perfil
-        return new RedirectResponse($this->router->generate('app_profile_overview'));
+        return new RedirectResponse($this->router->generate('app_user.profile'));
     }
 }

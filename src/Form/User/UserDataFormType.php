@@ -95,16 +95,22 @@ class UserDataFormType extends AbstractType
                 'required' => true,
                 'disabled' => $isDisabled,
                 'attr' => [
-                    'placeholder' => '(XX) 9XXXX-XXXX',
-                    'autocomplete' => 'tel',
-                    ':class' => "{ 'border-red-500': error }",
-                    'x-model' => "phone",
-                    '@blur' => "validatePhone",
-                    '@input' => "formatPhone",
+                    'placeholder' => '55 11 91234-5678',
+                    'minlength' => 17,
+                    'maxlength' => 17,
+                    'data-pattern' => json_encode([
+                        'pattern' => "^\d{2} \d{2} \d{4,5}-\d{4}$",
+                        'message' => 'Formato esperado para o telefone: 55 11 91234-5678',
+                        'feedback-id' => 'user_data_form_phone_feedback'
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
                 ],
                 'constraints' => [
-                    new NotBlank(message: 'O número de telefone é obrigatório.'),
-                ]
+                    new NotBlank(message: 'O telefone é obrigatório.'),
+                    new Regex(
+                        pattern: "/^\d{2} \d{2} \d{4,5}-\d{4}$/",
+                        message: 'Formato esperado para o telefone: 55 11 91234-5678',
+                    ),
+                ],
             ])
             ->add('submit', SubmitType::class, [
                 'label' => 'Salvar Alterações',

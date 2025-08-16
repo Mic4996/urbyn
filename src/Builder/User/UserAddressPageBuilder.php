@@ -58,7 +58,7 @@ final class UserAddressPageBuilder implements PageBuilderInterface
                 
                 $this->flashBag->add(Toast::SUCCESS, $message);
                 // Redireciona de volta para a página principal do perfil
-                return new RedirectResponse($this->urlGenerator->generate('app_profile_overview'));
+                return new RedirectResponse($this->urlGenerator->generate('app_user.profile'));
             } catch(UserFacingException $e){
                 $this->flashBag->add(Toast::ERROR, $e->getMessage());
                 return new RedirectResponse($this->urlGenerator->generate('app_profile_address_edit'));

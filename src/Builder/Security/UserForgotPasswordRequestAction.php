@@ -75,7 +75,7 @@ final class UserForgotPasswordRequestAction implements ActionInterface
         }
         
         // Em qualquer caso, redireciona de volta para a página de perfil
-        return new RedirectResponse($this->urlGenerator->generate("app_profile_overview"));
+        return new RedirectResponse($this->urlGenerator->generate("app_user.profile"));
     }
 
     private function getAuthenticatedUser(): User

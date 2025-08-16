@@ -1,0 +1,57 @@
+        <!-- Seção: Endereço -->
+        <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
+            <div>
+                <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Endereço</h2>
+                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Seu endereço principal para correspondência e faturamento.</p>
+            </div>
+
+            <div class="md:col-span-2 mb-5">
+                {# Verifica se a variável 'address' foi passada e não é nula #}
+                {% if address is defined and address %}
+                    {# Se existe, mostra os detalhes #}
+                    <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Logradouro</dt>
+                            <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
+                               {{ address.street }}{% if address.number %}, {{ address.number }}{% endif %}
+                            </dd>
+
+                        </div>
+                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Bairro</dt>
+                            <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ address.neighborhood }}</dd>
+                        </div>
+                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Cidade / Estado</dt>
+                            <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ address.city }}, {{ address.state }}</dd>
+                        </div>
+                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                            <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">CEP</dt>
+                            <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ address.postalCode }}</dd>
+                        </div>
+                    </dl>
+                    <div class="mt-6 flex items-center justify-end">
+                        <a href="{{ path('app_profile_address_edit') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">Editar Endereço</a>
+                    </div>
+                {% else %}
+                    {# Caso o usuário não tenha um endereço cadastrado #}
+                    <div class="text-center pb-8">
+                       
+                        <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                            stroke="currentColor" class="w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                        </svg>
+
+                        <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Nenhum endereço cadastrado</h3>
+                        <p class="mt-1 text-sm text-gray-500">Adicione seu endereço para facilitar futuras compras e entregas.</p>
+                        <div class="mt-6">
+                            <a href="{{ path('app_profile_address_edit') }}" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                                Adicionar Endereço
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>

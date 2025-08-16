@@ -42,7 +42,7 @@ final class ResendVerifyEmailAction implements ActionInterface
         // Se o e-mail já está confirmado, não faz nada e apenas informa o usuário.
         if ($user->isEmailConfirmed()) {
             $this->flashBag->add(Toast::INFO, "Seu e-mail já foi verificado.");
-            return new RedirectResponse($this->urlGenerator->generate("app_profile_overview"));
+            return new RedirectResponse($this->urlGenerator->generate("app_user.profile"));
         }
 
         try {
@@ -76,6 +76,6 @@ final class ResendVerifyEmailAction implements ActionInterface
         }
         
         // Em todos os casos, redireciona de volta para a página de perfil.
-        return new RedirectResponse($this->urlGenerator->generate("app_profile_overview"));
+        return new RedirectResponse($this->urlGenerator->generate("app_user.profile"));
     }
 }

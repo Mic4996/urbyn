@@ -3,8 +3,15 @@
 namespace App\Controller\User;
 
 use App\Action\User\UpdateUserAvatarAction;
-use App\Builder\User\UserAddressPageBuilder;
-use App\Builder\User\UserProfilePageBuilder;
+use App\DTO\User\UserProfileDTO;
+use App\Entity\User;
+use App\Exception\UserFacingException;
+use App\Form\Security\ConfirmActionFormType;
+use App\Form\User\UserAvatarFormType;
+use App\Form\User\UserDataFormType;
+use App\Service\User\UserProfileUpdater;
+use App\Support\UI\Toast;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,27 +22,103 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class UserProfileController extends AbstractController
 {
-    #[Route('/profile', name:"app_profile_overview", methods:["GET"])]
-    public function hub(
-        Request $request, 
-        UserProfilePageBuilder $builder
-        ): Response {
-        return $builder->build($request);
+    public function __construct(
+        private readonly UserProfileUpdater $userProfileUpdater,
+        private readonly LoggerInterface $logger
+    ) {}
+
+    /**
+     * Exibe a página do perfil do usuário com todos os formulários.
+     */
+    #[Route('/profile', name:"app_user.profile", methods:["GET"])]
+    public function profile(): Response
+    {
+        $user = $this->getUserOrRedirect();
+        if ($user === null) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $dto = UserProfileDTO::createFromUser($user);
+        $form = $this->createForm(UserDataFormType::class, $dto);
+        $avatarForm = $this->createForm(UserAvatarFormType::class);
+        $passwordRequestForm = $this->createForm(ConfirmActionFormType::class);
+        
+        return $this->render("user/profile.html.twig", [
+            'form' => $form->createView(),
+            'avatarForm' => $avatarForm->createView(),
+            'passwordRequestForm' => $passwordRequestForm->createView(),
+        ]);
     }
 
-    #[Route('/picture', name: 'user_avatar_update', methods: ['POST'])]
-    public function updatePicture(
+    /**
+     * Processa a submissão do formulário de dados do usuário.
+     */
+    #[Route('/profile/update', name:"app_user.profile_update", methods:["POST"])]
+    public function profileUpdate(Request $request): Response
+    {
+        $user = $this->getUserOrRedirect();
+        if ($user === null) {
+            return $this->redirectToRoute('app_login');
+        }
+        
+        $dto = UserProfileDTO::createFromUser($user);
+        $form = $this->createForm(UserDataFormType::class, $dto);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $this->userProfileUpdater->update($user, $dto);
+                $this->addFlash(Toast::SUCCESS, 'Dados atualizados com sucesso.');
+            } catch (UserFacingException $e) {
+               $this->addFlash(Toast::ERROR, $e->getMessage());
+            } catch (\Exception $e) {
+                $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao salvar suas alterações.');
+                $this->logger->error('Falha inesperada ao atualizar o perfil do usuário.', [
+                    'user_id' => $user->getId(),
+                    'error' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+            }
+        } elseif ($form->isSubmitted() && !$form->isValid()) {
+            // Obtém o primeiro erro do formulário e exibe como Toast
+            $errors = $form->getErrors(true);
+            $firstError = $errors->current();
+            $errorMessage = $firstError ? $firstError->getMessage() : 'O formulário contém erros.';
+            
+            $this->addFlash(Toast::ERROR, $errorMessage);
+            $this->logger->warning('Formulário de perfil inválido.', ['errors' => $errors, 'user_id' => $user->getId()]);
+        }
+        
+        return $this->redirectToRoute('app_user.profile');
+    }
+
+    /**
+     * Processa o upload e atualização do avatar do usuário.
+     */
+    #[Route('/avatar/update', name: 'app_user.avatar_update', methods: ['POST'])]
+    public function avatarUpdate(
         Request $request, 
         UpdateUserAvatarAction $action
-        ): Response {
+    ): Response {
+        $user = $this->getUserOrRedirect();
+        if ($user === null) {
+            return $this->redirectToRoute('app_login');
+        }
+        
         return $action->build($request);
     }
 
-    #[Route('/address', name: 'app_profile_address_edit', methods: ['GET', 'POST'])]
-    public function address(
-        Request $request, 
-        UserAddressPageBuilder $builder
-        ): Response {
-        return $builder->build($request);
+    /**
+     * Obtém o usuário logado e redireciona se a sessão estiver expirada.
+     */
+    private function getUserOrRedirect(): ?User
+    {
+        /** @var User|null $user */
+        $user = $this->getUser();
+        if ($user === null) {
+            $this->addFlash(Toast::ERROR, 'Sua sessão expirou ou você não está logado.');
+        }
+
+        return $user;
     }
 }

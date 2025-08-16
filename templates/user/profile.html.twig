@@ -1,7 +1,8 @@
 {# templates/user/profile.html.twig #}
 {% extends 'base.html.twig' %}
+{% import 'macros/drawer.html.twig' as drawer %}
 
-{% block title %}Meu Perfil - {{ parent() }}{% endblock %}
+{% block title %}Perfil Pessoal | {{ parent() }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -14,24 +15,18 @@
     </style>
 {% endblock %}
 
-{% block body_javascript %}
-    <script src="{{ asset('js/jquery/3.1.0/jquery.min.js') }}"></script>
-    <script src="{{ asset('js/croppie/croppie.min.js') }}"></script>
-    <script src="{{ asset('js/croppie/util/single-crop.min.js') }}"></script>
-{% endblock %}  
-
 {% block body %}
 
     {{ parent() }}
 
-<div class="w-full{#  lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto #}">
+<div class="w-full">
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'app_me_profile',
-        title: 'Perfil e Configurações',
+        title: 'Perfil Pessoal',
         breadcrumbs: [
             { title: 'Inicio', route: 'app_me_profile'},
-            { title: 'Perfil', route: null }
+            { title: null, route: null }
         ]
     }) }}
 
@@ -40,98 +35,70 @@
     <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
 
         <!-- Seção Unificada: Perfil e Segurança -->
-        <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
-            <div>
-                <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Perfil</h2>
-                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Suas informações de perfil, contato e segurança.</p>
-            </div>
-            <div class="singleCrop md:col-span-2">
-                {# <div class="flex items-center gap-x-6 mb-8"> #}
+        <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+            <div class="singleCrop">
+                {% set widgetAvatar = avatarForm.avatar %}
+                {% set attrs = widgetAvatar.vars.attr %}
+
+                {# Modal de recorte - Definições #}
+                {% set definitions = {
+                    maxFileUploads: 1,
+                    maxSize: attrs['data-max-size'],
+                    maxSizeText: attrs['data-max-size-text'],
+                    allowedFilesFormats: attrs['data-formats'],
+                    allowedFilesFormatsText: attrs['data-formats-text'],
+                    viewPorts: attrs['data-view-ports'],
+                    viewPortDefault: attrs['data-view-port-default']
+                } %}
+
+                {% include 'partials/_modal_image_crop.html.twig' %}
+
                 {{ form_start(avatarForm, {
-                    'action': path('user_avatar_update'),
+                    'action': path('app_user.avatar_update'),
                     'method': 'post',
                     'attr': {
-                        'class': 'fieldCrop flex items-center gap-x-6 mb-8',
-                        'x-data' : '{ 
-                            hasFile: false,
-                            deleteAvatar() {
-                                this.$refs.checkbox.checked = true;
-                                this.$refs.submitButton.disabled = false;
-                                this.$refs.submitButton.click();
-                            }
-                        }' 
+                        'class': 'js-form-image fieldCrop flex items-center gap-x-6 mb-8',
                     }
                 }) }}
 
-                    {% set widgetAvatar = avatarForm.avatar %}
-                    {% set attrs = widgetAvatar.vars.attr %}
-
-                    {# Modal de recorte - Definições #}
-                    {% set definitions = {
-                        maxFileUploads: 1,
-                        maxSize: attrs['data-max-size'],
-                        maxSizeText: attrs['data-max-size-text'],
-                        allowedFilesFormats: attrs['data-formats'],
-                        allowedFilesFormatsText: attrs['data-formats-text'],
-                        viewPorts: attrs['data-view-ports'],
-                        viewPortDefault: attrs['data-view-port-default']
-                    } %}
-
-                    {% include 'partials/_modal_image_crop.html.twig' %}
-
                     {{ form_widget(widgetAvatar) }}
-
+                    {{ form_widget(avatarForm.delete_avatar) }}
+                    
                     <div class="flex items-center gap-x-6">
                         <div class="relative w-24 h-24">
                             <img class="bg-white border border-gray-200 fileUploadPreview flex-none h-24 object-cover rounded-full w-24" src="{{ avatar_path(app.user) }}" alt="Foto de perfil" draggable="false" data-proportion="square">
+                            
                             <el-dropdown class="inline-block">
-
                                 <button 
                                     type="button"
                                     class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4"
-                                    {{ app.user.isEmailConfirmed() ?: 'disabled' }}>
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="15" height="15">
-                                        <path d="M19,4h-.508L16.308,1.168A3.023,3.023,0,0,0,13.932,0H10.068A3.023,3.023,0,0,0,7.692,1.168L5.508,4H5A5.006,5.006,0,0,0,0,9V19a5.006,5.006,0,0,0,5,5H19a5.006,5.006,0,0,0,5-5V9A5.006,5.006,0,0,0,19,4ZM9.276,2.39A1.006,1.006,0,0,1,10.068,2h3.864a1.008,1.008,0,0,1,.792.39L15.966,4H8.034ZM22,19a3,3,0,0,1-3,3H5a3,3,0,0,1-3-3V9A3,3,0,0,1,5,6H19a3,3,0,0,1,3,3Z"/>
-                                        <path d="M12,8a6,6,0,1,0,6,6A6.006,6.006,0,0,0,12,8Zm0,10a4,4,0,1,1,4-4A4,4,0,0,1,12,18Z"/>
-                                    </svg>
+                                    {{ app.user.isEmailConfirmed() ?: 'disabled' }}
+                                    id="camera-button"
+                                >
+                                    {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
                                 </button>
-                            <el-menu
-                                anchor="top start"
-                                popover
-                                class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
-                            >
+                                <el-menu
+                                    anchor="top start"
+                                    popover
+                                    class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+                                >
                                     <div class="divide-y divide-gray-200 dark:divide-white/10">
                                         <button command="show-modal" commandfor="crop-image-modal" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
-                                            <svg class="w-5 h-5 mx-1" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <g clip-path="url(#clip0_3098_154395)">
-                                                <path d="M13.3333 13.3332L9.99997 9.9999M9.99997 9.9999L6.66663 13.3332M9.99997 9.9999V17.4999M16.9916 15.3249C17.8044 14.8818 18.4465 14.1806 18.8165 13.3321C19.1866 12.4835 19.2635 11.5359 19.0351 10.6388C18.8068 9.7417 18.2862 8.94616 17.5555 8.37778C16.8248 7.80939 15.9257 7.50052 15 7.4999H13.95C13.6977 6.52427 13.2276 5.61852 12.5749 4.85073C11.9222 4.08295 11.104 3.47311 10.1817 3.06708C9.25943 2.66104 8.25709 2.46937 7.25006 2.50647C6.24304 2.54358 5.25752 2.80849 4.36761 3.28129C3.47771 3.7541 2.70656 4.42249 2.11215 5.23622C1.51774 6.04996 1.11554 6.98785 0.935783 7.9794C0.756025 8.97095 0.803388 9.99035 1.07431 10.961C1.34523 11.9316 1.83267 12.8281 2.49997 13.5832" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"></path>
-                                                </g>
-                                                <defs>
-                                                <clipPath id="clip0_3098_154395">
-                                                <rect width="20" height="20" fill="white"></rect>
-                                                </clipPath>
-                                                </defs>
-                                            </svg>
+                                            {{ ux_icon('lucide:upload', { class: 'size-4' }) }}
                                             <span class="mx-1">Nova foto</span>
                                         </button>
                                         {% if app.user.getLocalAvatarPath() != null and asset(app.user.getLocalAvatarPath()) != asset(attrs['data-default-avatar-path']) %}
-                                            <button type="button" @click="deleteAvatar"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mx-1">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                                                </svg>
+                                            <button type="button" class="js-delete-btn cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                                                {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
                                                 <span class="mx-1">Remover foto</span>
                                             </button>
                                         {% endif %}
                                     </div>
                                 </el-menu>
                             </el-dropdown>
-
-
                         </div>
                         <div>
-                            <button :disabled="!hasFile" x-ref="submitButton" class="disabled:opacity-50 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">
-                                Salvar
-                            </button>
+                            {{ form_widget(avatarForm.submit, { 'attr':{ class: ui_button_secondary_classes('js-submit-btn'), 'disabled': 'disabled' }}) }}
                             <p class="mt-2 text-xs leading-5 text-gray-400">{{ definitions.allowedFilesFormatsText|raw }}. Máx {{ definitions.maxSizeText }}.</p>
                         </div>
                     </div>
@@ -160,154 +127,149 @@
                                 <button {{ app.user.isEmailConfirmed() ?: 'disabled' }} command="show-modal" commandfor="confirm-password-modal" class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                                     {{ app.user.hasNativeAuth ? 'Alterar' : 'Definir' }}
                                 </button>
-                            <el-dialog>
-                            <dialog
-                                id="confirm-password-modal"
-                                role="dialog"
-                                aria-labelledby="dialog-title"
-                                class="modalCrop fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent"
-                            >
-                                <el-dialog-backdrop
-                                class="fixed inset-0 bg-gray-900/80 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"
-                                ></el-dialog-backdrop>
+                                <el-dialog>
+                                    <dialog
+                                        id="confirm-password-modal"
+                                        role="dialog"
+                                        aria-labelledby="dialog-title"
+                                        class="modalCrop fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent"
+                                    >
+                                        <el-dialog-backdrop
+                                            class="fixed inset-0 bg-gray-900/80 dark:bg-gray-900/90 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"
+                                        ></el-dialog-backdrop>
 
-                                <div tabindex="0" class="flex min-h-full items-end justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
-                                <el-dialog-panel
-                                    class="bg-white data-closed:opacity-0 data-closed:sm:scale-95 data-closed:sm:translate-y-0 data-closed:translate-y-4 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in overflow-hidden py-5 px-4 relative rounded-lg shadow-xl sm:max-w-lg sm:my-8 sm:p-6 sm:pb-4 sm:w-full text-left transform transition-all"
-                                >
-                                    <div>
-                                        <div class="flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"></path>
-                                            </svg>
-                                        </div>
-                                        <div class="mt-2 text-center">
-                                            <h3 class="text-lg font-medium leading-6 text-gray-800 capitalize dark:text-white" id="modal-title">Confirmação de Segurança</h3>
-                                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                                                Para proteger sua conta, a solicitação de alteração de senha precisa ser confirmada através do seu e-mail. Deseja continuar e receber as instruções por e-mail?
-                                            </p>
-                                        </div>
-                                    </div>
+                                        <div tabindex="0" class="flex min-h-full items-end justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
+                                            <el-dialog-panel
+                                                class="bg-white dark:bg-gray-800 rounded-lg text-left shadow-xl transition-all z-20 data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg data-closed:sm:translate-y-0 data-closed:sm:scale-95"
+                                            >
+                                                <!-- Header e ícone de segurança -->
+                                                <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4 rounded-t-md">
+                                                    <div class="sm:flex sm:items-start">
+                                                        <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 sm:mx-0 sm:h-10 sm:w-10 dark:bg-indigo-900/20">
+                                                            {{ ux_icon('lucide:lock', { class: 'size-6 text-indigo-600 dark:text-indigo-400' }) }}
+                                                        </div>
+                                                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                                                            <h3 class="text-base font-semibold leading-6 text-gray-900 dark:text-white" id="modal-title">
+                                                                Confirmação de Segurança
+                                                            </h3>
+                                                            <div class="mt-2">
+                                                                <p class="text-sm text-gray-500 dark:text-gray-400">
+                                                                    Para proteger sua conta, a solicitação de alteração de senha precisa ser confirmada através do seu e-mail. Deseja continuar e receber as instruções por e-mail?
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
 
-                                    <div class="mt-5">
-                                        <div class="flex justify-end">
-                                            <button command="close" commandfor="confirm-password-modal" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-red-400 dark:ring-slate-600 dark:hover:bg-slate-600">
-                                                Cancelar
-                                            </button>
-
-                                            {{ form_start(passwordRequestForm, {'action': path('user.forgot_password_request'), 'method': 'post'}) }}
-                                            <button type="submit" class="ml-2 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">
-                                                Sim
-                                            </button>
-                                            {{ form_end(passwordRequestForm) }}
+                                                <!-- Rodapé e botões de ação -->
+                                                <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 rounded-b-md">
+                                                    
+                                                    {{ form_start(passwordRequestForm, {'action': path('user.forgot_password_request'), 'method': 'post'}) }}
+                                                    <button
+                                                        type="submit"
+                                                        command="close"
+                                                        commandfor="confirm-password-modal"
+                                                        class="{{ ui_button_primary_classes('sm:ml-3 sm:mt-0') }}"
+                                                    >
+                                                        Sim
+                                                    </button>
+                                                    {{ form_end(passwordRequestForm) }}
+                                                    <button
+                                                        type="button"
+                                                        command="close"
+                                                        commandfor="confirm-password-modal"
+                                                        class="{{ ui_button_secondary_classes() }}"
+                                                    >
+                                                        Cancelar
+                                                    </button>
+                                                </div>
+                                            </el-dialog-panel>
                                         </div>
-                                    </div>
-                                </el-dialog-panel>
-                                </div>
-                            </dialog>
-                            </el-dialog>
+                                    </dialog>
+                                </el-dialog>
                             </div>
                         </dd>
                     </div>
                 </dl>
                 <div class="mt-6 mb-5 flex items-center justify-end">
-                    <a href="{{ path('app_profile_edit') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">Editar</a>
-                </div>
-            </div>
-        </div>
+                    {% set titleDrawer %}
+                        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Atualizar Informações Pessoais</h2>
+                    {% endset %}
 
-        <!-- Seção: Endereço -->
-        <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
-            <div>
-                <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Endereço</h2>
-                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Seu endereço principal para correspondência e faturamento.</p>
-            </div>
+                    {% set drawerId = 'pf_drawer'%}
+                    {% set contentDrawer %}
 
-            <div class="md:col-span-2 mb-5">
-                {# Verifica se a variável 'address' foi passada e não é nula #}
-                {% if address is defined and address %}
-                    {# Se existe, mostra os detalhes #}
-                    <dl class="divide-y divide-gray-200 dark:divide-gray-700">
-                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                            <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Logradouro</dt>
-                            <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
-                               {{ address.street }}{% if address.number %}, {{ address.number }}{% endif %}
-                            </dd>
+                        {{ form_start(form, {
+                            'method': 'POST',
+                            'action': path('app_user.profile_update')
+                        }) }}
 
-                        </div>
-                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                            <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Bairro</dt>
-                            <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ address.neighborhood }}</dd>
-                        </div>
-                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                            <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Cidade / Estado</dt>
-                            <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ address.city }}, {{ address.state }}</dd>
-                        </div>
-                        <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-                            <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">CEP</dt>
-                            <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ address.postalCode }}</dd>
-                        </div>
-                    </dl>
-                    <div class="mt-6 flex items-center justify-end">
-                        <a href="{{ path('app_profile_address_edit') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">Editar Endereço</a>
-                    </div>
-                {% else %}
-                    {# Caso o usuário não tenha um endereço cadastrado #}
-                    <div class="text-center pb-8">
-                       
-                        <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                            stroke="currentColor" class="w-6 h-6">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                        </svg>
+                            <div class="grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-6">
+                                
+                                <!-- Campo Nome -->
+                                <div class="sm:col-span-3">
+                                    {{ form_label(form.firstName, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                    {{ form_widget(form.firstName, {
+                                        attr: { class: ui_input_classes() }
+                                    }) }}
+                                    <div id="{{ form.firstName.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.firstName) }}</div>
+                                </div>
 
-                        <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Nenhum endereço cadastrado</h3>
-                        <p class="mt-1 text-sm text-gray-500">Adicione seu endereço para facilitar futuras compras e entregas.</p>
-                        <div class="mt-6">
-                            <a href="{{ path('app_profile_address_edit') }}" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
-                                Adicionar Endereço
-                            </a>
-                        </div>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
+                                <!-- Campo Sobrenome -->
+                                <div class="sm:col-span-3">
+                                    {{ form_label(form.lastName, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                    {{ form_widget(form.lastName, {
+                                        attr: { class: ui_input_classes() }
+                                    }) }}
+                                    <div id="{{ form.lastName.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.lastName) }}</div>
+                                </div>
 
-        <!-- Seção: Contas Conectadas -->
-        <div class="grid grid-cols-1 gap-x-8 gap-y-10 mb-10">
-            <div>
-                <h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Contas Conectadas</h2>
-                <p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Gerencie os serviços de terceiros conectados à sua conta.</p>
-            </div>
-            <div>
-                 {% set googleAccount = app.user.getGoogleAccount() %}
-                 <div id="googleAccount" class="bg-gray-100 flex items-center justify-between p-4 rounded-lg">
+                                <!-- Campo E-mail -->
+                                <div class="sm:col-span-4">
+                                    {{ form_label(form.email, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                    {# Para o campo com ícone, renderizamos manualmente #}
+                                    <div class="relative mt-2">
+                                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                                stroke="currentColor" class="w-5 h-5 text-gray-400" fill="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                                            </svg>
+                                        </div>
+                                        {{ form_widget(form.email, {
+                                            attr: { class: ui_input_classes('!pl-10') }
+                                        }) }}
+                                    </div>
+                                    {{ form_errors(form.email) }}
+                                    <div class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}" id="{{ field_id(form.email) }}_feedback">{{ form_errors(form.email) }}</div>
+                                </div>
+
+                                <!-- Campo Telefone -->
+                                <div class="sm:col-span-4">
+                                    <div>
+                                        {{ form_label(form.phone, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                        {{ form_widget(form.phone, {
+                                            attr: { class: ui_input_classes('js-phone-input') }
+                                        }) }}
+                                        <div id="{{ field_id(form.phone) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phone) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Botões de Ação -->
+                            <div class="flex items-center justify-end gap-x-6 pt-6">
+                                <button type="button" command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">Cancelar</button>
+                                {{ form_widget(form.submit, {attr: { class: ui_button_primary_classes() } }) }}
+                            </div>
+
+                        {{ form_end(form) }}
+                    {% endset %}
                     
-                    {% if googleAccount is null %}
-                    <div class="flex items-center gap-x-3">
-                        <svg class="h-6 w-6 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12.479,14.265v-3.279h11.049c0.108,0.571,0.164,1.247,0.164,1.979c0,2.46-0.672,5.502-2.84,7.669C18.744,22.829,16.051,24,12.483,24C5.869,24,0.308,18.613,0.308,12S5.869,0,12.483,0c3.659,0,6.265,1.436,8.223,3.307L18.392,5.62c-1.404-1.317-3.307-2.341-5.913-2.341C7.65,3.279,3.873,7.171,3.873,12s3.777,8.721,8.606,8.721c3.132,0,4.916-1.258,6.059-2.401c0.927-0.927,1.537-2.251,1.777-4.059L12.479,14.265z"/></svg>
-                        <div>
-                            <p class="font-semibold text-gray-900 dark:text-white">Google</p>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">Acesse a {{ app_name }} usando sua conta do Google.</p>
-                        </div>
-                    </div>
-                    <a href="{{ path('google_connect_redirect') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-black-400 dark:ring-slate-600 dark:hover:bg-slate-600">Conectar</a>
-                    {% else %}
-                    <div class="flex items-center gap-x-3">
-                        <img 
-                            class="w-10 h-10 rounded-full" 
-                            draggable="false" 
-                            src="{{ googleAccount.getPictureUrl() }}" 
-                            alt="{{ googleAccount.getName() }}"
-                        >
-                        <div class="pl-3">
-                            <div class="text-base font-semibold mb-1">{{ googleAccount.getName() }}</div>
-                            <div class="text-sm text-gray-500 dark:text-gray-400">{{ googleAccount.getEmail() }}</div>
-                        </div>
-                    </div>
-                    <a href="{{ path('google_disconnect') }}" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-600 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-red-400 dark:ring-slate-600 dark:hover:bg-slate-600">Desconectar</a>
-                    {% endif %}
+                    <button command="show-modal" commandfor="{{ drawerId }}" type="button" class="{{ ui_button_secondary_classes() }}">
+                        {{ ux_icon('lucide:pen', { class: 'size-4 mr-1' }) }}Editar
+                    </button>
+                    
+                    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
                 </div>
             </div>
         </div>

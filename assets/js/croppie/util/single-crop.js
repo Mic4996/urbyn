@@ -34,7 +34,7 @@
      */
 
     // Chama a função no carregamento inicial da página.
-    document.addEventListener('DOMContentLoaded', singleCrop);
+    //document.addEventListener('DOMContentLoaded', singleCrop);
 
     // Chama a função em cada navegação do Turbo.
     // Isso garante que o listener seja reanexado ao novo DOM.
@@ -298,6 +298,7 @@
                 $modalLocateFile.on('click', function () {
                     resetPreview();
                     $(".fieldResult", $fieldCrop).remove();
+                    $fileUpload.val('');
                     locateImage();
                 });
 

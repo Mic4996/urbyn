@@ -1,24 +1,106 @@
 // base.js
 import './bootstrap.js';
+import './js/jquery/3.1.0/jquery.min.js';
+import './js/croppie/croppie.min.js';
+import './js/croppie/util/single-crop.min.js'
 import '@tailwindplus/elements';
 import Cleave from 'cleave.js';
 import Alpine from 'alpinejs';
 
-import { headerShadow } from './js/components/alpine/header-shadow.js';
-import { toastManager } from './js/components/alpine/toast.js';
-
-import persist from '@alpinejs/persist';
-Alpine.plugin(persist);
-
-Alpine.data('headerShadow', headerShadow);
-Alpine.data('toastManager', toastManager);
-
 // Chama a função no carregamento inicial da página.
-document.addEventListener('DOMContentLoaded', theme);
+//document.addEventListener('DOMContentLoaded', theme);
 // Isso garante que o listener seja reanexado ao novo DOM.
 document.addEventListener('turbo:load', theme);
 
 function theme() {
+
+    (function() {
+        const toasts = document.querySelectorAll('.flash-toast');
+        if (toasts.length === 0) {
+            return;
+        }
+        toasts.forEach(toast => {
+            const closeButton = toast.querySelector('.close-toast');
+            
+            // Adiciona um timer para remover o toast após 5 segundos
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+
+            // Adiciona um listener de clique ao botão de fechar
+            if (closeButton) {
+                closeButton.addEventListener('click', () => {
+                    toast.remove();
+                });
+            }
+        });
+    })();
+
+    (function() {
+        const header = document.querySelector('.js-header'); 
+
+        if (!header) {
+            return;
+        }
+
+        // Função para adicionar ou remover a sombra
+        function toggleShadow() {
+            if (window.scrollY > 30) {
+                header.classList.add('shadow-sm');
+                header.classList.add('border-b', 'border-gray-200', 'dark:border-gray-700');
+            } else {
+                header.classList.remove('shadow-sm');
+                header.classList.remove('border-b', 'border-gray-200', 'dark:border-gray-700');
+            }
+        }
+
+        // Adiciona o listener para o evento de rolagem
+        window.addEventListener('scroll', toggleShadow);
+        
+        // Chama a função uma vez no início para verificar a posição inicial
+        toggleShadow();
+    })();
+
+    (function() {
+
+        const form = document.querySelector('.js-form-image');
+        if (!form) {
+            return;
+        }
+
+        const fileInput = form.querySelector('.js-file-upload');
+        const submitBtn = form.querySelector('.js-submit-btn');
+        const deleteButton = form.querySelector('.js-delete-btn');
+        const deleteCheckbox = form.querySelector('.js-delete-checkbox');
+
+        // Função para atualizar o estado do botão "Salvar"
+        function updateSubmitButtonState() {
+            if (fileInput.files.length > 0) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        // Adiciona o listener para o campo de arquivo
+        fileInput.addEventListener('change', () => {
+            updateSubmitButtonState();
+        });
+
+        // Adiciona o listener para o botão de deletar (se existir)
+        if (deleteButton) {
+            deleteButton.addEventListener('click', (e) => {
+                e.preventDefault();
+                // Marca o checkbox de exclusão e submete o formulário
+                deleteCheckbox.checked = true;
+                form.submit();
+            });
+        }
+
+        // Atualiza o estado inicial do botão "Salvar"
+        updateSubmitButtonState();
+    })();
+
 
     // Switches personalizados
     (function () {

@@ -45,7 +45,7 @@ final class UpdateUserAvatarAction implements PageBuilderInterface
             $this->handleFormSubmission($form, $request, $user);
         }
 
-        return new RedirectResponse($this->router->generate('app_profile_overview'));
+        return new RedirectResponse($this->router->generate('app_user.profile'));
     }
 
     private function getAuthenticatedUser(): User
@@ -116,7 +116,7 @@ final class UpdateUserAvatarAction implements PageBuilderInterface
 
     private function extractCropData(Request $request): array
     {
-        $requiredFields = ['topLeftX', 'topLeftY', 'bottomRightX', 'bottomRightY', 'zoom'];
+        $requiredFields = ['topLeftX', 'topLeftY', 'bottomRightX', 'bottomRightY', 'zoom', 'width', 'height'];
         $cropData = [];
         
         foreach ($requiredFields as $field) {

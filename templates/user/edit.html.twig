@@ -10,10 +10,10 @@
 <div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto">
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'app_profile_overview',
+        route_name: 'app_user.profile',
         title: 'Editar Perfil',
         breadcrumbs: [
-            { title: 'Perfil', route: 'app_profile_overview'},
+            { title: 'Perfil', route: 'app_user.profile'},
             { title: null, route: null }
         ]
     }) }}
@@ -134,7 +134,7 @@
 
             <!-- Botões de Ação -->
             <div class="flex items-center justify-end gap-x-6 pt-6">
-                <a href="{{ path('app_profile_overview')}}" class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Cancelar</a>
+                <a href="{{ path('app_user.profile')}}" class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Cancelar</a>
                 {{ form_widget(form.submit, {attr: { class: ui_button_primary_classes() } }) }}
             </div>
 

@@ -32,7 +32,7 @@ class ExceptionListener
             $exception instanceof GoogleAccountAlreadyLinkedException,
             $exception instanceof GoogleAccountConnectionException => $this->handleException(
                 $event,
-                'app_profile_overview',
+                'app_user.preferences',
                 $exception->getMessage()
             ), 
 

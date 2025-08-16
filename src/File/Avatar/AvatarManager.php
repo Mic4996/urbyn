@@ -58,15 +58,23 @@ final class AvatarManager extends AbstractUploadManager implements UserStorageIn
             // Validar dimensões do avatar
             $width = $cropData['width'] ??= 0;
             $height = $cropData['height'] ??= 0;
-            if (!($width === $height && $this->avatarSquare['width'] === $width && $this->avatarSquare['height'] === $height)) {
+
+            // Refatoração da validação
+            $requiredWidth = $this->avatarSquare['width'];
+            $requiredHeight = $this->avatarSquare['height'];
+
+            // Verificação mais robusta: garante que a imagem seja um quadrado
+            // e que suas dimensões sejam exatamente as requeridas.
+            if ((int) $width !== $requiredWidth || (int) $height !== $requiredHeight) {
                 $this->logger->warning("Dimensões de avatar não permitidas", [
                     'width' => $width,
                     'height' => $height,
-                    'allowedSquareData' => $this->avatarSquare
+                    'requiredWidth' => $requiredWidth,
+                    'requiredHeight' => $requiredHeight
                 ]);
-                throw new \InvalidArgumentException("As dimensões da imagem não são permitidas para avatar.");
+                throw new \InvalidArgumentException("As dimensões da imagem não são permitidas para avatar. O tamanho deve ser {$requiredWidth}x{$requiredHeight} pixels.");
             }
-
+            
             $this->logger->info("Iniciando processamento do avatar para usuário {userId}", ['userId' => $userId]);
 
             // Diretório final: /public/uploads/{userId}/avatar

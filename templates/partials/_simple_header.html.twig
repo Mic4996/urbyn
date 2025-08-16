@@ -1,20 +1,9 @@
 {# templates/partials/_simple_header.html.twig #}
 <header
-    x-data="headerShadow()"
-    :class="{ 'header-shadow': hasShadow }"
-    class="sticky top-0 z-30 bg-white dark:bg-gray-900 transition-shadow"
+    class="js-header sticky top-0 z-30 bg-white dark:bg-gray-900 transition-shadow"
 >
-    {# Usamos um container para alinhar com o resto do seu conteúdo #}
     <div class="container mx-auto px-4 sm:px-6 lg:px-8">
-        {# 
-           - `flex items-center justify-between`: Cria o layout de 3 colunas.
-           - `h-16`: Define uma altura fixa para o header.
-        #}
         <div class="flex items-center justify-between h-16">
-            
-            {# <div class="flex-1 flex justify-start">
-            </div> #}
-
             <div class="flex-shrink-0">
                 <a href="/" class="text-slate-800 dark:text-white">
                     {# Incluindo o seu componente de logo SVG #}
