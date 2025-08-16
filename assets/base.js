@@ -4,8 +4,9 @@ import './js/jquery/3.1.0/jquery.min.js';
 import './js/croppie/croppie.min.js';
 import './js/croppie/util/single-crop.min.js'
 import '@tailwindplus/elements';
+import { initializeGoogleMaps } from './js/map-loader.min.js';
+import { citySelector } from './js/city-selector.min.js';
 import Cleave from 'cleave.js';
-import Alpine from 'alpinejs';
 
 // Chama a função no carregamento inicial da página.
 //document.addEventListener('DOMContentLoaded', theme);
@@ -13,6 +14,23 @@ import Alpine from 'alpinejs';
 document.addEventListener('turbo:load', theme);
 
 function theme() {
+
+    (function() {
+        const geoMapContainer = document.getElementById('geo-map');
+        const form = document.querySelector('form');
+        
+        if (geoMapContainer && form) {
+            const stateSelect = form.querySelector('.js-state-select');
+            const citySelect = form.querySelector('.js-city-select');
+            
+            // Inicializa o seletor de cidade
+            const citySelectorInstance = citySelector(window.statesAndCities, stateSelect, citySelect);
+            citySelectorInstance.init(stateSelect.value, citySelect.value);
+
+            // Inicializa o Google Maps
+            initializeGoogleMaps(document.getElementById('map'), form, citySelectorInstance);
+        }
+    })();
 
     (function() {
         const toasts = document.querySelectorAll('.flash-toast');
@@ -521,5 +539,3 @@ function theme() {
 
     })();
 }
-
-export { Alpine };

@@ -16,10 +16,6 @@ return [
         'path' => './assets/app.js',
         'entrypoint' => true,
     ],
-    'page-address' => [
-        'path' => './assets/js/page/address.js',
-        'entrypoint' => true,
-    ],
     'panel' => [
         'path' => './assets/bundles/app_panel/panel.js',
         'entrypoint' => true,
@@ -36,9 +32,6 @@ return [
     ],
     '@hotwired/turbo' => [
         'version' => '7.3.0',
-    ],
-    'alpinejs' => [
-        'version' => '3.14.9',
     ],
     '@googlemaps/js-api-loader' => [
         'version' => '1.16.10',
