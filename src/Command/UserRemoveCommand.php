@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Entity\User;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -37,6 +38,7 @@ class UserRemoveCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $email = $input->getArgument('email');
 
+        /** @var User|null $user */
         $user = $this->userRepository->findOneBy(['email' => $email]);
 
         if (!$user) {
@@ -44,7 +46,7 @@ class UserRemoveCommand extends Command
             return Command::FAILURE;
         }
 
-        $io->note(sprintf('Found user "%s" with email "%s".', $user->getName() ?: 'N/A', $user->getEmail()));
+        $io->note(sprintf('Found user "%s" with email "%s".', $user->getFirstName() ?: 'N/A', $user->getEmail()));
 
         if ($io->confirm('Are you sure you want to remove this user? This action cannot be undone.')) {
             try {
