@@ -48,10 +48,9 @@ class EncryptedVault
 
         // Verifica se a decriptografia funcionou. Se não, a chave pode estar errada ou os dados foram alterados.
         if ($decrypted === false) {
-            //throw new DecryptionFailedException('Não foi possível decriptografar os dados. A chave pode estar incorreta ou os dados foram adulterados.');
+            throw new DecryptionFailedException('Não foi possível decriptografar os dados. A chave pode estar incorreta ou os dados foram adulterados.');
         }
 
-        //return $decrypted;
-        return $encodedData;
+        return $decrypted;
     }
 }
