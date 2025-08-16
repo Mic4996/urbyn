@@ -69,6 +69,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserPreference::class, cascade: ['persist', 'remove'])]
     private ?UserPreference $preference = null;
 
+    #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserAddress::class, cascade: ['persist', 'remove'])]
+    private ?UserAddress $address = null;
+
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserGoogleAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private ?UserGoogleAccount $googleAccount = null;
 
@@ -192,19 +195,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             return null;
         }
 
-        // Garante que só lidamos com números válidos (8 ou 9 dígitos no telefone)
         $number = preg_replace('/\D/', '', $this->phone);
-        if (strlen($number) === 11) {
-            // Ex: 11923456789 => (11) 92345-6789
-            return sprintf('(%s) %s-%s',
-                substr($number, 0, 2),
-                substr($number, 2, 5),
-                substr($number, 7)
-            );
-        }
+        $length = strlen($number);
 
-        // Se não for válido, retorna o número cru mesmo
-        return $this->phone;
+        switch ($length) {
+            case 13: // Exemplo: 5511999999999 (Código do país + DDD + 9 dígitos)
+                return sprintf('+%s (%s) %s-%s',
+                    substr($number, 0, 2),
+                    substr($number, 2, 2),
+                    substr($number, 4, 5),
+                    substr($number, 9)
+                );
+            case 10: // Exemplo: 551188888888 (Código do país + DDD + 8 dígitos)
+                return sprintf('+%s (%s) %s-%s',
+                    substr($number, 0, 2),
+                    substr($number, 2, 2),
+                    substr($number, 4, 4),
+                    substr($number, 8)
+                );
+            case 9: // Exemplo: 999999999 (Apenas o número)
+                return sprintf('%s-%s',
+                    substr($number, 0, 5),
+                    substr($number, 5)
+                );
+            case 8: // Exemplo: 88888888 (Apenas o número)
+                return sprintf('%s-%s',
+                    substr($number, 0, 4),
+                    substr($number, 4)
+                );
+            default:
+                return $this->phone;
+        }
     }
 
 
@@ -346,6 +367,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         $this->preference = $preference;
+        return $this;
+    }
+
+    public function getAddress(): ?UserAddress
+    {
+        return $this->address;
+    }
+
+    public function setAddress(?UserAddress $address): self
+    {
+        if ($address && $address->getUser() !== $this) {
+            $address->setUser($this);
+        }
+
+        $this->address = $address;
         return $this;
     }
 

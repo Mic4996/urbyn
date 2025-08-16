@@ -66,7 +66,7 @@ class DefaultContentSecurityPolicy
             'manifest-src' => ["'self'", $domain],
 
             // Frames (iframe) — bem restritivo
-            'frame-src' => ["'self'"],
+            'frame-src' => ["'self'", "https://maps.google.com", "https://www.google.com"],
 
             // Objetos — normalmente deve ser 'none'
             'object-src' => ["'none'"],

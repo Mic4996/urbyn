@@ -41,7 +41,7 @@ class UserAddressController extends AbstractController
         $form = $this->createAddressForm($user);
         $statesAndCitiesJson = json_encode($this->geographicService->options());
 
-        return $this->render("user/address_form.html.twig", [
+        return $this->render("user/address.html.twig", [
             'form' => $form->createView(),
             'statesAndCitiesJson' => $statesAndCitiesJson,
         ]);

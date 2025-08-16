@@ -17,11 +17,8 @@ class UserAddress
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private ?int $id = null;
 
-    /**
-     * A relação unidirecional com o usuário.
-     */
-    #[ORM\OneToOne(targetEntity: User::class)]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'address', cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
 
     /**
@@ -277,4 +274,24 @@ class UserAddress
         );
     } */
 
+    /**
+     * Retorna a URL para exibir o endereço em um iframe do Google Maps.
+     *
+     * @param int $zoom Nível de zoom do mapa.
+     * @return string A URL completa para o iframe.
+     */
+    public function getMapEmbedUrl(int $zoom = 15): string
+    {
+        // Certifica-se de que as coordenadas não estão vazias
+        if (empty($this->getCoordsLat()) || empty($this->getCoordsLng())) {
+            // Retorna um mapa genérico ou uma string vazia se não houver coordenadas
+            return '';
+        }
+
+        $lat = urlencode($this->getCoordsLat());
+        $lng = urlencode($this->getCoordsLng());
+
+        // Retorna a URL do Maps com as coordenadas e zoom
+        return "https://maps.google.com/maps?q={$lat},{$lng}&z={$zoom}&output=embed";
+    }
 }
