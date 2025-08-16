@@ -17,6 +17,7 @@ class DefaultContentSecurityPolicy
                 "https://maps.googleapis.com",
                 "https://maps.gstatic.com",
                 "https://cdn.jsdelivr.net",
+                "https://js.stripe.com",
                 "'unsafe-inline'", // Idealmente remover no futuro
                 "'unsafe-eval'"    // Necessário para Google Maps (remover se não for mais usado)
             ],
@@ -66,7 +67,7 @@ class DefaultContentSecurityPolicy
             'manifest-src' => ["'self'", $domain],
 
             // Frames (iframe) — bem restritivo
-            'frame-src' => ["'self'", "https://maps.google.com", "https://www.google.com"],
+            'frame-src' => ["'self'", "https://maps.google.com", "https://www.google.com", "https://js.stripe.com"],
 
             // Objetos — normalmente deve ser 'none'
             'object-src' => ["'none'"],
