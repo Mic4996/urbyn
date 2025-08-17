@@ -5,10 +5,8 @@
 {% set pageTitle = name %}
 {% block title %}{{ pageTitle }} - {{ app_name }}{% endblock %}
 
-{% block body %}
-    {{ parent() }}
-
-    <div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4 mx-auto">
+{% block content %}
+    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
 
         {{ include('/partials/_page_header.html.twig', {
             route_name: 'app_panel.product_catalog',

@@ -55,4 +55,18 @@ enum UserRole: string
 
         return $assignableRoles;
     }
+
+    public static function isSensitive(UserRole|string $role): bool
+    {
+        // Converte a string para o formato do enum para uma verificação consistente.
+        $roleValue = $role instanceof UserRole ? $role->value : strtoupper($role);
+
+        // Usa um array para fácil expansão de papéis sensíveis no futuro.
+        $sensitiveRoles = [
+            self::SUPER_ADMIN->value,
+            self::ADMIN->value,
+        ];
+
+        return in_array($roleValue, $sensitiveRoles);
+    }
 }

@@ -1,0 +1,108 @@
+{# @AppPanel/commands/index.html.twig #}
+{% extends '@AppPanel/base.html.twig' %}
+
+{% set pageTitle = "SSH" %}
+{% block title %}{{ pageTitle }} - {{ parent() }} {% endblock %}
+
+{% block content %}
+<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+    {{ include('/partials/_page_header.html.twig', {
+        route_name: 'app_panel.main',
+        title: 'SSH',
+        breadcrumbs: [
+            { title: 'Início', route: 'app_panel.main' },
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <section class="space-y-8">
+
+        {% if commands is empty %}
+            <div class="py-10 text-center text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
+                <p>Nenhum comando encontrado ou ocorreu um erro ao listar.</p>
+            </div>
+        {% else %}
+
+            <!-- Campo de filtro -->
+            <div class="mb-4">
+                <input type="text" id="command-filter"
+                       placeholder="Filtrar comandos..."
+                       class="w-full px-4 py-2 border rounded-lg dark:bg-gray-800 dark:border-gray-600"/>
+            </div>
+
+            <div class="overflow-hidden bg-white dark:bg-gray-800 rounded-lg shadow-sm divide-y divide-gray-200 dark:divide-gray-700">
+                {% for namespace, commandList in commands %}
+                    <div class="bg-gray-100 dark:bg-gray-900 px-4 py-2 font-semibold text-indigo-600 dark:text-indigo-400">
+                        {{ namespace }}
+                    </div>
+                    <ul>
+                        {% for command in commandList %}
+                            <li class="flex justify-between items-start px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-150 command-row"
+                                data-text="{{ command.name|lower }} {{ command.description|lower }}">
+                                <div class="flex-1">
+                                    <code class="font-mono font-semibold text-sm text-gray-900 dark:text-white">{{ command.name }}</code>
+                                    {% if command.aliases is not empty %}
+                                        <div class="mt-1 flex flex-wrap items-center gap-1">
+                                            <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">
+                                                Aliases:
+                                            </span>
+                                            {% for alias in command.aliases %}
+                                                <span class="inline-flex items-center rounded-full bg-gray-100 dark:bg-gray-700 px-2.5 py-0.5 text-xs font-medium text-gray-800 dark:text-gray-300">
+                                                    <code class="font-mono">{{ alias }}</code>
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ command.description }}</p>
+
+                                    <!-- Output do comando -->
+                                    <pre class="command-output hidden mt-2 p-2 bg-black text-green-400 rounded-md whitespace-pre-wrap"></pre>
+                                </div>
+                                <div class="flex items-center gap-2 ml-4">
+                                    <!-- Copiar -->
+                                    <button type="button"
+                                            class="copy-btn p-1 text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400"
+                                            data-command="php bin/console {{ command.name }}">
+                                        {{ ux_icon('lucide:copy', { class: 'h-5 w-5' }) }}
+                                    </button>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block body_javascript %}
+{{ parent() }}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const filterInput = document.getElementById("command-filter");
+    const rows = document.querySelectorAll(".command-row");
+
+    // Filtro
+    filterInput.addEventListener("input", () => {
+        const query = filterInput.value.toLowerCase();
+        rows.forEach(row => {
+            const text = row.getAttribute("data-text");
+            row.style.display = text.includes(query) ? "" : "none";
+        });
+    });
+
+    // Copiar
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const cmd = btn.getAttribute("data-command");
+            navigator.clipboard.writeText(cmd).then(() => {
+                btn.classList.add("text-green-600");
+                setTimeout(() => btn.classList.remove("text-green-600"), 1000);
+            });
+        });
+    });
+
+});
+</script>
+{% endblock %}

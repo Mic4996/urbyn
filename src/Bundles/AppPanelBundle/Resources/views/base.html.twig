@@ -5,3 +5,12 @@
         {{ importmap('panel') }}
     {% endblock %}
 {% endblock %}
+
+{% block sidebar %}
+    {% include '@AppPanel/partials/_panel_sidebar.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+    {% block content %}{% endblock %}
+{% endblock %}

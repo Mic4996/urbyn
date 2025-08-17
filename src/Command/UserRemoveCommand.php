@@ -13,9 +13,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'user:remove',
-    description: 'Removes a user by their email address.',
-    aliases: ['app:user:remove']
+    name: 'app:user:remove',
+    description: 'Remove um usuário pelo seu endereço de e-mail.',
+    aliases: ['user:delete', 'user:remove']
 )]
 class UserRemoveCommand extends Command
 {
@@ -29,7 +29,7 @@ class UserRemoveCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('email', InputArgument::REQUIRED, 'The email of the user to remove')
+            ->addArgument('email', InputArgument::REQUIRED, 'O e-mail do usuário a ser removido')
         ;
     }
 
@@ -42,23 +42,23 @@ class UserRemoveCommand extends Command
         $user = $this->userRepository->findOneBy(['email' => $email]);
 
         if (!$user) {
-            $io->error(sprintf('User with email "%s" not found.', $email));
+            $io->error(sprintf('Usuário com o e-mail "%s" não encontrado.', $email));
             return Command::FAILURE;
         }
 
-        $io->note(sprintf('Found user "%s" with email "%s".', $user->getFirstName() ?: 'N/A', $user->getEmail()));
+        $io->note(sprintf('Usuário "%s" com o e-mail "%s" encontrado.', $user->getFirstName() ?: 'N/A', $user->getEmail()));
 
-        if ($io->confirm('Are you sure you want to remove this user? This action cannot be undone.')) {
+        if ($io->confirm('Tem certeza que deseja remover este usuário? Esta ação não pode ser desfeita.')) {
             try {
                 $this->entityManager->remove($user);
                 $this->entityManager->flush();
-                $io->success(sprintf('User "%s" removed successfully.', $email));
+                $io->success(sprintf('Usuário "%s" removido com sucesso.', $email));
             } catch (\Exception $e) {
-                $io->error(sprintf('An error occurred while trying to remove the user: %s', $e->getMessage()));
+                $io->error(sprintf('Ocorreu um erro ao tentar remover o usuário: %s', $e->getMessage()));
                 return Command::FAILURE;
             }
         } else {
-            $io->info('User removal cancelled.');
+            $io->info('Remoção do usuário cancelada.');
         }
 
         return Command::SUCCESS;
