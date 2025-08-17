@@ -56,7 +56,7 @@ class StripeFeatureSynchronizer
     private function syncAllFeatures(EntityManagerInterface $em): void
     {
         $this->logger->info('Buscando TODAS as features (ativas e arquivadas) na Stripe...');
-        $stripeFeatures = $this->stripeClient->entitlements->features->all(['limit' => 100]);
+        $stripeFeatures = $this->stripeClient->entitlements->features->all(['archived' => false, 'limit' => 100]);
 
         $existingFeatureIds = [];
         foreach ($this->featureRepository->findAll() as $feature) {
@@ -108,7 +108,7 @@ class StripeFeatureSynchronizer
         $stripeFeatureIds = [];
 
         // Obter TODOS os IDs de features da Stripe (ativas e arquivadas) para comparação
-        $allStripeFeatures = $this->stripeClient->entitlements->features->all(['limit' => 100]);
+        $allStripeFeatures = $this->stripeClient->entitlements->features->all(['archived' => false, 'limit' => 100]);
         foreach ($allStripeFeatures->data as $sf) {
             $stripeFeatureIds[$sf->id] = true;
         }

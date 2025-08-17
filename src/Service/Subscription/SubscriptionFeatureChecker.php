@@ -3,7 +3,6 @@
 namespace App\Service\Subscription;
 
 use App\Entity\UserSubscription;
-use App\Enum\FeatureLookupKey;
 
 class SubscriptionFeatureChecker
 {
@@ -11,12 +10,11 @@ class SubscriptionFeatureChecker
      * Verifica se uma dada assinatura inclui um recurso específico pela sua chave de lookup.
      *
      * @param UserSubscription $subscription A assinatura do usuário.
-     * @param FeatureLookupKey|string $featureLookupKey A chave de lookup do recurso a ser verificado.
+     * @param string $featureLookupKey A chave de lookup do recurso a ser verificado.
      * @return bool Verdadeiro se a assinatura possui o recurso e ele está ativo, falso caso contrário.
      */
-    public function hasFeature(UserSubscription $subscription, FeatureLookupKey|string $featureLookupKey): bool
+    public function hasFeature(UserSubscription $subscription, string $featureLookupKey): bool
     {
-        $targetLookupKey = $featureLookupKey instanceof FeatureLookupKey ? $featureLookupKey->value : $featureLookupKey;
 
         // Obtém o produto associado à assinatura
         $product = $subscription->getProduct();
@@ -29,7 +27,7 @@ class SubscriptionFeatureChecker
         foreach ($product->getProductFeatures() as $productFeature) {
             $feature = $productFeature->getFeature();
             // Verifica se a feature existe, está ativa e tem a lookup_key desejada
-            if ($feature && $feature->isActive() && $feature->getLookupKey() === $targetLookupKey) {
+            if ($feature && $feature->isActive() && $feature->getLookupKey() === $featureLookupKey) {
                 return true; // Recurso ativo encontrado
             }
         }
@@ -41,7 +39,7 @@ class SubscriptionFeatureChecker
      * Verifica se uma dada assinatura inclui pelo menos um dos recursos especificados.
      *
      * @param UserSubscription $subscription A assinatura do usuário.
-     * @param array<FeatureLookupKey|string> $featureLookupKeys Um array de chaves de lookup a serem verificadas.
+     * @param array<string> $featureLookupKeys Um array de chaves de lookup a serem verificadas.
      * @return bool Verdadeiro se a assinatura possui pelo menos um dos recursos ativos, falso caso contrário.
      */
     public function hasAnyFeature(UserSubscription $subscription, array $featureLookupKeys): bool

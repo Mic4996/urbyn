@@ -46,8 +46,8 @@ class CommercialAddress
      * Bairro do endereço.
      * @var string
      */
-    #[ORM\Column(type: 'string', name: 'district', length: 100)]
-    private string $district;
+    #[ORM\Column(type: 'string', name: 'neighborhood', length: 100)]
+    private string $neighborhood;
 
     /**
      * Complemento do endereço.
@@ -135,8 +135,8 @@ class CommercialAddress
     public function getStreet(): string { return $this->street; }
     public function setNumber(?string $number): self { $this->number = $number; return $this; }
     public function getNumber(): ?string { return $this->number; }
-    public function setDistrict(string $district): self { $this->district = $district; return $this; }
-    public function getDistrict(): string { return $this->district; }
+    public function setNeighborhood(string $neighborhood): self { $this->neighborhood = $neighborhood; return $this; }
+    public function getNeighborhood(): string { return $this->neighborhood; }
     public function setComplement(?string $complement): self { $this->complement = $complement; return $this; }
     public function getComplement(): ?string { return $this->complement; }
     public function getCity(): string { return $this->city; }
@@ -167,7 +167,7 @@ class CommercialAddress
         $street = $this->getStreet();
         $number = $this->getNumber();
         $complement = $this->getComplement();
-        $district = $this->getDistrict();
+        $neighborhood = $this->getNeighborhood();
         $city = $this->getCity();
         $state = $this->getState();
         $postalCode = $this->getPostalCode();
@@ -177,7 +177,7 @@ class CommercialAddress
             $street,
             $number,
             $complement ? " ($complement)" : "",
-            $district,
+            $neighborhood,
             $city,
             $state,
             $postalCode

@@ -2,7 +2,6 @@
 
 namespace App\Entity;
 
-use App\Enum\FeatureLookupKey;
 use App\Repository\FeatureRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -127,9 +126,40 @@ class Feature
         return $this->lookupKey;
     }
 
-    public function getManagementRoute(): ?string 
+/*     public function getManagementRoute(): ?string 
     {
         return FeatureLookupKey::tryFrom($this->lookupKey)?->getManagementRoute();
+    } */
+
+    /**
+     * Retorna a label (rótulo) legível da funcionalidade.
+     * Assume que a label está no campo 'name' da entidade,
+     * que pode ser preenchido via Stripe ou por um painel de administração.
+     */
+    public function getLabel(): string
+    {
+        // Se houver uma label formatada em metadados, use-a.
+        // Caso contrário, use o 'name' padrão.
+        return $this->metadata['label'] ?? $this->name;
+    }
+    
+    /**
+     * Retorna a rota de gerenciamento da funcionalidade.
+     * A rota pode ser armazenada nos metadados ou em outro campo da entidade.
+     */
+    public function getManagementRoute(): ?string
+    {
+        // Pega a rota dos metadados ou retorna null
+        return $this->metadata['management_route'] ?? null;
+    }
+
+    /**
+     * Retorna o valor de uma propriedade do recurso (ex: limite de endereços).
+     * O valor é extraído dos metadados.
+     */
+    public function getAttribute(string $key): mixed
+    {
+        return $this->metadata[$key] ?? null;
     }
 
     /**

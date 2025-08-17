@@ -6,7 +6,6 @@ use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountNotFoundException;
 use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
 use App\DTO\Subscription\SubscriptionDTO;
-use App\Enum\FeatureLookupKey;
 use App\Service\Subscription\StatusBehaviorRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\Entity\User;
@@ -99,8 +98,8 @@ class BusinessContext
         $subscriptionDTO = $this->getSubscription();
         $commercialAccount = $this->getCommercialAccount();
 
-        $hasPluginInstallation = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature(FeatureLookupKey::PLUGIN_STORE) : false;
-        $hasPremiumSupport = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature(FeatureLookupKey::PREMIUM_SUPPORT) : false;
+        $hasPluginInstallation = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature('plugin-store') : false;
+        $hasPremiumSupport = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature('premium-support') : false;
         
         return [
             'user_subscription' => $subscriptionDTO,

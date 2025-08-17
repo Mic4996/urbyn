@@ -3,7 +3,6 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\Twig\Extension;
 
 use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessContext;
-use App\Enum\FeatureLookupKey;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
 
@@ -27,8 +26,8 @@ class AppBusinessExtension extends AbstractExtension implements GlobalsInterface
         $hasSubscriptionFeatures = $this->businessContext->hasSubscriptionFeatures();
         $subscriptionFeatures = $this->businessContext->getSubscriptionFeatures();
 
-        $hasPluginInstallation = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature(FeatureLookupKey::PLUGIN_STORE) : false;
-        $hasPremiumSupport = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature(FeatureLookupKey::PREMIUM_SUPPORT) : false;
+        $hasPluginInstallation = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature('plugin-store') : false;
+        $hasPremiumSupport = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature('premium-support') : false;
         
         return [
             'user_subscription' => $subscriptionDTO,

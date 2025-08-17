@@ -4,10 +4,8 @@ namespace App\DTO\Subscription;
 
 use App\Entity\Price;
 use App\Entity\Product;
-use App\Entity\ProductFeature;
 use App\Entity\User;
 use App\Entity\UserSubscription;
-use App\Enum\FeatureLookupKey;
 use App\Enum\ProductProfileType;
 use App\Service\Subscription\SubscriptionFeatureChecker;
 use Doctrine\Common\Collections\Collection;
@@ -66,10 +64,10 @@ class SubscriptionDTO
     /**
      * Verifica se a assinatura possui uma funcionalidade específica.
      *
-     * @param FeatureLookupKey|string $featureLookupKey A funcionalidade a ser verificada.
+     * @param string $featureLookupKey A funcionalidade a ser verificada.
      * @return bool Retorna true se a funcionalidade estiver presente, caso contrário, false.
      */
-    public function hasFeature(FeatureLookupKey|string $featureLookupKey): bool
+    public function hasFeature(string $featureLookupKey): bool
     {
         return $this->featureChecker->hasFeature($this->subscription, $featureLookupKey);
     }
