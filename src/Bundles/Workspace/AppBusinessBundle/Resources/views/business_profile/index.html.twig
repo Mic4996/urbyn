@@ -81,15 +81,7 @@
                     'action': path('app_business.logo_update'),
                     'method': 'post',
                     'attr': {
-                        'class': 'fieldCrop flex items-center gap-x-6 mb-8',
-                        'x-data' : '{ 
-                            hasFile: false,
-                            deleteLogo() {
-                                this.$refs.checkbox.checked = true;
-                                this.$refs.submitButton.disabled = false;
-                                this.$refs.submitButton.click();
-                            }
-                        }' 
+                        'class': 'js-form-image fieldCrop flex items-center gap-x-6 mb-8' 
                     }
                 }) }}
 
@@ -110,6 +102,7 @@
                     {% include 'partials/_modal_image_crop.html.twig' with { definitions: definitions } only %}
 
                     {{ form_widget(widgetLogo) }}
+                    {{ form_widget(logoForm.delete_logo) }}
 
                     <div class="flex items-center gap-x-6">
                         <div class="relative">
@@ -121,8 +114,7 @@
                             <el-dropdown class="inline-block">
                                 <button 
                                     type="button"
-                                    class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4"
-                                    {{ app.user.isEmailConfirmed() ?: 'disabled' }}>
+                                    class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4" id="camera-button">
                                     {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
                                 </button>
 
@@ -137,7 +129,7 @@
                                         <span class="mx-1">Nova foto</span>
                                     </button>
                                     {% if commercial_account.getLogoPath() != null and asset(commercial_account.getLogoPath()) != asset(attrs['data-default-logo-path']) %}
-                                        <button type="button" @click="deleteLogo"  class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
+                                        <button type="button" class="js-delete-btn cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
                                             {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
                                             <span class="mx-1">Remover foto</span>
                                         </button>
@@ -148,9 +140,7 @@
 
                         </div>
                         <div>
-                            <button :disabled="!hasFile" x-ref="submitButton" class="disabled:opacity-50 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 dark:bg-slate-700 dark:text-white dark:ring-slate-600 dark:hover:bg-slate-600">
-                                Salvar
-                            </button>
+                            {{ form_widget(logoForm.submit, { 'attr':{ class: ui_button_secondary_classes('js-submit-btn'), 'disabled': 'disabled' }}) }}
                             <p class="mt-2 text-xs leading-5 text-gray-400">{{ definitions.allowedFilesFormatsText|raw }}. Máx {{ definitions.maxSizeText }}.</p>
                         </div>
                     </div>

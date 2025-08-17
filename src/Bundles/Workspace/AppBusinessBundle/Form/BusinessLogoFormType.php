@@ -7,8 +7,10 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Image;
+
 class BusinessLogoFormType extends AbstractType
 {
     public function __construct(
@@ -25,7 +27,7 @@ class BusinessLogoFormType extends AbstractType
                 'required' => false,
                 'attr' => [
                     'accept' => $this->logoConfig->getFormats(),
-                    'class' => 'fileUpload',
+                    'class' => 'js-file-upload fileUpload',
                     'hidden' => true,
                     'data-formats' => $this->logoConfig->getFormats(),
                     'data-formats-text' => $this->logoConfig->getFormatsText(),
@@ -34,7 +36,6 @@ class BusinessLogoFormType extends AbstractType
                     'data-default-logo-path' => $this->logoConfig->getDefaultPath(),
                     'data-view-ports' => json_encode($this->logoConfig->getViewports($currentLogoProportion), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     'data-view-port-default' => $this->logoConfig->getViewPortDefault($currentLogoProportion),
-                    '@change' => 'hasFile = $event.target.files.length > 0'
                 ],
                 'constraints' => [
                     new Image(
@@ -50,9 +51,12 @@ class BusinessLogoFormType extends AbstractType
                 'required' => false,
                 'attr' => [
                     'hidden' => true,
-                    'data-checkbox' => 'delete',
-                    'x-ref' => "checkbox"
+                    'class' => 'js-delete-checkbox',
                 ],
+            ])
+            // Botao de submit
+            ->add('submit', SubmitType::class, [
+                'label' => 'Salvar',
             ]);
     }
 

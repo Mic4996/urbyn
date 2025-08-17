@@ -26,11 +26,6 @@ parameters:
     security.password_pattern: '%env(SECURITY_PASSWORD_PATTERN)%'
     security.password_pattern_info: '%env(SECURITY_PASSWORD_PATTERN_INFO)%'
 
-    # Para arquivos que o NAVEGADOR precisa acessar (fotos de perfil, imagens de galeria)
-    public_uploads_path: '%kernel.project_dir%/public/uploads'
-    # Para arquivos que SÓ a APLICAÇÃO pode acessar (documentos, backups)
-    private_storage_path: '%kernel.project_dir%/var/storage'
-
     # API
     api.google_maps_api_key: '%env(GOOGLE_MAPS_API_KEY)%'
     stripe.secret_key: '%env(resolve:STRIPE_SECRET_KEY)%'
