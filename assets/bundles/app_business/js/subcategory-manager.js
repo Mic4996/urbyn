@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('turbo:load', function () {
     const categorySelect = document.querySelector('.form_category');
     const subcategorySelect = document.querySelector('.form_subcategory');
 

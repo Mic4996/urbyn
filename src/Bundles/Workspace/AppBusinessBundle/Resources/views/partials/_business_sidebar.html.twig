@@ -1,99 +1,89 @@
-{% import 'macros/icons.html.twig' as icon %}
-{# Alpine.js para controlar o estado da sidebar em mobile #}
-{# A sidebar fica fixa (sticky) em telas grandes #}
-<div class="w-full lg:w-3/12 lg:flex-shrink-0 lg:pr-6">
-    <div class="lg:sticky lg:top-8 lg:h-screen lg:overflow-y-auto">
-    <div x-data="{ open: false }" class="lg:flex-shrink-0">
-        {# Botão para abrir a sidebar em telas pequenas #}
-        <button @click="open = true" class="lg:hidden fixed bottom-4 left-4 p-3 z-30 bg-indigo-600 rounded-full text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform duration-200 hover:scale-105">
-            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7" />
-            </svg>
-        </button>
+{% import 'macros/drawer.html.twig' as drawer %}
 
-        {# Overlay para mobile #}
-        <div x-show="open" x-transition:enter="transition-opacity ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-            x-transition:leave="transition-opacity ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-            @click="open = false" class="fixed inset-0 z-40 bg-black/50 lg:hidden"></div>
+{% set sidebar_options %}
 
-        {# Sidebar principal #}
-        <aside
-            class="fixed inset-y-0 left-0 z-50 w-64 shadow-lg transform transition-transform duration-300
-                bg-white dark:bg-slate-800 lg:bg-transparent lg:dark:bg-transparent
-                lg:relative lg:w-72 lg:shadow-none lg:p-0 lg:!translate-x-0"
-            :class="{ '-translate-x-full': !open }"
-        >
-
-            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0 lg:!pt-[80px]">
-                {# Botão de fechar para mobile #}
-                <button @click="open = false" class="text-gray-500 hover:text-gray-700 lg:hidden absolute top-4 right-4 focus:outline-none">
-                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path>
-                    </svg>
-                </button>
-
-                {# Recursos da Assinatura #}
-                {% if has_subscription_features %}
-                    <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-8 lg:mt-0">
-                        <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Recursos da Assinatura</h4>
-                        <ul class="list-none p-0 space-y-1">
-                            {% for productFeature in subscription_features %}
-                                {% set feature = productFeature.getFeature() %}
-                                {% if feature and feature.getManagementRoute() %}
-                                    <li>
-                                        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{# {{ path(feature.getManagementRoute()) }} #}">
-                                            {{ feature.getName() }}
-                                        </a>
-                                    </li>
-                                {% endif %}
-                            {% endfor %}
-                        </ul>
-                    </nav>
-                {% endif %}
-
-                {# Menu de Perfil #}
-                <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
-                    <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Perfil</h4>
-                    <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#" aria-disabled="true">
-                        {{ icon.map_pin('w-4.5 h-4.5 mr-2 text-gray-500') }} Endereços
-                    </a>
-                    <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.contact') }}">
-                        {{ icon.telephone('w-4.5 h-4.5 mr-2 text-gray-500') }} Dados de contato
-                    </a>
-                    <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
-                        {{ icon.calendar('w-4.5 h-4.5 mr-2 text-gray-500') }} Horários
-                    </a>
-                    <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.settings') }}">
-                        {{ icon.settings('w-4.5 h-4.5 mr-2 text-gray-500') }} Configurações
-                    </a>
-                </nav>
-
-                {# Plugins instalados #}
-                {% if plugins is not empty %}
-                <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
-                    <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase pb-1 mb-2">Plugins</h4>
-                    <ul class="list-none p-0 space-y-2">
-                        {% for plugin in plugins %}
+    {# Recursos da Assinatura #}
+    {% if has_subscription_features %}
+        <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-8 lg:mt-0">
+            <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Recursos da Assinatura</h4>
+            <ul class="list-none p-0 space-y-1">
+                {% for productFeature in subscription_features %}
+                    {% set feature = productFeature.getFeature() %}
+                    {% if feature and feature.getManagementRoute() %}
                         <li>
-                            <a href="{{ plugin.getPluginPanelUrl() }}" class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200">
-                                {% if plugin.getPluginNotificationCount() > 0 %}
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500 text-white mr-2">{{ plugin.getPluginNotificationCount() }}</span>
-                                {% endif %}
-                                {{ plugin.getName() }}
-                                <span class="ml-auto">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="24" height="24" class="text-gray-400">
-                                        <path xmlns="http://www.w3.org/2000/svg" d="M15.4,9.88,10.81,5.29a1,1,0,0,0-1.41,0,1,1,0,0,0,0,1.42L14,11.29a1,1,0,0,1,0,1.42L9.4,17.29a1,1,0,0,0,1.41,1.42l4.59-4.59A3,3,0,0,0,15.4,9.88Z"></path>
-                                    </svg>
-                                </span>
+                            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{# {{ path(feature.getManagementRoute()) }} #}">
+                                {{ feature.getName() }}
                             </a>
                         </li>
-                        {% endfor %}
-                    </ul>
-                </nav>
-                {% endif %}
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
 
+    {# Menu de Perfil #}
+     <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
+        <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Perfil Comercial</h4>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.profile') }}">
+            {{ ux_icon('lucide:building', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Perfil
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#" aria-disabled="true">
+           {{ ux_icon('lucide:map-pin', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Endereços
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.contact') }}">
+            {{ ux_icon('lucide:phone', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Dados de contato
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
+            {{ ux_icon('lucide:calendar-days', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Horários
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.settings') }}">
+            {{ ux_icon('lucide:settings', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Configurações
+        </a>
+    </nav>
+    {# Nav com opçoes de sair (logout) e ajuda. #}
+    <nav class="flex flex-col pt-4">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
+            {{ ux_icon('lucide:help-circle', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Ajuda
+        </a>
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_logout') }}">
+            {{ ux_icon('lucide:log-out', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Sair
+        </a>
+    </nav>
+{% endset %}
+
+<div class="w-full lg:w-3/12 lg:flex-shrink-0 lg:pr-6 max-w-md">
+    <div class="lg:sticky lg:top-8 lg:h-screen lg:overflow-y-auto">
+
+        {# Botão para abrir a sidebar em telas pequenas #}
+        <button type="button" command="show-modal" commandfor="sidebar-drawer" 
+            class="lg:hidden fixed bottom-4 left-4 p-3 z-30 bg-indigo-600 rounded-full text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform duration-200 hover:scale-105">
+            {{ ux_icon('lucide:menu', { class: 'size-6' }) }}
+        </button>
+
+        {# Sidebar principal (para desktop) #}
+        <aside class="hidden lg:block lg:relative lg:w-72 lg:shadow-none lg:p-0 lg:!pt-[80px]">
+            <!-- Conteúdo da Sidebar (menu) para desktop -->
+            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
+                {{ sidebar_options }}
             </div>
-           </div>
         </aside>
+
+        {# Sidebar (drawer) para mobile #}
+        {% set sidebarHeader %}
+            <div class="flex-shrink-0">
+                <a href="{{ path('app_me_profile') }}" class="text-slate-800 dark:text-white flex items-center">
+                    {{ ux_icon('lucide:arrow-left', { class: 'size-6 mr-1' }) }} Perfil Pessoal
+                </a>
+            </div>
+        {% endset %}
+
+        {% set sidebarContent %}
+            <!-- Conteúdo da Sidebar (menu) para mobile -->
+            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
+                {{ sidebar_options }}
+            </div>
+        {% endset %}
+
+        {{ drawer.left_drawer(sidebarHeader, sidebarContent, 'sidebar-drawer') }}
     </div>
 </div>

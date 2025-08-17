@@ -15,6 +15,88 @@ document.addEventListener('turbo:load', theme);
 
 function theme() {
 
+    // Formulario em etapas
+    (() => {
+        const steps = Array.from(document.querySelectorAll('.step'));
+        if (!steps.length) return;
+
+        let currentStepIndex = steps.findIndex(step => step.classList.contains('active'));
+        if (currentStepIndex === -1) currentStepIndex = 0; // Garante que a primeira etapa é ativa se nenhuma for marcada
+
+        function showStep(index) {
+            const currentStep = steps[currentStepIndex];
+            const nextStep = steps[index];
+
+            // Validação de inputs da etapa atual antes de avançar
+            if (index > currentStepIndex) { // Apenas valida se estiver avançando
+                const inputs = currentStep.querySelectorAll('input, textarea, select');
+                let isValid = true;
+                inputs.forEach(input => {
+                    // A validação HTML5 checkValidity() é útil aqui
+                    if (!input.checkValidity()) {
+                        input.classList.add('border-red-500', 'ring-red-500'); // Tailwind para erro
+                        isValid = false;
+                    } else {
+                        input.classList.remove('border-red-500', 'ring-red-500');
+                    }
+                });
+
+                if (!isValid) {
+                    // Se não for válido, não avança e pode exibir uma mensagem de erro geral
+                    // (As mensagens de erro específicas dos campos são geradas pelo Symfony)
+                    return;
+                }
+            }
+
+            // Esconde a etapa atual
+            currentStep.classList.remove('active');
+            currentStep.style.opacity = 0;
+
+            // Espera o fade-out terminar, então esconde o display e mostra a próxima etapa
+            setTimeout(() => {
+                currentStep.style.display = 'none';
+
+                // Exibe e inicia o fade-in na nova etapa
+                nextStep.style.display = 'block';
+                setTimeout(() => {
+                    nextStep.classList.add('active');
+                    nextStep.style.opacity = 1;
+                    currentStepIndex = index;
+                }, 10);
+            }, 300); // Tempo da transição (deve bater com o CSS)
+        }
+
+        // Botão "Próximo"
+        document.querySelectorAll('.next-step').forEach(button => {
+            button.addEventListener('click', function () {
+                if (currentStepIndex < steps.length - 1) {
+                    showStep(currentStepIndex + 1);
+                }
+            });
+        });
+
+        // Botão "Voltar"
+        document.querySelectorAll('.prev-step').forEach(button => {
+            button.addEventListener('click', function () {
+                if (currentStepIndex > 0) {
+                    showStep(currentStepIndex - 1);
+                }
+            });
+        });
+
+        // Inicializa estilos de visibilidade (garante que apenas a primeira etapa é visível ao carregar)
+        steps.forEach((step, index) => {
+            if (index !== currentStepIndex) {
+                step.style.display = 'none';
+                step.style.opacity = 0;
+            } else {
+                step.style.display = 'block'; // Garante que a etapa inicial esteja visível
+                step.classList.add('active');
+                step.style.opacity = 1;
+            }
+        });
+    })();
+
     (function() {
         const geoMapContainer = document.getElementById('geo-map');
         const form = document.querySelector('form');

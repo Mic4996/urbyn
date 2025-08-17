@@ -29,7 +29,6 @@ class UserAddressFormType extends AbstractType
                 'label' => 'Logradouro',
                 'required' => true,
                 'attr' => [
-                    'x-ref' => 'street',
                     'placeholder' => 'Rua, Avenida, Alameda...',
                     'minlength' => 3,
                     'maxlength' => 100,
@@ -44,7 +43,6 @@ class UserAddressFormType extends AbstractType
                 'label' => 'Número',
                 'required' => false,
                 'attr' => [
-                    'x-ref' => 'number',
                     'placeholder' => 'Ex: 123, S/N',
                     'minlength' => 1,
                     'maxlength' => 10,
@@ -59,7 +57,6 @@ class UserAddressFormType extends AbstractType
                 'label' => 'Complemento',
                 'required' => false,
                 'attr' => [
-                    'x-ref' => 'complement',
                     'placeholder' => 'Apto, Bloco, Casa...',
                     'minlength' => 3,
                     'maxlength' => 100,
@@ -74,7 +71,6 @@ class UserAddressFormType extends AbstractType
                 'label' => 'Bairro',
                 'required' => true,
                 'attr' => [
-                    'x-ref' => 'neighborhood',
                     'placeholder' => 'Seu bairro',
                     'minlength' => 2,
                     'maxlength' => 60,
@@ -89,7 +85,6 @@ class UserAddressFormType extends AbstractType
                 'label' => 'CEP',
                 'required' => true,
                 'attr' => [
-                    'x-ref' => 'postalCode',
                     'placeholder' => 'XXXXX-XXX',
                     'data-pattern' => json_encode([
                         'pattern' => "^\d{5}-?\d{3}$",
@@ -113,16 +108,12 @@ class UserAddressFormType extends AbstractType
                 'required' => true,
                 'attr' => [
                     'hidden' => true,
-                    'x-ref' => "lat",
-                    ':value' => "coords.lat"
                 ]
             ])
             ->add('coordsLng', TextType::class, [
                 'required' => true,
                 'attr' => [
                     'hidden' => true,
-                    'x-ref' => "lng",
-                    ':value' => "coords.lng"
                 ]
             ])
             ->add('submit', SubmitType::class, [
