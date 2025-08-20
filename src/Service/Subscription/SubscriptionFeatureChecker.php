@@ -2,6 +2,8 @@
 
 namespace App\Service\Subscription;
 
+use App\Entity\Feature;
+use App\Entity\Product;
 use App\Entity\UserSubscription;
 
 class SubscriptionFeatureChecker
@@ -33,6 +35,17 @@ class SubscriptionFeatureChecker
         }
 
         return false;
+    }
+
+    public function getFeature(Product $product, string $featureLookupKey): ?Feature
+    {
+        foreach ($product->getProductFeatures() as $productFeature) {
+            $feature = $productFeature->getFeature();
+            if ($feature && $feature->isActive() && $feature->getLookupKey() === $featureLookupKey) {
+                return $feature; // Recurso ativo encontrado
+            }
+        }
+        return null; // Nenhum recurso encontrado
     }
 
     /**

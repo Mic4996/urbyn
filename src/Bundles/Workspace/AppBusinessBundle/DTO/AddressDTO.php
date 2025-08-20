@@ -1,12 +1,26 @@
 <?php
 namespace App\Bundles\Workspace\AppBusinessBundle\DTO;
 
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAddress;
 use App\Validator\Constraints as AppAssert;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[AppAssert\CityInState]
 class AddressDTO
 {
+    #[Assert\NotBlank(message: 'O nome do endereço é obrigatório.')]
+    #[Assert\Length(
+        min: 3,
+        max: 25,
+        minMessage: 'O nome do endereço deve ter pelo menos {{ limit }} caracteres.',
+        maxMessage: 'O nome do endereço não pode ter mais de {{ limit }} caracteres.'
+    )]
+    #[Assert\Regex(
+        pattern: "/^[a-zA-ZÀ-ú\s0-9]{3,25}$/u",
+        message: 'Informe um nome de endereço válido com letras e números. O tamanho deve ser entre 3 e 25 caracteres.'
+    )]
+    public ?string $name = null;
+
     #[Assert\NotBlank(message: 'O logradouro é obrigatório.')]
     #[Assert\Length(
         min: 3,
@@ -83,4 +97,26 @@ class AddressDTO
     public ?\DateTimeInterface $createdAt = null;
     public ?\DateTimeInterface $modifiedAt = null;
 
+
+    /**
+     * Cria um AddressDTO a partir de uma entidade CommercialAddress.
+     */
+    public static function fromEntity(CommercialAddress $address): self
+    {
+        $dto = new self();
+        $dto->name = $address->getName();
+        $dto->street = $address->getStreet();
+        $dto->number = $address->getNumber();
+        $dto->complement = $address->getComplement();
+        $dto->neighborhood = $address->getNeighborhood();
+        $dto->postalCode = $address->getPostalCode();
+        $dto->isMainAddress = $address->isMainAddress();
+        $dto->state = $address->getState();
+        $dto->city = $address->getCity();
+        $dto->coordsLat = $address->getCoordsLat();
+        $dto->coordsLng = $address->getCoordsLng();
+        // As datas de criação e modificação não são necessárias no formulário
+        
+        return $dto;
+    }
 }

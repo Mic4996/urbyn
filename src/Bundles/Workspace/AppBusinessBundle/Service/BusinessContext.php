@@ -6,9 +6,12 @@ use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountNotFoundException;
 use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
 use App\DTO\Subscription\SubscriptionDTO;
+use App\Entity\Feature;
+use App\Entity\ProductFeature;
 use App\Service\Subscription\StatusBehaviorRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\Entity\User;
+use App\Service\Subscription\SubscriptionFeatureChecker;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
@@ -18,9 +21,17 @@ class BusinessContext
     private ?CommercialAccount $commercialAccount = null;
     private ?SubscriptionDTO $subscriptionDTO = null;
 
+    private const FEATURES_TO_CHECK = [
+        'plugin-store',
+        'premium-support',
+        'additional_address_1',
+        'additional_address_2',
+    ];
+
     public function __construct(
         private readonly WorkspaceProfileResolverRegistry $workspaceProfileResolverRegistry,
         private readonly StatusBehaviorRegistry $statusBehaviorRegistry,
+        private readonly SubscriptionFeatureChecker $featureChecker,
         private readonly Security $security,
     ) {
     }
@@ -90,6 +101,31 @@ class BusinessContext
         return $subscriptionDTO !== null ? $this->statusBehaviorRegistry->isConfigurationBlocked() : false;
     }
 
+    public function getFeature(string $featureLookupKey): ?Feature {
+        $subscription = $this->getSubscription();
+        if (!$subscription) {
+            return null;
+        }
+
+        return $this->featureChecker->getFeature($subscription->getProduct(), $featureLookupKey);
+    }
+
+    public function getAdditionalAddressLimit(): int
+    {
+        // Procura na coleção de ProductFeatures pela feature de endereço adicional.
+        $additionalAddressProductFeature = $this->getSubscriptionFeatures()->findFirst(function ($key, $productFeature) {
+            // Verifica se a ProductFeature tem uma Feature associada
+            // e se a lookupKey dessa Feature começa com 'additional_address_'.
+            return str_starts_with($productFeature->getFeature()?->getLookupKey() ?? '', 'additional_address_');
+        });
+
+        // Se a ProductFeature foi encontrada, pega a Feature aninhada.
+        $additionalAddressFeature = $additionalAddressProductFeature?->getFeature();
+
+        // Retorna o 'limit' dos metadados da Feature, ou 0 se não existir.
+        return $additionalAddressFeature?->getAttribute('limit') ?? 0;
+    }
+    
     /**
      * Retorna o contexto completo do usuário para o AppBusinessBundle.
      */
@@ -98,22 +134,26 @@ class BusinessContext
         $subscriptionDTO = $this->getSubscription();
         $commercialAccount = $this->getCommercialAccount();
 
-        $hasPluginInstallation = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature('plugin-store') : false;
-        $hasPremiumSupport = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature('premium-support') : false;
-        
+        $availability = [];
+        foreach (self::FEATURES_TO_CHECK as $featureLookupKey) {
+            $feature = $this->getFeature($featureLookupKey);
+            $availability[$featureLookupKey] = $feature !== null;
+        }
+
         return [
-            'user_subscription' => $subscriptionDTO,
-            'commercial_account' => $commercialAccount,
-            'plugins' => [ /* Dados de mock */ ],
-            'features_availability' => [
-                'plugin_installation' => $hasPluginInstallation,
-                'premium_support' => $hasPremiumSupport,
-            ],
-            "config" => [
-                'isConfigurationBlocked' => $this->isConfigurationBlocked()
-            ],
-            'has_subscription_features' => $this->hasSubscriptionFeatures(),
-            'subscription_features' => $this->getSubscriptionFeatures(),
+            'commercial' => [
+                'subscription' => $subscriptionDTO,
+                'account' => $commercialAccount,
+                'plugins' => [ /* Dados de mock */ ],
+                'features' => [
+                    'has' => $this->hasSubscriptionFeatures(),
+                    'items' => $this->getSubscriptionFeatures(),
+                    'availability' => $availability
+                ],
+                "config" => [
+                    'isConfigurationBlocked' => $this->isConfigurationBlocked()
+                ],
+            ]
         ];
     }
 }

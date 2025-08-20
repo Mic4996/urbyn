@@ -19,7 +19,7 @@ class CommercialAddress
 
     #[ORM\ManyToOne(targetEntity: CommercialAccount::class, inversedBy: 'addresses', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private CommercialAccount $profile;
+    private CommercialAccount $commercialAccount;
 
     /**
      * Nome do Enderço por exemplo: Sede da empresa, Filial 1, Filial 2, etc.
@@ -120,17 +120,16 @@ class CommercialAddress
     public function getId(): ?int { return $this->id; }
 
     /**
-     * Define o valor de `profile` na entidade.
-     * @param CommercialAccount $profile O perfil associado ao endereço.
+     * @param CommercialAccount $commercialAccount O perfil associado ao endereço.
      * @return self
      */
-    public function setProfile(CommercialAccount $profile): self
+    public function setCommercialAccount(CommercialAccount $commercialAccount): self
     {
-        $this->profile = $profile;
+        $this->commercialAccount = $commercialAccount;
         return $this;
     }
 
-    public function getProfile(): CommercialAccount { return $this->profile; }
+    public function getCommercialAccount(): CommercialAccount { return $this->commercialAccount; }
     public function setStreet(string $street): self { $this->street = $street; return $this; }
     public function getStreet(): string { return $this->street; }
     public function setNumber(?string $number): self { $this->number = $number; return $this; }
@@ -182,5 +181,26 @@ class CommercialAddress
             $state,
             $postalCode
         );
+    }
+
+    /**
+     * Retorna a URL para exibir o endereço em um iframe do Google Maps.
+     *
+     * @param int $zoom Nível de zoom do mapa.
+     * @return string A URL completa para o iframe.
+     */
+    public function getMapEmbedUrl(int $zoom = 15): string
+    {
+        // Certifica-se de que as coordenadas não estão vazias
+        if (empty($this->getCoordsLat()) || empty($this->getCoordsLng())) {
+            // Retorna um mapa genérico ou uma string vazia se não houver coordenadas
+            return '';
+        }
+
+        $lat = urlencode($this->getCoordsLat());
+        $lng = urlencode($this->getCoordsLng());
+
+        // Retorna a URL do Maps com as coordenadas e zoom
+        return "https://maps.google.com/maps?q={$lat},{$lng}&z={$zoom}&output=embed";
     }
 }

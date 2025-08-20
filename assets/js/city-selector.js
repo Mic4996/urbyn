@@ -1,6 +1,6 @@
 // assets/js/city-selector.js
 
-export const citySelector = (statesAndCitiesData, stateSelect, citySelect) => {
+export const citySelector = (statesAndCitiesData, stateSelect, citySelect, formId) => {
     
     const allStatesAndCities = statesAndCitiesData;
     
@@ -36,24 +36,23 @@ export const citySelector = (statesAndCitiesData, stateSelect, citySelect) => {
      * @param {string} initialCity Valor inicial da cidade.
      */
     const init = (initialState = '', initialCity = '') => {
-
-        stateSelect.addEventListener('change', (e) => {
-            updateCities(e.target.value);
-            // Dispara um evento personalizado para notificar outros módulos
-            const event = new CustomEvent('state-changed', { 
-                detail: { value: e.target.value } 
+            stateSelect.addEventListener('change', (e) => {
+                updateCities(e.target.value);
+                const event = new CustomEvent('state-changed-' + formId, {
+                    detail: { value: e.target.value }
+                });
+                // Dispara o evento no formulário pai, não no documento.
+                stateSelect.closest('form').dispatchEvent(event);
             });
-            document.dispatchEvent(event);
-        });
 
-        citySelect.addEventListener('change', (e) => {
-            // Dispara um evento personalizado para notificar outros módulos
-            const event = new CustomEvent('city-changed', {
-                detail: { value: e.target.value, state: stateSelect.value }
+            citySelect.addEventListener('change', (e) => {
+                const event = new CustomEvent('city-changed-' + formId, {
+                    detail: { value: e.target.value, state: stateSelect.value }
+                });
+                // Dispara o evento no formulário pai, não no documento.
+                citySelect.closest('form').dispatchEvent(event);
             });
-            document.dispatchEvent(event);
-        });
-
+            
         if (initialState) {
             stateSelect.value = initialState;
             updateCities(initialState);

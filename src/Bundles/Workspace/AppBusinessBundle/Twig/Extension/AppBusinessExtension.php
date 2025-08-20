@@ -18,32 +18,6 @@ class AppBusinessExtension extends AbstractExtension implements GlobalsInterface
      */
     public function getGlobals(): array
     {
-        // O BusinessContext já tem a lógica de cache e verificação.
-        $subscriptionDTO = $this->businessContext->getSubscription();
-        $commercialAccount = $this->businessContext->getCommercialAccount();
-        $isConfigurationBlocked = $subscriptionDTO ? $this->businessContext->isConfigurationBlocked() : false;
-
-        $hasSubscriptionFeatures = $this->businessContext->hasSubscriptionFeatures();
-        $subscriptionFeatures = $this->businessContext->getSubscriptionFeatures();
-
-        $hasPluginInstallation = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature('plugin-store') : false;
-        $hasPremiumSupport = $subscriptionDTO !== null ? $subscriptionDTO->hasFeature('premium-support') : false;
-        
-        return [
-            'user_subscription' => $subscriptionDTO,
-            'commercial_account' => $commercialAccount,
-            'plugins' => [ /* Dados de mock para os plugins */ ],
-            'features_availability' => [
-                'plugin_installation' => $hasPluginInstallation,
-                'premium_support' => $hasPremiumSupport,
-            ],
-            "business_context" => [
-                "config" => [
-                    'isConfigurationBlocked' => $isConfigurationBlocked
-                ],
-            ],
-            'has_subscription_features' => $hasSubscriptionFeatures,
-            'subscription_features' => $subscriptionFeatures,
-        ];
+        return $this->businessContext->getContext();
     }
 }

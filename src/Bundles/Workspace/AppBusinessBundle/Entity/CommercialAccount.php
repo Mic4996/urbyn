@@ -95,10 +95,10 @@ class CommercialAccount implements WorkspaceProfileInterface
     /**
      * Obter as configurações do perfil.
      */
-    #[ORM\OneToOne(targetEntity: CommercialSettings::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OneToOne(targetEntity: CommercialSettings::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
     private ?CommercialSettings $settings = null;
 
-    #[ORM\OneToMany(targetEntity: CommercialAddress::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: CommercialAddress::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
     private Collection $addresses;
 
     #[ORM\PrePersist]
@@ -430,14 +430,14 @@ class CommercialAccount implements WorkspaceProfileInterface
 
     /**
      * Adiciona um endereço ao perfil.
-     * @param CommercialAccountAddress $address
+     * @param CommercialAddress $address
      * @return self
      */
     public function addAddress(CommercialAddress $address): self
     {
         if (!$this->addresses->contains($address)) {
             $this->addresses->add($address);
-            $address->setProfile($this);
+            $address->setCommercialAccount($this);
         }
         return $this;
     }

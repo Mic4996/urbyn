@@ -16,16 +16,36 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class ProfileAddressFormType extends AbstractType
 {
+    private ?string $prefix = null;
+
     public function __construct(
         private GeographicService $geographicService
-    ) {
-    }
+    ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // pega do options (passado no controller)
+        $this->prefix = $options['form_prefix'];
         $states = $this->geographicService->getChoiceStates();
 
         $builder
+            // Nome do endereço
+            ->add('name', TextType::class, [
+                'label' => 'Nome do endereço',
+                'required' => true,
+                'attr' => [
+                    'placeholder' => 'Ex: Sede, Filial, Casa...',
+
+                    /* Validação com js no frontend */
+                    'minlength' => 3,
+                    'maxlength' => 25,
+                    'data-pattern' => json_encode([
+                        'pattern' => "^[a-zA-ZÀ-ú\s0-9]{3,25}$",
+                        'message' => 'Informe um nome de endereço válido com letras e números. O tamanho deve ser entre 3 e 25 caracteres.',
+                        'feedback-id' => $this->prefix . '_name_feedback'
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                ],
+            ])
             ->add('street', TextType::class, [
                 'label' => 'Logradouro',
                 'required' => true,
@@ -36,7 +56,7 @@ class ProfileAddressFormType extends AbstractType
                     'data-pattern' => json_encode([
                         'pattern' => "^[a-zA-ZÀ-ú\s0-9.'-]{3,100}$",
                         'message' => 'Informe um logradouro válido.',
-                        'feedback-id' => 'profile_address_form_street_feedback'
+                        'feedback-id' => $this->prefix . '_street_feedback'
                     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 ]
             ])
@@ -49,8 +69,8 @@ class ProfileAddressFormType extends AbstractType
                     'maxlength' => 10,
                     'data-pattern' => json_encode([
                         'pattern' => "^[0-9]{1,10}(?:[-\s]?[a-zA-Z0-9]+)?$",
-                        'pattern_info' => 'Este campo permite dígitos iniciais seguidos opcionalmente por letras, números ou caracteres especiais como 123, 123A, 123-A, 123 A, etc.',
-                        'feedback-id' => 'profile_address_form_number_feedback'
+                        'message' => 'Este campo permite dígitos iniciais seguidos opcionalmente por letras, números ou caracteres especiais como 123, 123A, 123-A, 123 A, etc.',
+                        'feedback-id' => $this->prefix . '_number_feedback'
                     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 ],
             ])
@@ -63,8 +83,8 @@ class ProfileAddressFormType extends AbstractType
                     'maxlength' => 100,
                     'data-pattern' => json_encode([
                         'pattern' => "^[a-zA-ZÀ-ú0-9\\s.'-]{3,100}$",
-                        'pattern_info' => 'Use letras, números, espaços, pontos, apóstrofos e hifens (mín. 3, máx. 100 caracteres).',
-                        'feedback-id' => 'profile_address_form_complement_feedback',
+                        'message' => 'Use letras, números, espaços, pontos, apóstrofos e hifens (mín. 3, máx. 100 caracteres).',
+                        'feedback-id' => $this->prefix . '_complement_feedback',
                     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 ],
             ])
@@ -78,7 +98,7 @@ class ProfileAddressFormType extends AbstractType
                     'data-pattern' => json_encode([
                         'pattern' => "^[a-zA-ZÀ-ú0-9\\s.'-]{2,60}$",
                         'message' => 'Informe um nome de bairro válido.',
-                        'feedback-id' => 'profile_address_form_neighborhood_feedback',
+                        'feedback-id' => $this->prefix . '_neighborhood_feedback',
                     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 ],
             ])
@@ -90,7 +110,7 @@ class ProfileAddressFormType extends AbstractType
                     'data-pattern' => json_encode([
                         'pattern' => "^\d{5}-?\d{3}$",
                         'message' => 'O formato do CEP deve ser XXXXX-XXX.',
-                        'feedback-id' => 'profile_address_form_postalCode_feedback',
+                        'feedback-id' => $this->prefix . '_postalCode_feedback',
                     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 ],
             ])
@@ -153,7 +173,9 @@ class ProfileAddressFormType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => AddressDTO::class, 
+            'data_class' => AddressDTO::class,
+            'form_prefix' => 'address_form',
         ]);
     }
+
 }

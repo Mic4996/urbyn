@@ -3,11 +3,11 @@
 {% set sidebar_options %}
 
     {# Recursos da Assinatura #}
-    {% if has_subscription_features %}
+    {% if commercial.features.has %}
         <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-8 lg:mt-0">
             <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Recursos da Assinatura</h4>
             <ul class="list-none p-0 space-y-1">
-                {% for productFeature in subscription_features %}
+                {% for productFeature in commercial.features.items %}
                     {% set feature = productFeature.getFeature() %}
                     {% if feature and feature.getManagementRoute() %}
                         <li>
@@ -75,13 +75,13 @@
 
         {# Sidebar (drawer) para mobile #}
         {% set sidebarHeader %}
-            {% set accountName = commercial_account.name is defined and commercial_account.name ? commercial_account.name : 'Perfil Comercial' %}
-            {% set logoExists = commercial_account.name is defined and commercial_account.name %}
+            {% set accountName = commercial.account.name is defined and commercial.account.name ? commercial.account.name : 'Perfil Comercial' %}
+            {% set logoExists = commercial.account.name is defined and commercial.account.name %}
 
             <div class="flex-shrink-0">
                 <a href="{{ path('app_business.profile') }}" class="text-slate-800 dark:text-white flex items-center">
                     {% if logoExists %}
-                        <img src="{{ logo_business_path(commercial_account) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
+                        <img src="{{ logo_business_path(commercial.account) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
                     {% else %}
                         {{ ux_icon('lucide:building', { class: 'size-8 mr-2 text-gray-500 dark:text-gray-400' }) }}
                     {% endif %}

@@ -18,7 +18,7 @@ class CommercialSettings
 
     #[ORM\OneToOne(targetEntity: CommercialAccount::class, inversedBy: 'settings', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private CommercialAccount $profile;
+    private CommercialAccount $commercialAccount;
 
     #[ORM\Column(type: 'datetime_immutable', name: 'modifiedAt')]
     private \DateTimeImmutable $modifiedAt;
@@ -59,15 +59,15 @@ class CommercialSettings
         return $this->id;
     }
 
-    public function setProfile(CommercialAccount $profile): self
+    public function setCommercialAccount(CommercialAccount $commercialAccount): self
     {
-        $this->profile = $profile;
+        $this->commercialAccount = $commercialAccount;
         return $this;
     }
 
-    public function getProfile(): CommercialAccount
+    public function getCommercialAccount(): CommercialAccount
     {
-        return $this->profile;
+        return $this->commercialAccount;
     }
 
     public function getCreatedAt(): \DateTimeImmutable

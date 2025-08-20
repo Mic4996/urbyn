@@ -6,7 +6,7 @@ import { Loader } from '@googlemaps/js-api-loader';
 /**
  * Módulo para gerenciar a funcionalidade do Google Maps.
  */
-export const geoMapComponent = (mapElement, formElement) => {
+export const geoMapComponent = (mapElement, formElement, formId) => {
     
     // Propriedades do componente
     const mapRefs = {
@@ -19,8 +19,8 @@ export const geoMapComponent = (mapElement, formElement) => {
             lat: 0,
             lng: 0,
         },
-        alertElement: document.getElementById('content-alert'),
-        alertMessageElement: document.querySelector('#content-alert span'),
+        alertElement: formElement.querySelector('.js-content-alert'),
+        alertMessageElement: formElement.querySelector('.js-content-alert .message'),
         inputCordsLat: formElement.querySelector('.js-coords-lat'),
         inputCordsLng: formElement.querySelector('.js-coords-lng'),
         citySelect: formElement.querySelector('.js-city-select'),
@@ -63,14 +63,14 @@ export const geoMapComponent = (mapElement, formElement) => {
         }
 
         // Move os listeners de eventos personalizados para dentro do init, para evitar o loop
-        document.addEventListener('state-changed', (e) => {
+        formElement.addEventListener('state-changed-' + formId, (e) => {
             if (mapRefs.map) {
                 mapRefs.map.setZoom(5);
                 getLocationByQueryAddress(e.detail.value + ", Brasil", citySelectorInstance);
             }
         });
 
-        document.addEventListener('city-changed', (e) => {
+        formElement.addEventListener('city-changed-' + formId, (e) => {
             if (mapRefs.map) {
                 mapRefs.map.setZoom(16);
                 getLocationByQueryAddress(e.detail.value + " - " + e.detail.state + ", Brasil", citySelectorInstance);
@@ -98,7 +98,7 @@ export const geoMapComponent = (mapElement, formElement) => {
 
         const { Map } = await mapRefs.google.maps.importLibrary("maps");
         const { AdvancedMarkerElement } = await mapRefs.google.maps.importLibrary("marker");
-        
+
         const map = new Map(mapElement, {
             center: position,
             zoom: zoom,
@@ -287,7 +287,7 @@ export const geoMapComponent = (mapElement, formElement) => {
 /**
  * Cria a função que carrega a API do Google e dispara o evento.
  */
-export async function initializeGoogleMaps(mapElement, formElement, citySelectorInstance) {
+export async function initializeGoogleMaps(mapElement, formElement, citySelectorInstance, formId) {
     const apiKey = window.googleMapsApiKey;
     if (!apiKey) {
         console.error('Chave de API do Google Maps não encontrada!');
@@ -302,7 +302,7 @@ export async function initializeGoogleMaps(mapElement, formElement, citySelector
 
     try {
         const google = await loader.load();
-        const mapComponent = geoMapComponent(mapElement, formElement);
+        const mapComponent = geoMapComponent(mapElement, formElement, formId);
         mapComponent.init(google, citySelectorInstance); // Passa a instância do seletor
         
     } catch (e) {

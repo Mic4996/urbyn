@@ -33,7 +33,7 @@ class CommercialSettingsService {
             // Se não existir configurações, cria uma nova
             if ($settings === null) {
                 $settings = new CommercialSettings();
-                $settings->setProfile($commercialAccount);
+                $settings->setCommercialAccount($commercialAccount);
             }
 
             // Define se o perfil está ativo

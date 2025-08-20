@@ -98,20 +98,30 @@ function theme() {
     })();
 
     (function() {
-        const geoMapContainer = document.getElementById('geo-map');
-        const form = document.querySelector('form');
-        
-        if (geoMapContainer && form) {
+        // Encontra todos os formularios de mapa na página.
+        const forms = document.querySelectorAll('.js-form-with-map');
+        if (forms.length === 0) {
+            return;
+        }
+
+        // Itera sobre cada contêiner para inicializar o mapa e o seletor.
+        forms.forEach(form => {
             const stateSelect = form.querySelector('.js-state-select');
             const citySelect = form.querySelector('.js-city-select');
-            
+            const mapElement = form.querySelector('.js-form-map');
+            // Obter valor do atributo name oi id do form
+            const formId = form.id || form.name;
+            if (!mapElement || !stateSelect || !citySelect || !formId) {
+                console.warn(`Ignorando a inicialização do mapa para um formulário devido à ausência de elementos. ID/Nome do formulário: ${form.id || form.name}`);
+                return;
+            }
             // Inicializa o seletor de cidade
-            const citySelectorInstance = citySelector(window.statesAndCities, stateSelect, citySelect);
+            const citySelectorInstance = citySelector(window.statesAndCities, stateSelect, citySelect, formId);
             citySelectorInstance.init(stateSelect.value, citySelect.value);
 
             // Inicializa o Google Maps
-            initializeGoogleMaps(document.getElementById('map'), form, citySelectorInstance);
-        }
+            initializeGoogleMaps(mapElement, form, citySelectorInstance, formId);
+        });
     })();
 
     (function() {
