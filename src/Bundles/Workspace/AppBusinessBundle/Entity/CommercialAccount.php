@@ -92,6 +92,9 @@ class CommercialAccount implements WorkspaceProfileInterface
     #[ORM\OneToOne(targetEntity: CommercialContact::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
     private ?CommercialContact $contact = null;
 
+    #[ORM\OneToOne(targetEntity: CommercialWeekdayHour::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
+    private ?CommercialWeekdayHour $weekdayHour = null;
+
     /**
      * Obter as configurações do perfil.
      */
@@ -355,6 +358,30 @@ class CommercialAccount implements WorkspaceProfileInterface
             $contact->setCommercialAccount($this);
         }
         $this->contact = $contact;
+        return $this;
+    }
+
+    /**
+     * Obtém o horário de funcionamento do perfil.
+     * @return CommercialWeekdayHour|null
+     */
+    public function getWeekdayHour(): ?CommercialWeekdayHour
+    {
+        return $this->weekdayHour;
+    }
+
+    /**
+     * Define o horário de funcionamento do perfil.
+     * @param CommercialWeekdayHour|null $weekdayHour
+     * @return self
+     */
+    public function setWeekdayHour(?CommercialWeekdayHour $weekdayHour): self
+    {
+        // Garante a relação bidirecional
+        if ($weekdayHour && $weekdayHour->getCommercialAccount() !== $this) {
+            $weekdayHour->setCommercialAccount($this);
+        }
+        $this->weekdayHour = $weekdayHour;
         return $this;
     }
 
