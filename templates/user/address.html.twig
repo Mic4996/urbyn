@@ -24,7 +24,7 @@
         ]
     }) }}
 
-    <div id="geo-map" class="space-y-8">
+    <div class="space-y-8">
 
         <!-- Seção: Endereço -->
         <div class="pt-8">
@@ -53,7 +53,7 @@
                                     {% set meetMe = (lat == '0' and lng == '0') ? 'true' : 'false' %}
                                     
                                     <div class="space-y-4">
-                                        <div id="content-alert" class="hidden rounded-md border border-red-500 bg-red-50 p-4 dark:border-red-600 dark:bg-red-900/20">
+                                        <div class="js-content-alert hidden rounded-md border border-red-500 bg-red-50 p-4 dark:border-red-600 dark:bg-red-900/20">
                                             <div class="flex items-start">
                                                 <div class="flex-shrink-0">
                                                     {{ ux_icon('lucide:triangle-alert', { class: 'size-5 text-red-700 dark:text-red-400' }) }}
@@ -64,7 +64,7 @@
                                                     </h3>
                                                     <div class="mt-2 text-sm text-red-700 dark:text-red-300">
                                                         <p>
-                                                            <span id="alert-message"></span>
+                                                            <span class="message"></span>
                                                         </p>
                                                     </div>
                                                     <div class="mt-4">
@@ -81,7 +81,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div id="map" data-map='[{"meetMe":{{ meetMe }}, "disableUi": false, "draggable": true, "lat":{{ lat }}, "lng":{{ lng }} }]' class="iframe-map-size rounded-xl h-64 w-full hidden"></div>
+                                        <div data-map='[{"meetMe":{{ meetMe }}, "disableUi": false, "draggable": true, "lat":{{ lat }}, "lng":{{ lng }} }]' class="js-form-map rounded-xl h-64 w-full hidden"></div>
                                         
                                         {{ form_widget(form.coordsLat, {'value': lat, 'attr': {'class': 'js-coords-lat', 'hidden': true }}) }}
                                         {{ form_widget(form.coordsLng, {'value': lng, 'attr': {'class': 'js-coords-lng', 'hidden': true }}) }}
