@@ -19,7 +19,7 @@
             <!-- Descrição da seção -->
             <p class="text-sm text-gray-500 dark:text-gray-400">
                 O handle é um identificador único para o seu negócio. Ele é utilizado para criar a URL do seu perfil.
-                <br>Exemplo: <a href="{{ app_domain }}/{{ commercial_account.getHandle() }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ app_domain }}/{{ commercial_account.getHandle() }}</a>
+                <br>Exemplo: <a href="{{ app_domain }}/{{ commercial.account.getHandle() }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ app_domain }}/{{ commercial.account.getHandle() }}</a>
             </p>
 
             <!-- Formulário ou Aviso de Alteração de Handle -->
@@ -71,7 +71,7 @@
 
                 <div class="py-4 text-center">
                     <p class="text-sm mb-1 text-gray-500 dark:text-gray-400">Seu handle atual</p>
-                    <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ commercial_account.getHandle(true) }}</h3>
+                    <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ commercial.account.getHandle(true) }}</h3>
                 </div>
             {% endif %}
 

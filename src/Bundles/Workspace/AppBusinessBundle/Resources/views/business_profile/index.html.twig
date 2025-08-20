@@ -27,7 +27,7 @@
        <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
             <div class="md:col-span-2 space-y-4">
                 {# Alerta 1: Perfil sem endereço #}
-                {% if commercial_account.getAddresses() is empty %}
+                {% if commercial.account.getAddresses() is empty %}
                     {% set alert = {
                         'title': 'Endereço Pendente',
                         'message': 'Seu perfil comercial precisa de um endereço para ser visível aos visitantes.',
@@ -47,8 +47,8 @@
                 {% endif %}
 
                 {# Alerta 2: Perfil inativo e pode ser ativado #}
-                {% set profileSettings = commercial_account.getSettings() %}
-                {% set isConfigurationBlocked = business_context.config.isConfigurationBlocked %}
+                {% set profileSettings = commercial.account.getSettings() %}
+                {% set isConfigurationBlocked = commercial.config.isConfigurationBlocked %}
                 {% set needsActivation = (profileSettings is null or not profileSettings.getIsActive()) %}
 
                 {% if not isConfigurationBlocked and needsActivation %}
@@ -108,8 +108,8 @@
                         <div class="relative">
                             <img
                                 class="bg-white fileUploadPreview border-gray-200 object-contain rounded-lg"
-                                src="{{ logo_business_path(commercial_account) }}"
-                                alt="Logo do negócio" data-proportion="{{ commercial_account.getLogoType().value }}">
+                                src="{{ logo_business_path(commercial.account) }}"
+                                alt="Logo do negócio" data-proportion="{{ commercial.account.getLogoType().value }}">
 
                             <el-dropdown class="inline-block">
                                 <button 
@@ -128,7 +128,7 @@
                                         {{ ux_icon('lucide:upload', { class: 'size-4' }) }}
                                         <span class="mx-1">Nova foto</span>
                                     </button>
-                                    {% if commercial_account.getLogoPath() != null and asset(commercial_account.getLogoPath()) != asset(attrs['data-default-logo-path']) %}
+                                    {% if commercial.account.getLogoPath() != null and asset(commercial.account.getLogoPath()) != asset(attrs['data-default-logo-path']) %}
                                         <button type="button" class="js-delete-btn cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
                                             {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
                                             <span class="mx-1">Remover foto</span>
@@ -159,13 +159,13 @@
                         <!-- Nome -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Nome</dt>
-                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ commercial_account.getName() }}</dd>
+                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ commercial.account.getName() }}</dd>
                         </div>
                         
                         <!-- Slogan -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Slogan</dt>
-                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ commercial_account.getSlogan() ?: 'Não informado' }}</dd>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ commercial.account.getSlogan() ?: 'Não informado' }}</dd>
                         </div>
                         
                         <!-- Handle -->
@@ -173,7 +173,7 @@
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Handle</dt>
                             <dd class="mt-1 text-sm font-semibold">
                                 <a href="{{ path('app_business.handle') }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
-                                    {{ commercial_account.getHandle() }}
+                                    {{ commercial.account.getHandle() }}
                                 </a>
                             </dd>
                         </div>
@@ -188,13 +188,13 @@
                         <!-- Categoria -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Categoria</dt>
-                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ commercial_account.getCategoryLabel() }}</dd>
+                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ commercial.account.getCategoryLabel() }}</dd>
                         </div>
                         
                         <!-- Subcategoria -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Subcategoria</dt>
-                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ commercial_account.getSubcategoryLabel() ? commercial_account.getSubcategoryLabel() : 'Não informado' }}</dd>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ commercial.account.getSubcategoryLabel() ? commercial.account.getSubcategoryLabel() : 'Não informado' }}</dd>
                         </div>
                     </div>
                 </div>

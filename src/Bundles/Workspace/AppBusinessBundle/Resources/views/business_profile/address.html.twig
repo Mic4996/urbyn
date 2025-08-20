@@ -52,6 +52,15 @@
             </div>
         {% endif %}
 
+        {# Messagem sobre o filtro de busca #}
+        <div class="mt-4 p-4 text-sm bg-gray-100 rounded-lg dark:bg-gray-700 dark:text-gray-300" role="alert">
+             <span class="font-medium flex items-center mb-2 sm:mb-0">
+                    {{ ux_icon('lucide:map-pin', { class: 'size-4 mr-2' }) }} Seu perfil é exibido nas buscas
+                </span>
+                <span class="ml-0 sm:ml-1">Na cidade do <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-400">Endereço Principal</span>. 
+                Outros endereços também são exibidos, mas não são usados como filtro de busca.</span>
+        </div>
+
         {% if addresses is not empty %}
             <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
             {% for address in addresses %}
