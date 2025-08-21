@@ -31,7 +31,7 @@
                     {% set alert = {
                         'title': 'Endereço Pendente',
                         'message': 'Seu perfil comercial precisa de um endereço para ser visível aos visitantes.',
-                        'link': { 'url': '#', 'label': 'Adicionar Endereço Agora' }
+                        'link': { 'url': path('app_business.address'), 'label': 'Adicionar Endereço Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
@@ -69,6 +69,28 @@
                         </span>
                     </div>
                 {% endif %}
+
+                {# Alerta 3: Horários não definidos #}
+                {% set weekdayHour = commercial.account.getWeekdayHour() %}
+                {% if weekdayHour is null %}
+                    {% set alert = {
+                        'title': 'Horários de Funcionamento Pendentes',
+                        'message': 'Defina seus horários de funcionamento para que os clientes saibam quando o seu negócio está disponível.',
+                        'link': { 'url': path('app_business.weekday_hours'), 'label': 'Configurar Horários Agora' }
+                    } %}
+                    <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
+                        <span class="flex-shrink-0 mr-3">
+                            {{ ux_icon('lucide:clock', { class: 'size-5' }) }}
+                        </span>
+                        <span class="text-sm">
+                            {{ alert.message }}
+                            <a href="{{ alert.link.url }}" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200" command="show-modal" commandfor="hours-add-drawer">
+                                {{ alert.link.label }}
+                            </a>
+                        </span>
+                    </div>
+                {% endif %}
+
             </div>
         </div>
 

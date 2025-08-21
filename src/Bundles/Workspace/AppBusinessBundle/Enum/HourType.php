@@ -8,6 +8,15 @@ enum HourType: string
     case FULL_TIME = 'full_time';
     case SCHEDULING = 'scheduling';
 
+    public function getLabel(): string
+    {
+        return match ($this) {
+            self::SELECTED_TIME => 'Aberto no horário selecionado',
+            self::FULL_TIME => 'Sempre aberto',
+            self::SCHEDULING => 'Somente com hora marcada',
+        };
+    }
+
     public static function getAllowedHoursTypes(): array
     {
         return [

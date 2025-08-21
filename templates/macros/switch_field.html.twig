@@ -1,9 +1,9 @@
 {# templates/macros/switch_field.html.twig #}
-{% macro switch_field(field, additional_classes='') %}
+{% macro switch_field(field, additional_classes='', label_classes='', label_text_classes='') %}
     <div class="flex items-start mb-4">
         <label
             for="{{ field.vars.id }}"
-            class="flex items-center {% if field.vars.disabled %}cursor-not-allowed opacity-50{% else %}cursor-pointer{% endif %}"
+            class="flex items-center {% if field.vars.disabled %}cursor-not-allowed opacity-50{% else %}cursor-pointer{% endif %} {{ label_classes }}"
         >
             <div class="relative">
                 {# O input real, invisível para o usuário #}
@@ -31,7 +31,7 @@
             </div>
 
             <div class="ml-3 flex flex-col">
-                <span class="{{ ui_label_classes() }}">
+                <span class="{{ ui_label_classes(label_text_classes) }}">
                     {{ field.vars.label }}
                 </span>
                 {% if field.vars.attr.description is defined %}

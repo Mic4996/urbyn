@@ -15,6 +15,117 @@ document.addEventListener('turbo:load', theme);
 
 function theme() {
 
+    (() => {
+        const forms = document.querySelectorAll('.js-form-weekday-hours');
+        if (forms.length === 0) {
+            return;
+        }
+
+        const HOUR_TYPES = {
+            SELECTED_TIME: '0',
+            FULL_TIME: '1',
+            SCHEDULING: '2',
+        };
+
+        forms.forEach(form => {
+            const hourTypeSelect = form.querySelector('.js-hour-type');
+            const dayContainerElements = form.querySelectorAll('.js-day-container');
+
+            // Funções internas para gerenciar os elementos de CADA formulário
+            function manageHours() {
+                const hourType = hourTypeSelect.value;
+
+                dayContainerElements.forEach(dayContainer => {
+                    const hourStartElement = dayContainer.querySelector('.js-opening-time');
+                    const hourEndElement = dayContainer.querySelector('.js-closing-time');
+                    const hourEnabledElement = dayContainer.querySelector('.js-hour-enabled');
+                    const hourEnabledElementText = dayContainer.querySelector('.js-hour-enabled-text');
+                    const additionalContainer = dayContainer.querySelector('.js-additional-hour-container');
+                    const addHourButton = dayContainer.querySelector('.js-add-hour');
+                    const additionalTimeSaved = dayContainer.querySelector('.js-additional-time-saved');
+                    
+                    // Lógica de show/hide baseada no hourType
+                    if (hourType === HOUR_TYPES.SELECTED_TIME) {
+                        enableHourFields(hourStartElement, hourEndElement);
+                        hideAdditionalContainer(addHourButton, additionalContainer, false);
+                    } else {
+                        disableHourFields(hourStartElement, hourEndElement);
+                        hideAdditionalContainer(addHourButton, additionalContainer, true);
+                    }
+                    
+                    updateHourEnabledText(hourEnabledElement, hourEnabledElementText, additionalContainer, addHourButton);
+                    
+                    // Se for SELECTED_TIME e o horário adicional estiver marcado, exibe o container
+                    if (hourType === HOUR_TYPES.SELECTED_TIME && additionalTimeSaved.checked) {
+                        showAdditionalContainer(addHourButton, additionalContainer);
+                    } else {
+                        // Garante que o adicional está escondido se não for o tipo correto
+                        hideAdditionalContainer(addHourButton, additionalContainer, true);
+                    }
+                });
+            }
+            
+            // --- Funções Auxiliares (movidas para dentro do loop para encapsulamento) ---
+            function showAdditionalContainer(addHourButton, additionalContainer) {
+                additionalContainer.style.display = 'block';
+                addHourButton.style.display = 'none';
+            }
+
+            function hideAdditionalContainer(addHourButton, additionalContainer, hideAddHourButton = true) {
+                additionalContainer.style.display = 'none';
+                addHourButton.style.display = hideAddHourButton ? 'none' : 'inline-flex';
+            }
+
+            function updateHourEnabledText(hourEnabledElement, hourEnabledElementText, additionalContainer, addHourButton) {
+                const hourType = hourTypeSelect.value;
+                
+                if (hourEnabledElement.checked) {
+                    if (hourType === HOUR_TYPES.SELECTED_TIME) {
+                        hourEnabledElementText.textContent = "Aberto";
+                        hideAdditionalContainer(addHourButton, additionalContainer, false);
+                    } else {
+                        hourEnabledElementText.textContent = hourType === HOUR_TYPES.FULL_TIME ? "Aberto 24 horas" : "Somente com hora marcada";
+                        hideAdditionalContainer(addHourButton, additionalContainer, true);
+                    }
+                } else {
+                    hourEnabledElementText.textContent = "Fechado";
+                    hideAdditionalContainer(addHourButton, additionalContainer, true);
+                }
+            }
+            
+            function enableHourFields(hourStartElement, hourEndElement) {
+                hourStartElement.disabled = false;
+                hourEndElement.disabled = false;
+            }
+
+            function disableHourFields(hourStartElement, hourEndElement) {
+                hourStartElement.disabled = true;
+                hourEndElement.disabled = true;
+            }
+
+            // --- Adicionando Event Listeners para este formulário específico ---
+            hourTypeSelect.addEventListener('change', manageHours);
+            
+            dayContainerElements.forEach(dayContainer => {
+                const hourEnabledElement = dayContainer.querySelector('.js-hour-enabled');
+                const hourEnabledElementText = dayContainer.querySelector('.js-hour-enabled-text');
+                const additionalContainer = dayContainer.querySelector('.js-additional-hour-container');
+                const addHourButton = dayContainer.querySelector('.js-add-hour');
+                const closeButton = dayContainer.querySelector('.js-close-additional-container');
+
+                addHourButton.addEventListener('click', () => showAdditionalContainer(addHourButton, additionalContainer));
+                closeButton.addEventListener('click', () => hideAdditionalContainer(addHourButton, additionalContainer, false));
+                hourEnabledElement.addEventListener('change', () => updateHourEnabledText(hourEnabledElement, hourEnabledElementText, additionalContainer, addHourButton));
+                
+                // Inicializa o estado dos elementos
+                updateHourEnabledText(hourEnabledElement, hourEnabledElementText, additionalContainer, addHourButton);
+            });
+            
+            // Chamada inicial para configurar o formulário
+            manageHours();
+        });
+   })();
+
     // Formulario em etapas
     (() => {
         const steps = Array.from(document.querySelectorAll('.step'));

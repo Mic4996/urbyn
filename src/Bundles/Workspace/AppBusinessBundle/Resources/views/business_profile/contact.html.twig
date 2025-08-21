@@ -3,7 +3,7 @@
 {% import 'macros/drawer.html.twig' as drawer %}
 {% import 'macros/switch_field.html.twig' as switch %}
 
-{% set pageTitle = 'Perfil Comercial - Dados de Contato' %}
+{% set pageTitle = 'Perfil Comercial - Contato' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
 
 {% block content %}
@@ -11,7 +11,7 @@
     {# Crie o page header correto #}
     {{ include('partials/_page_header.html.twig', {
         route_name: 'app_business.profile',
-        title: 'Dados de Contato',
+        title: 'Contato',
         breadcrumbs: [
             { title: 'Perfil Comercial', route: 'app_business.profile' },
             { title: null, route: null }
@@ -25,7 +25,7 @@
             {# Se o telefone ou e-mail existirem, mostre os dados e o botão de editar #}
             {% if commercial.account.getContact() and (commercial.account.getContact().getPhone() or commercial.account.getContact().getEmail()) %}
                 <div class="py-6">
-                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Informações de Contato</h3>
+                    {# <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Informações de Contato</h3> #}
                     
                     <dl class="divide-y divide-gray-200 dark:divide-gray-700">
                         {% if commercial.account.getContact().getPhone() %}
