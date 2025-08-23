@@ -2,7 +2,7 @@
 plugin_routes:
     resource:
         path: ../../Controller/
-        namespace: App\Modules\Plugin\Controller
+        namespace: App\Bundles\PluginsBundle\Controller
     type: attribute
     prefix: /subscription/feature/plugins
     name_prefix: feature_plugin.

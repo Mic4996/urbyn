@@ -27,8 +27,8 @@ doctrine:
             PluginStore:
                 is_bundle: false
                 type: attribute
-                dir: '%kernel.project_dir%/src/Bundles/PluginStoreBundle/Entity'
-                prefix: 'App\Bundles\PluginStoreBundle\Entity'
+                dir: '%kernel.project_dir%/src/Bundles/PluginsBundle/Entity'
+                prefix: 'App\Bundles\PluginsBundle\Entity'
             Workspace:
                 is_bundle: false
                 type: attribute

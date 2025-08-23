@@ -15,5 +15,5 @@ app_business:
     type: yaml
 
 plugin_routes:
-    resource: ../src/Bundles/PluginStoreBundle/Resources/config/routes.yaml
+    resource: ../src/Bundles/PluginsBundle/Resources/config/routes.yaml
     type: yaml

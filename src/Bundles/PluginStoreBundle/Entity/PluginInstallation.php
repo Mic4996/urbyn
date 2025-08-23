@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\PluginStoreBundle\Entity;
+namespace App\Bundles\PluginsBundle\Entity;
 
-use App\Bundles\PluginStoreBundle\Repository\PluginInstallationRepository;
+use App\Bundles\PluginsBundle\Repository\PluginInstallationRepository;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;

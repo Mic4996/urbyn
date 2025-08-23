@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\PluginStoreBundle\Repository;
+namespace App\Bundles\PluginsBundle\Repository;
 
-use App\Bundles\PluginStoreBundle\Entity\Plugin;
+use App\Bundles\PluginsBundle\Entity\Plugin;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

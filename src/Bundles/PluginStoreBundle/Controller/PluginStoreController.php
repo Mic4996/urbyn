@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\PluginStoreBundle\Controller;
+namespace App\Bundles\PluginsBundle\Controller;
 
-use App\Bundles\PluginStoreBundle\Repository\PluginRepository;
+use App\Bundles\PluginsBundle\Repository\PluginRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;

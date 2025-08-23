@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\PluginStoreBundle\Console;
+namespace App\Bundles\PluginsBundle\Console;
 
-use App\Bundles\PluginStoreBundle\Entity\Plugin;
+use App\Bundles\PluginsBundle\Entity\Plugin;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;

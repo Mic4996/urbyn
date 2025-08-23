@@ -17,7 +17,7 @@ return [
     Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true],
     App\Bundles\AppPanelBundle\AppPanelBundle::class => ['all' => true],
     App\Bundles\Workspace\AppBusinessBundle\AppBusinessBundle::class => ['all' => true],
-    App\Bundles\PluginStoreBundle\PluginStoreBundle::class => ['all' => true],
+    App\Bundles\PluginsBundle\PluginsBundle::class => ['all' => true],
     Nelmio\SecurityBundle\NelmioSecurityBundle::class => ['all' => true],
     Symfony\UX\Icons\UXIconsBundle::class => ['all' => true],
     

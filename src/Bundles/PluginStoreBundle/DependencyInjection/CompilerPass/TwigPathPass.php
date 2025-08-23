@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\PluginStoreBundle\DependencyInjection\CompilerPass;
+namespace App\Bundles\PluginsBundle\DependencyInjection\CompilerPass;
 
 use App\Bundles\Shared\DependencyInjection\Compiler\AbstractTwigPathPass;
 
@@ -13,6 +13,6 @@ class TwigPathPass extends AbstractTwigPathPass
 
     protected function getNamespace(): string
     {
-        return 'PluginStore';
+        return 'Plugin';
     }
 }
