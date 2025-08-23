@@ -1,11 +1,9 @@
 <?php
 
-namespace App\Modules\Plugin\Entity;
+namespace App\Bundles\PluginStoreBundle\Entity;
 
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\PluginStoreBundle\Repository\PluginInstallationRepository;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
-use App\Modules\Plugin\Repository\PluginInstallationRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 

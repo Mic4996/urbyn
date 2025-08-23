@@ -24,11 +24,11 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
-            ModulePlugins:
+            PluginStore:
                 is_bundle: false
                 type: attribute
-                dir: '%kernel.project_dir%/src/Modules/Plugin/Entity'
-                prefix: 'App\Modules\Plugin\Entity'
+                dir: '%kernel.project_dir%/src/Bundles/PluginStoreBundle/Entity'
+                prefix: 'App\Bundles\PluginStoreBundle\Entity'
             Workspace:
                 is_bundle: false
                 type: attribute

@@ -13,3 +13,7 @@ app_panel:
 app_business:
     resource: ../src/Bundles/Workspace/AppBusinessBundle/Resources/config/routes.yaml
     type: yaml
+
+plugin_routes:
+    resource: ../src/Bundles/PluginStoreBundle/Resources/config/routes.yaml
+    type: yaml
