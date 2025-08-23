@@ -24,11 +24,17 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
-            #AppPanelBundle:
-                #is_bundle: false
-                #type: attribute
-                #dir: '%kernel.project_dir%/src/Bundles/AppPanelBundle/Entity'
-                #prefix: 'App\Bundles\AppPanelBundle\Entity'
+            ModulePlugins:
+                is_bundle: false
+                type: attribute
+                dir: '%kernel.project_dir%/src/Modules/Plugin/Entity'
+                prefix: 'App\Modules\Plugin\Entity'
+            Workspace:
+                is_bundle: false
+                type: attribute
+                dir: '%kernel.project_dir%/src/Bundles/Workspace/Entity'
+                prefix: 'App\Bundles\Workspace\Entity'
+                alias: Workspace
         controller_resolver:
             auto_mapping: false
 

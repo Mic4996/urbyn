@@ -3,10 +3,9 @@ namespace App\Bundles\Workspace\AppBusinessBundle\Entity;
 
 use App\Bundles\Workspace\AppBusinessBundle\Enum\LogoType;
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
 use App\Bundles\Workspace\Enum\CategoryType;
-use App\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -17,17 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'commercial__accounts')]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\UniqueConstraint(name: 'UNIQUE_HANDLE', columns: ['handle'])]
-class CommercialAccount implements WorkspaceProfileInterface
+class CommercialAccount extends WorkspaceProfile
 {
-    #[ORM\Id]
-    #[ORM\Column(type: 'integer', name:'id')]
-    #[ORM\GeneratedValue(strategy: 'AUTO')]
-    private ?int $id = null;
-
-    #[ORM\ManyToOne(targetEntity: User::class, cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private User $user;
-
     /**
      * Caminho da imagem de perfil.
      * 
@@ -46,15 +36,6 @@ class CommercialAccount implements WorkspaceProfileInterface
      */
     #[ORM\Column(type: 'string', name: 'handle', length: 20)]
     private string $handle;
-
-    /**
-     * Nome do perfil.
-     * 
-     * @var string
-     */
-    #[ORM\Column(type: 'string', name: 'name', length: 120)]
-    #[Assert\Length(max: 120, maxMessage: 'Name must be at most {{ limit }} characters long')]
-    private string $name;
 
     /**
      * Slogan do negócio.
@@ -118,11 +99,6 @@ class CommercialAccount implements WorkspaceProfileInterface
         $this->modifiedAt = new \DateTime();
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
     /**
      * Obtém o handle do perfil.
      * 
@@ -145,26 +121,6 @@ class CommercialAccount implements WorkspaceProfileInterface
     public function setHandle(string $handle): self
     {
         $this->handle = $handle;
-        return $this;
-    }
-
-    /**
-     * Obtém o nome do perfil.
-     * @return string
-     */
-    public function getName(): string
-    {
-        return $this->name;
-    }
-
-    /**
-     * Define o nome do perfil.
-     * @param string $name
-     * @return self
-     */
-    public function setName(string $name): self
-    {
-        $this->name = $name;
         return $this;
     }
 
@@ -262,26 +218,6 @@ class CommercialAccount implements WorkspaceProfileInterface
         );
 
         return $category->getLabel();
-    }
-
-    /**
-     * Obtém o usuário do perfil.
-     * @return User
-     */
-    public function getUser(): User
-    {
-        return $this->user;
-    }
-
-    /**
-     * Define o usuário do perfil.
-     * @param User $user
-     * @return self
-     */
-    public function setUser(User $user): self
-    {
-        $this->user = $user;
-        return $this;
     }
 
     /**

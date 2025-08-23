@@ -7,7 +7,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CommercialHandleHistoryRepository::class)]
-#[ORM\Table(name: 'commercial_account__handle_history')]
+#[ORM\Table(name: 'commercial__handle_history')]
 #[ORM\HasLifecycleCallbacks]
 class CommercialHandleHistory
 {
