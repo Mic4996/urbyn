@@ -424,4 +424,10 @@ class CommercialAccount extends WorkspaceProfile
     {
         return $this->countAddresses() < CommercialAddress::MAX_ADDRESSES;
     }
+
+    // --- interface WorkspaceProfileInterface ---
+    public function getType(): string
+    {
+        return 'commercial';
+    }
 }

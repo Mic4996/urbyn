@@ -207,3 +207,14 @@ services:
         arguments:
             $baseUploadsDir: '%app.uploads_dir%'
             $baseInternalFilesDir: '%app.internal_files_dir%'
+
+
+    App\Bundles\PluginsBundle\Plugin\:
+        resource: '../src/Bundles/PluginsBundle/Plugin'
+        tags: [ 'app.bundle_plugins_plugin' ]
+        autowire: true
+        autoconfigure: true
+
+    App\Bundles\PluginsBundle\Service\PluginManager:
+        arguments:
+            $plugins: !tagged_iterator app.bundle_plugins_plugin

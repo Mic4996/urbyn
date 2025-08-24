@@ -3,6 +3,8 @@
 namespace App\Bundles\PluginsBundle\Repository;
 
 use App\Bundles\PluginsBundle\Entity\Plugin;
+use App\Bundles\PluginsBundle\Entity\PluginInstallation;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -15,4 +17,34 @@ class PluginRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Plugin::class);
     }
+
+    /**
+     * Busca plugins ativos compatíveis com um perfil,
+     * retornando se está instalado e a data de instalação.
+     *
+     * @return array<array{plugin: Plugin, installed: bool, installedAt: \DateTimeImmutable|null, lastPaymentAt: \DateTimeImmutable|null}>
+     */
+    public function findStorePluginsForProfile(string $profileType, WorkspaceProfileInterface $workspaceProfile): array
+    {
+        return $this->createQueryBuilder('p')
+            ->leftJoin(
+                PluginInstallation::class,
+                'pi',
+                'WITH',
+                'p.id = pi.plugin AND pi.workspaceProfile = :profile'
+            )
+            ->select('p AS plugin')
+            ->addSelect('CASE WHEN pi.id IS NOT NULL THEN true ELSE false END AS installed')
+            ->addSelect('pi.installedAt AS installedAt')
+            ->addSelect('pi.lastPaymentAt AS lastPaymentAt')
+            ->where('p.active = :active')
+            ->andWhere('p.type = :profileType')
+            ->setParameter('profile', $workspaceProfile)
+            ->setParameter('active', true)
+            ->setParameter('profileType', $profileType)
+            ->orderBy('p.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
 }

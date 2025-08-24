@@ -7,7 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PluginRepository::class)]
-#[ORM\Table(name: 'modules__plugins')]
+#[ORM\Table(name: 'feature__plugins')]
 class Plugin
 {
     #[ORM\Id]
@@ -21,14 +21,26 @@ class Plugin
     #[ORM\Column(type: 'string', name: 'description', length: 255)]
     private string $description;
 
+    #[ORM\Column(type: 'string', name: 'identifier', length: 255, unique: true)]
+    private string $identifier;
+
     /**
      * Valor unitário do preço em centavos (ex: R$ 10,00 = 1000).
      */
     #[ORM\Column(type: 'integer', name: 'unitAmount', options: ['default' => 0])]
     private int $unitAmount = 0;
 
+    #[ORM\Column(type: 'boolean', name: 'isOverridden', options: ['default' => false])]
+    private bool $isOverridden = false;
+
     #[ORM\Column(type: 'boolean', name: 'active', options: ['default' => true])]
     private bool $active = true;
+
+    #[ORM\Column(type: 'json', name: 'features')]
+    private array $features = [];
+
+    #[ORM\Column(type: 'string', name: 'type', length: 255)]
+    private string $type;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'created')]
     private \DateTimeImmutable $created;
@@ -84,6 +96,24 @@ class Plugin
     }
 
     /**
+     * @return string
+     */
+    public function getIdentifier(): string
+    {
+        return $this->identifier;
+    }
+
+    /**
+     * @param string $identifier
+     * @return self
+     */
+    public function setIdentifier(string $identifier): self
+    {
+        $this->identifier = $identifier;
+        return $this;
+    }
+
+    /**
      * @return int
      */
     public function getUnitAmount(): int
@@ -104,6 +134,24 @@ class Plugin
     /**
      * @return bool
      */
+    public function isOverridden(): bool
+    {
+        return $this->isOverridden;
+    }
+
+    /**
+     * @param bool $isOverridden
+     * @return self
+     */
+    public function setIsOverridden(bool $isOverridden): self
+    {
+        $this->isOverridden = $isOverridden;
+        return $this;
+    }
+
+    /**
+     * @return bool
+     */
     public function isActive(): bool
     {
         return $this->active;
@@ -116,6 +164,42 @@ class Plugin
     public function setActive(bool $active): self
     {
         $this->active = $active;
+        return $this;
+    }
+
+    /**
+     * @return array
+     */
+    public function getFeatures(): array
+    {
+        return $this->features;
+    }
+
+    /**
+     * @param array $features
+     * @return self
+     */
+    public function setFeatures(array $features): self
+    {
+        $this->features = $features;
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getType(): string
+    {
+        return $this->type;
+    }
+
+    /**
+     * @param string $type
+     * @return self
+     */
+    public function setType(string $type): self
+    {
+        $this->type = $type;
         return $this;
     }
 

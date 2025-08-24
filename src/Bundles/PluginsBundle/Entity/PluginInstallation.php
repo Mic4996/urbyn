@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PluginInstallationRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table(name: "modules__plugins__instalations")]
+#[ORM\Table(name: "feature__plugins__instalations")]
 class PluginInstallation
 {
     #[ORM\Id]
@@ -30,6 +30,13 @@ class PluginInstallation
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'installedAt')]
     private \DateTimeImmutable $installedAt;
+
+    /**
+     * Data do último pagamento da fatura com este plugin.
+     * Usada para calcular o valor proporcional devido desde o último ciclo de cobrança.
+     */
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'lastPaymentAt', nullable: true)]
+    private ?\DateTimeImmutable $lastPaymentAt = null;
     
     #[ORM\PrePersist]
     public function onPrePersist(): void
@@ -41,6 +48,57 @@ class PluginInstallation
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getLastPaymentAt(): ?\DateTimeImmutable
+    {
+        return $this->lastPaymentAt;
+    }
+    
+    public function setLastPaymentAt(?\DateTimeImmutable $lastPaymentAt): self
+    {
+        $this->lastPaymentAt = $lastPaymentAt;
+
+        return $this;
+    }
+    
+    /**
+     * Retorna a cobrança estimada em centavos com base no tempo de uso.
+     * Assume uma base de 30 dias por mês para o cálculo pro-rata.
+     */
+    public function getEstimatedDueInCents(): int
+    {
+        // Define o ponto de partida do cálculo.
+        // Se a data do último pagamento existir, usa ela. Caso contrário, usa a data de instalação.
+        $startDate = $this->getLastPaymentAt() ?? $this->getInstalledAt();
+        
+        // Se a data de início não estiver definida, não há custo.
+        if (!$startDate) {
+            return 0;
+        }
+
+        $now = new \DateTimeImmutable();
+        
+        // Calcula a diferença em segundos
+        $timeDifference = $now->getTimestamp() - $startDate->getTimestamp();
+        
+        // Assume 30 dias por mês para cálculo pro-rata
+        $secondsInMonth = 30 * 24 * 60 * 60;
+        
+        $monthlyCost = $this->getPlugin()->getUnitAmount();
+        
+        // Calcula o custo proporcional em centavos
+        $estimatedCost = ($monthlyCost / $secondsInMonth) * $timeDifference;
+        
+        return (int) round($estimatedCost);
+    }
+    
+    /**
+     * Retorna true se houver um valor a ser cobrado (maior ou igual a 1 centavo).
+     */
+    public function hasDue(): bool
+    {
+        return $this->getEstimatedDueInCents() >= 1;
     }
 
     /**

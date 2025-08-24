@@ -4,5 +4,5 @@ plugin_routes:
         path: ../../Controller/
         namespace: App\Bundles\PluginsBundle\Controller
     type: attribute
-    prefix: /subscription/feature/plugins
-    name_prefix: feature_plugin.
+    #prefix: /subscription/feature/plugins
+    name_prefix: plugin.
