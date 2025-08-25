@@ -1,0 +1,6 @@
+support_bundle_controller:
+    resource:
+        path: ../../Controller/
+        namespace: App\Bundles\SupportBundle\Controller
+    type: attribute
+    name_prefix: support.

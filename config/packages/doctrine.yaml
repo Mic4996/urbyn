@@ -35,6 +35,11 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Bundles/Workspace/Entity'
                 prefix: 'App\Bundles\Workspace\Entity'
                 alias: Workspace
+            SupportBundle:
+                is_bundle: false
+                type: attribute
+                dir: '%kernel.project_dir%/src/Bundles/SupportBundle/Entity'
+                prefix: 'App\Bundles\SupportBundle\Entity'
         controller_resolver:
             auto_mapping: false
 
