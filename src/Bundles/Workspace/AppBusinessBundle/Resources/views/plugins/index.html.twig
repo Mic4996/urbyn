@@ -56,22 +56,22 @@
                                       transition">
                                 Gerenciar
                             </a>
-
-                            {# <button type="button"
-                                class="inline-flex justify-center items-center p-2 rounded-md 
-                                       text-gray-400 hover:text-gray-600 hover:bg-gray-100
-                                       dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-800 
-                                       transition">
-                                {{ ux_icon('lucide:ellipsis-vertical', { class: 'size-5' }) }}
-                            </button> #}
                         </div>
                     </li>
                 {% endfor %}
             </ul>
         </div>
     {% else %}
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 text-center">
-            <p class="text-gray-600 dark:text-gray-400">Você ainda não tem plugins instalados.</p>
+        {# Empty State: Nenhum plugin instalado #}
+        <div class="text-center pb-8 pt-10">
+            {{ ux_icon('lucide:puzzle', { class: 'mx-auto h-12 w-12 text-gray-400' }) }}
+            <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Nenhum plugin instalado</h3>
+            <p class="mt-1 text-sm text-gray-500">Visite a loja de plugins para explorar e instalar novos recursos.</p>
+            <div class="mt-6">
+                <a href="{{ path('plugin.plugin_store_index') }}" class="{{ ui_button_primary_classes() }}">
+                    Visitar Loja de Plugins
+                </a>
+            </div>
         </div>
     {% endif %}
 </div>
