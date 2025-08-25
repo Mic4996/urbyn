@@ -4,9 +4,11 @@ namespace App\Bundles\PluginsBundle\Plugin;
 
 use App\Bundles\PluginsBundle\Contracts\PluginDataClearerInterface;
 use App\Bundles\PluginsBundle\Contracts\PluginInterface;
+use App\Bundles\PluginsBundle\Contracts\PluginNotifierInterface;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
-class DiscountCouponPlugin implements PluginInterface, PluginDataClearerInterface
+class DiscountCouponPlugin implements PluginInterface, PluginDataClearerInterface, PluginNotifierInterface
 {
     public function getIdentifier(): string
     {
@@ -61,4 +63,18 @@ class DiscountCouponPlugin implements PluginInterface, PluginDataClearerInterfac
 
         $entityManager->flush(); */
     }
+
+    /**
+     * Retorna o nome da rota de gerenciamento do plugin.
+     */
+    public function getManagementRoute(): string
+    {
+        return 'plugin.discount_coupon_manager';
+    }
+
+    public function getNotificationsCount(WorkspaceProfileInterface $profile): int
+    {
+        return 22;
+    }
+
 }

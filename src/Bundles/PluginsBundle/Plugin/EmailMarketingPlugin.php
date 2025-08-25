@@ -4,9 +4,11 @@ namespace App\Bundles\PluginsBundle\Plugin;
 
 use App\Bundles\PluginsBundle\Contracts\PluginDataClearerInterface;
 use App\Bundles\PluginsBundle\Contracts\PluginInterface;
+use App\Bundles\PluginsBundle\Contracts\PluginNotifierInterface;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
-class EmailMarketingPlugin implements PluginInterface, PluginDataClearerInterface
+class EmailMarketingPlugin implements PluginInterface, PluginDataClearerInterface, PluginNotifierInterface
 {
     public function getIdentifier(): string
     {
@@ -74,5 +76,18 @@ class EmailMarketingPlugin implements PluginInterface, PluginDataClearerInterfac
          *
          * $entityManager->flush();
          */
+    }
+
+    /**
+     * Retorna o nome da rota de gerenciamento do plugin.
+     */
+    public function getManagementRoute(): string
+    {
+        return 'plugin.email_marketing_manager';
+    }
+
+    public function getNotificationsCount(WorkspaceProfileInterface $profile): int
+    {
+        return 0;
     }
 }

@@ -1,0 +1,78 @@
+{# templates/plugins/index.html.twig #}
+
+{% extends '@AppBusiness/base.html.twig' %}
+
+{% set pageTitle = 'Perfil Comercial - Plugins' %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block content %}
+<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'app_business.profile',
+        title: 'Plugins',
+        breadcrumbs: [
+            { title: 'Perfil Comercial', route: 'app_business.profile' },
+            { title: null, route: null }
+        ]
+    }) }}
+
+    {% if pluginsWithDetails is not empty %}
+        <div class="overflow-hidden bg-white dark:bg-gray-900 shadow-sm rounded-xl border border-gray-100 dark:border-gray-800">
+            <ul role="list" class="divide-y divide-gray-100 dark:divide-gray-800">
+                {% for item in pluginsWithDetails %}
+                    {% set installation = item.installation %}
+                    {% set plugin = item.plugin %}
+                    {% set notificationCount = item.details.notificationCount %}
+                    <li class="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition">
+                        <!-- Ícone + Nome -->
+                        <div class="flex items-center gap-4">
+                            <div class="relative flex-shrink-0 h-11 w-11 flex items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-700 text-indigo-600 dark:text-indigo-200">
+                                {{ ux_icon('lucide:bell', { class: 'size-5' }) }}
+                                {% if notificationCount > 0 %}
+                                    <span class="absolute -top-1 -right-1 inline-flex items-center justify-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-red-600 text-white">
+                                        {{ notificationCount }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate max-w-[220px] md:max-w-[280px]">
+                                    {{ plugin.getName() }}
+                                </h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">
+                                    Instalado em {{ installation.getInstalledAt() ? installation.getInstalledAt()|date('d/m/Y') : '—' }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Ações -->
+                        <div class="flex items-center gap-2">
+
+                            <a href="{# {{ path(item.details.route) }} #}"
+                               class="inline-flex items-center py-1.5 px-3 rounded-md text-xs font-medium 
+                                      text-indigo-700 dark:text-indigo-200 
+                                      bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-800 dark:hover:bg-indigo-700
+                                      focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-indigo-400 
+                                      transition">
+                                Gerenciar
+                            </a>
+
+                            {# <button type="button"
+                                class="inline-flex justify-center items-center p-2 rounded-md 
+                                       text-gray-400 hover:text-gray-600 hover:bg-gray-100
+                                       dark:text-gray-500 dark:hover:text-gray-300 dark:hover:bg-gray-800 
+                                       transition">
+                                {{ ux_icon('lucide:ellipsis-vertical', { class: 'size-5' }) }}
+                            </button> #}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% else %}
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 text-center">
+            <p class="text-gray-600 dark:text-gray-400">Você ainda não tem plugins instalados.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

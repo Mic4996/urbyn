@@ -3,7 +3,8 @@
 {% set sidebar_options %}
 
     {# Recursos da Assinatura #}
-    {% if commercial.features.has %}
+    {{ include('partials/_subscription_features_menu.html.twig') }}
+{#     {% if commercial.features.has %}
         <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-8 lg:mt-0">
             <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Recursos da Assinatura</h4>
             <ul class="list-none p-0 space-y-1">
@@ -11,7 +12,6 @@
                 {% set feature = productFeature.getFeature() %}
                 {% set route = feature.getManagementRoute() %}
 
-                {# Use a nova função com o prefixo 'app_business' #}
                 {% set resolvedRoute = resolve_route(route, 'app_business') %}
                 <li>
                     <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ resolvedRoute }}">
@@ -21,7 +21,7 @@
             {% endfor %}
             </ul>
         </nav>
-    {% endif %}
+    {% endif %} #}
 
     {# Menu de Perfil #}
      <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
@@ -38,6 +38,11 @@
         <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.weekday_hours') }}">
             {{ ux_icon('lucide:calendar-days', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Horários
         </a>
+        {% if is_granted('PLUGIN_STORE_ACCESS') %}
+            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.plugins') }}">
+                {{ ux_icon('lucide:puzzle', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Plugins
+            </a>
+        {% endif %}
         <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.settings') }}">
             {{ ux_icon('lucide:settings', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Configurações
         </a>

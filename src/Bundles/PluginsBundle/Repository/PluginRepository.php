@@ -24,7 +24,7 @@ class PluginRepository extends ServiceEntityRepository
      *
      * @return array<array{plugin: Plugin, installed: bool, installedAt: \DateTimeImmutable|null, lastPaymentAt: \DateTimeImmutable|null}>
      */
-    public function findStorePluginsForProfile(string $profileType, WorkspaceProfileInterface $workspaceProfile): array
+    public function findStorePluginsForProfile(WorkspaceProfileInterface $workspaceProfile): array
     {
         return $this->createQueryBuilder('p')
             ->leftJoin(
@@ -41,7 +41,7 @@ class PluginRepository extends ServiceEntityRepository
             ->andWhere('p.type = :profileType')
             ->setParameter('profile', $workspaceProfile)
             ->setParameter('active', true)
-            ->setParameter('profileType', $profileType)
+            ->setParameter('profileType', $workspaceProfile->getType())
             ->orderBy('p.name', 'ASC')
             ->getQuery()
             ->getResult();

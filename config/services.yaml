@@ -215,6 +215,6 @@ services:
         autowire: true
         autoconfigure: true
 
-    App\Bundles\PluginsBundle\Service\PluginManager:
+    App\Bundles\PluginsBundle\Service\PluginRegistry:
         arguments:
             $plugins: !tagged_iterator app.bundle_plugins_plugin

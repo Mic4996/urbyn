@@ -5,6 +5,7 @@ namespace App\Service\Subscription;
 use App\Entity\Feature;
 use App\Entity\Product;
 use App\Entity\UserSubscription;
+use App\Enum\FeatureTypes;
 
 class SubscriptionFeatureChecker
 {
@@ -37,8 +38,11 @@ class SubscriptionFeatureChecker
         return false;
     }
 
-    public function getFeature(Product $product, string $featureLookupKey): ?Feature
+    public function getFeature(Product $product, FeatureTypes|string $featureLookupKey): ?Feature
     {
+        if (!is_string($featureLookupKey)){
+            $featureLookupKey = $featureLookupKey->value;
+        }
         foreach ($product->getProductFeatures() as $productFeature) {
             $feature = $productFeature->getFeature();
             if ($feature && $feature->isActive() && $feature->getLookupKey() === $featureLookupKey) {

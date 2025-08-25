@@ -3,7 +3,6 @@
 namespace App\Bundles\PluginsBundle\Service;
 
 use App\Bundles\PluginsBundle\Contracts\PluginDataClearerInterface;
-use App\Bundles\PluginsBundle\Contracts\PluginInterface;
 use App\Bundles\PluginsBundle\Entity\Plugin;
 use App\Bundles\PluginsBundle\Entity\PluginInstallation;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
@@ -12,27 +11,11 @@ use Doctrine\ORM\EntityManagerInterface;
 
 class PluginManager
 {
-    /**
-     * @var array<string, PluginInterface>
-     */
-    private array $plugins = [];
-
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly InvoiceService $invoiceService,
-        iterable $plugins
-    ) {
-        foreach ($plugins as $plugin) {
-            if (!$plugin instanceof PluginInterface) {
-                throw new \InvalidArgumentException(sprintf(
-                    'Comportamento inválido: %s não implementa PluginInterface.',
-                    get_class($plugin)
-                ));
-            }
-
-            $this->plugins[$plugin->getIdentifier()] = $plugin;
-        }
-    }
+        private readonly PluginRegistry $pluginRegistry,
+    ) {}
 
     /**
      * Instala um plugin para um perfil de workspace.
@@ -101,12 +84,11 @@ class PluginManager
     private function clearPluginData(Plugin $plugin): void
     {
         $pluginIdentifier = $plugin->getIdentifier();
-
-        if (!isset($this->plugins[$pluginIdentifier])) {
+        $plugins = $this->pluginRegistry->all();
+        if (!isset($plugins[$pluginIdentifier])) {
             return;
         }
-
-        $pluginService = $this->plugins[$pluginIdentifier];
+        $pluginService = $plugins[$pluginIdentifier];
 
         if ($pluginService instanceof PluginDataClearerInterface) {
             $pluginService->clearPluginData($this->entityManager);

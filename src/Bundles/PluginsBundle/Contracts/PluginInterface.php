@@ -43,4 +43,9 @@ interface PluginInterface
      * @return string
      */
     public function getType(): string;
+
+    /**
+     * Retorna o nome da rota de gerenciamento do plugin.
+     */
+    public function getManagementRoute(): string;
 }

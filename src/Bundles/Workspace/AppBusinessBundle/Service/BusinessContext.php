@@ -7,26 +7,25 @@ use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountNotFoundE
 use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
 use App\DTO\Subscription\SubscriptionDTO;
 use App\Entity\Feature;
-use App\Entity\ProductFeature;
 use App\Service\Subscription\StatusBehaviorRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
-use App\Entity\User;
+use App\Enum\FeatureTypes;
 use App\Service\Subscription\SubscriptionFeatureChecker;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
 class BusinessContext
 {
-    private ?User $user = null;
+    //private ?User $user = null;
     private ?CommercialAccount $commercialAccount = null;
     private ?SubscriptionDTO $subscriptionDTO = null;
 
-    private const FEATURES_TO_CHECK = [
+   /*  private const FEATURES_TO_CHECK = [
         'plugin-store',
         'premium-support',
         'additional_address_1',
         'additional_address_2',
-    ];
+    ]; */
 
     public function __construct(
         private readonly WorkspaceProfileResolverRegistry $workspaceProfileResolverRegistry,
@@ -101,7 +100,10 @@ class BusinessContext
         return $subscriptionDTO !== null ? $this->statusBehaviorRegistry->isConfigurationBlocked() : false;
     }
 
-    public function getFeature(string $featureLookupKey): ?Feature {
+    public function getFeature(FeatureTypes|string $featureLookupKey): ?Feature {
+        if (!is_string($featureLookupKey)){
+            $featureLookupKey = $featureLookupKey->value;
+        }
         $subscription = $this->getSubscription();
         if (!$subscription) {
             return null;
@@ -134,22 +136,10 @@ class BusinessContext
         $subscriptionDTO = $this->getSubscription();
         $commercialAccount = $this->getCommercialAccount();
 
-        $availability = [];
-        foreach (self::FEATURES_TO_CHECK as $featureLookupKey) {
-            $feature = $this->getFeature($featureLookupKey);
-            $availability[$featureLookupKey] = $feature !== null;
-        }
-
         return [
             'commercial' => [
                 'subscription' => $subscriptionDTO,
                 'account' => $commercialAccount,
-                'plugins' => [ /* Dados de mock */ ],
-                'features' => [
-                    'has' => $this->hasSubscriptionFeatures(),
-                    'items' => $this->getSubscriptionFeatures(),
-                    'availability' => $availability
-                ],
                 "config" => [
                     'isConfigurationBlocked' => $this->isConfigurationBlocked()
                 ],
