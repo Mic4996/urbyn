@@ -3,10 +3,12 @@ import './bootstrap.js';
 import './js/jquery/3.1.0/jquery.min.js';
 import './js/croppie/croppie.min.js';
 import './js/croppie/util/single-crop.min.js'
+import 'simplebar';
 import '@tailwindplus/elements';
 import { initializeGoogleMaps } from './js/map-loader.min.js';
 import { citySelector } from './js/city-selector.min.js';
 import Cleave from 'cleave.js';
+import PushManager from './js/push_manager.min.js';
 
 // Chama a função no carregamento inicial da página.
 //document.addEventListener('DOMContentLoaded', theme);
@@ -14,6 +16,12 @@ import Cleave from 'cleave.js';
 document.addEventListener('turbo:load', theme);
 
 function theme() {
+
+    /** Serviço de Notificação Push **/
+    const vapidPublicKey = document.body.dataset.vapidPublicKey;
+    if (vapidPublicKey) {
+        new PushManager(vapidPublicKey);
+    }
 
     (() => {
         const forms = document.querySelectorAll('.js-form-weekday-hours');

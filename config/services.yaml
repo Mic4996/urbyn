@@ -5,7 +5,8 @@
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     app.default_avatar_path: '/images/avatar.png' 
-    app.default_logo_business_path: '/images/store-alt.png' 
+    app.default_logo_business_path: '/images/store-alt.png'
+    app.logo_url: '/assets/logo/logo.png'
     app_name: '%env(APP_NAME)%'
     app.short_name: '%env(APP_NAME)%'
     app.theme_color: '#4F46E5' # A cor índigo
@@ -15,6 +16,7 @@ parameters:
     app.security_sender_email: '%env(SECURITY_SENDER_EMAIL)%'
     app.support_sender_email: '%env(SUPPORT_SENDER_EMAIL)%'
     app.default_timezone: 'America/Sao_Paulo'
+    app.telegram_bot_token: '%env(TELEGRAM_BOT_TOKEN)%'
 
     # --- Armazenamento ---
     # Diretório para arquivos enviados por usuários ou enviados para uso publico como (imagens, documentos etc.)
@@ -48,6 +50,10 @@ services:
             string $appThemeColor: '%app.theme_color%'
             string $appDomain: '%env(APP_DOMAIN)%'
             string $appDomainName: '%env(APP_DOMAIN_NAME)%'
+            string $securitySenderEmail: '%app.security_sender_email%'
+            string $supportSenderEmail: '%app.support_sender_email%'
+            string $telegramSupportGroupId: '%env(TELEGRAM_SUPPORT_GROUP_ID)%'
+            string $telegramWebhookToken: '%env(TELEGRAM_WEBHOOK_TOKEN)%'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name
@@ -218,3 +224,14 @@ services:
     App\Bundles\PluginsBundle\Service\PluginRegistry:
         arguments:
             $plugins: !tagged_iterator app.bundle_plugins_plugin
+
+
+    # Configuração específica para o TelegramNotifier
+    App\Bundles\SupportBundle\Service\TelegramNotifier:
+        # Liga o argumento do construtor '$botToken' ao parâmetro que criamos acima.
+        arguments:
+            $botToken: '%app.telegram_bot_token%'
+
+    App\Bundles\SupportBundle\Service\WebSocketNotifier:
+        arguments:
+            $isWebSocketEnabled: '%support_websocket_enabled%'

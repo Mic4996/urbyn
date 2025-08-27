@@ -1,0 +1,117 @@
+{# src/Bundles/SupportBundle/Resources/views/emails/admin_reply.html.twig #}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-g">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Resposta no seu Ticket de Suporte</title>
+    <style>
+        /* Estilos gerais para o corpo do e-mail */
+        body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+        table { border-collapse: collapse !important; }
+        body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; }
+        a[x-apple-data-detectors] {
+            color: inherit !important;
+            text-decoration: none !important;
+            font-size: inherit !important;
+            font-family: inherit !important;
+            font-weight: inherit !important;
+            line-height: inherit !important;
+        }
+        /* Estilos para ecrãs pequenos */
+        @media screen and (max-width: 600px) {
+            .container {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body style="background-color:#f6f9fc; margin: 0 !important; padding: 40px 0 !important;">
+    <!-- Tabela principal que envolve todo o e-mail -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+            <td bgcolor="#f6f9fc" align="center">
+                <!--[if (gte mso 9)|(IE)]>
+                <table align="center" border="0" cellspacing="0" cellpadding="0" width="600">
+                <tr>
+                <td align="center" valign="top" width="600">
+                <![endif]-->
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;" class="container">
+                    <!-- Cabeçalho com o Logotipo -->
+                    <tr>
+                        <td align="center" valign="top" style="padding: 20px 0;">
+                            {# Substitua pela URL do seu logotipo ou remova esta secção #}
+                            <a href="{{ url('app_user.profile') }}" target="_blank">
+                                <img src="{{ app_domain }}{{ asset('/logo/logo.png') }}" width="150" alt="{{ app_name }}" style="display: block; width: 150px; max-width: 150px; height: auto;">
+                            </a>
+                        </td>
+                    </tr>
+                    <!-- Corpo Principal do E-mail -->
+                    <tr>
+                        <td bgcolor="#ffffff" align="left" style="padding:40px 30px;border-radius: 18px;border: 1px solid #ebebeb;display: block;">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <!-- Título Principal -->
+                                <tr>
+                                    <td style="color: #111111; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 24px; font-weight: bold; padding-bottom: 20px;">
+                                        Nova Resposta no seu Ticket
+                                    </td>
+                                </tr>
+                                <!-- Linha Separadora -->
+                                <tr>
+                                    <td style="padding-bottom: 20px;"><hr style="border: 0; height: 1px; background-color: #eeeeee;"></td>
+                                </tr>
+                                <!-- Mensagem de Contexto -->
+                                <tr>
+                                    <td style="color: #555555; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; padding-bottom: 20px;">
+                                        Olá, {{ ticket.user.firstName | default('Utilizador') }},
+                                        <br><br>
+                                        Um membro da nossa equipe de suporte respondeu ao seu ticket: <strong>#{{ ticket.id }} - "{{ ticket.subject }}"</strong>.
+                                    </td>
+                                </tr>
+                                <!-- A Resposta do Admin -->
+                                <tr>
+                                    <td style="padding-bottom: 30px;">
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-left: 3px solid #0d6efd;">
+                                            <tr>
+                                                <td style="padding: 15px; color: #333333; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px; background-color: #f8f9fa;">
+                                                    <em>{{ replyContent|nl2br }}</em>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <!-- Botão de Ação (Call to Action) -->
+                                <tr>
+                                    <td align="center">
+                                        <table border="0" cellspacing="0" cellpadding="0">
+                                            <tr>
+                                                <td align="center" style="border-radius: 18px;" bgcolor="#37715d">
+                                                    <a href="{{ urlBack }}" target="_blank" style="font-size: 16px; font-family: 'Google Sans', Arial, sans-serif; color: #ffffff; text-decoration: none; border-radius: 18px; padding: 10px 25px; border: 1px solid #37715d; display: inline-block; font-weight: bold;">Acompanhar o meu Ticket</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- Rodapé -->
+                    <tr>
+                        <td align="center" style="padding: 20px 0; color: #888888; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px;">
+                            Você recebeu este e-mail porque abriu um pedido de suporte em {{ app_name }}.
+                        </td>
+                    </tr>
+                </table>
+                <!--[if (gte mso 9)|(IE)]>
+                </td>
+                </tr>
+                </table>
+                <![endif]-->
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

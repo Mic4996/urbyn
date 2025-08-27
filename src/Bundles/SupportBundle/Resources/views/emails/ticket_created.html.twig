@@ -1,0 +1,106 @@
+{# @Support/emails/ticket_created.html.twig #}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O seu Ticket de Suporte foi Aberto</title>
+    <style>
+        /* Estilos gerais para o corpo do e-mail */
+        body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; height: auto; line-height: 100%; outline: none; text-decoration: none; }
+        table { border-collapse: collapse !important; }
+        body { height: 100% !important; margin: 0 !important; padding: 0 !important; width: 100% !important; font-family: 'Inter', Arial, sans-serif; }
+        a[x-apple-data-detectors] {
+            color: inherit !important;
+            text-decoration: none !important;
+            font-size: inherit !important;
+            font-family: inherit !important;
+            font-weight: inherit !important;
+            line-height: inherit !important;
+        }
+        /* Estilos para ecrãs pequenos */
+        @media screen and (max-width: 600px) {
+            .container {
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body style="background-color: #f1f5f9; margin: 0 !important; padding: 40px 0 !important;">
+    <!-- Tabela principal que envolve todo o e-mail -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
+        <tr>
+            <td bgcolor="#f1f5f9" align="center">
+                <!--[if (gte mso 9)|(IE)]>
+                <table align="center" border="0" cellspacing="0" cellpadding="0" width="600">
+                <tr>
+                <td align="center" valign="top" width="600">
+                <![endif]-->
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;" class="container">
+                    <!-- Cabeçalho com o Logotipo -->
+                    <tr>
+                        <td align="center" valign="top" style="padding: 20px 0;">
+                            <a href="{{ url('app_user.profile') }}" target="_blank">
+                                <img src="{{ app_domain }}{{ asset('/logo/logo.png') }}" width="150" alt="{{ app_name }}" style="display: block; width: 150px; max-width: 150px; height: auto;">
+                            </a>
+                        </td>
+                    </tr>
+                    <!-- Corpo Principal do E-mail -->
+                    <tr>
+                        <td bgcolor="#ffffff" align="left" style="padding: 40px 30px; border-radius: 12px; border: 1px solid #e2e8f0; display: block;">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <!-- Título Principal -->
+                                <tr>
+                                    <td style="color: #1a202c; font-family: 'Inter', Arial, sans-serif; font-size: 24px; font-weight: 600; padding-bottom: 20px;">
+                                        O seu pedido de suporte foi recebido!
+                                    </td>
+                                </tr>
+                                <!-- Linha Separadora -->
+                                <tr>
+                                    <td style="padding-bottom: 20px;"><hr style="border: 0; height: 1px; background-color: #e2e8f0;"></td>
+                                </tr>
+                                <!-- Mensagem de Contexto -->
+                                <tr>
+                                    <td style="color: #4a5568; font-family: 'Inter', Arial, sans-serif; font-size: 16px; line-height: 24px; padding-bottom: 30px;">
+                                        Olá, {{ ticket.user.firstName | default('Utilizador') }},
+                                        <br><br>
+                                        Recebemos o seu pedido de suporte e um ticket foi aberto com o número <strong style="color: #4f46e5;">#{{ ticket.id }}</strong>. A nossa equipe irá analisar a sua questão o mais brevemente possível.
+                                        <br><br>
+                                        Você pode acompanhar o status no seu painel clicando no botão abaixo.
+                                    </td>
+                                </tr>
+                                <!-- Botão de Ação (Call to Action) -->
+                                <tr>
+                                    <td align="center">
+                                        <table border="0" cellspacing="0" cellpadding="0">
+                                            <tr>
+                                                <td align="center" style="border-radius: 12px;" bgcolor="#4f46e5">
+                                                    <a href="{{ url(routeBack) }}" target="_blank" style="font-size: 16px; font-family: 'Inter', Arial, sans-serif; color: #ffffff; text-decoration: none; border-radius: 12px; padding: 12px 28px; border: 1px solid #4f46e5; display: inline-block; font-weight: 600;">Acompanhar o meu Ticket</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- Rodapé -->
+                    <tr>
+                        <td align="center" style="padding: 20px 0; color: #718096; font-family: 'Inter', Arial, sans-serif; font-size: 12px; line-height: 18px;">
+                            Você recebeu este e-mail porque abriu um pedido de suporte em {{ app_name }}.
+                        </td>
+                    </tr>
+                </table>
+                <!--[if (gte mso 9)|(IE)]>
+                </td>
+                </tr>
+                </table>
+                <![endif]-->
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

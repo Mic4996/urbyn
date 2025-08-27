@@ -21,5 +21,5 @@ return [
     App\Bundles\SupportBundle\SupportBundle::class => ['all' => true],
     Nelmio\SecurityBundle\NelmioSecurityBundle::class => ['all' => true],
     Symfony\UX\Icons\UXIconsBundle::class => ['all' => true],
-    
+    WebPush\Bundle\WebPushBundle::class => ['all' => true],
 ];

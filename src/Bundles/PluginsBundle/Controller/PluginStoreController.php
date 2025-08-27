@@ -32,7 +32,7 @@ class PluginStoreController extends AbstractController
      * Rota para a loja de plugins.
      * Lista todos os plugins disponíveis para o usuário, filtrados por perfil.
      */
-    #[Route('/', name: '_index')]
+    #[Route(name: '_index')]
     public function index(PluginRepository $pluginRepository): Response
     {
         try {

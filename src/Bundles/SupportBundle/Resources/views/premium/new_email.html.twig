@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+{% import 'macros/textarea_field.html.twig' as textarea %}
+
+{% set pageTitle = "Suporte Premium - Abrir Novo Ticket de E-mail" %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block body %}
+
+<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+
+    {{ parent() }}
+    
+    {{ include('/partials/_page_header.html.twig', {
+        route_name: 'support.premium_index',
+        title: 'Abrir Novo Ticket de E-mail',
+        breadcrumbs: [
+            { title: 'Suporte Premium', route: 'support.premium_index' },
+            { title: 'Ticket de E-mail', route: null },
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <section class="mt-8">
+<!-- Este bloco foi atualizado para usar classes Tailwind CSS, incluindo suporte para modo escuro. -->
+<div class="mt-1">
+    <div class="flex items-center mb-3">
+        <!-- SVG com cor primária, que é indigo no seu projeto. -->
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="34" height="34" class="mr-3 text-indigo-600 dark:text-indigo-400">
+            <path xmlns="http://www.w3.org/2000/svg" d="M19,1H5A5.006,5.006,0,0,0,0,6V18a5.006,5.006,0,0,0,5,5H19a5.006,5.006,0,0,0,5-5V6A5.006,5.006,0,0,0,19,1ZM5,3H19a3,3,0,0,1,2.78,1.887l-7.658,7.659a3.007,3.007,0,0,1-4.244,0L2.22,4.887A3,3,0,0,1,5,3ZM19,21H5a3,3,0,0,1-3-3V7.5L8.464,13.96a5.007,5.007,0,0,0,7.072,0L22,7.5V18A3,3,0,0,1,19,21Z"/>
+        </svg>
+        <h4 class="text-xl font-semibold mb-0">Suporte por E-mail</h4>
+    </div>
+    
+    <!-- Parágrafo com texto sutil e espaçamento. -->
+    <p class="text-gray-600 dark:text-gray-400 mb-3">
+        Esta opção é ideal para questões menos urgentes ou que requerem o envio de mais detalhes. A sua mensagem será convertida num ticket e a nossa equipa responderá para o seu e-mail de registo.
+    </p>
+    
+    <!-- Lista sem estilo com ícones e textos. -->
+    <ul class="list-none mb-0 p-0">
+        <li class="flex items-center mb-2">
+            <!-- Ícone de sucesso com cor verde. -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="text-green-500 dark:text-green-400 mr-2" viewBox="0 0 16 16"><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm3.854-9.854a.5.5 0 0 0-.708-.708L7 8.793 5.854 7.646a.5.5 0 1 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0l3-3z"/></svg>
+            <span class="text-gray-900 dark:text-white font-medium text-sm">Ideal para:</span>
+            <span class="text-gray-600 dark:text-gray-400 text-sm ml-1">Questões detalhadas ou não urgentes.</span>
+        </li>
+        <li class="flex items-center">
+            <!-- Ícone de sucesso com cor verde. -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="text-green-500 dark:text-green-400 mr-2" viewBox="0 0 16 16"><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm3.854-9.854a.5.5 0 0 0-.708-.708L7 8.793 5.854 7.646a.5.5 0 1 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0l3-3z"/></svg>
+            <span class="text-gray-900 dark:text-white font-medium text-sm">Tempo médio de resposta:</span>
+            <span class="text-gray-600 dark:text-gray-400 text-sm ml-1">Até 24 horas úteis.</span>
+        </li>
+    </ul>
+</div>
+
+<!-- Linha divisória com cor sutil para modo escuro. -->
+<hr class="my-4 border-gray-200 dark:border-gray-700">
+
+<!-- Formulário com botões e campos estilizados com Tailwind CSS. -->
+{{ form_start(form, {'action': path('support.premium_create_email')}) }}
+    <div class="mb-4">
+        {{ form_label(form.subject, null, {'label_attr': {'class': ui_label_classes() }}) }}
+        {{ form_widget(form.subject, {
+            attr: { class: ui_input_classes() }
+        }) }}
+        <div id="{{ field_id(form.subject) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+            {{ form_errors(form.subject) }}
+        </div>
+        {{ form_help(form.subject, { 'help_attr': { class: ui_help_text_classes() }}) }}
+    </div>
+
+    {{ textarea.textarea_field(form.body) }}
+
+    {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-3') }}) }}
+{{ form_end(form) }}
+
+    </section>
+</div>
+{% endblock %}

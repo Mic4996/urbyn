@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+{% import 'macros/textarea_field.html.twig' as textarea %}
+
+{% set pageTitle = "Suporte Premium - Abrir Novo Ticket de Chat" %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block body %}
+
+<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+
+    {{ parent() }}
+    
+    {{ include('/partials/_page_header.html.twig', {
+        route_name: 'support.premium_index',
+        title: 'Abrir Novo Ticket de Chat',
+        breadcrumbs: [
+            { title: 'Suporte Premium', route: 'support.premium_index' },
+            { title: 'Ticket de Chat', route: null },
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <section class="mt-8">
+        <div class="mt-1">
+            <div class="flex items-center mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="34" height="34" class="mr-2 text-indigo-600">
+                    <path d="M24,16v5a3,3,0,0,1-3,3H16a8,8,0,0,1-6.92-4,10.968,10.968,0,0,0,2.242-.248A5.988,5.988,0,0,0,16,22h5a1,1,0,0,0,1-1V16a5.988,5.988,0,0,0-2.252-4.678A10.968,10.968,0,0,0,20,9.08,8,8,0,0,1,24,16ZM17.977,9.651A9,9,0,0,0,8.349.023,9.418,9.418,0,0,0,0,9.294v5.04C0,16.866,1.507,18,3,18H8.7A9.419,9.419,0,0,0,17.977,9.651Zm-4.027-5.6a7.018,7.018,0,0,1,2.032,5.46A7.364,7.364,0,0,1,8.7,16H3c-.928,0-1-1.275-1-1.666V9.294A7.362,7.362,0,0,1,8.49,2.018Q8.739,2,8.988,2A7.012,7.012,0,0,1,13.95,4.051Z"></path>
+                </svg>
+                <h4 class="text-xl font-semibold text-gray-800 dark:text-gray-200">Chat</h4>
+            </div>
+            
+            <p class="text-gray-500 dark:text-gray-400 mb-3">
+                Esta opção é ideal para quem busca uma solução rápida para assuntos imediatos. Inicie a conversa e um dos nossos agentes irá responder em breve.
+            </p>
+            
+            <ul class="list-none mb-0 p-0">
+                <li class="flex items-center mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="text-green-500 mr-2" viewBox="0 0 16 16"><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm3.854-9.854a.5.5 0 0 0-.708-.708L7 8.793 5.854 7.646a.5.5 0 1 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0l3-3z"/></svg>
+                    <span class="text-gray-800 dark:text-gray-200 font-medium text-sm">Disponibilidade:</span>
+                    <span class="text-gray-500 dark:text-gray-400 text-sm ml-1">24 horas por dia, 7 dias por semana.</span>
+                </li>
+                <li class="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="text-green-500 mr-2" viewBox="0 0 16 16"><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm3.854-9.854a.5.5 0 0 0-.708-.708L7 8.793 5.854 7.646a.5.5 0 1 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0l3-3z"/></svg>
+                    <span class="text-gray-800 dark:text-gray-200 font-medium text-sm">Tempo médio de resposta:</span>
+                    <span class="text-gray-500 dark:text-gray-400 text-sm ml-1">Até 15 minutos.</span>
+                </li>
+            </ul>
+        </div>
+
+        <hr class="my-4 border-gray-200 dark:border-gray-700">
+        {{ form_start(form, {'action': path('support.premium_create_chat')}) }}
+
+            {{ textarea.textarea_field(form.subject) }}
+
+            {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-3') }}) }}
+        {{ form_end(form) }}
+    </section>
+</div>
+{% endblock %}

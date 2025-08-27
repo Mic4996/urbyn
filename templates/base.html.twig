@@ -36,7 +36,7 @@
         {% endblock %}
     {% endblock %}
 </head>
-<body class="font-sans antialiased">
+<body class="font-sans antialiased" data-vapid-public-key="{{ support_config.vapid_public_key }}">
 
     {# Cabeçalho #}
     {% block header %}

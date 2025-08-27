@@ -42,4 +42,24 @@ return [
     'cleave.js' => [
         'version' => '1.6.0',
     ],
+    'simplebar' => [
+        'version' => '6.3.2',
+    ],
+    'simplebar-core' => [
+        'version' => '1.3.2',
+    ],
+    'simplebar/dist/simplebar.min.css' => [
+        'version' => '6.3.2',
+        'type' => 'css',
+    ],
+    'lodash-es/debounce.js' => [
+        'version' => '4.17.21',
+    ],
+    'lodash-es/throttle.js' => [
+        'version' => '4.17.21',
+    ],
+    'simplebar-core/dist/simplebar.min.css' => [
+        'version' => '1.3.2',
+        'type' => 'css',
+    ],
 ];

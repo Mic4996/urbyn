@@ -1,4 +1,4 @@
-{% macro textarea_field(field) %}
+{% macro textarea_field(field, style) %}
     <div class="mb-4">
 
         {% if field.vars.label is not same as(false) %}
@@ -9,7 +9,8 @@
         
         {{ form_widget(field, {
             attr: {
-                class: ui_textarea_classes(field.vars.attr.class|default(''))
+                class: ui_textarea_classes(field.vars.attr.class|default('')),
+                style: style|default('resize: auto;'),
             }
         }) }}
         {# Feedback JS #}
