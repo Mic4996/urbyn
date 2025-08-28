@@ -30,7 +30,7 @@ class SyncTicketAction extends AbstractController implements ApiActionInterface
         // O cliente envia o timestamp do último evento que ele viu.
         // Agora esperamos um timestamp Unix (inteiro). O padrão é 0 (o início dos tempos).
         $lastTimestampInt = (int) $request->query->get('since', 0);
-        $this->logger->error("lastTimestampInt : $lastTimestampInt");
+        //$this->logger->error("lastTimestampInt : $lastTimestampInt");
         
         // Criamos o objeto DateTime a partir do timestamp numérico.
         $since = (new \DateTimeImmutable())->setTimestamp($lastTimestampInt);
