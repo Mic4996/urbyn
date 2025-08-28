@@ -60,7 +60,8 @@ class DefaultContentSecurityPolicy
                 "'self'",
                 $domain,
                 "https://maps.googleapis.com",
-                "https://maps.gstatic.com"
+                "https://maps.gstatic.com",
+                "wss://hml-9fa7.urbyn.com.br"
             ],
 
             // Manifest

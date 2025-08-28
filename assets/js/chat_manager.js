@@ -32,7 +32,7 @@ export class ChatManager {
         // Lê a configuração do atributo data-* para saber se o WebSocket está ativo
         this.isWebSocketEnabled = this.config.websocketEnabled === 'true';
         this.viewMode = this.config.viewMode || 'user'; // O padrão é 'user'
-        this.logEvents = false;
+        this.logEvents = true;
 
         this.init();
     }
