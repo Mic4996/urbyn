@@ -26,10 +26,10 @@ class TelegramUpdateDispatcher
         $fromId = $update['message']['from']['id'] ?? $update['edited_message']['from']['id'] ?? $update['callback_query']['from']['id'] ?? null;
         if ($fromId) {
 
-            $externalId = $this->externalIdRepository->findOneBy(
-                ['provider' => 'telegram_chat'],
-                ['identifier' => (string)$fromId]
-            );
+            $externalId = $this->externalIdRepository->findOneBy([
+                'provider' => 'telegram_chat',
+                'identifier' => (string)$fromId
+            ]);
             if (!$externalId) {
                 $this->logger->warning('Update recebido de um utilizador desconhecido.', ['telegramId' => $fromId]);
                 return;
