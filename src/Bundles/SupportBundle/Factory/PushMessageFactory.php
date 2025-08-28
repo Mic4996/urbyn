@@ -55,7 +55,7 @@ class PushMessageFactory
     public function createForAdminNewTicketReply(SupportTicket $ticket, SupportMessage $message): Message
     {
         $url = $this->urlGenerator->generate(
-            'app_panel.support.show_chat', 
+            /* 'app_panel.support.show_chat' */'app_user.profile', 
             ['id' => $ticket->getId()], 
             UrlGeneratorInterface::ABSOLUTE_URL
         );
