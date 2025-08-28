@@ -404,6 +404,13 @@ class SupportService
             // Responde ao clique no botão do Telegram
             if ($source === TicketClaimSource::TELEGRAM && isset($telegramContext['callback_query_id'])) {
                 $telegramChatId = $this->getUserTelegramChatId($adminUser);
+                $this->logger->info("Admin {admin} assumiu o ticket #{ticketId} via {source}.", [
+                    'admin' => $adminUser->getEmail(), 
+                    'ticketId' => $ticket->getId(),
+                    'source' => $source->value,
+                    'telegramChatId' => $telegramChatId
+                ]);
+                
                 if($telegramChatId !== null){
                     // Envia o histórico e a mensagem de boas-vindas para a conversa privada do admin.
                     $historyText = $this->buildHistoryMessage($ticket);
@@ -411,6 +418,12 @@ class SupportService
                     $this->telegramNotifier->sendMessage($telegramChatId, "A partir de agora, as suas respostas aqui serão enviadas para o utilizador deste ticket.");
                 }
                 $this->telegramNotifier->answerCallbackQuery($telegramContext['callback_query_id'], "Você assumiu o ticket #{$ticket->getId()}!");
+            }else{
+                $this->logger->info("ELSE Admin {admin} assumiu o ticket #{ticketId} via {source}.", [
+                    'admin' => $adminUser->getEmail(), 
+                    'ticketId' => $ticket->getId(),
+                    'source' => $source->value
+                ]);
             }
 
         } catch (ClientExceptionInterface $e) {
