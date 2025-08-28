@@ -63,7 +63,6 @@ class SupportMessageListener
         $ticketCreator = $ticket->getUser();
         
         // Quando o admin responde
-
         if ($ticketCreator && $this->getUserTelegramChatId($ticketCreator) !== null || $messageAuthor && $this->getUserTelegramChatId($messageAuthor) !== null) {
             $this->handleAdminReply($ticket, $message);
             return;

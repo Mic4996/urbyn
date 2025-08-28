@@ -5,6 +5,7 @@ namespace App\Bundles\SupportBundle\Telegram;
 use App\Bundles\SupportBundle\Telegram\Handler\CallbackQueryHandler;
 use App\Bundles\SupportBundle\Telegram\Handler\EditedMessageHandler;
 use App\Bundles\SupportBundle\Telegram\Handler\TextMessageHandler;
+use App\Repository\ExternalIdRepository;
 use App\Repository\UserRepository;
 use Psr\Log\LoggerInterface;
 
@@ -13,6 +14,7 @@ class TelegramUpdateDispatcher
     public function __construct(
         private readonly LoggerInterface $logger,
         private readonly UserRepository $userRepository,
+        private readonly ExternalIdRepository $externalIdRepository,
         private readonly CallbackQueryHandler $callbackQueryHandler,
         private readonly EditedMessageHandler $editedMessageHandler,
         private readonly TextMessageHandler $textMessageHaandler
@@ -23,7 +25,17 @@ class TelegramUpdateDispatcher
         // Enriquecer o `update` com a entidade do utilizador para não ter de a buscar em todos os handlers.
         $fromId = $update['message']['from']['id'] ?? $update['edited_message']['from']['id'] ?? $update['callback_query']['from']['id'] ?? null;
         if ($fromId) {
-            $userEntity = $this->userRepository->findOneBy(['telegramChatId' => $fromId]);
+
+            $externalId = $this->externalIdRepository->findOneBy(
+                ['provider' => 'telegram_chat'],
+                ['identifier' => $fromId]
+            );
+            if (!$externalId) {
+                $this->logger->warning('Update recebido de um utilizador desconhecido.', ['telegramId' => $fromId]);
+                return;
+            }
+
+            $userEntity = $externalId->getUser();
             if (!$userEntity) {
                 $this->logger->warning('Update recebido de um utilizador do Telegram desconhecido.', ['telegramId' => $fromId]);
                 return;

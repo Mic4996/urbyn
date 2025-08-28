@@ -156,7 +156,7 @@ class UserManagerRolesCommand extends Command
         $io->note('Para adicionar este papel sensível, precisamos confirmar a sua identidade.');
 
         $helper = $this->getHelper('question');
-        $question = new Question('Por favor, digite a sua senha de ADMIN para confirmar: ');
+        $question = new Question('Por favor, digite a sua senha deste usuário para confirmar: ');
         $question->setHidden(true);
         $question->setHiddenFallback(false);
 
