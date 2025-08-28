@@ -17,7 +17,7 @@ class TelegramWebhookController extends AbstractController
         private readonly string $telegramWebhookToken
     ) {}
 
-    #[Route('/telegram/webhook/{token}', name: 'telegram_webhook', methods: ['POST'])]
+    #[Route('/suporte/telegram/webhook/{token}', name: 'telegram_webhook', methods: ['POST'])]
     public function handleWebhook(string $token, Request $request): Response
     {
         // Validar o token de segurança
