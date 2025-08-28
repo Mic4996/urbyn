@@ -140,8 +140,9 @@ class WebSocketServer:
 # --- FUNÇÃO PRINCIPAL PARA O SERVIDOR DE APLICAÇÃO ---
 # Esta função é a principal mudança. Ela cria e retorna a instância da aplicação,
 # que é o que o Gunicorn espera.
-async def create_app():
+def create_app():
     server = WebSocketServer()
     return server.app
+
 
 # Não há mais o bloco if __name__ == "__main__", pois o script não será executado diretamente.
