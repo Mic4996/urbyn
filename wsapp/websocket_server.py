@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# websocket_server.py (Refatorado para Produção)
+# websocket_server.py (Correção na função websocket_handler)
 
 import asyncio
 import json
@@ -77,7 +77,11 @@ class WebSocketServer:
         return False
     
     async def websocket_handler(self, request):
-        """Manipula a conexão WebSocket."""
+        """
+        Manipula a conexão WebSocket.
+        Agora, o loop irá continuar a receber mensagens depois da inscrição,
+        lidando com outros tipos de ações.
+        """
         ws = web.WebSocketResponse()
         await ws.prepare(request)
         logging.info("Conexão WebSocket estabelecida")
@@ -86,8 +90,21 @@ class WebSocketServer:
             async for msg in ws:
                 if msg.type == web.WSMsgType.TEXT:
                     data = json.loads(msg.data)
-                    if data.get("action") == "subscribe" and "ticket_id" in data:
+                    action = data.get("action")
+                    if action == "subscribe" and "ticket_id" in data:
                         await self.register(ws, data["ticket_id"])
+                    # Adicionamos a lógica para outras ações aqui
+                    elif action == "new_message":
+                        # A requisição de envio de mensagem pode vir diretamente do cliente
+                        # Para isso, seria necessário um `ticket_id` e `message`
+                        if "ticket_id" in data and "message" in data:
+                            await self.broadcast_to_ticket(data["ticket_id"], data)
+                            logging.info("Mensagem recebida e enviada via broadcast.")
+                        else:
+                            logging.warning("Mensagem de broadcast inválida.")
+                    else:
+                        logging.warning(f"Ação WebSocket não reconhecida: {action}")
+
                 elif msg.type == web.WSMsgType.ERROR:
                     logging.error(f"Erro na conexão WebSocket: {ws.exception()}")
         finally:
@@ -137,12 +154,6 @@ class WebSocketServer:
         """Responde a checagens de saúde com um status 200 OK."""
         return web.Response(text="OK", status=HTTPStatus.OK)
 
-# --- FUNÇÃO PRINCIPAL PARA O SERVIDOR DE APLICAÇÃO ---
-# Esta função é a principal mudança. Ela cria e retorna a instância da aplicação,
-# que é o que o Gunicorn espera.
 def create_app():
     server = WebSocketServer()
     return server.app
-
-
-# Não há mais o bloco if __name__ == "__main__", pois o script não será executado diretamente.
