@@ -25,7 +25,7 @@ class PushMessageFactory
     public function createForUserNewTicketReply(SupportTicket $ticket, SupportMessage $message): Message
     {
         // alterar em breve
-        $route = $ticket->getPriority() === 'app_user.profile'; // TicketPriority::HIGH ? 'workspace.support.show' : 'user.support.show';
+        $route = 'app_user.profile'; //$ticket->getPriority() === TicketPriority::HIGH ? 'workspace.support.show' : 'user.support.show';
         $url = $this->urlGenerator->generate(
             $route, 
             ['id' => $ticket->getId()], 
