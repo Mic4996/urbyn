@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# websocket_server.py (Correção na função websocket_handler)
+# websocket_server.py (Código Final para Produção)
 
 import asyncio
 import json
@@ -8,8 +8,7 @@ from aiohttp import web
 from http import HTTPStatus
 
 # --- CONFIGURAÇÃO ---
-# Removemos a porta, pois ela será gerenciada pelo Gunicorn.
-# O Gunicorn irá expor a aplicação em uma porta que o Nginx pode acessar.
+# A porta será gerenciada pelo Gunicorn.
 # --------------------
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -19,8 +18,6 @@ CONNECTED_CLIENTS = {}
 
 class WebSocketServer:
     def __init__(self):
-        # A instância da aplicação agora é um atributo da classe,
-        # para que possamos retorná-la facilmente.
         self.app = web.Application()
         self.setup_routes()
         
@@ -79,7 +76,7 @@ class WebSocketServer:
     async def websocket_handler(self, request):
         """
         Manipula a conexão WebSocket.
-        Agora, o loop irá continuar a receber mensagens depois da inscrição,
+        O loop irá continuar a receber mensagens depois da inscrição,
         lidando com outros tipos de ações.
         """
         ws = web.WebSocketResponse()
@@ -93,10 +90,7 @@ class WebSocketServer:
                     action = data.get("action")
                     if action == "subscribe" and "ticket_id" in data:
                         await self.register(ws, data["ticket_id"])
-                    # Adicionamos a lógica para outras ações aqui
                     elif action == "new_message":
-                        # A requisição de envio de mensagem pode vir diretamente do cliente
-                        # Para isso, seria necessário um `ticket_id` e `message`
                         if "ticket_id" in data and "message" in data:
                             await self.broadcast_to_ticket(data["ticket_id"], data)
                             logging.info("Mensagem recebida e enviada via broadcast.")
@@ -154,6 +148,8 @@ class WebSocketServer:
         """Responde a checagens de saúde com um status 200 OK."""
         return web.Response(text="OK", status=HTTPStatus.OK)
 
-def create_app():
+# --- FUNÇÃO PRINCIPAL PARA O SERVIDOR DE APLICAÇÃO ---
+# A função 'create_app' deve ser assíncrona para ser compatível com o GunicornWebWorker.
+async def create_app():
     server = WebSocketServer()
     return server.app
