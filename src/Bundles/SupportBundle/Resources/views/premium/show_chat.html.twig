@@ -171,38 +171,3 @@
 </div>
 {% endblock %}
 
-{% block body_javascript %}
-    {{ parent() }}
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const textareas = document.querySelectorAll("textarea[data-autoresize]");
-
-  textareas.forEach(el => {
-    const maxRows = parseInt(el.dataset.maxRows || "0", 10);
-    const lineHeight = parseInt(window.getComputedStyle(el).lineHeight, 10) || 20;
-    const maxHeight = maxRows ? maxRows * lineHeight + 16 : null; // 16 = padding vertical aprox.
-
-    function resize() {
-      el.style.overflowY = "hidden";
-      el.style.height = "auto";
-
-      if (maxHeight && el.scrollHeight > maxHeight) {
-        el.style.height = maxHeight + "px";
-        el.style.overflowY = "auto"; // ativa scroll quando passa do limite
-      } else {
-        el.style.height = el.scrollHeight + "px";
-      }
-    }
-
-    // init + listener
-    resize();
-    el.addEventListener("input", resize);
-  });
-});
-</script>
-
-    {% if not chatState.isClosed %}
-        <script src="{{ asset('/bundles/support/js/chat_manager.js') }}"></script>
-    {% endif %}
-
-{% endblock %}

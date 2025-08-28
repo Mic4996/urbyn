@@ -3,7 +3,7 @@
  * Lida com a conexão WebSocket, polling de fallback, envio de formulário via AJAX
  * e atualizações da interface do utilizador (UI).
  */
-class ChatManager {
+export class ChatManager {
     /**
      * @param {HTMLElement} containerElement O elemento principal do chat que contém os atributos data-*.
      */
@@ -394,67 +394,6 @@ class ChatManager {
             setTimeout(() => messageToDelete.remove(), 500);
         }
     }
-
-    /**
-     * Gera o HTML para um balão de mensagem.
-     * @param {object} message O objeto da mensagem.
-     * @param {boolean} isOptimistic Se a mensagem deve ter um estilo de "a enviar".
-     * @returns {string} O HTML da mensagem.
-     */
-/*     createMessageHTML(message, isOptimistic = false) {
-        const isCurrentUser = message.author.identifier === this.config.currentUserIdentifier;
-        const sanitizedContent = (message.content || "").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;').replace(/\n/g, '<br>');
-        
-        const supportAvatarHTML = `<div class="flex-shrink-0 pe-2 me-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="m8.5,9.5c0,.551.128,1.073.356,1.537-.49.628-.795,1.407-.836,2.256-.941-.988-1.52-2.324-1.52-3.792,0-3.411,3.122-6.107,6.659-5.381,2.082.428,3.769,2.105,4.213,4.184.134.628.159,1.243.091,1.831-.058.498-.495.866-.997.866h-.045c-.592,0-1.008-.527-.943-1.115.044-.395.021-.81-.08-1.233-.298-1.253-1.32-2.268-2.575-2.557-2.286-.525-4.324,1.207-4.324,3.405Zm-3.89-1.295c.274-1.593,1.053-3.045,2.261-4.178,1.529-1.433,3.531-2.141,5.63-2.011,3.953.256,7.044,3.719,6.998,7.865-.019,1.736-1.473,3.118-3.208,3.118h-2.406c-.244-.829-1.002-1.439-1.91-1.439-1.105,0-2,.895-2,2s.895,2,2,2c.538,0,1.025-.215,1.384-.561h2.932c2.819,0,5.168-2.245,5.208-5.063C21.573,4.715,17.651.345,12.63.021c-2.664-.173-5.191.732-7.126,2.548-1.499,1.405-2.496,3.265-2.855,5.266-.109.608.372,1.166.989,1.166.472,0,.893-.329.972-.795Zm7.39,8.795c-3.695,0-6.892,2.292-7.955,5.702-.165.527.13,1.088.657,1.253.526.159,1.087-.131,1.252-.657.789-2.53,3.274-4.298,6.045-4.298s5.257,1.768,6.045,4.298c.134.428.528.702.955.702.099,0,.198-.015.298-.045.527-.165.821-.726.657-1.253-1.063-3.41-4.26-5.702-7.955-5.702Z"/></svg></div>`;
-        const userAvatarHTML = `<div class="flex-shrink-0 ps-2 ms-1"><img class="rounded-circle" src="${this.config.userPicturePath}" width="28" alt="Avatar"></div>`;
-        const messageBoxClasses = isCurrentUser ? 'bg-primary fs-sm message-box-end py-2 rounded-start-1 text-white ms-auto' : 'me-auto text-dark fs-sm rounded-end-1 py-2 message-box-start';
-        const optimisticClass = isOptimistic ? 'optimistic' : '';
-
-        return `<div class="message-item mb-3 ${isCurrentUser ? 'ms-auto' : ''} ${optimisticClass}" style="max-width: 392px;" data-message-id="${message.id}"><div class="d-flex align-items-end mb-2">${!isCurrentUser ? supportAvatarHTML : ''}<div class="card-shadow w-auto ${messageBoxClasses}"><span class="message-content">${sanitizedContent}</span></div>${isCurrentUser ? userAvatarHTML : ''}</div><div class="fs-xs text-body-secondary ${isCurrentUser ? 'text-end' : ''}">${message.createdAt}</div></div>`;
-    } */
-    /**
-     * Gera o HTML para um balão de mensagem, agora consciente do contexto.
-     */
-/*     createMessageHTML(message, isOptimistic = false) {
-        // A lógica para saber se a mensagem é do utilizador que está a ver a página continua a mesma.
-        const isCurrentUser = message.author.identifier === this.config.currentUserIdentifier;
-
-        const sanitizedContent = (message.content || "").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;').replace(/\n/g, '<br>');
-
-        let authorAvatarHTML = '';
-        let authorName = '';
-
-        if (isCurrentUser) {
-            // Se a mensagem é minha, uso a minha própria imagem.
-            authorName = "Você";
-            authorAvatarHTML = `<div class="flex-shrink-0 ps-2 ms-1"><img class="rounded-circle" src="${this.config.userPicturePath}" width="28" alt="Avatar"></div>`;
-        } else {
-            // Se a mensagem NÃO é minha, ela é do "outro".
-            // O nome e o avatar do "outro" são passados através dos atributos data-*.
-            authorName = this.config.otherUserName || 'Suporte';
-            
-            // Se o outro for o suporte, usamos o SVG. Se for um utilizador, usamos a sua imagem.
-            if (this.viewMode === 'user') { // Eu sou o utilizador, o outro é o suporte
-                authorAvatarHTML = `<div class="flex-shrink-0 pe-2 me-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="m8.5,9.5c0,.551.128,1.073.356,1.537-.49.628-.795,1.407-.836,2.256-.941-.988-1.52-2.324-1.52-3.792,0-3.411,3.122-6.107,6.659-5.381,2.082.428,3.769,2.105,4.213,4.184.134.628.159,1.243.091,1.831-.058.498-.495.866-.997.866h-.045c-.592,0-1.008-.527-.943-1.115.044-.395.021-.81-.08-1.233-.298-1.253-1.32-2.268-2.575-2.557-2.286-.525-4.324,1.207-4.324,3.405Zm-3.89-1.295c.274-1.593,1.053-3.045,2.261-4.178,1.529-1.433,3.531-2.141,5.63-2.011,3.953.256,7.044,3.719,6.998,7.865-.019,1.736-1.473,3.118-3.208,3.118h-2.406c-.244-.829-1.002-1.439-1.91-1.439-1.105,0-2,.895-2,2s.895,2,2,2c.538,0,1.025-.215,1.384-.561h2.932c2.819,0,5.168-2.245,5.208-5.063C21.573,4.715,17.651.345,12.63.021c-2.664-.173-5.191.732-7.126,2.548-1.499,1.405-2.496,3.265-2.855,5.266-.109.608.372,1.166.989,1.166.472,0,.893-.329.972-.795Zm7.39,8.795c-3.695,0-6.892,2.292-7.955,5.702-.165.527.13,1.088.657,1.253.526.159,1.087-.131,1.252-.657.789-2.53,3.274-4.298,6.045-4.298s5.257,1.768,6.045,4.298c.134.428.528.702.955.702.099,0,.198-.015.298-.045.527-.165.821-.726.657-1.253-1.063-3.41-4.26-5.702-7.955-5.702Z"/></svg></div>`;
-            } else { // Eu sou o admin, o outro é o utilizador
-                authorAvatarHTML = `<div class="flex-shrink-0 pe-2 me-1"><img class="rounded-circle" src="${this.config.otherUserPicturePath}" width="28" alt="Avatar do Utilizador"></div>`;
-            }
-        }
-
-        const messageBoxClasses = isCurrentUser 
-            ? 'bg-primary fs-sm message-box-end py-2 rounded-start-1 text-white ms-auto' 
-            : 'me-auto text-dark fs-sm rounded-end-1 py-2 message-box-start';
-        const optimisticClass = isOptimistic ? 'optimistic' : '';
-
-        return `<div class="message-item mb-3 ${isCurrentUser ? 'ms-auto' : ''} ${optimisticClass}" style="max-width: 392px;" data-message-id="${message.id}">
-                    <div class="d-flex align-items-end mb-2">
-                        ${!isCurrentUser ? authorAvatarHTML : ''}
-                        <div class="card-shadow w-auto ${messageBoxClasses}"><span class="message-content">${sanitizedContent}</span></div>
-                        ${isCurrentUser ? authorAvatarHTML : ''}
-                    </div>
-                    <div class="fs-xs text-body-secondary ${isCurrentUser ? 'text-end' : ''}">${message.createdAt}</div>
-                </div>`;
-    } */
 createMessageHTML(message, isOptimistic = false) {
     const isCurrentUser = message.author.identifier === this.config.currentUserIdentifier;
 
@@ -527,7 +466,7 @@ createMessageHTML(message, isOptimistic = false) {
     }
 }
 
-// Inicia o gerenciador de chat quando o DOM estiver pronto.
+/* // Inicia o gerenciador de chat quando o DOM estiver pronto.
 document.addEventListener('turbo:load', () => {
     const chatContainer = document.getElementById('chat-scroll-container');
     if (chatContainer) {
@@ -539,4 +478,4 @@ document.addEventListener('turbo:load', () => {
             manager.stopHeartbeat();
         });
     }
-});
+}); */

@@ -9,6 +9,7 @@ import { initializeGoogleMaps } from './js/map-loader.min.js';
 import { citySelector } from './js/city-selector.min.js';
 import Cleave from 'cleave.js';
 import PushManager from './js/push_manager.min.js';
+import { ChatManager } from './js/chat_manager.js';
 
 // Chama a função no carregamento inicial da página.
 //document.addEventListener('DOMContentLoaded', theme);
@@ -22,6 +23,46 @@ function theme() {
     if (vapidPublicKey) {
         new PushManager(vapidPublicKey);
     }
+
+    const chatContainer = document.getElementById('chat-scroll-container');
+    if (chatContainer) {
+        const manager = new ChatManager(chatContainer);
+        // Adiciona um listener para parar o heartbeat quando o utilizador sai da página
+        /* window.addEventListener('beforeunload', () => {
+            // Nota: este evento nem sempre é fiável para enviar um pedido final.
+            manager.stopHeartbeat();
+        }); */
+    }
+
+    (function() {
+  const textareas = document.querySelectorAll("textarea[data-autoresize]");
+  if (textareas.length === 0) {
+    return;
+  }
+
+
+  textareas.forEach(el => {
+    const maxRows = parseInt(el.dataset.maxRows || "0", 10);
+    const lineHeight = parseInt(window.getComputedStyle(el).lineHeight, 10) || 20;
+    const maxHeight = maxRows ? maxRows * lineHeight + 16 : null; // 16 = padding vertical aprox.
+
+    function resize() {
+      el.style.overflowY = "hidden";
+      el.style.height = "auto";
+
+      if (maxHeight && el.scrollHeight > maxHeight) {
+        el.style.height = maxHeight + "px";
+        el.style.overflowY = "auto"; // ativa scroll quando passa do limite
+      } else {
+        el.style.height = el.scrollHeight + "px";
+      }
+    }
+
+    // init + listener
+    resize();
+    el.addEventListener("input", resize);
+  });
+    })();
 
     (() => {
         const forms = document.querySelectorAll('.js-form-weekday-hours');
