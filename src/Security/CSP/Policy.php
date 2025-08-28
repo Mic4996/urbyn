@@ -19,7 +19,6 @@ class Policy {
         switch ($name) {
             case self::CSP_CHAT_SUPPORT:
                 $builder
-                    ->addDirective('connect-src', ['wss://servidor-chat.fly.dev/ws/support'])
                     ->addDirective('default-src', ["'self'"])
                     ->addDirective('style-src', ["'self'", "'unsafe-inline'"]);
                 break;
