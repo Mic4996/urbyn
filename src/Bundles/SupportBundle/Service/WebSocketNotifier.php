@@ -70,7 +70,7 @@ class WebSocketNotifier
             return true;
         }
 
-        $url = "https://xsexrvidor-chat.fly.dev/broadcast";
+        $url = "https://hml-9fa7.urbyn.com.br/broadcast";
         try {
             $response = $this->client->request('POST', $url, [
                 'json' => $payload, // Agora enviamos o payload completo
