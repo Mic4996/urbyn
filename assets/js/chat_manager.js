@@ -16,6 +16,10 @@ export class ChatManager {
         this.container = containerElement;
         this.config = containerElement.dataset; // Acede a todos os atributos data-*
 
+        if (this.config.chatActive === 'false'){
+            return;
+        }
+
         // Elementos da UI
         this.form = document.querySelector('form[name="support_message"]');
         this.messageTextarea = this.form?.querySelector('textarea');
@@ -27,8 +31,9 @@ export class ChatManager {
         // Estado da aplicação
         this.webSocket = null;
         this.pollingIntervalId = null;
-        this.heartbeatIntervalId = null;
+        this.heartbeatIntervalId = null; // ID do novo temporizador do WebSocket
         this.lastSyncTimestamp = 0;
+        this.pingTimeout = null; // Temporizador para o ping-pong
         // Lê a configuração do atributo data-* para saber se o WebSocket está ativo
         this.isWebSocketEnabled = this.config.websocketEnabled === 'true';
         this.viewMode = this.config.viewMode || 'user'; // O padrão é 'user'
@@ -47,7 +52,6 @@ export class ChatManager {
         }
         this.setupFormListener();
         this.scrollToBottom();
-        this.startHeartbeat(); // Inicia o sinal de vida assim que a página carrega
 
         // Com base na configuração, decide se conecta via WebSocket ou inicia o polling.
         if (this.isWebSocketEnabled) {
@@ -60,31 +64,52 @@ export class ChatManager {
         }
     }
 
-    startHeartbeat() {
-        if (this.heartbeatIntervalId) return; // Evita múltiplos intervalos
-        if(this.logEvents){
-           console.log("A iniciar pulsação de presença a cada 15 segundos.");
+    /**
+     * ADICIONAMOS: Nova lógica para o heartbeat do WebSocket.
+     * Envia 'ping' para o servidor a cada 30 segundos e espera por um 'pong'.
+     */
+    startWebSocketHeartbeat() {
+        if (this.heartbeatIntervalId) {
+            return;
         }
-        this.sendHeartbeat(); // Envia a primeira pulsação imediatamente
-        this.heartbeatIntervalId = setInterval(() => this.sendHeartbeat(), 15000);
+        const pingInterval = 30000; // 30 segundos
+        const pongTimeout = 10000; // 10 segundos para receber o pong
+
+        // Inicia o envio de pings em um intervalo fixo
+        this.heartbeatIntervalId = setInterval(() => {
+            if (this.webSocket && this.webSocket.readyState === WebSocket.OPEN) {
+                try {
+                    this.webSocket.send(JSON.stringify({ action: 'ping' }));
+                    if (this.logEvents) {
+                        console.log("Enviando 'ping' para o servidor.");
+                    }
+                } catch (e) {
+                    console.error("Falha ao enviar ping:", e);
+                }
+
+                // Inicia um temporizador para fechar a conexão se não houver resposta
+                this.pingTimeout = setTimeout(() => {
+                    console.warn("Nenhum 'pong' recebido. Fechando a conexão.");
+                    this.webSocket.close();
+                }, pongTimeout);
+            }
+        }, pingInterval);
     }
     
-    async sendHeartbeat() {
-        try {
-            // Enviamos um pedido POST simples. O importante é a chamada em si.
-            await fetch(this.config.heartbeatUrl, { method: 'POST' });
-        } catch (error) {
-            console.error("Falha ao enviar o sinal de vida:", error);
-        }
-    }
-    
-    stopHeartbeat() {
+    /**
+     * ADICIONAMOS: Para o heartbeat do WebSocket.
+     */
+    stopWebSocketHeartbeat() {
         if (this.heartbeatIntervalId) {
             clearInterval(this.heartbeatIntervalId);
             this.heartbeatIntervalId = null;
         }
+        if (this.pingTimeout) {
+            clearTimeout(this.pingTimeout);
+            this.pingTimeout = null;
+        }
     }
-    
+
     /**
      * Adiciona o listener para o envio do formulário via AJAX com UI Otimista.
      */
@@ -183,11 +208,17 @@ export class ChatManager {
             this.stopPolling();
             const subscribeMessage = { action: "subscribe", ticket_id: this.config.ticketId };
             this.webSocket.send(JSON.stringify(subscribeMessage));
+            // NOVO: Inicia o heartbeat do WebSocket
+            this.startWebSocketHeartbeat();
         };
 
-        // --- AQUI ESTÁ A LÓGICA CORRIGIDA E MELHORADA ---
         this.webSocket.onmessage = (event) => {
             const data = JSON.parse(event.data);
+
+            // NOVO: Reseta o temporizador de ping-pong sempre que uma mensagem é recebida
+            if (this.pingTimeout) {
+                clearTimeout(this.pingTimeout);
+            }
 
             // Usamos um switch para lidar com as diferentes ações do servidor
             switch (data.action) {
@@ -227,6 +258,12 @@ export class ChatManager {
                         }
                     }
                     break;
+                case 'pong':
+                    // NOVO: Log de resposta do heartbeat
+                    if (this.logEvents) {
+                        console.log("Resposta 'pong' recebida.");
+                    }
+                    break;
                 
                 default:
                     console.warn("Ação desconhecida recebida via WebSocket:", data);
@@ -238,6 +275,8 @@ export class ChatManager {
                 console.warn('Conexão WebSocket fechada. A ativar polling de fallback.');
             }
             this.webSocket = null;
+            // NOVO: Para o heartbeat do WebSocket ao fechar
+            this.stopWebSocketHeartbeat();
             this.startPolling();
         };
 
@@ -280,7 +319,7 @@ export class ChatManager {
             // 1. Processa todas as ações (eventos) recebidas do servidor
             if (data.actions && data.actions.length > 0) {
                 if(this.logEvents){
-                   console.log(`Polling: ${data.actions.length} novas ações recebidas.`);
+                    console.log(`Polling: ${data.actions.length} novas ações recebidas.`);
                 }
                 data.actions.forEach(action => {
                     // A mesma lógica do switch do WebSocket!
@@ -451,7 +490,7 @@ createMessageHTML(message, isOptimistic = false) {
                 <div class="relative p-3 text-sm ${messageBoxClasses}">
                     <span class="message-content">${sanitizedContent}</span>
                 </div>
-                 ${isCurrentUser ? authorAvatarHTML : ''}
+                ${isCurrentUser ? authorAvatarHTML : ''}
             </div>
             <div class="text-xs text-slate-500 dark:text-slate-400 ${isCurrentUser ? "text-right" : "text-left"}">${message.createdAt}</div>
         </div>`;
@@ -465,17 +504,3 @@ createMessageHTML(message, isOptimistic = false) {
         }
     }
 }
-
-/* // Inicia o gerenciador de chat quando o DOM estiver pronto.
-document.addEventListener('turbo:load', () => {
-    const chatContainer = document.getElementById('chat-scroll-container');
-    if (chatContainer) {
-        const manager = new ChatManager(chatContainer);
-        
-        // Adiciona um listener para parar o heartbeat quando o utilizador sai da página
-        window.addEventListener('beforeunload', () => {
-            // Nota: este evento nem sempre é fiável para enviar um pedido final.
-            manager.stopHeartbeat();
-        });
-    }
-}); */

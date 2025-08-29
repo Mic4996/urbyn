@@ -62,7 +62,8 @@
          data-heartbeat-url="{{ path('support.heartbeat', { id: ticket.id }) }}"
          data-sync-url="{{ path('support.sync', { id: ticket.id }) }}"
          data-web-socket-host="{{ support_config.websocket_host }}"
-         data-websocket-enabled="{{ support_config.websocket_enabled ? 'true' : 'false' }}">
+         data-websocket-enabled="{{ support_config.websocket_enabled ? 'true' : 'false' }}"
+         data-chat-active="{{ not chatState.isClosed ? 'true' : 'false' }}">
 
         {% if ticket.messages is not empty %}
             {% for message in ticket.messages %}

@@ -16,6 +16,10 @@ export class ChatManager {
         this.container = containerElement;
         this.config = containerElement.dataset; // Acede a todos os atributos data-*
 
+        if (this.config.chatActive === 'false'){
+            return;
+        }
+
         // Elementos da UI
         this.form = document.querySelector('form[name="support_message"]');
         this.messageTextarea = this.form?.querySelector('textarea');
@@ -32,7 +36,7 @@ export class ChatManager {
         // Lê a configuração do atributo data-* para saber se o WebSocket está ativo
         this.isWebSocketEnabled = this.config.websocketEnabled === 'true';
         this.viewMode = this.config.viewMode || 'user'; // O padrão é 'user'
-        this.logEvents = false;
+        this.logEvents = true;
 
         this.init();
     }
