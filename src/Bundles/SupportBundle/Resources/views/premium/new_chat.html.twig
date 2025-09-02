@@ -50,7 +50,17 @@
         <hr class="my-4 border-gray-200 dark:border-gray-700">
         {{ form_start(form, {'action': path('support.premium_create_chat')}) }}
 
-            {{ textarea.textarea_field(form.subject) }}
+            {# {{ textarea.textarea_field(form.subject) }} #}
+            <div class="mb-4">
+                {{ form_label(form.subject, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.subject, {
+                    attr: { class: ui_input_classes() }
+                }) }}
+                <div id="{{ field_id(form.subject) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                    {{ form_errors(form.subject) }}
+                </div>
+                {{ form_help(form.subject, { 'help_attr': { class: ui_help_text_classes() }}) }}
+            </div>
 
             {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-3') }}) }}
         {{ form_end(form) }}

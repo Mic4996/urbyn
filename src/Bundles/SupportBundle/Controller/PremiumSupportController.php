@@ -196,6 +196,28 @@ class PremiumSupportController extends AbstractController
         }
     }
 
+    // Exibir email
+    #[Route('/email/{id}', name: '_show_email', methods: ['GET'])]
+    public function showEmail(SupportTicket $ticket): Response
+    {
+        try {
+            $this->denyAccessUnlessGranted(PremiumSupportVoter::ACCESS);
+
+            if ($ticket->getUser() !== $this->workspaceProfile->getUser() || $ticket->getType() === TicketType::CHAT) {
+                throw $this->createNotFoundException('Ticket não encontrado.');
+            }
+
+            return $this->render('@Support/premium/show_email.html.twig', [
+                'ticket' => $ticket,
+                'messages' => $ticket->getMessages(),
+            ]);
+        } catch (AccessDeniedException) {
+            return $this->handleAccessDenied();
+        } catch (NotFoundException) {
+            return $this->handleNotFound();
+        }
+    }
+
     // --------------------
     // Helpers
     // --------------------

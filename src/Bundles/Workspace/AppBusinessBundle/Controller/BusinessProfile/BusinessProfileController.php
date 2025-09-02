@@ -31,7 +31,7 @@ class BusinessProfileController extends AbstractController
     #[Route('/', name: 'profile', methods: ['GET'])]
     public function profile(): Response
     {
-        $commercialAccount = $this->getCommercialAccountOrRedirect();
+        $commercialAccount = $this->getCommercialAccountOrRedirect(false);
         if ($commercialAccount === null) {
             return $this->redirectToRoute('app_business.profile_create_wizard_start');
         }
@@ -92,12 +92,14 @@ class BusinessProfileController extends AbstractController
     /**
      * Obtém o perfil comercial, adiciona um flash de erro e retorna nulo se não encontrado.
      */
-    private function getCommercialAccountOrRedirect(): ?CommercialAccount
+    private function getCommercialAccountOrRedirect(bool $showToast = true): ?CommercialAccount
     {
         $commercialAccount = $this->businessContext->getCommercialAccount();
         if ($commercialAccount === null) {
             $this->logger->error('CommercialAccount nulo após a requisição.');
-            $this->addFlash(Toast::ERROR, 'Não foi possível acessar seu perfil comercial.');
+            if ($showToast) {
+                $this->addFlash(Toast::ERROR, 'Não foi possível acessar seu perfil comercial.');
+            }
         }
 
         return $commercialAccount;
