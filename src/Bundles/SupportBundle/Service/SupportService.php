@@ -4,7 +4,6 @@ namespace App\Bundles\SupportBundle\Service;
 
 use App\AppConst;
 use App\Bundles\SupportBundle\DTO\EmailSupportDTO;
-use App\Bundles\SupportBundle\DTO\PublicSupportDTO;
 use App\Bundles\SupportBundle\Entity\ChatPresence;
 use App\Bundles\SupportBundle\Entity\SupportMessage;
 use App\Bundles\SupportBundle\Entity\SupportTicket;
@@ -42,9 +41,9 @@ class SupportService
     /**
      * Verifica se um utilizador já tem um ou mais tickets de suporte ativos.
      */
-    public function hasActiveTicket(User $user): bool
+    public function hasActiveTicket(User $user, TicketPriority $priority): bool
     {
-        return $this->ticketRepository->countActiveTicketsForUser($user) > 0;
+        return $this->ticketRepository->countActiveTicketsForUser($user, $priority) > 0;
     }
 
     /**
@@ -130,7 +129,7 @@ class SupportService
      * @throws UserNotFoundException Se o e-mail não for encontrado no sistema.
      * @throws \Throwable Se ocorrer outro erro durante a transação.
      */
-    public function createTicketFromPublicForm(PublicSupportDTO $dto): SupportTicket
+    public function createTicketHelpChannel(EmailSupportDTO $dto): SupportTicket
     {
         // Procura pelo utilizador ANTES de iniciar a transação.
         /** @var User|null $user*/
@@ -147,7 +146,7 @@ class SupportService
         }
         
         // Verificar se o usuario ja possue um ticket em aberto
-        $ticket = $this->ticketRepository->findActiveTicketForUser($user);
+        $ticket = $this->ticketRepository->findActiveTicketForUser($user, TicketPriority::NORMAL);
 
         // Se o utilizador foi encontrado, prossegue com a criação do ticket dentro da transação.
         return $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($dto, $user, $ticket) {
@@ -156,7 +155,8 @@ class SupportService
                 $ticket = (new SupportTicket())
                     ->setUser($user)
                     ->setSubject($dto->subject)
-                    ->setType(TicketType::EMAIL);
+                    ->setType(TicketType::EMAIL)
+                    ->setPriority(TicketPriority::NORMAL);
                 $em->persist($ticket);
             }
 

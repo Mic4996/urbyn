@@ -148,7 +148,10 @@ class PremiumSupportController extends AbstractController
                 return $redirect;
             }
 
-            $form = $this->createForm(EmailSupportType::class, new EmailSupportDTO());
+            $dto = new EmailSupportDTO();
+            $dto->email = $this->workspaceProfile->getUser()->getEmail();
+
+            $form = $this->createForm(EmailSupportType::class, $dto);
 
             return $this->render('@Support/premium/new_email.html.twig', [
                 'form' => $form,
@@ -166,8 +169,10 @@ class PremiumSupportController extends AbstractController
             if ($redirect = $this->redirectIfActiveTicketExists()) {
                 return $redirect;
             }
-
+            
             $dto = new EmailSupportDTO();
+            $dto->email = $this->workspaceProfile->getUser()->getEmail();
+
             $form = $this->createForm(EmailSupportType::class, $dto)->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
@@ -186,7 +191,7 @@ class PremiumSupportController extends AbstractController
                     $this->logger->error($e->getMessage(), ['trace' => $e->getTraceAsString()]);
                     $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao enviar o pedido.');
                 }
-            } elseif ($form->isSubmitted()) {
+            } elseif ($form->isSubmitted() && !$form->isValid()) {
                 $this->handleInvalidForm($form);
             }
 
@@ -243,7 +248,7 @@ class PremiumSupportController extends AbstractController
     private function redirectIfActiveTicketExists(): ?Response
     {
         $user = $this->workspaceProfile->getUser();
-        if ($this->supportService->hasActiveTicket($user)) {
+        if ($this->supportService->hasActiveTicket($user, TicketPriority::HIGH)) {
             $this->addFlash(Toast::WARNING, 'Você já tem um ticket aberto. Aguarde a resolução antes de criar um novo.');
             return $this->redirectToRoute('support.premium_index');
         }

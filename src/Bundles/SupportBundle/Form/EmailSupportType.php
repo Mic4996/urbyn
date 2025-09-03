@@ -4,6 +4,7 @@ namespace App\Bundles\SupportBundle\Form;
 
 use App\Bundles\SupportBundle\DTO\EmailSupportDTO;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -44,6 +45,25 @@ class EmailSupportType extends AbstractType
                         'message' => 'A mensagem deve ter entre 10 e 1000 caracteres.',
                         'feedback-id' => 'email_support_body_feedback'
                     ], JSON_UNESCAPED_UNICODE),
+                ]
+            ])
+            ->add('email', EmailType::class, [
+                'label' => 'O seu endereço de e-mail',
+                'required' => true,
+                'attr' => [
+                    'class' => 'form-control',
+                    'placeholder' => 'exemplo@dominio.com',
+                    'autocomplete' => 'username',
+
+                    /* Validação via js no frontend */
+                    'minlength' => 5,
+                    'maxlength' => 255,
+                    'data-pattern' => json_encode([
+                        'pattern' => '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+                        'message' => 'Por favor, insira um e-mail válido.',
+                        'feedback-id' => 'email_support_email_feedback'
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    
                 ]
             ])
             // Submit

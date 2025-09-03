@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+{% import 'macros/textarea_field.html.twig' as textarea %}
+
+{% set pageTitle = "Suporte - Ticket: " ~ ticket.id %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block body %}
+<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+
+    {{ parent() }}
+    
+    {{ include('/partials/_page_header.html.twig', {
+        route_name: 'support.my_tickets',
+        title: ticket.subject,
+        breadcrumbs: [
+            { title: 'Suporte', route: 'support.my_tickets' },
+            { title: 'E-mail', route: null },
+            { title: null, route: null }
+        ]
+    }) }}
+<section class="mt-10">
+
+    <!-- Cabeçalho do Ticket -->
+    <div class="mb-3">
+            <span class="mt-2 flex items-center gap-2">
+                Status: 
+                <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-medium {{ ticket.status.getColor() }}">
+                    {{ ticket.status.getLabel() }}
+                </span>
+            </span>
+        <div class="mt-2 flex flex-wrap items-center gap-x-6 text-sm text-gray-500 dark:text-gray-400">
+            <span>Criado em: {{ ticket.createdAt|date('d/m/Y H:i') }}</span>
+        </div>
+    </div>
+
+    <!-- Linha do tempo de mensagens -->
+    <div class="space-y-8 relative">
+        {% for message in ticket.messages %}
+            {% set authorIsUser = (message.author == app.user) %}
+            
+            <div class="flex items-start gap-4 
+                {% if authorIsUser %}flex-row-reverse{% endif %}
+            ">
+                <!-- Avatar -->
+                <div class="flex-shrink-0">
+                    {% if authorIsUser %}
+                        <img src="{{ avatar_path(message.author) }}" 
+                             class="w-10 h-10 rounded-full ring-2 ring-indigo-400 dark:ring-indigo-500" 
+                             alt="Avatar do Usuário">
+                    {% else %}
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24" class="text-slate-400 dark:text-slate-500">
+                            <path d="m8.5,9.5c0,.551.128,1.073.356,1.537-.49.628-.795,1.407-.836,2.256-.941-.988-1.52-2.324-1.52-3.792,0-3.411,3.122-6.107,6.659-5.381,2.082.428,3.769,2.105,4.213,4.184.134.628.159,1.243.091,1.831-.058.498-.495.866-.997.866h-.045c-.592,0-1.008-.527-.943-1.115.044-.395.021-.81-.08-1.233-.298-1.253-1.32-2.268-2.575-2.557-2.286-.525-4.324,1.207-4.324,3.405Zm-3.89-1.295c.274-1.593,1.053-3.045,2.261-4.178,1.529-1.433,3.531-2.141,5.63-2.011,3.953.256,7.044,3.719,6.998,7.865-.019,1.736-1.473,3.118-3.208,3.118h-2.406c-.244-.829-1.002-1.439-1.91-1.439-1.105,0-2,.895-2,2s.895,2,2,2c.538,0,1.025-.215,1.384-.561h2.932c2.819,0,5.168-2.245,5.208-5.063C21.573,4.715,17.651.345,12.63.021c-2.664-.173-5.191.732-7.126,2.548-1.499,1.405-2.496,3.265-2.855,5.266-.109.608.372,1.166.989,1.166.472,0,.893-.329.972-.795Zm7.39,8.795c-3.695,0-6.892,2.292-7.955,5.702-.165.527.13,1.088.657,1.253.526.159,1.087-.131,1.252-.657.789-2.53,3.274-4.298,6.045-4.298s5.257,1.768,6.045,4.298c.134.428.528.702.955.702.099,0,.198-.015.298-.045.527-.165.821-.726.657-1.253-1.063-3.41-4.26-5.702-7.955-5.702Z"/>
+                        </svg>
+                    {% endif %}
+                </div>
+                
+                <!-- Balão da mensagem -->
+                <div class="max-w-lg">
+                    <div class="
+                        px-5 py-4 rounded-2xl shadow-sm border
+                        {% if authorIsUser %}
+                            bg-indigo-50 dark:bg-indigo-900/40 border-indigo-200 dark:border-indigo-700
+                        {% else %}
+                            bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700
+                        {% endif %}
+                    ">
+                        <div class="flex-col items-center mb-2">
+                            <h4 class="text-sm font-medium
+                                {% if authorIsUser %}
+                                    text-indigo-600 dark:text-indigo-400 text-right
+                                {% else %}
+                                    text-gray-800 dark:text-gray-200 text-left
+                                {% endif %}
+                            ">
+                                {% if authorIsUser %}Você{% else %}Suporte{% endif %}
+                            </h4>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 {% if authorIsUser %}text-right{% else %}text-left{% endif %}">
+                                {{ message.createdAt|date('d/m/Y \\à\\s H:i') }}
+                            </div>
+                        </div>
+                        <div class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
+                            {{ message.content }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        {% else %}
+            <div class="text-gray-600 dark:text-gray-400 p-6 rounded-xl bg-gray-50 dark:bg-gray-800 text-center border border-gray-200 dark:border-gray-700">
+                Nenhuma mensagem encontrada para este ticket.
+            </div>
+        {% endfor %}
+    </div>
+</section>
+</div>
+{% endblock %}

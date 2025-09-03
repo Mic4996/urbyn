@@ -29,4 +29,12 @@ class EmailSupportDTO
         message: 'A sua mensagem contém caracteres inválidos ou o tamanho não é permitido (10 a 1000 caracteres).'
     )]
     public ?string $body = null;
+
+    /**
+     * @var string|null
+     */
+    #[Assert\Email(message: 'Por favor, insira um endereço de e-mail válido.')]
+    #[Assert\Length(max: 255, maxMessage: 'O e-mail não pode ter mais de {{ limit }} caracteres.')]
+    public ?string $email = null;
+    
 }

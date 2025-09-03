@@ -10,7 +10,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 class SubscribePushAction extends AbstractController implements ApiActionInterface
 {
@@ -26,7 +25,7 @@ class SubscribePushAction extends AbstractController implements ApiActionInterfa
         /** @var User $user */
         $user = $options['user'] ?? null;
         if (!$user) {
-            throw new AccessDeniedException('É necessário estar autenticado para se inscrever para notificações.');
+            return $this->json(['status' => 'fail', 'message' => 'É necessário estar autenticado para se inscrever para notificações.'], Response::HTTP_OK);
         }
 
         $subscriptionData = $request->toArray();

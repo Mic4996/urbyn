@@ -52,7 +52,7 @@ class SupportTicketRepository extends ServiceEntityRepository
      * @param User $user O utilizador a ser verificado.
      * @return int O número de tickets em aberto.
      */
-    public function countActiveTicketsForUser(User $user): int
+    public function countActiveTicketsForUser(User $user, TicketPriority $priority): int
     {
         // Define os status que consideramos como "terminados"
         $finishedStatuses = [
@@ -66,8 +66,10 @@ class SupportTicketRepository extends ServiceEntityRepository
             ->select('COUNT(t.id)')
             ->where('t.user = :user')
             ->andWhere('t.status NOT IN (:finishedStatuses)')
+            ->andWhere('t.priority = :priority')
             ->setParameter('user', $user)
             ->setParameter('finishedStatuses', $finishedStatuses)
+            ->setParameter('priority', $priority)
             ->getQuery()
             ->getSingleScalarResult();
     }
@@ -80,7 +82,7 @@ class SupportTicketRepository extends ServiceEntityRepository
      * @param User $user O utilizador a ser verificado.
      * @return SupportTicket|null
      */
-    public function findActiveTicketForUser(User $user): ?SupportTicket
+    public function findActiveTicketForUser(User $user, TicketPriority $priority): ?SupportTicket
     {
         $finishedStatuses = [
             TicketStatus::RESOLVED,
@@ -90,8 +92,10 @@ class SupportTicketRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('t')
             ->where('t.user = :user')
             ->andWhere('t.status NOT IN (:finishedStatuses)')
+            ->andWhere('t.priority = :priority')
             ->setParameter('user', $user)
             ->setParameter('finishedStatuses', $finishedStatuses)
+            ->setParameter('priority', $priority)
             ->orderBy('t.modifiedAt', 'DESC')
             ->setMaxResults(1)
             ->getQuery()

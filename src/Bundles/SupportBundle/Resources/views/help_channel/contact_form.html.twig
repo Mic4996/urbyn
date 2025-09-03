@@ -1,0 +1,53 @@
+{# @Support/help_channel/contact_form.html.twig #}
+{% extends 'base.html.twig' %}
+{% import 'macros/textarea_field.html.twig' as textarea %}
+
+{% block title %}Contactar Suporte - {{ app_name }}{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block body %}
+{{ parent() }}
+<div class="flex justify-center my-10">
+    <div class="w-full max-w-2xl bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">Fale Conosco</h1>
+            <p class="text-gray-600 dark:text-gray-400 text-base leading-relaxed">
+                Não consegue acessar à sua conta ou tem outra questão? Preencha o formulário abaixo e a nossa equipe entrará em contato o mais breve possível.
+            </p>
+        </div>
+        
+        {{ form_start(form, {'action': path('support.index'), 'attr': {'class': 'space-y-6', 'data-turbo': 'false'}}) }}
+            
+            <div class="relative">
+            {{ form_label(form.email, null, {'label_attr': {'class': ui_label_classes()}}) }}
+                {{ form_widget(form.email, {'attr': {
+                    'class': ui_input_classes()
+                }}) }}
+                <div id="{{ field_id(form.email) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                    {{ form_errors(form.email) }}
+                </div>
+                {{ form_help(form.email, { 'help_attr': { class: ui_help_text_classes() }}) }}
+            </div>
+
+            <div class="relative">
+                {{ form_label(form.subject, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.subject, {
+                    attr: { class: ui_input_classes() }
+                }) }}
+                <div id="{{ field_id(form.subject) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                    {{ form_errors(form.subject) }}
+                </div>
+                {{ form_help(form.subject, { 'help_attr': { class: ui_help_text_classes() }}) }}
+            </div>
+
+            <div class="relative">
+                {{ textarea.textarea_field(form.body) }}
+            </div>
+            
+             {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-3') }}) }}
+            
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

@@ -14,9 +14,9 @@ class PushSubscriptionController extends AbstractController
     #[Route('/subscribe', name: 'api_push_subscribe', methods: ['POST'])]
     public function subscribe(Request $request, SubscribePushAction $action): Response
     {
-        if($this->getUser() === null) {
+       /*  if($this->getUser() === null) {
             return $this->json(['status' => 'error', 'message' => 'Usuario não logado!'], Response::HTTP_BAD_REQUEST);
-        }
+        } */
         return $action->execute($request, ['user' => $this->getUser()]);
     }
 }

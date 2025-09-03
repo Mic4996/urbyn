@@ -285,7 +285,7 @@ function theme() {
     })();
 
     (function() {
-        const toasts = document.querySelectorAll('.flash-toast');
+        const toasts = document.querySelectorAll('.js-flash-toast');
         if (toasts.length === 0) {
             return;
         }
