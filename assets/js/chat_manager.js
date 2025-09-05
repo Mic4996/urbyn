@@ -16,10 +16,6 @@ export class ChatManager {
         this.container = containerElement;
         this.config = containerElement.dataset; // Acede a todos os atributos data-*
 
-        if (this.config.chatActive === 'false'){
-            return;
-        }
-
         // Elementos da UI
         this.form = document.querySelector('form[name="support_message"]');
         this.messageTextarea = this.form?.querySelector('textarea');
@@ -39,6 +35,12 @@ export class ChatManager {
         this.viewMode = this.config.viewMode || 'user'; // O padrão é 'user'
         this.logEvents = true;
 
+        if (this.config.chatActive === 'false'){
+            // Rolar ate a ultima messagem msm com o chat desativado caso exista messagens
+            this.scrollToBottom();
+            return;
+        }
+
         this.init();
     }
 
@@ -46,10 +48,16 @@ export class ChatManager {
      * Inicializa todos os componentes do chat.
      */
     init() {
-        if (!this.form || !this.messageListContainer) {
-            console.error("ChatManager: Elementos essenciais do formulário ou da lista de mensagens não foram encontrados.");
+        if (!this.form) {
+            console.error("ChatManager: O elemento form não foi encontrado.");
             return;
         }
+
+        if (!this.messageListContainer) {
+            console.error("ChatManager: O elemento messageListContainer não foi encontrado.");
+            return;
+        }
+
         this.setupFormListener();
         this.scrollToBottom();
 
@@ -249,6 +257,7 @@ export class ChatManager {
                         console.log("Pedido para apagar mensagem recebido:", data);
                     }
                     this.removeMessage(data.message_id);
+                    //this.updateChatUI(data.chat);
                     break;
                     
                 case 'system':
@@ -381,6 +390,10 @@ export class ChatManager {
         if(this.emptyContent){
             this.emptyContent.style.display = "none";
         }
+        // Ocultar o chat info se houver visivel
+        if (this.chatInfo && this.chatInfo.style.display !== "none") {
+            this.chatInfo.style.display = "none";
+        }
         const messageHtml = this.createMessageHTML(message, isOptimistic);
         this.messageListContainer.insertAdjacentHTML('beforeend', messageHtml);
         this.scrollToBottom();
@@ -478,7 +491,7 @@ createMessageHTML(message, isOptimistic = false) {
     // Bolha da mensagem
     const messageBoxClasses = isCurrentUser
         ? "bg-indigo-600 text-white ml-auto rounded-2xl rounded-br-none message-bubble-right"
-        : "bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 mr-auto rounded-2xl rounded-bl-none message-bubble-left";
+        : "bg-gray-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 mr-auto rounded-2xl rounded-bl-none message-bubble-left";
 
     //const optimisticClass = isOptimistic ? "opacity-70" : "";
     //${optimisticClass}
@@ -487,7 +500,7 @@ createMessageHTML(message, isOptimistic = false) {
         <div class="mb-3 max-w-xl message-item ${isCurrentUser ? "ml-auto" : ""} " data-message-id="${message.id}">
             <div class="flex items-end mb-2 ${isCurrentUser ? "justify-end" : "justify-start"}">
                 ${!isCurrentUser ? authorAvatarHTML : ''}
-                <div class="relative p-3 text-sm ${messageBoxClasses}">
+                <div class="relative px-3 py-2 text-sm ${messageBoxClasses}">
                     <span class="message-content">${sanitizedContent}</span>
                 </div>
                 ${isCurrentUser ? authorAvatarHTML : ''}

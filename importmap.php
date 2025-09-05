@@ -16,14 +16,14 @@ return [
         'path' => './assets/app.js',
         'entrypoint' => true,
     ],
-    'panel' => [
+/*     'panel' => [
         'path' => './assets/bundles/app_panel/panel.js',
         'entrypoint' => true,
     ],
     'app_business' => [
         'path' => './assets/bundles/app_business/business.js',
         'entrypoint' => true,
-    ],
+    ], */
     '@hotwired/stimulus' => [
         'version' => '3.2.2',
     ],

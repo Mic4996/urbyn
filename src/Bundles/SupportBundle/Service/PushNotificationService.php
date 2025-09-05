@@ -80,10 +80,10 @@ class PushNotificationService
                 $this->webPush->send($notification, $subscription);
             } catch (WebPushException $e) {
                 $this->logger->error("Falha ao enviar notificação push.", ['error' => $e->getMessage()]);
-                $report = $e->getReport();
+                /* $report = $e->getReport() ?? null;
                 if ($report && $report->isSubscriptionExpired()) {
                     $expiredSubscriptions[] = $subscription;
-                }
+                } */
             }
         }
         

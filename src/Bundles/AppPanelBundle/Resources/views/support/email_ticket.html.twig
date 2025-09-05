@@ -1,0 +1,141 @@
+{# @AppPanel/support/email_ticket.html.twig #}
+{% extends '@AppPanel/base.html.twig' %}
+
+{% set pageTitle = "Detalhes do Ticket #" ~ ticket.id ~ " - " ~ app_name %}
+{% block title %}{{ pageTitle }}{% endblock %}
+
+{% block body %}
+
+{{ parent() }}
+
+<div class="col-lg-9 pb-sm-4 py-4">
+
+    {{ include('/partials/_page_header.html.twig', {
+        route_name: 'app_panel.support.index',
+        title: "Ticket de Email #" ~ ticket.id,
+        breadcrumbs: [
+              { title: 'Tickets de Suporte', route: 'app_panel.support.index' },
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <section class="mb-4 mt-4">
+        <div class="row">
+            {# Coluna Principal com a Conversa #}
+            <div class="col-lg-8">
+                <h4 class="h5 mb-4">Histórico da Conversa</h4>
+
+                {# Itera sobre as mensagens com a nova lógica de agrupamento #}
+                {% for message in ticket.messages %}
+                    
+                    {# Verifica quem foi o autor anterior #}
+                    {% set previous_author = loop.first ? null : ticket.messages[loop.index0 - 1].author %}
+                    {# Decide se o cabeçalho deve ser mostrado (se for o primeiro ou se o autor mudou) #}
+                    {% set show_header = loop.first or message.author != previous_author %}
+                    {# "Olha para a frente" para ver quem é o próximo autor #}
+                    {% set next_author = loop.last ? null : ticket.messages[loop.index0 + 1].author %}
+                    {# Decide se esta é a última mensagem do bloco de autor atual #}
+                    {% set is_last_in_group = loop.last or message.author != next_author %}
+                    <div>
+                        {% if show_header %}
+                            <div class="d-flex align-items-center pb-1 my-4">
+                                <img src="{{ message.author.getPicturePath() }}" class="rounded-circle" width="48" alt="Author">
+                                <div class="ps-3">
+                                    <h6 class="mb-0">{{ message.author.getFullName() }}</h6>
+                                    <span class="fs-sm text-body-secondary">{{ message.createdAt|date('d/m/Y') }}</span>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="mb-3 message-item" style="max-width: 392px;">
+                            <div class="align-items-start d-flex flex-column mb-2">
+                                <div class="card-shadow w-auto me-auto text-dark fs-sm rounded-end-1 py-2 message-box-start">
+                                    <span class="message-content">{{ message.content|nl2br|e('html') }}
+                                </div>
+                                <div class="fs-xs text-body-secondary">{{ message.createdAt|date('H:i a') }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <div class="alert alert-secondary">Nenhuma mensagem encontrada para este ticket.</div>
+                {% endfor %}
+            </div>
+
+            {# Coluna Lateral com Detalhes e Formulário de Resposta #}
+            <aside class="col-lg-4 mt-lg-0 mt-3"> 
+                <div class="position-lg-sticky top-0">
+                
+                    <div class="bg-secondary mb-4 p-4 rounded-1">
+                        <div class="card-header">
+                            <h4 class="h5 mb-4">Detalhes do Ticket</h4>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="fs-sm fw-bold">Assunto</h6>
+                            <p class="fs-sm text-muted">{{ ticket.subject }}</p>
+
+                            <h6 class="fs-sm fw-bold mt-3">Utilizador</h6>
+                            <p class="fs-sm text-muted mb-0">{{ ticket.user.getFullName() }}</p>
+                            <p class="fs-xs text-muted">{{ ticket.user.email }}</p>
+
+                            <h6 class="fs-sm fw-bold mt-3">Status</h6>
+                            <p class="fs-sm"><span class="badge bg-{{ ticket.status.getColor() }}">{{ ticket.status.getLabel() }}</span></p>
+                            
+                            <h6 class="fs-sm fw-bold mt-3">Prioridade</h6>
+                            <p class="fs-sm"><span class="badge bg-{{ ticket.priority.getColor() }}">{{ ticket.priority.getLabel() }}</span></p>
+                        
+                            {% if ticket.status.value not in ['closed', 'resolved'] and ticket.getClaimedVia().value == 'panel' %}
+                            <div class="card-footer text-center border-top pt-3">
+                                <form action="{{ path('app_panel.support.close', {id: ticket.id}) }}" method="post" data-confirm="Tem a certeza de que deseja fechar este ticket permanentemente?">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('close' ~ ticket.id) }}">
+                                    <button type="submit" data-loading="false" class="btn btn-danger btn-sm fs-sm fw-500 py-2 btn-shadow">
+                                        Encerrar Ticket
+                                    </button>
+                                </form>
+                            </div>
+                            {% elseif ticket.getClaimedVia().value == 'panel' %}
+                            <div class="card-footer text-center border-top pt-3">
+                                <form action="{{ path('app_panel.support.reopen', {id: ticket.id}) }}" method="post" data-confirm="Tem a certeza de que deseja reabrir este ticket? O utilizador será notificado.">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('reopen' ~ ticket.id) }}">
+                                    <button type="submit" class="btn btn-primary btn-sm fs-sm fw-500 py-2 btn-shadow">
+                                        Reabrir Ticket
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Card com o Formulário de Resposta #}
+                    {% if ticket.status.value not in ['closed', 'resolved'] and ticket.getClaimedVia().value == 'panel'%}
+                        <div class="card shadow-sm">
+                            <div class="card-header">
+                                <h5 class="mb-0">Responder ao Ticket</h5>
+                            </div>
+                            <div class="card-body">
+                                {{ form_start(form) }}
+                                    <div class="mb-3">
+                                        {{ form_row(form.content, {
+                                            'label': 'A sua resposta',
+                                            'attr': {'rows': 6, 'class': 'form-control', 'placeholder': 'Responder ' ~ ticket.user.getFullName() }
+                                        }) }}
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="me-2" viewBox="0 0 24 24">
+                                                <path d="M23.119.882a2.966,2.966,0,0,0-2.8-.8l-16,3.37a4.995,4.995,0,0,0-2.853,8.481L3.184,13.65a1,1,0,0,1,.293.708v3.168a2.965,2.965,0,0,0,.3,1.285l-.008.007.026.026A3,3,0,0,0,5.157,20.2l.026.026.007-.008a2.965,2.965,0,0,0,1.285.3H9.643a1,1,0,0,1,.707.292l1.717,1.717A4.963,4.963,0,0,0,15.587,24a5.049,5.049,0,0,0,1.605-.264,4.933,4.933,0,0,0,3.344-3.986L23.911,3.715A2.975,2.975,0,0,0,23.119.882ZM4.6,12.238,2.881,10.521a2.94,2.94,0,0,1-.722-3.074,2.978,2.978,0,0,1,2.5-2.026L20.5,2.086,5.475,17.113V14.358A2.978,2.978,0,0,0,4.6,12.238Zm13.971,7.17a3,3,0,0,1-5.089,1.712L11.762,19.4a2.978,2.978,0,0,0-2.119-.878H6.888L21.915,3.5Z"/>
+                                            </svg>
+                                            Enviar Resposta
+                                        </button>
+                                    </div>
+                                {{ form_end(form) }}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </aside>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

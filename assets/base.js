@@ -24,16 +24,15 @@ function theme() {
         new PushManager(vapidPublicKey);
     }
 
+    /**
+     * Tenta inicializar o ChatManager.
+     * A função lida com a lógica de checagem do SimpleBar.
+     */
     const chatContainer = document.getElementById('chat-scroll-container');
     if (chatContainer) {
-        const manager = new ChatManager(chatContainer);
-        // Adiciona um listener para parar o heartbeat quando o utilizador sai da página
-        /* window.addEventListener('beforeunload', () => {
-            // Nota: este evento nem sempre é fiável para enviar um pedido final.
-            manager.stopHeartbeat();
-        }); */
+        initializeChat(chatContainer);
     }
-
+    
     (function() {
   const textareas = document.querySelectorAll("textarea[data-autoresize]");
   if (textareas.length === 0) {
@@ -790,4 +789,26 @@ function theme() {
         });
 
     })();
+}
+
+/**
+ * Função responsável por inicializar o chat de forma segura.
+ * @param {HTMLElement} containerElement
+ */
+function initializeChat(containerElement) {
+    // Verifica se o SimpleBar já inicializou e a classe 'simplebar-content' está presente
+    const simplebarContentExists = containerElement.querySelector('.simplebar-content');
+
+    if (simplebarContentExists) {
+        // Se a classe já existir, inicializa imediatamente
+        new ChatManager(containerElement);
+    } else {
+        // Se a classe não existir, espera pelo evento de inicialização
+        const initListener = () => {
+            new ChatManager(containerElement);
+            // Remove o listener para evitar que ele seja chamado mais de uma vez
+            containerElement.removeEventListener('simplebar.init', initListener);
+        };
+        containerElement.addEventListener('simplebar.init', initListener);
+    }
 }

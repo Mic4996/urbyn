@@ -17,6 +17,7 @@ use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
 use App\Security\Voter\PremiumSupportVoter;
 use App\Support\UI\Toast;
+use DateTime;
 use Imagine\Exception\NotFoundException;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -60,6 +61,51 @@ class PremiumSupportController extends AbstractController
             return $this->handleAccessDenied();
         }
     }
+
+    #[Route('/chat/{id}', name: '_show_chat', methods: ['GET'])]
+    public function showChat(SupportTicket $ticket, Request $request): Response
+    {
+        try {
+            $this->denyAccessUnlessGranted(PremiumSupportVoter::ACCESS);
+
+            $user = $this->workspaceProfile->getUser();
+            $workspaceRoute = $this->workspaceProfileResolverRegistry->getWorkspaceRoute();
+
+            $data = $this->supportService->getPaginatedTicketsForUser($user, $request, TicketPriority::HIGH);
+
+            if ($ticket->getUser() !== $this->workspaceProfile->getUser() || $ticket->getType() === TicketType::EMAIL) {
+                throw $this->createNotFoundException('Ticket não encontrado.');
+            }
+
+            // A lógica do formulário e do estado do chat continua aqui.
+            $message = new SupportMessage();
+            $form = $this->createForm(SupportMessageType::class, $message);
+
+            $chatState = $this->chatStateHelper->getChatState($ticket);
+            return $this->render('@Support/premium/index.html.twig', [
+                'tickets' => $data['tickets'],
+                'pagination' => $data['pagination'],
+                'workspaceRoute' => $workspaceRoute,
+                'ticket' => $ticket,
+                'form' => $form,
+                'chatState' => $chatState,
+                'messages' => $ticket->getMessages(),
+            ]);
+
+           /*  return $this->render('@Support/premium/show_chat.html.twig', [
+                'ticket' => $ticket,
+                'form' => $form,
+                'chatState' => $chatState,
+                'messages' => $ticket->getMessages(),
+            ]); */
+        } catch (AccessDeniedException) {
+            return $this->handleAccessDenied();
+        } catch (NotFoundException) {
+            return $this->handleNotFound();
+        }
+    }
+
+
 
     #[Route('/new-chat', name: '_new_chat', methods: ['GET'])]
     public function newChatForm(): Response
@@ -109,7 +155,7 @@ class PremiumSupportController extends AbstractController
         }
     }
 
-    #[Route('/chat/{id}', name: '_show_chat', methods: ['GET'])]
+/*     #[Route('/chat/{id}', name: '_show_chat', methods: ['GET'])]
     public function showChat(SupportTicket $ticket): Response
     {
         try {
@@ -137,7 +183,7 @@ class PremiumSupportController extends AbstractController
         } catch (NotFoundException) {
             return $this->handleNotFound();
         }
-    }
+    } */
 
     #[Route('/new-email', name: '_new_email', methods: ['GET'])]
     public function newEmailForm(): Response

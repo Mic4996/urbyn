@@ -18,6 +18,7 @@ class DefaultContentSecurityPolicy
                 "https://maps.gstatic.com",
                 "https://cdn.jsdelivr.net",
                 "https://js.stripe.com",
+                //"https://embed.tawk.to",
                 "'unsafe-inline'", // Idealmente remover no futuro
                 "'unsafe-eval'"    // Necessário para Google Maps (remover se não for mais usado)
             ],
@@ -36,6 +37,7 @@ class DefaultContentSecurityPolicy
                 "'self'",
                 "https://fonts.googleapis.com",
                 "https://cdn.jsdelivr.net",
+                //"https://*.tawk.to",
                 "'unsafe-inline'"
             ],
 
@@ -46,13 +48,16 @@ class DefaultContentSecurityPolicy
                 "https://lh3.googleusercontent.com",
                 "https://maps.googleapis.com",
                 "https://maps.gstatic.com",
+                //"https://cdn.jsdelivr.net",
+                //"https://*.tawk.to",
                 "data:"
             ],
 
             // Fontes — apenas locais e Google Fonts
             'font-src' => [
                 "'self'",
-                "https://fonts.gstatic.com"
+                "https://fonts.gstatic.com",
+                //"https://*.tawk.to",
             ],
 
             // Requisições XHR/fetch
@@ -61,7 +66,9 @@ class DefaultContentSecurityPolicy
                 $domain,
                 "https://maps.googleapis.com",
                 "https://maps.gstatic.com",
-                "wss://hml-9fa7.urbyn.com.br"
+                "wss://hml-9fa7.urbyn.com.br",
+                //"https://*.tawk.to",
+                //"wss://*.tawk.to",
             ],
 
             // Manifest

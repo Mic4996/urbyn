@@ -1,0 +1,95 @@
+{# @AppPanel/support/index.html.twig #}
+{% extends '@AppPanel/base.html.twig' %}
+
+{% set pageTitle = "Gestão de Suporte - " ~ app_name %}
+{% block title %}{{ pageTitle }}{% endblock %}
+
+{% block body %}
+
+{{ parent() }}
+
+<div class="lg:w-9/12 pb-4 pt-4">
+
+    {{ include('/partials/_page_header.html.twig', {
+        route_name: 'app_panel.main',
+        title: 'Tickets de Suporte',
+        breadcrumbs: [
+            { title: 'Início', route: 'app_panel.main' },
+            { title: 'Gestão de Suporte', route: null }
+        ]
+    }) }}
+
+    <section class="mt-4">
+        {% if tickets is empty %}
+            <p class="py-6 text-center text-gray-500 dark:text-gray-400">
+                Nenhum ticket de suporte encontrado.
+            </p>
+        {% else %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for ticket in tickets %}
+                {% set route = (ticket.type.value == 'chat') ? 'app_panel.support.show_chat' : 'app_panel.support.show_email' %}
+                <div class="block bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md transition-shadow duration-200 hover:shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-3">
+                            {% if ticket.type.value == 'chat' %}
+                                <div class="p-2 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400">
+                                    <svg fill="currentColor" aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M24,16v5a3,3,0,0,1-3,3H16a8,8,0,0,1-6.92-4,10.968,10.968,0,0,0,2.242-.248A5.988,5.988,0,0,0,16,22h5a1,1,0,0,0,1-1V16a5.988,5.988,0,0,0-2.252-4.678A10.968,10.968,0,0,0,20,9.08,8,8,0,0,1,24,16ZM17.977,9.651A9,9,0,0,0,8.349.023,9.418,9.418,0,0,0,0,9.294v5.04C0,16.866,1.507,18,3,18H8.7A9.419,9.419,0,0,0,17.977,9.651Zm-4.027-5.6a7.018,7.018,0,0,1,2.032,5.46A7.364,7.364,0,0,1,8.7,16H3c-.928,0-1-1.275-1-1.666V9.294A7.362,7.362,0,0,1,8.49,2.018Q8.739,2,8.988,2A7.012,7.012,0,0,1,13.95,4.051Z"/>
+                                    </svg>
+                                </div>
+                            {% else %}
+                                <div class="p-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300">
+                                    <svg fill="currentColor" aria-hidden="true" class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M19,1H5A5.006,5.006,0,0,0,0,6V18a5.006,5.006,0,0,0,5,5H19a5.006,5.006,0,0,0,5-5V6A5.006,5.006,0,0,0,19,1ZM5,3H19a3,3,0,0,1,2.78,1.887l-7.658,7.659a3.007,3.007,0,0,1-4.244,0L2.22,4.887A3,3,0,0,1,5,3ZM19,21H5a3,3,0,0,1-3-3V7.5L8.464,13.96a5.007,5.007,0,0,0,7.072,0L22,7.5V18A3,3,0,0,1,19,21Z"/>
+                                    </svg>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <a href="{{ path(route, {id: ticket.id}) }}">
+                                    <h3 class="font-semibold text-lg text-gray-900 dark:text-gray-100 leading-snug">{{ ticket.subject }}</h3>
+                                </a>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                    {{ ticket.type.getLabel() }} | Prioridade: {{ ticket.priority.getLabel() }}
+                                </p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center px-3 py-1 text-[10px] font-medium rounded-full {{ ticket.status.getColor() }}">
+                            {{ ticket.status.getLabel() }}
+                        </span>
+                    </div>
+                    
+                    <div class="flex justify-between items-end text-sm mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <div>
+                            <p class="text-gray-500 dark:text-gray-400">ID #{{ ticket.id }}</p>
+                            <p class="text-gray-700 dark:text-gray-300 font-medium">
+                                <span class="font-normal text-gray-500 dark:text-gray-400">Usuário:</span> {{ ticket.user.email }}
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-500 dark:text-gray-400">Última Atualização</p>
+                            <p class="text-gray-700 dark:text-gray-300 font-medium">{{ ticket.modifiedAt|date('d/m/Y H:i') }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if not ticket.assignedAdmin %}
+                    <form action="{{ path('app_panel.support.claim', {id: ticket.id}) }}" method="post" class="mt-4">
+                        <input type="hidden" name="_token" value="{{ csrf_token('claim' ~ ticket.id) }}">
+                        <button type="submit" class="{{ ui_button_primary_classes('!w-full !text-center !flex !justify-center') }}" {{ ticket.getMessages().count() > 0 ?: 'disabled'}}>
+                            Assumir Ticket
+                        </button>
+                    </form>
+                    {% else %}
+                    <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Admin Responsável:</p>
+                        <p class="font-medium text-gray-700 dark:text-gray-300">{{ ticket.assignedAdmin.firstName }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% include 'partials/_pagination.html.twig' with { 'pagination': pagination } %}
+    </section>
+
+</div>
+{% endblock %}

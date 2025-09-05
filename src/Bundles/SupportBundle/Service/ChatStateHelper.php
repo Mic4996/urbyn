@@ -26,16 +26,16 @@ class ChatStateHelper
         
         $isAwaitingAndBlocked = (
             $ticket->getStatus() === TicketStatus::AWAITING_SUPPORT &&
-            $ticket->getMessages()->count() > self::MAX_UNANSWERED_MESSAGES
+            $ticket->getMessages()->count() >= self::MAX_UNANSWERED_MESSAGES
         );
 
         // Com base nas condições, definimos a mensagem para o utilizador.
         $userMessage = null;
 
         if ($isClosedOrResolved) {
-            $userMessage = 'Este ticket foi encerrado. Se o seu problema persistir, por favor, sinta-se à vontade para abrir um novo ticket.';
+            $userMessage = 'Este ticket foi encerrado.';
         } elseif ($isAwaitingAndBlocked) {
-            $userMessage = 'Recebemos as suas mensagens e um membro da nossa equipe responderá assim que possível. Por favor, aguarde um instante.';
+            $userMessage = 'Por favor, aguarde um instante.';
         }
 
         // Retornamos o array final de controle.

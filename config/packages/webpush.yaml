@@ -1,0 +1,9 @@
+# config/packages/webpush.yaml
+webpush:
+  vapid:
+    enabled: true # Enable the feature
+    subject: 'mailto:magodugesso@gmail.com' # An URL or an email address
+    web_token:
+      enabled: true # We use web-token in this example
+      public_key: '%env(VAPID_PUBLIC_KEY)%'
+      private_key: '%env(VAPID_PRIVATE_KEY)%'
