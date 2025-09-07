@@ -7,7 +7,9 @@ use App\Bundles\SupportBundle\DTO\EmailSupportDTO;
 use App\Bundles\SupportBundle\Entity\ChatPresence;
 use App\Bundles\SupportBundle\Entity\SupportMessage;
 use App\Bundles\SupportBundle\Entity\SupportTicket;
+use App\Bundles\SupportBundle\Entity\TicketEvent;
 use App\Bundles\SupportBundle\Enum\TicketClaimSource;
+use App\Bundles\SupportBundle\Enum\TicketEventType;
 use App\Bundles\SupportBundle\Enum\TicketPriority;
 use App\Bundles\SupportBundle\Enum\TicketStatus;
 use App\Bundles\SupportBundle\Enum\TicketType;
@@ -32,6 +34,8 @@ class SupportService
         private readonly UserRepository $userRepository,
         private readonly TelegramNotifier $telegramNotifier,
         private readonly AdminReplyMailer $adminReplyMailer,
+        private readonly ChatStateHelper $chatStateHelper,
+        private readonly WebSocketNotifier $webSocketNotifier,
         private readonly Environment $twig,
         private readonly string $telegramSupportGroupId,
         private readonly string $appName,
@@ -280,6 +284,14 @@ class SupportService
                 //  Executa a limpeza dos dados de eventos e presença.
                 $this->cleanupTicketData($ticket);
 
+                $chatState = $this->chatStateHelper->getChatState($ticket);
+                $this->createEvent(
+                    $ticket, 
+                    TicketEventType::STATUS_CHANGED, 
+                    $chatState, 
+                    $em
+                );
+
             }else{
                 $em->persist($ticket);
             }
@@ -340,9 +352,27 @@ class SupportService
 
             $em->persist($reopenMessage);
 
+            $chatState = $this->chatStateHelper->getChatState($ticket);
+            $this->createEvent(
+                $ticket, 
+                TicketEventType::STATUS_CHANGED, 
+                $chatState, 
+                $em
+            );
+
             // O flush() do trait é chamado, e o SupportMessageListener irá automaticamente
             // notificar o cliente sobre a nova mensagem e a mudança de estado.
         });
+    }
+
+    private function createEvent(SupportTicket $ticket, TicketEventType $eventType, array $payload, EntityManagerInterface $em
+    ): void {
+        $event = (new TicketEvent())
+            ->setTicket($ticket)
+            ->setEventType($eventType)
+            ->setPayload($payload);
+        
+        $em->persist($event);
     }
 
     /**

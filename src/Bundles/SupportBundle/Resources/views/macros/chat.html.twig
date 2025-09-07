@@ -1,0 +1,180 @@
+{% macro chat_widget(ticket, chatState, form, mode) %}
+    {% if ticket is defined and ticket is not empty and ticket.type.value == 'chat' and chatState is defined %}
+    <div class="fixed bottom-4 right-4 z-50" id="js-chat-container">
+        <div class="absolute bg-white bottom-5 chat-container dark:bg-slate-800 flex flex-col h-96 overflow-hidden right-0 rounded-lg shadow-xl w-80">
+            <div class="shadow-md border-b border-gray-300 bg-indigo-600 flex items-center justify-between px-4 py-2 text-white">
+                <span class="font-bold text-sm">Chat de Suporte</span>
+                <div class="flex items-center justify-between">
+
+                    {% if mode == 'admin' %}
+                    <div class="me-2">
+                        <el-dropdown class="flex">
+                            <button 
+                                type="button"
+                                class="text-white hover:text-indigo-200"
+                            >
+                                {{ ux_icon('lucide:more-vertical', { class: 'size-6' }) }}
+                            </button>
+                            <el-menu
+                                anchor="bottom left"
+                                popover
+                                class="origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+                            >
+                                <div class="divide-y divide-gray-200 dark:divide-white/10">
+                                    {% if not chatState.isClosed and ticket.getClaimedVia().value == 'panel' %}
+                                        <form action="{{ path('app_panel.support.close', {id: ticket.id}) }}" method="post" data-confirm="Tem a certeza de que deseja fechar este ticket?">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('close' ~ ticket.id) }}">
+                                            <button type="submit" data-loading="false" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                                                Encerrar chat
+                                            </button>
+                                        </form>
+                                    {% elseif ticket.getClaimedVia().value == 'panel' %}
+                                        <form action="{{ path('app_panel.support.reopen', {id: ticket.id}) }}" method="post" data-confirm="Tem a certeza de que deseja reabrir este ticket? O utilizador será notificado.">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('reopen' ~ ticket.id) }}">
+                                            <button type="submit" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                                                Reabrir Ticket
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </el-menu>
+                        </el-dropdown>
+                    </div>
+                    {% endif %}
+
+                    <button id="js-close-chat" class="text-white hover:text-indigo-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="size-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex h-full lg:max-h-[279px] mb-15 min-h-[260px] pb-0 pt-4 px-4" data-simplebar id="chat-scroll-container"
+                    data-ticket-id="{{ ticket.id }}"
+                    data-view-mode="{{ mode }}"
+                    {% if mode == 'admin' %}
+                        data-current-user-identifier="{{ ticket.assignedAdmin.email }}"
+                        data-user-picture-path="{{ avatar_path(ticket.assignedAdmin) }}"
+                        data-other-user-name="{{ ticket.user.getFullName() }}"
+                        data-other-user-picture-path="{{ avatar_path(ticket.user) }}"
+                    {% else %}
+                        data-current-user-identifier="{{ app.user.email }}"
+                        data-user-picture-path="{{ avatar_path(app.user) }}"
+                        data-other-user-name="Suporte"
+                        data-other-user-picture-path="null"
+                    {% endif %}
+                    data-heartbeat-url="{{ path('support.heartbeat', { id: ticket.id }) }}"
+                    data-sync-url="{{ path('support.sync', { id: ticket.id }) }}"
+                    data-web-socket-host="{{ support_config.websocket_host }}"
+                    data-websocket-enabled="{{ support_config.websocket_enabled ? 'true' : 'false' }}"
+                    data-chat-active="{{ not chatState.isClosed ? 'true' : 'false' }}">
+
+            {% if ticket.messages is not empty %}
+                {% for message in ticket.messages %}
+                    <!-- Message Bubble -->
+                    <div class="mb-3 max-w-xl message-item {% if message.author == app.user %}ml-auto{% endif %}" data-message-id="{{ message.id }}">
+                        <div class="flex items-end mb-2 {% if message.author == app.user %}justify-end{% else %}justify-start{% endif %}">
+
+                            {% if message.author != app.user %}
+                                <!-- Avatar (esquerda) -->
+                                <div class="flex-shrink-0 mr-2">
+                                {% if mode == 'admin' %}
+                                    <img class="rounded-full w-7 h-7" src="{{ avatar_path(message.author) }}" alt="{{ message.author.firstName }}">
+                                {% else %}
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-6 h-6 text-gray-500 dark:text-gray-400">
+                                        <path d="m8.5,9.5c0,.551.128,1.073.356,1.537-.49.628-.795,1.407-.836,2.256-.941-.988-1.52-2.324-1.52-3.792,0-3.411,3.122-6.107,6.659-5.381,2.082.428,3.769,2.105,4.213,4.184.134.628.159,1.243.091,1.831-.058.498-.495.866-.997.866h-.045c-.592,0-1.008-.527-.943-1.115.044-.395.021-.81-.08-1.233-.298-1.253-1.32-2.268-2.575-2.557-2.286-.525-4.324,1.207-4.324,3.405Zm-3.89-1.295c.274-1.593,1.053-3.045,2.261-4.178,1.529-1.433,3.531-2.141,5.63-2.011,3.953.256,7.044,3.719,6.998,7.865-.019,1.736-1.473,3.118-3.208,3.118h-2.406c-.244-.829-1.002-1.439-1.91-1.439-1.105,0-2,.895-2,2s.895,2,2,2c.538,0,1.025-.215,1.384-.561h2.932c2.819,0,5.168-2.245,5.208-5.063C21.573,4.715,17.651.345,12.63.021c-2.664-.173-5.191.732-7.126,2.548-1.499,1.405-2.496,3.265-2.855,5.266-.109.608.372,1.166.989,1.166.472,0,.893-.329.972-.795Zm7.39,8.795c-3.695,0-6.892,2.292-7.955,5.702-.165.527.13,1.088.657,1.253.526.159,1.087-.131,1.252-.657.789-2.53,3.274-4.298,6.045-4.298s5.257,1.768,6.045,4.298c.134.428.528.702.955.702.099,0,.198-.015.298-.045.527-.165.821-.726.657-1.253-1.063-3.41-4.26-5.702-7.955-5.702Z"/>
+                                    </svg>
+                                {% endif %}
+                                </div>
+                            {% endif %}
+
+                            <!-- Balão -->
+                            <div class="max-w-[85%] relative px-3 py-2 text-sm 
+                                        {% if message.author == app.user %}
+                                            bg-indigo-600 text-white ml-auto rounded-2xl rounded-br-none message-bubble-right
+                                        {% else %}
+                                            bg-gray-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 mr-auto rounded-2xl rounded-bl-none message-bubble-left
+                                        {% endif %}">
+                                <span class="message-content">
+                                    {{ message.content|raw|nl2br|linkify }}
+                                    {% if message.getIsContentEdited() %}
+                                        <small class="text-xs text-indigo-200 dark:text-slate-400 ml-1">(editada)</small>
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            {% if message.author == app.user %}
+                                <!-- Avatar (direita) -->
+                                <div class="flex-shrink-0 ml-2">
+                                    <img class="rounded-full w-7 h-7" src="{{ avatar_path(app.user) }}" alt="{{ app.user.firstName }}">
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 {% if message.author == app.user %}text-right{% endif %}">{{ message.createdAt|date('H:i a') }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="dark:text-slate-400 empty-content flex items-center justify-center px-3 py-0 text-center text-slate-500 lg:h-[280px]">
+                <div>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" width="34" height="34" class="mb-2 mx-auto text-indigo-600 dark:text-indigo-400">
+                        <path d="M24,16v5a3,3,0,0,1-3,3H16a8,8,0,0,1-6.92-4,10.968,10.968,0,0,0,2.242-.248A5.988,5.988,0,0,0,16,22h5a1,1,0,0,0,1-1V16a5.988,5.988,0,0,0-2.252-4.678A10.968,10.968,0,0,0,20,9.08,8,8,0,0,1,24,16ZM17.977,9.651A9,9,0,0,0,8.349.023,9.418,9.418,0,0,0,0,9.294v5.04C0,16.866,1.507,18,3,18H8.7A9.419,9.419,0,0,0,17.977,9.651Zm-4.027-5.6a7.018,7.018,0,0,1,2.032,5.46A7.364,7.364,0,0,1,8.7,16H3c-.928,0-1-1.275-1-1.666V9.294A7.362,7.362,0,0,1,8.49,2.018Q8.739,2,8.988,2A7.012,7.012,0,0,1,13.95,4.051Z"></path>
+                    </svg>
+                    <p class="text-sm mb-0">Digite abaixo uma mensagem para iniciar a conversa com o suporte.</p>
+                </div>
+                </div>
+            {% endif %}
+            </div>
+            <div class="absolute bottom-0 w-full m-h-16">
+                {% if chatState.userMessage is not null %}
+                    <div class="bg-amber-100 chat-info italic p-2 text-amber-800 text-center text-sm">{{ chatState.userMessage }}</div>
+                {% else %}
+                    <div class="bg-amber-100 chat-info italic p-2 text-amber-800 text-center text-sm" style="display:none"></div>
+                {% endif %}
+                <div class="bg-white border-gray-200 border-t dark:bg-slate-800 dark:border-gray-700 p-3">
+                    {{ form_start(form, {
+                        'action': path('support.reply_ajax', {id: ticket.id}),
+                        'attr': { 'class': 'flex items-center gap-2' }
+                    }) }}
+
+                        <!-- Textarea autoexpansível -->
+                        <div class="flex-1 relative">
+                            {{ form_widget(form.content, {
+                                'attr': {
+                                    'class': 'block w-full rounded-xl border border-gray-200 bg-white px-3 py-2 
+                                                text-gray-700 placeholder-gray-400/70 
+                                                focus:border-indigo-400 focus:outline-none focus:ring 
+                                                focus:ring-indigo-300 focus:ring-opacity-40
+                                                dark:bg-slate-700 dark:text-gray-300 dark:border-gray-600 
+                                                dark:focus:border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed
+                                                resize-none overflow-hidden transition-all duration-150', 
+                                    'rows': '1',
+                                    'placeholder': 'Escreva sua mensagem...',
+                                    'data-autoresize': 'true',
+                                    'data-max-rows': '6'
+                                }
+                            }) }}
+
+                            <div id="support_message_content_feedback"
+                                class="absolute -bottom-5 left-1 text-xs text-red-500 hidden"></div>
+                        </div>
+
+                        <!-- Botão enviar -->
+                        <button type="submit"
+                                {{ chatState.disableForm ? "disabled" : "" }}
+                                class="shrink-0 inline-flex items-center justify-center 
+                                h-10 w-10 rounded-full
+                                bg-indigo-600 hover:bg-indigo-700 
+                                text-white transition focus:outline-none 
+                                focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500
+                                disabled:opacity-50 disabled:cursor-not-allowed" data-loading="false">
+                            {{ ux_icon('lucide:send', { class: 'size-5' }) }}
+                        </button>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endmacro %}

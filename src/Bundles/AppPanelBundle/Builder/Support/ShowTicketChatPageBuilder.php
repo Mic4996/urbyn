@@ -57,7 +57,18 @@ class ShowTicketChatPageBuilder implements PageBuilderInterface
             return new RedirectResponse($this->urlGenerator->generate('app_panel.support.show_chat', ['id' => $ticket->getId()]));
         }
 
-        // Renderiza o template de chat que já existe e funciona
+        // Chama o nosso novo método de serviço para obter todos os tickets.
+        $data = $this->supportService->getAllPaginatedTickets($request);
+        $chat = $this->chatStateHelper->getChatState($ticket);
+        return new Response($this->twig->render('@AppPanel/support/index.html.twig', [
+            'tickets' => $data['tickets'],
+            'pagination' => $data['pagination'],
+            'ticket' => $ticket,
+            'chatState' => $chat,
+            'form' => $form->createView()
+        ]));
+
+      /*   // Renderiza o template de chat que já existe e funciona
         // Ele contém toda a lógica JavaScript para WebSocket e polling.
         $chat = $this->chatStateHelper->getChatState($ticket);
         $response = new Response($this->twig->render('@AppPanel/support/chat_ticket.html.twig', [
@@ -69,6 +80,6 @@ class ShowTicketChatPageBuilder implements PageBuilderInterface
         // Adicionar o cabeçalho de segurança CSP
         $response->headers->set(Policy::POLICIES_KEY, Policy::CSP_CHAT_SUPPORT);
 
-        return $response;
+        return $response; */
     }
 }

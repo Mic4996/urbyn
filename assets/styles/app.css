@@ -53,3 +53,76 @@ img.fileUploadPreview[data-proportion="square"] {
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow); */
 }
 
+
+/* Estilos para a ponta do balão de chat */
+.message-bubble-left::after,
+.message-bubble-right::after {
+  content: "";
+  position: absolute;
+  bottom: -0.3rem;
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+}
+
+.message-bubble-left::after {
+  left: -12px;
+  border-right-color: #f6f3f4; /* Cor do balão claro */
+  border-bottom-right-radius: inherit;
+}
+
+/* CORREÇÃO DO MODO ESCURO: Cor da ponta do balão do chat recebido */
+.dark .message-bubble-left::after {
+  border-right-color: rgb(51 65 85); /* Cor do balão no modo escuro (slate-700) */
+}
+
+.message-bubble-right::after {
+  right: -12px;
+  border-left-color: rgb(79 57 246); /* indigo-600 */
+  border-bottom-left-radius: inherit;
+}
+
+/* RESPONSIVIDADE MOBILE: Faz o chat ocupar a maior parte da tela em dispositivos pequenos */
+@media (max-width: 768px) {
+  .message-item {
+    max-width: 90%; /* Aumenta a largura das mensagens em telas pequenas */
+  }
+  .chat-container {
+    width: 95vw;
+    max-width: 400px;
+    height: 90vh;
+  }
+}
+/* Links dentro do bubble à esquerda (mensagens recebidas) */
+.message-bubble-left .message-content a[href^="mailto:"] {
+  color: #15803d; /* verde escuro, melhor contraste no fundo claro */
+}
+.message-bubble-left .message-content a[href^="tel:"] {
+  color: #b45309; /* laranja mais fechado */
+}
+.message-bubble-left .message-content a[href^="http"] {
+  color: #1d4ed8; /* azul forte */
+}
+
+/* Links dentro do bubble à direita (mensagens enviadas, fundo indigo-600) */
+.message-bubble-right .message-content a[href^="mailto:"] {
+  color: #bbf7d0; /* verde claro */
+}
+.message-bubble-right .message-content a[href^="tel:"] {
+  color: #fde68a; /* amarelo suave */
+}
+.message-bubble-right .message-content a[href^="http"] {
+  color: #bfdbfe; /* azul claro */
+}
+
+/* Ajuste no modo escuro para mensagens recebidas */
+.dark .message-bubble-left .message-content a[href^="mailto:"] {
+  color: #4ade80; /* verde claro */
+}
+.dark .message-bubble-left .message-content a[href^="tel:"] {
+  color: #facc15; /* amarelo */
+}
+.dark .message-bubble-left .message-content a[href^="http"] {
+  color: #60a5fa; /* azul claro */
+}
+

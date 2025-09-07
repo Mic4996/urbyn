@@ -1,7 +1,13 @@
 {% extends 'base.html.twig' %}
+{% import '@Support/macros/chat.html.twig' as chat_macros %}
 
 {% set pageTitle = "Suporte" %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" media="screen" href="{{ asset('/vendor/simplebar/dist/simplebar.min.css') }}">
+    {{ parent() }}
+{% endblock %}
 
 {% block body %}
 
@@ -42,6 +48,7 @@
             {% if tickets is not empty %}
                 <div class="overflow-hidden bg-white dark:bg-gray-900 shadow-sm rounded-xl border border-gray-100 dark:border-gray-800">
                     <ul role="list" class="divide-y divide-gray-100 dark:divide-gray-800">
+                        {% set openedTicketId = ticket is defined and ticket is not empty ? ticket.id : null %}
                         {% for ticket in tickets %}
                             <li class="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 dark:bg-gray-800 transition">
                                 <!-- Ícone + Assunto -->
@@ -60,12 +67,21 @@
                                         {% endif %}
                                     </div>
                                     <div>
-                                        {% set routeName = (ticket.type.value == 'chat') ? 'support.show_chat' : 'support.show_email' %}
-                                        <a href="{{ path(routeName, {id: ticket.id}) }}">
-                                            <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate max-w-[220px] md:max-w-[280px]">
-                                                #{{ ticket.id }} - {{ ticket.subject }}
-                                            </h3>
-                                        </a>
+                                        {% if ticket.id == openedTicketId and ticket.type.value == 'chat' %}
+                                            <button id="js-open-chat" class="cursor-pointer flex">
+                                                <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate max-w-[220px] md:max-w-[280px]">
+                                                    #{{ ticket.id }} - {{ ticket.subject }}
+                                                </h3>
+                                            </button>
+                                        {% else %}
+                                            {% set routeName = (ticket.type.value == 'chat') ? 'support.show_chat' : 'support.show_email' %}
+                                            <a href="{{ path(routeName, {id: ticket.id}) }}">
+                                                <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate max-w-[220px] md:max-w-[280px]">
+                                                    #{{ ticket.id }} - {{ ticket.subject }}
+                                                </h3>
+                                            </a>
+                                        {% endif %}
+
                                         <p class="text-xs text-gray-500 dark:text-gray-400">
                                             {{ ticket.type.getLabel() }}
                                         </p>
@@ -124,4 +140,5 @@
         
     </section>
 </div>
+{{ chat_macros.chat_widget(ticket, chatState, form, 'user') }}
 {% endblock %}

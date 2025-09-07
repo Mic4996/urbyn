@@ -39,7 +39,7 @@
                     <div>
                         {% if show_header %}
                             <div class="d-flex align-items-center pb-1 my-4">
-                                <img src="{{ message.author.getPicturePath() }}" class="rounded-circle" width="48" alt="Author">
+                                <img src="{{ avatar_path(message.author) }}" class="rounded-circle" width="48" alt="Author">
                                 <div class="ps-3">
                                     <h6 class="mb-0">{{ message.author.getFullName() }}</h6>
                                     <span class="fs-sm text-body-secondary">{{ message.createdAt|date('d/m/Y') }}</span>

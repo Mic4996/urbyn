@@ -35,11 +35,33 @@ export class ChatManager {
         this.viewMode = this.config.viewMode || 'user'; // O padrão é 'user'
         this.logEvents = true;
 
-        if (this.config.chatActive === 'false'){
+        // Lógica de reconexão
+        this.reconnectAttempts = 0;
+        this.reconnectTimeoutId = null;
+        this.maxReconnectAttempts = 3;
+
+       /*  if (this.config.chatActive === 'false'){
             // Rolar ate a ultima messagem msm com o chat desativado caso exista messagens
             this.scrollToBottom();
             return;
+        } */
+
+        const openChatButton = document.getElementById('js-open-chat');
+        const closeChatButton = document.getElementById('js-close-chat');
+        const chatContainer = document.getElementById('js-chat-container');
+        if (!closeChatButton || !chatContainer) {
+            console.error("ChatManager: Botão de fechar chat ou container não encontrados.");
+            return;
         }
+
+        openChatButton?.addEventListener('click', () => {
+            chatContainer.classList.remove('hidden');
+            this.scrollToBottom();
+        });
+
+        closeChatButton.addEventListener('click', () => {
+            chatContainer.classList.add('hidden');
+        });
 
         this.init();
     }
@@ -48,7 +70,7 @@ export class ChatManager {
      * Inicializa todos os componentes do chat.
      */
     init() {
-        if (!this.form) {
+        if (!this.form && this.config.chatActive === 'true') {
             console.error("ChatManager: O elemento form não foi encontrado.");
             return;
         }
@@ -58,8 +80,12 @@ export class ChatManager {
             return;
         }
 
-        this.setupFormListener();
+        if(this.config.chatActive === 'true'){
+            this.setupFormListener();
+        }
+        
         this.scrollToBottom();
+        this.startHeartbeat(); // Inicia o sinal de vida assim que a página carrega
 
         // Com base na configuração, decide se conecta via WebSocket ou inicia o polling.
         if (this.isWebSocketEnabled) {
@@ -71,6 +97,31 @@ export class ChatManager {
             this.startPolling();
         }
     }
+
+    startHeartbeat() {
+        if (this.heartbeatIntervalId) return; // Evita múltiplos intervalos
+        if(this.logEvents){
+           console.log("A iniciar pulsação de presença a cada 15 segundos.");
+        }
+        this.sendHeartbeat(); // Envia a primeira pulsação imediatamente
+        this.heartbeatIntervalId = setInterval(() => this.sendHeartbeat(), 15000);
+    }
+    
+    async sendHeartbeat() {
+        try {
+            // Enviamos um pedido POST simples. O importante é a chamada em si.
+            await fetch(this.config.heartbeatUrl, { method: 'POST' });
+        } catch (error) {
+            console.error("Falha ao enviar o sinal de vida:", error);
+        }
+    }
+    
+   /*  stopHeartbeat() {
+        if (this.heartbeatIntervalId) {
+            clearInterval(this.heartbeatIntervalId);
+            this.heartbeatIntervalId = null;
+        }
+    } */
 
     /**
      * ADICIONAMOS: Nova lógica para o heartbeat do WebSocket.
@@ -150,6 +201,7 @@ export class ChatManager {
             // Guarda o conteúdo e limpa o campo de texto
             const formData = new FormData(this.form);
             this.messageTextarea.value = '';
+            this.messageTextarea.dispatchEvent(new Event("input"));
 
             // Bloqueia a UI
             this.messageTextarea.disabled = true;
@@ -209,7 +261,7 @@ export class ChatManager {
         }
         this.webSocket = new WebSocket(socketUrl);
 
-        this.webSocket.onopen = () => {
+/*         this.webSocket.onopen = () => {
             if(this.logEvents){
                 console.log("Conexão de rede WebSocket aberta. A enviar pedido de inscrição...");
             }
@@ -218,10 +270,23 @@ export class ChatManager {
             this.webSocket.send(JSON.stringify(subscribeMessage));
             // NOVO: Inicia o heartbeat do WebSocket
             this.startWebSocketHeartbeat();
+        }; */
+
+        this.webSocket.onopen = () => {
+            if(this.logEvents){
+                console.log("Conexão de rede WebSocket aberta. A enviar pedido de inscrição...");
+            }
+            this.reconnectAttempts = 0; // Resetar o contador de tentativas
+            this.stopPolling();
+            this.stopReconnectTimer(); // Para o temporizador de reconexão
+            const subscribeMessage = { action: "subscribe", ticket_id: this.config.ticketId };
+            this.webSocket.send(JSON.stringify(subscribeMessage));
+            this.startWebSocketHeartbeat();
         };
 
         this.webSocket.onmessage = (event) => {
             const data = JSON.parse(event.data);
+            console.log('data-socket', data);
 
             // NOVO: Reseta o temporizador de ping-pong sempre que uma mensagem é recebida
             if (this.pingTimeout) {
@@ -279,7 +344,7 @@ export class ChatManager {
             }
         };
 
-        this.webSocket.onclose = () => {
+/*         this.webSocket.onclose = () => {
             if(this.logEvents){
                 console.warn('Conexão WebSocket fechada. A ativar polling de fallback.');
             }
@@ -287,11 +352,58 @@ export class ChatManager {
             // NOVO: Para o heartbeat do WebSocket ao fechar
             this.stopWebSocketHeartbeat();
             this.startPolling();
+        }; */
+
+        // Substitua o bloco onclose pelo seguinte
+        this.webSocket.onclose = () => {
+            if(this.logEvents){
+                console.warn('Conexão WebSocket fechada.');
+            }
+            
+            // Parar o heartbeat e limpar a referência do socket
+            this.webSocket = null;
+            this.stopWebSocketHeartbeat();
+            
+            // NOVO: Lógica de reconexão com limite de tentativas
+            if (this.reconnectAttempts < this.maxReconnectAttempts) {
+                this.reconnectAttempts++;
+                const delay = 3000 * this.reconnectAttempts; // 3, 6, 9 segundos de atraso
+                
+                if(this.logEvents){
+                    console.log(`Tentativa de reconexão ${this.reconnectAttempts} de ${this.maxReconnectAttempts}. Reconectando em ${delay / 1000}s...`);
+                }
+                
+                // Ativa o polling imediatamente enquanto espera para tentar reconectar
+                this.startPolling();
+                
+                // Agenda a próxima tentativa de conexão
+                this.reconnectTimeoutId = setTimeout(() => {
+                    if(this.isWebSocketEnabled){
+                        // Tenta reconectar se a funcionalidade ainda estiver ativa
+                        this.connectWebSocket();
+                    }
+                }, delay);
+            } else {
+                if(this.logEvents){
+                    console.error(`Limite de ${this.maxReconnectAttempts} tentativas de reconexão do WebSocket atingido. Mantendo o polling.`);
+                }
+                this.startPolling();
+            }
         };
 
         this.webSocket.onerror = (error) => {
             console.error('Erro no WebSocket.', error);
         };
+    }
+
+    /**
+     * Para o temporizador de reconexão.
+     */
+    stopReconnectTimer() {
+        if (this.reconnectTimeoutId) {
+            clearTimeout(this.reconnectTimeoutId);
+            this.reconnectTimeoutId = null;
+        }
     }
 
     startPolling() {
@@ -325,6 +437,7 @@ export class ChatManager {
             if (!response.ok) return;
 
             const data = await response.json();
+            console.log('data: ', data);
             // 1. Processa todas as ações (eventos) recebidas do servidor
             if (data.actions && data.actions.length > 0) {
                 if(this.logEvents){
@@ -365,7 +478,7 @@ export class ChatManager {
     updateChatUI(chatState) {
         // Esta lógica vem do seu onmessage do WebSocket
         if (chatState.isClosed) {
-            this.form?.remove();
+            this.submitButton.disabled = true;
             this.chatInfo.style.display = "block";
             this.chatInfo.innerText = chatState.userMessage;
             this.removeOptimisticMessage();
@@ -399,7 +512,7 @@ export class ChatManager {
         this.scrollToBottom();
     }
     
-    updateOrAddMessage(message) {
+/*     updateOrAddMessage(message) {
         // Tenta encontrar uma mensagem otimista (com ID temporário) para atualizar
         const optimisticMessageEl = document.querySelector('.message-item[data-message-id^="temp_"]');
         
@@ -414,7 +527,38 @@ export class ChatManager {
             // Se não, é uma mensagem nova de outra pessoa
             this.addMessageToChat(message);
         }
+    } */
+    updateOrAddMessage(message) {
+        const optimisticMessageEl = document.querySelector('.message-item[data-message-id^="temp_"]');
+
+        if (optimisticMessageEl) {
+            if (this.logEvents) {
+                console.log("Mensagem otimista encontrada. Atualizando para ID real:", message.id);
+            }
+            optimisticMessageEl.dataset.messageId = message.id;
+            // Adicionar o novo conteudo da messagem
+            optimisticMessageEl.querySelector('.message-content').innerHTML = message.content;
+            optimisticMessageEl.classList.remove('optimistic');
+            return;
+           /*  // Texto da otimista
+            const optimisticText = optimisticMessageEl.querySelector('.message-content').innerText.trim();
+            // Texto da real (ignorando HTML extra, apenas texto visível)
+            const realText = (message.content || "").replace(/<[^>]+>/g, "").trim();
+
+            if (optimisticText === realText) {
+                if (this.logEvents) {
+                    console.log("Mensagem otimista encontrada. Atualizando para ID real:", message.id);
+                }
+                optimisticMessageEl.dataset.messageId = message.id;
+                optimisticMessageEl.classList.remove('optimistic');
+                return;
+            } */
+        }
+
+        // Se não encontrou correspondência → adiciona como nova
+        this.addMessageToChat(message);
     }
+
 
     editMessageInChat(messageId, newContent) {
         const messageToEdit = document.querySelector(`.message-item[data-message-id="${messageId}"]`);
@@ -427,7 +571,7 @@ export class ChatManager {
         }
     }
 
-    removeOptimisticMessage() {
+/*     removeOptimisticMessage() {
         const optimisticMessageEl = document.querySelector('.message-item[data-message-id^="temp_"]');
         if (optimisticMessageEl){
             const id = optimisticMessageEl.dataset.messageId;
@@ -436,7 +580,19 @@ export class ChatManager {
             }
             this.removeMessage(id);
         }
+    } */
+removeOptimisticMessage() {
+    const optimisticMessageEl = document.querySelectorAll('.message-item[data-message-id^="temp_"]');
+    if (optimisticMessageEl.length > 0) {
+        optimisticMessageEl.forEach(messageEl => {
+            const id = messageEl.dataset.messageId;
+            if (this.logEvents) {
+                console.log("Mensagem otimista encontrada. Para remoção:", id);
+            }
+            this.removeMessage(id);
+        });
     }
+}
 
     removeMessage(messageId) {
         const messageToDelete = document.querySelector(`.message-item[data-message-id="${messageId}"]`);
@@ -449,14 +605,7 @@ export class ChatManager {
 createMessageHTML(message, isOptimistic = false) {
     const isCurrentUser = message.author.identifier === this.config.currentUserIdentifier;
 
-    // Sanitizar conteúdo básico (evita XSS)
-    const sanitizedContent = (message.content || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;")
-        .replace(/\n/g, "<br>");
+    const sanitizedContent = message.content;
 
     // Avatar + Nome
     let authorAvatarHTML = "";
@@ -470,7 +619,6 @@ createMessageHTML(message, isOptimistic = false) {
             </div>`;
     } else {
         authorName = this.config.otherUserName || "Suporte";
-
         if (this.viewMode === "user") {
             // Outro é o suporte → SVG
             authorAvatarHTML = `
@@ -490,8 +638,8 @@ createMessageHTML(message, isOptimistic = false) {
 
     // Bolha da mensagem
     const messageBoxClasses = isCurrentUser
-        ? "bg-indigo-600 text-white ml-auto rounded-2xl rounded-br-none message-bubble-right"
-        : "bg-gray-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 mr-auto rounded-2xl rounded-bl-none message-bubble-left";
+        ? "max-w-[85%] bg-indigo-600 text-white ml-auto rounded-2xl rounded-br-none message-bubble-right"
+        : "max-w-[85%] bg-gray-100 dark:bg-slate-700 text-slate-800 dark:text-slate-200 mr-auto rounded-2xl rounded-bl-none message-bubble-left";
 
     //const optimisticClass = isOptimistic ? "opacity-70" : "";
     //${optimisticClass}

@@ -61,12 +61,18 @@ class SupportMessageListener
 
         $messageAuthor = $message->getAuthor();
         $ticketCreator = $ticket->getUser();
-        
+
         // Quando o admin responde
-        if ($ticketCreator && $this->getUserTelegramChatId($ticketCreator) !== null || $messageAuthor && $this->getUserTelegramChatId($messageAuthor) !== null) {
+        if($messageAuthor === $ticket->getAssignedAdmin()) {
             $this->handleAdminReply($ticket, $message);
+            $this->logger->error("O adm respondeu ao chat.", ['ticket_id' => $ticket->getId()]);
             return;
         }
+        /* if ($ticketCreator && $this->getUserTelegramChatId($ticketCreator) !== null || $messageAuthor && $this->getUserTelegramChatId($messageAuthor) !== null) {
+            $this->handleAdminReply($ticket, $message);
+            $this->logger->error("O adm respondeu ao chat.", ['ticket_id' => $ticket->getId()]);
+            return;
+        } */
         // Quando o usuario responde
         else if($messageAuthor->getId() === $ticketCreator->getId()) {
             if($ticket->getStatus() === TicketStatus::OPEN) {

@@ -24,6 +24,10 @@ class SupportIndexPageBuilder implements PageBuilderInterface
         return new Response($this->twig->render('@AppPanel/support/index.html.twig', [
             'tickets' => $data['tickets'],
             'pagination' => $data['pagination'],
+            // Valores para o macro de widget de chat
+            'ticket' => null,
+            'chatState' => null,
+            'form' => null
         ]));
     }
 }

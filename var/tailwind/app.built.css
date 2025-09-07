@@ -308,9 +308,6 @@
   .sticky {
     position: sticky;
   }
-  .-inset-2 {
-    inset: calc(var(--spacing) * -2);
-  }
   .-inset-2\.5 {
     inset: calc(var(--spacing) * -2.5);
   }
@@ -401,9 +398,6 @@
       max-width: 96rem;
     }
   }
-  .-mx-1 {
-    margin-inline: calc(var(--spacing) * -1);
-  }
   .-mx-1\.5 {
     margin-inline: calc(var(--spacing) * -1.5);
   }
@@ -421,9 +415,6 @@
   }
   .mx-auto {
     margin-inline: auto;
-  }
-  .-my-1 {
-    margin-block: calc(var(--spacing) * -1);
   }
   .-my-1\.5 {
     margin-block: calc(var(--spacing) * -1.5);
@@ -457,9 +448,6 @@
   }
   .\!mt-5 {
     margin-top: calc(var(--spacing) * 5) !important;
-  }
-  .mt-0 {
-    margin-top: calc(var(--spacing) * 0);
   }
   .mt-0\.5 {
     margin-top: calc(var(--spacing) * 0.5);
@@ -639,9 +627,6 @@
     width: 100%;
     height: 100%;
   }
-  .h-3 {
-    height: calc(var(--spacing) * 3);
-  }
   .h-3\.5 {
     height: calc(var(--spacing) * 3.5);
   }
@@ -801,6 +786,9 @@
   .max-w-\[85\%\] {
     max-width: 85%;
   }
+  .max-w-\[200px\] {
+    max-width: 200px;
+  }
   .max-w-\[220px\] {
     max-width: 220px;
   }
@@ -852,20 +840,12 @@
   .origin-bottom-left {
     transform-origin: bottom left;
   }
-  .translate-x-1 {
-    --tw-translate-x: calc(var(--spacing) * 1);
-    translate: var(--tw-translate-x) var(--tw-translate-y);
-  }
   .translate-x-1\/4 {
     --tw-translate-x: calc(1/4 * 100%);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .translate-x-full {
     --tw-translate-x: 100%;
-    translate: var(--tw-translate-x) var(--tw-translate-y);
-  }
-  .translate-y-1 {
-    --tw-translate-y: calc(var(--spacing) * 1);
     translate: var(--tw-translate-x) var(--tw-translate-y);
   }
   .translate-y-1\/4 {
@@ -1008,9 +988,6 @@
       margin-block-start: calc(calc(var(--spacing) * 10) * var(--tw-space-y-reverse));
       margin-block-end: calc(calc(var(--spacing) * 10) * calc(1 - var(--tw-space-y-reverse)));
     }
-  }
-  .gap-x-1 {
-    column-gap: calc(var(--spacing) * 1);
   }
   .gap-x-1\.5 {
     column-gap: calc(var(--spacing) * 1.5);
@@ -1351,9 +1328,6 @@
   }
   .p-8 {
     padding: calc(var(--spacing) * 8);
-  }
-  .px-1 {
-    padding-inline: calc(var(--spacing) * 1);
   }
   .px-1\.5 {
     padding-inline: calc(var(--spacing) * 1.5);
@@ -1716,17 +1690,9 @@
   .no-underline {
     text-decoration-line: none;
   }
-  .underline {
-    text-decoration-line: underline;
-  }
   .antialiased {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-  .placeholder-gray-400 {
-    &::placeholder {
-      color: var(--color-gray-400);
-    }
   }
   .placeholder-gray-400\/70 {
     &::placeholder {
@@ -1810,9 +1776,6 @@
   .outline-1 {
     outline-style: var(--tw-outline-style);
     outline-width: 1px;
-  }
-  .outline-black {
-    outline-color: var(--color-black);
   }
   .outline-black\/5 {
     outline-color: color-mix(in srgb, #000 5%, transparent);
@@ -3585,6 +3548,64 @@ img[data-proportion="square"] {
 img.fileUploadPreview[data-proportion="square"] {
   height: calc(var(--spacing) * 22);
   width: calc(var(--spacing) * 22);
+}
+.message-bubble-left::after, .message-bubble-right::after {
+  content: "";
+  position: absolute;
+  bottom: -0.3rem;
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+}
+.message-bubble-left::after {
+  left: -12px;
+  border-right-color: #f6f3f4;
+  border-bottom-right-radius: inherit;
+}
+.dark .message-bubble-left::after {
+  border-right-color: rgb(51 65 85);
+}
+.message-bubble-right::after {
+  right: -12px;
+  border-left-color: rgb(79 57 246);
+  border-bottom-left-radius: inherit;
+}
+@media (max-width: 768px) {
+  .message-item {
+    max-width: 90%;
+  }
+  .chat-container {
+    width: 95vw;
+    max-width: 400px;
+    height: 90vh;
+  }
+}
+.message-bubble-left .message-content a[href^="mailto:"] {
+  color: #15803d;
+}
+.message-bubble-left .message-content a[href^="tel:"] {
+  color: #b45309;
+}
+.message-bubble-left .message-content a[href^="http"] {
+  color: #1d4ed8;
+}
+.message-bubble-right .message-content a[href^="mailto:"] {
+  color: #bbf7d0;
+}
+.message-bubble-right .message-content a[href^="tel:"] {
+  color: #fde68a;
+}
+.message-bubble-right .message-content a[href^="http"] {
+  color: #bfdbfe;
+}
+.dark .message-bubble-left .message-content a[href^="mailto:"] {
+  color: #4ade80;
+}
+.dark .message-bubble-left .message-content a[href^="tel:"] {
+  color: #facc15;
+}
+.dark .message-bubble-left .message-content a[href^="http"] {
+  color: #60a5fa;
 }
 @property --tw-translate-x {
   syntax: "*";

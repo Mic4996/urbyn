@@ -12,7 +12,7 @@ parameters:
     app.theme_color: '#4F46E5' # A cor índigo
     app.domain: '%env(APP_DOMAIN)%'
     app.domain_name: '%env(APP_DOMAIN_NAME)%'
-    app.super_admin: '%env(USER_SUPER_ADMIN)%'
+    #app.super_admin: '%env(USER_SUPER_ADMIN)%'
     app.security_sender_email: '%env(SECURITY_SENDER_EMAIL)%'
     app.support_sender_email: '%env(SUPPORT_SENDER_EMAIL)%'
     app.default_timezone: 'America/Sao_Paulo'

@@ -9,7 +9,7 @@ import { initializeGoogleMaps } from './js/map-loader.min.js';
 import { citySelector } from './js/city-selector.min.js';
 import Cleave from 'cleave.js';
 import PushManager from './js/push_manager.min.js';
-import { ChatManager } from './js/chat_manager.js';
+import { initializeChatSafely } from './js/chat-loader.min.js';
 
 // Chama a função no carregamento inicial da página.
 //document.addEventListener('DOMContentLoaded', theme);
@@ -30,7 +30,7 @@ function theme() {
      */
     const chatContainer = document.getElementById('chat-scroll-container');
     if (chatContainer) {
-        initializeChat(chatContainer);
+        initializeChatSafely(chatContainer);
     }
     
     (function() {
@@ -791,24 +791,3 @@ function theme() {
     })();
 }
 
-/**
- * Função responsável por inicializar o chat de forma segura.
- * @param {HTMLElement} containerElement
- */
-function initializeChat(containerElement) {
-    // Verifica se o SimpleBar já inicializou e a classe 'simplebar-content' está presente
-    const simplebarContentExists = containerElement.querySelector('.simplebar-content');
-
-    if (simplebarContentExists) {
-        // Se a classe já existir, inicializa imediatamente
-        new ChatManager(containerElement);
-    } else {
-        // Se a classe não existir, espera pelo evento de inicialização
-        const initListener = () => {
-            new ChatManager(containerElement);
-            // Remove o listener para evitar que ele seja chamado mais de uma vez
-            containerElement.removeEventListener('simplebar.init', initListener);
-        };
-        containerElement.addEventListener('simplebar.init', initListener);
-    }
-}

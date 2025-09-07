@@ -73,6 +73,10 @@ class SupportController extends AbstractController
         return $this->render('@Support/user/index.html.twig', [
             'tickets' => $data['tickets'],
             'pagination' => $data['pagination'],
+            // Valores para o macro de widget de chat
+            'ticket' => null,
+            'chatState' => null,
+            'form' => null
         ]);
     }
 
@@ -114,7 +118,7 @@ class SupportController extends AbstractController
     }
     
     #[Route('/chat/{id}', name: 'show_chat', methods: ['GET'])]
-    public function showChat(SupportTicket $ticket): Response
+    public function showChat(SupportTicket $ticket, Request $request): Response
     {
         try {
 
@@ -126,12 +130,20 @@ class SupportController extends AbstractController
             $message = new SupportMessage();
             $form = $this->createForm(SupportMessageType::class, $message);
 
+            $user = $this->getUser();
             $chatState = $this->chatStateHelper->getChatState($ticket);
-            return $this->render('@Support/user/show_chat.html.twig', [
+
+            // Reutilizamos o mesmo método de serviço! A lógica de negócio é a mesma.
+            $data = $this->supportService->getPaginatedTicketsForUser($user, $request, TicketPriority::NORMAL);
+
+            // Renderiza um novo template, específico para esta secção.
+            return $this->render('@Support/user/index.html.twig', [
+                'tickets' => $data['tickets'],
+                'pagination' => $data['pagination'],
+                // Valores para o macro de widget de chat
                 'ticket' => $ticket,
                 'form' => $form,
                 'chatState' => $chatState,
-                'messages' => $ticket->getMessages(),
             ]);
         } catch (NotFoundException) {
             return $this->handleNotFound();

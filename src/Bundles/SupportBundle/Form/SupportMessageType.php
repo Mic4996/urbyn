@@ -17,7 +17,8 @@ class SupportMessageType extends AbstractType
         // Mais permissiva para um chat, mas ainda segura. Permite letras, números, acentos,
         // quebras de linha (\s), e a pontuação mais comum.
         // Não permite '<' ou '>' para prevenir injeção de HTML/JS.
-        $messagePattern = "/^[a-zA-Z0-9áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ\\s.,?!:'\"()_*#-]{2,300}$/u";
+        //$messagePattern = "/^[a-zA-Z0-9áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ\\s.,?!:'\"()_*#-]{2,300}$/u";
+        $messagePattern = "/^[^<>]{2,300}$/u";
         
         // Mensagem de ajuda para o utilizador no frontend
         $patternInfo = 'A sua mensagem deve conter entre 2 e 300 caracteres. Apenas letras, números e pontuação comum são permitidos.';

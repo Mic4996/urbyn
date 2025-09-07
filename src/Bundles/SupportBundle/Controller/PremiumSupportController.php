@@ -56,6 +56,10 @@ class PremiumSupportController extends AbstractController
                 'tickets' => $data['tickets'],
                 'pagination' => $data['pagination'],
                 'workspaceRoute' => $workspaceRoute,
+                // Valores para o macro de widget de chat
+                'ticket' => null,
+                'chatState' => null,
+                'form' => null
             ]);
         } catch (AccessDeniedException) {
             return $this->handleAccessDenied();
@@ -88,24 +92,14 @@ class PremiumSupportController extends AbstractController
                 'workspaceRoute' => $workspaceRoute,
                 'ticket' => $ticket,
                 'form' => $form,
-                'chatState' => $chatState,
-                'messages' => $ticket->getMessages(),
+                'chatState' => $chatState
             ]);
-
-           /*  return $this->render('@Support/premium/show_chat.html.twig', [
-                'ticket' => $ticket,
-                'form' => $form,
-                'chatState' => $chatState,
-                'messages' => $ticket->getMessages(),
-            ]); */
         } catch (AccessDeniedException) {
             return $this->handleAccessDenied();
         } catch (NotFoundException) {
             return $this->handleNotFound();
         }
     }
-
-
 
     #[Route('/new-chat', name: '_new_chat', methods: ['GET'])]
     public function newChatForm(): Response
@@ -154,36 +148,6 @@ class PremiumSupportController extends AbstractController
             return $this->handleAccessDenied();
         }
     }
-
-/*     #[Route('/chat/{id}', name: '_show_chat', methods: ['GET'])]
-    public function showChat(SupportTicket $ticket): Response
-    {
-        try {
-            $this->denyAccessUnlessGranted(PremiumSupportVoter::ACCESS);
-
-            if ($ticket->getUser() !== $this->workspaceProfile->getUser() || $ticket->getType() === TicketType::EMAIL) {
-                throw $this->createNotFoundException('Ticket não encontrado.');
-            }
-
-            // A lógica do formulário e do estado do chat continua aqui.
-            $message = new SupportMessage();
-            $form = $this->createForm(SupportMessageType::class, $message);
-            // Nota: a lógica de `handleRequest` e persistência foi movida para o controller AJAX.
-            // Este builder agora só precisa de criar a view do formulário.
-
-            $chatState = $this->chatStateHelper->getChatState($ticket);
-            return $this->render('@Support/premium/show_chat.html.twig', [
-                'ticket' => $ticket,
-                'form' => $form,
-                'chatState' => $chatState,
-                'messages' => $ticket->getMessages(),
-            ]);
-        } catch (AccessDeniedException) {
-            return $this->handleAccessDenied();
-        } catch (NotFoundException) {
-            return $this->handleNotFound();
-        }
-    } */
 
     #[Route('/new-email', name: '_new_email', methods: ['GET'])]
     public function newEmailForm(): Response

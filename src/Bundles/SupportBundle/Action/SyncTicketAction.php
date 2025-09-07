@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Bundles\SupportBundle\Action;
 
 use App\Builder\Contracts\ApiActionInterface;
@@ -10,11 +9,10 @@ use App\Bundles\SupportBundle\Repository\TicketEventRepository;
 use App\Bundles\SupportBundle\Service\ChatStateHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
-class SyncTicketAction extends AbstractController implements ApiActionInterface
+class SyncTicketAction implements ApiActionInterface
 {
     public function __construct(
         private readonly TicketEventRepository $eventRepository,
@@ -89,7 +87,7 @@ class SyncTicketAction extends AbstractController implements ApiActionInterface
         }
 
         // Retorna a lista de ações, o estado atual do chat e o timestamp mais recente
-        return $this->json([
+        return new JsonResponse([
             'actions' => $actions,
             'chatState' => $this->chatStateHelper->getChatState($ticket),
             'latestTimestamp' => $latestTimestamp,
