@@ -96,6 +96,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: Card::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $cards;
+
+    /**
+     * @var Collection<int, UserNotification>
+     */
+    #[ORM\OneToMany(mappedBy: 'user', targetEntity: UserNotification::class, cascade: ['remove'])]
+    private Collection $notifications;
     //endregion
 
     public function __construct()
@@ -104,6 +110,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->externalIds = new ArrayCollection();
         $this->authenticationMethods = new ArrayCollection();
         $this->emailChanges = new ArrayCollection();
+        $this->notifications = new ArrayCollection();
         $this->addRole(UserRole::USER);
     }
 
@@ -527,6 +534,65 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->subscription = $userSubscription;
 
         return $this;
+    }
+
+    /**
+     * Obtém uma coleção de todas as notificações do usuário.
+     * @return Collection<int, UserNotification>
+     */
+    public function getNotifications(): Collection
+    {
+        return $this->notifications;
+    }
+
+    /**
+     * Adiciona uma notificação à coleção do usuário.
+     * @param UserNotification $notification
+     * @return self
+     */
+    public function addNotification(UserNotification $notification): self
+    {
+        if (!$this->notifications->contains($notification)) {
+            $this->notifications->add($notification);
+            $notification->setUser($this);
+        }
+        return $this;
+    }
+
+    /**
+     * Remove uma notificação da coleção do usuário.
+     * @param UserNotification $notification
+     * @return self
+     */
+    /* public function removeNotification(UserNotification $notification): self
+    {
+        if ($this->notifications->removeElement($notification)) {
+            // set the owning side to null (unless already changed)
+            if ($notification->getUser() === $this) {
+                $notification->setUser(null);
+            }
+        }
+        return $this;
+    } */
+
+    public function hasUnreadNotifications(): bool
+    {
+        foreach ($this->notifications as $notification) {
+            if (!$notification->isRead()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Recupera as notificações não lidas.
+     *
+     * @return Collection<int, UserNotification>
+     */
+    public function getUnreadNotifications(): Collection
+    {
+        return $this->notifications->filter(fn (UserNotification $notification) => !$notification->isRead());
     }
     //endregion
 

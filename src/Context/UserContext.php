@@ -5,10 +5,14 @@ namespace App\Context;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\Entity\User;
 use App\Entity\UserSubscription;
+use App\Repository\UserNotificationRepository;
 
 class UserContext
 {
-    public function __construct(private Security $security) {}
+    public function __construct(
+        private readonly Security $security,
+        private readonly UserNotificationRepository $notificationRepository
+    ) {}
 
     public function getUser(): ?User
     {
@@ -25,13 +29,18 @@ class UserContext
     {
         return $this->getUser()?->getSubscription();
     }
-    
+
     /**
-     * Obtem o ID do cliente associado ao usuário autenticado.
+     * Obtém o número de notificações não lidas para o usuário atual.
      */
-    /* public function getCustomerId(): ?string
+    public function getUnreadNotificationCount(): int
     {
         $user = $this->getUser();
-        return $user?->getCustomerId();
-    } */
+
+        if (!$user) {
+            return 0;
+        }
+
+        return $this->notificationRepository->countUnreadByUser($user);
+    }
 }
