@@ -24,6 +24,7 @@ class SupportTwigExtension extends AbstractExtension implements GlobalsInterface
             'support_config' => [
                 'websocket_enabled' => $this->parameterBag->get("support_websocket_enabled"),
                 'websocket_host' => $this->parameterBag->get("support_websocket_host"),
+                'websocket_broadcast_url' => $this->parameterBag->get("support_websocket_broadcast_url"),
                 'vapid_public_key' => $this->parameterBag->get("support_vapid_public_key"),
             ],
         ];

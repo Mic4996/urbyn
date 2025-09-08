@@ -20,7 +20,12 @@ class Configuration implements ConfigurationInterface
                 ->end()
                 ->scalarNode('websocket_host')
                     ->info('O hostname do servidor WebSocket')
-                    ->defaultValue('hml-9fa7.urbyn.com.br') 
+                    ->isRequired() // Torna esta chave obrigatória
+                    ->cannotBeEmpty()
+                ->end()
+                ->scalarNode('websocket_broadcast_url')
+                    ->info('URL para onde as mensagens do WebSocket devem ser enviadas (geralmente um endpoint interno).')
+                    ->isRequired()
                     ->cannotBeEmpty()
                 ->end()
                 ->scalarNode('vapid_public_key')

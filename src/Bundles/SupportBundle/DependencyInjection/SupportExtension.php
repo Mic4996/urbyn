@@ -24,6 +24,7 @@ class SupportExtension extends Extension
         // O valor virá do ficheiro de configuração da aplicação ou, se não for definido lá, do `defaultValue` da nossa Configuration.
         $container->setParameter('support_websocket_enabled', $config['websocket_enabled']);
         $container->setParameter('support_websocket_host', $config['websocket_host']);
+        $container->setParameter('support_websocket_broadcast_url', $config['websocket_broadcast_url']);
 
         $container->setParameter('support_vapid_public_key', $config['vapid_public_key']);
         $container->setParameter('support_vapid_private_key', $config['vapid_private_key']);

@@ -3,19 +3,23 @@
 namespace App\Bundles\SupportBundle\Service;
 
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class WebSocketNotifier
 {
     private readonly bool $isEnabled;
+    private readonly string $websocketBroadcastUrl;
 
     public function __construct(
         private readonly HttpClientInterface $client,
         private readonly LoggerInterface $logger,
-        bool $isWebSocketEnabled
+        bool $isWebSocketEnabled,
+        private readonly ParameterBagInterface $parameterBag
     ) {
         $this->isEnabled = $isWebSocketEnabled;
+        $this->websocketBroadcastUrl = $this->parameterBag->get("support_websocket_broadcast_url");
     }
 
     public function notifyTicketStateChange(int $ticketId, array $chatData): bool
@@ -70,9 +74,8 @@ class WebSocketNotifier
             return true;
         }
 
-        $url = "https://hml-9fa7.urbyn.com.br/broadcast";
         try {
-            $response = $this->client->request('POST', $url, [
+            $response = $this->client->request('POST', $this->websocketBroadcastUrl, [
                 'json' => $payload, // Agora enviamos o payload completo
                 'timeout' => 2.5,
             ]);
@@ -84,7 +87,7 @@ class WebSocketNotifier
             // Ex: O servidor Python não está rodando, firewall, porta errada.
             $this->logger->critical('Falha de transporte ao conectar com o servidor WebSocket interno.', [
                 'error' => $e->getMessage(),
-                'url' => $url,
+                'url' => $this->websocketBroadcastUrl,
             ]);
             return false;
         } catch (\Exception $e) {

@@ -91,10 +91,13 @@ class WebSocketServer:
                     if action == "subscribe" and "ticket_id" in data:
                         await self.register(ws, data["ticket_id"])
                     elif action == "ping":
-                        # Responde ao ping para manter a conexão ativa
-                        pong_message = {'action': 'pong'}
+                        ticket_id = data.get("ticket_id")
+                        pong_message = {
+                            'action': 'pong',
+                            'ticket_id': ticket_id
+                        }
                         await ws.send_str(json.dumps(pong_message))
-                        logging.info("Heartbeat 'pong' enviado.")
+                        logging.info(f"Heartbeat 'pong' enviado para ticket {ticket_id}.")
                     elif action == "new_message":
                         if "ticket_id" in data and "message" in data:
                             await self.broadcast_to_ticket(data["ticket_id"], data)

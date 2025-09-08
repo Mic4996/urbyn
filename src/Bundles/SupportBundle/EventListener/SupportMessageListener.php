@@ -65,7 +65,6 @@ class SupportMessageListener
         // Quando o admin responde
         if($messageAuthor === $ticket->getAssignedAdmin()) {
             $this->handleAdminReply($ticket, $message);
-            $this->logger->error("O adm respondeu ao chat.", ['ticket_id' => $ticket->getId()]);
             return;
         }
         /* if ($ticketCreator && $this->getUserTelegramChatId($ticketCreator) !== null || $messageAuthor && $this->getUserTelegramChatId($messageAuthor) !== null) {

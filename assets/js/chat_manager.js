@@ -54,6 +54,13 @@ export class ChatManager {
             return;
         }
 
+        this.defaultChatTitle = "Chat de Suporte";
+        this.chatTitle = chatContainer.querySelector('.js-chat-title');
+        // Definir texto padrao
+        if (this.chatTitle) {
+            this.chatTitle.innerText = this.defaultChatTitle;
+        }
+
         openChatButton?.addEventListener('click', () => {
             chatContainer.classList.remove('hidden');
             this.scrollToBottom();
@@ -115,38 +122,41 @@ export class ChatManager {
             console.error("Falha ao enviar o sinal de vida:", error);
         }
     }
-    
-   /*  stopHeartbeat() {
-        if (this.heartbeatIntervalId) {
-            clearInterval(this.heartbeatIntervalId);
-            this.heartbeatIntervalId = null;
-        }
-    } */
 
     /**
      * ADICIONAMOS: Nova lógica para o heartbeat do WebSocket.
      * Envia 'ping' para o servidor a cada 30 segundos e espera por um 'pong'.
      */
     startWebSocketHeartbeat() {
+        // Se já existe um intervalo, limpa antes de recriar
         if (this.heartbeatIntervalId) {
-            return;
+            clearInterval(this.heartbeatIntervalId);
+            this.heartbeatIntervalId = null;
         }
-        const pingInterval = 30000; // 30 segundos
-        const pongTimeout = 10000; // 10 segundos para receber o pong
 
-        // Inicia o envio de pings em um intervalo fixo
+        const pingInterval = 30000; // 30s
+        const pongTimeout = 10000;  // 10s
+
         this.heartbeatIntervalId = setInterval(() => {
             if (this.webSocket && this.webSocket.readyState === WebSocket.OPEN) {
                 try {
-                    this.webSocket.send(JSON.stringify({ action: 'ping' }));
+                    this.webSocket.send(JSON.stringify({
+                        action: 'ping',
+                        ticket_id: this.config.ticketId
+                    }));
                     if (this.logEvents) {
-                        console.log("Enviando 'ping' para o servidor.");
+                        console.log(`Enviando 'ping' para o servidor (ticket ${this.config.ticketId}).`);
                     }
                 } catch (e) {
                     console.error("Falha ao enviar ping:", e);
                 }
 
-                // Inicia um temporizador para fechar a conexão se não houver resposta
+                // Limpa qualquer timeout anterior
+                if (this.pingTimeout) {
+                    clearTimeout(this.pingTimeout);
+                    this.pingTimeout = null;
+                }
+
                 this.pingTimeout = setTimeout(() => {
                     console.warn("Nenhum 'pong' recebido. Fechando a conexão.");
                     this.webSocket.close();
@@ -259,18 +269,11 @@ export class ChatManager {
         if(this.logEvents){
             console.log(`A tentar conectar-se ao WebSocket em: ${socketUrl}`);
         }
+        // Exibir status de conectando no titulo do chat
+        if (this.chatTitle) {
+            this.chatTitle.innerText = "Conectando...";
+        }
         this.webSocket = new WebSocket(socketUrl);
-
-/*         this.webSocket.onopen = () => {
-            if(this.logEvents){
-                console.log("Conexão de rede WebSocket aberta. A enviar pedido de inscrição...");
-            }
-            this.stopPolling();
-            const subscribeMessage = { action: "subscribe", ticket_id: this.config.ticketId };
-            this.webSocket.send(JSON.stringify(subscribeMessage));
-            // NOVO: Inicia o heartbeat do WebSocket
-            this.startWebSocketHeartbeat();
-        }; */
 
         this.webSocket.onopen = () => {
             if(this.logEvents){
@@ -286,7 +289,6 @@ export class ChatManager {
 
         this.webSocket.onmessage = (event) => {
             const data = JSON.parse(event.data);
-            console.log('data-socket', data);
 
             // NOVO: Reseta o temporizador de ping-pong sempre que uma mensagem é recebida
             if (this.pingTimeout) {
@@ -322,7 +324,6 @@ export class ChatManager {
                         console.log("Pedido para apagar mensagem recebido:", data);
                     }
                     this.removeMessage(data.message_id);
-                    //this.updateChatUI(data.chat);
                     break;
                     
                 case 'system':
@@ -342,18 +343,12 @@ export class ChatManager {
                 default:
                     console.warn("Ação desconhecida recebida via WebSocket:", data);
             }
-        };
 
-/*         this.webSocket.onclose = () => {
-            if(this.logEvents){
-                console.warn('Conexão WebSocket fechada. A ativar polling de fallback.');
+            // Titulo padrao do chat
+            if (this.chatTitle) {
+                this.chatTitle.innerText = this.defaultChatTitle;
             }
-            this.webSocket = null;
-            // NOVO: Para o heartbeat do WebSocket ao fechar
-            this.stopWebSocketHeartbeat();
-            this.startPolling();
-        }; */
-
+        };
         // Substitua o bloco onclose pelo seguinte
         this.webSocket.onclose = () => {
             if(this.logEvents){
@@ -411,6 +406,11 @@ export class ChatManager {
         if(this.logEvents){
            console.log("A iniciar polling de sincronização a cada 15 segundos.");
         }
+        // Exibir status de conectando no titulo do chat
+        if (this.chatTitle) {
+            this.chatTitle.innerText = "Conectando...";
+        }
+        //this.lastSyncTimestamp = Date.now();
         this.syncChatState();
         this.pollingIntervalId = setInterval(() => this.syncChatState(), 15000);
     }
@@ -437,8 +437,7 @@ export class ChatManager {
             if (!response.ok) return;
 
             const data = await response.json();
-            console.log('data: ', data);
-            // 1. Processa todas as ações (eventos) recebidas do servidor
+            // Processa todas as ações (eventos) recebidas do servidor
             if (data.actions && data.actions.length > 0) {
                 if(this.logEvents){
                     console.log(`Polling: ${data.actions.length} novas ações recebidas.`);
@@ -459,14 +458,21 @@ export class ChatManager {
                 });
             }
 
-            // 2. Atualiza a UI com o estado mais recente do chat
+            // Atualiza a UI com o estado mais recente do chat
             if (data.chatState) {
                 this.updateChatUI(data.chatState);
             }
 
-            // 3. Guarda o timestamp mais recente para a próxima chamada
+            // Guarda o timestamp mais recente para a próxima chamada
             this.lastSyncTimestamp = data.latestTimestamp;
-            console.log(`lastSyncTimestamp: ${data.latestTimestamp}`);
+            if(this.logEvents){
+                console.log(`lastSyncTimestamp: ${data.latestTimestamp}`);
+            }
+
+            // Titulo padrao do chat
+            if (this.chatTitle) {
+                this.chatTitle.innerText = this.defaultChatTitle;
+            }
 
         } catch (error) {
             console.error("Erro durante a sincronização do polling:", error);
@@ -512,22 +518,6 @@ export class ChatManager {
         this.scrollToBottom();
     }
     
-/*     updateOrAddMessage(message) {
-        // Tenta encontrar uma mensagem otimista (com ID temporário) para atualizar
-        const optimisticMessageEl = document.querySelector('.message-item[data-message-id^="temp_"]');
-        
-        // Verifica também se o conteúdo é o mesmo, para ter mais certeza
-        if (optimisticMessageEl && optimisticMessageEl.querySelector('.message-content').innerText === message.content) {
-            if(this.logEvents){
-                console.log("Mensagem otimista encontrada. A atualizar com o ID real:", message.id);
-            }
-            optimisticMessageEl.dataset.messageId = message.id;
-            optimisticMessageEl.classList.remove('optimistic');
-        } else {
-            // Se não, é uma mensagem nova de outra pessoa
-            this.addMessageToChat(message);
-        }
-    } */
     updateOrAddMessage(message) {
         const optimisticMessageEl = document.querySelector('.message-item[data-message-id^="temp_"]');
 
@@ -540,19 +530,6 @@ export class ChatManager {
             optimisticMessageEl.querySelector('.message-content').innerHTML = message.content;
             optimisticMessageEl.classList.remove('optimistic');
             return;
-           /*  // Texto da otimista
-            const optimisticText = optimisticMessageEl.querySelector('.message-content').innerText.trim();
-            // Texto da real (ignorando HTML extra, apenas texto visível)
-            const realText = (message.content || "").replace(/<[^>]+>/g, "").trim();
-
-            if (optimisticText === realText) {
-                if (this.logEvents) {
-                    console.log("Mensagem otimista encontrada. Atualizando para ID real:", message.id);
-                }
-                optimisticMessageEl.dataset.messageId = message.id;
-                optimisticMessageEl.classList.remove('optimistic');
-                return;
-            } */
         }
 
         // Se não encontrou correspondência → adiciona como nova
@@ -571,16 +548,6 @@ export class ChatManager {
         }
     }
 
-/*     removeOptimisticMessage() {
-        const optimisticMessageEl = document.querySelector('.message-item[data-message-id^="temp_"]');
-        if (optimisticMessageEl){
-            const id = optimisticMessageEl.dataset.messageId;
-            if(this.logEvents){
-                console.log("Mensagem otimista encontrada. Para remoção:", id);
-            }
-            this.removeMessage(id);
-        }
-    } */
 removeOptimisticMessage() {
     const optimisticMessageEl = document.querySelectorAll('.message-item[data-message-id^="temp_"]');
     if (optimisticMessageEl.length > 0) {

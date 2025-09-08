@@ -4,5 +4,6 @@ support:
     # Anula o valor padrão definido no bundle.
     websocket_enabled: true
     websocket_host: hml-9fa7.urbyn.com.br
+    websocket_broadcast_url: https://hml-9fa7.urbyn.com.br/broadcast
     vapid_public_key: '%env(VAPID_PUBLIC_KEY)%'
     vapid_private_key: '%env(VAPID_PRIVATE_KEY)%'

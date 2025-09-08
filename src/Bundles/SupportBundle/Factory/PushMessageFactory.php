@@ -4,6 +4,7 @@ namespace App\Bundles\SupportBundle\Factory;
 
 use App\Bundles\SupportBundle\Entity\SupportMessage;
 use App\Bundles\SupportBundle\Entity\SupportTicket;
+use App\Bundles\SupportBundle\Enum\TicketPriority;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use WebPush\Action;
 use WebPush\Message;
@@ -25,7 +26,7 @@ class PushMessageFactory
     public function createForUserNewTicketReply(SupportTicket $ticket, SupportMessage $message): Message
     {
         // alterar em breve
-        $route = 'app_user.profile'; //$ticket->getPriority() === TicketPriority::HIGH ? 'workspace.support.show' : 'user.support.show';
+        $route = $ticket->getPriority() === TicketPriority::HIGH ? 'support.premium_show_chat' : 'support.show_chat';
         $url = $this->urlGenerator->generate(
             $route, 
             ['id' => $ticket->getId()], 
@@ -55,7 +56,7 @@ class PushMessageFactory
     public function createForAdminNewTicketReply(SupportTicket $ticket, SupportMessage $message): Message
     {
         $url = $this->urlGenerator->generate(
-            /* 'app_panel.support.show_chat' */'app_user.profile', 
+            'app_panel.support.show_chat', 
             ['id' => $ticket->getId()], 
             UrlGeneratorInterface::ABSOLUTE_URL
         );
@@ -85,8 +86,8 @@ class PushMessageFactory
     {
         return $message
             ->vibrate(200, 100, 200) // Padrão de vibração
-            ->withIcon($this->appDomain . '/assets/app-icons/notification/brand-512x512.png')
-            ->withBadge($this->appDomain . '/assets/app-icons/notification/brand-192x192.png')
+            ->withIcon($this->appDomain . '/assets/images/urbyn-brand-512x512.png')
+            ->withBadge($this->appDomain . '/assets/images/urbyn-brand-192x192.png')
             ->withLang('pt-BR')
             ->withTimestamp(time());
     }

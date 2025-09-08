@@ -66,7 +66,7 @@ class DefaultContentSecurityPolicy
                 $domain,
                 "https://maps.googleapis.com",
                 "https://maps.gstatic.com",
-                "wss://hml-9fa7.urbyn.com.br",
+                "wss://*.urbyn.com.br",
                 //"https://*.tawk.to",
                 //"wss://*.tawk.to",
             ],
