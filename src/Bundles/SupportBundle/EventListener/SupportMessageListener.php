@@ -5,6 +5,7 @@ namespace App\Bundles\SupportBundle\EventListener;
 use App\Bundles\SupportBundle\Entity\SupportMessage;
 use App\Bundles\SupportBundle\Entity\SupportTicket;
 use App\Bundles\SupportBundle\Entity\TicketEvent;
+use App\Bundles\SupportBundle\Enum\TicketClaimSource;
 use App\Bundles\SupportBundle\Enum\TicketEventType;
 use App\Bundles\SupportBundle\Enum\TicketStatus;
 use App\Bundles\SupportBundle\Enum\TicketType;
@@ -67,16 +68,16 @@ class SupportMessageListener
             $this->handleAdminReply($ticket, $message);
             return;
         }
-        /* if ($ticketCreator && $this->getUserTelegramChatId($ticketCreator) !== null || $messageAuthor && $this->getUserTelegramChatId($messageAuthor) !== null) {
-            $this->handleAdminReply($ticket, $message);
-            $this->logger->error("O adm respondeu ao chat.", ['ticket_id' => $ticket->getId()]);
-            return;
-        } */
         // Quando o usuario responde
         else if($messageAuthor->getId() === $ticketCreator->getId()) {
             if($ticket->getStatus() === TicketStatus::OPEN) {
                 $this->handleUserReply($ticket, $message);
             }
+        }
+
+        // Se o ticket foi assumido via painel, não notifica o grupo.
+        if($ticket->getClaimedVia() === TicketClaimSource::PANEL){
+            return;
         }
 
         if ($ticket->getAssignedAdmin()) {
