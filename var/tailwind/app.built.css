@@ -3595,6 +3595,9 @@ img.fileUploadPreview[data-proportion="square"] {
     max-width: 400px;
     height: 90vh;
   }
+  body.chat-open {
+    overflow: hidden;
+  }
 }
 .message-bubble-left .message-content a[href^="mailto:"] {
   color: #15803d;
