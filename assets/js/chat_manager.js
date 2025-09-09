@@ -249,7 +249,7 @@ export class ChatManager {
                     //this.messageTextarea.readOnly = false;
                     //this.messageTextarea.classList.remove("opacity-50", "cursor-not-allowed");
                     this.submitButton.disabled = false;
-                    this.messageTextarea.focus();
+                    //this.messageTextarea.focus();
                 }
 
             } catch (error) {
@@ -261,7 +261,7 @@ export class ChatManager {
                 //this.messageTextarea.readOnly = false;
                 //this.messageTextarea.classList.remove("opacity-50", "cursor-not-allowed");
                 this.submitButton.disabled = false;
-                this.messageTextarea.focus();
+                //this.messageTextarea.focus();
             }
         });
     }
@@ -540,7 +540,6 @@ export class ChatManager {
         // Se não encontrou correspondência → adiciona como nova
         this.addMessageToChat(message);
     }
-
 
     editMessageInChat(messageId, newContent) {
         const messageToEdit = document.querySelector(`.message-item[data-message-id="${messageId}"]`);
