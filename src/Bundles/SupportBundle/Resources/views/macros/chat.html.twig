@@ -1,7 +1,9 @@
 {% macro chat_widget(ticket, chatState, form, mode) %}
     {% if ticket is defined and ticket is not empty and ticket.type.value == 'chat' and chatState is defined %}
-    <div class="fixed bottom-4 right-4 z-50" id="js-chat-container">
-        <div class="absolute bg-white bottom-5 chat-container dark:bg-slate-800 flex flex-col h-96 overflow-hidden right-0 rounded-lg shadow-xl w-80">
+    <div class="bottom-0 lg:bottom-4 fixed right-0 lg:right-4 z-50" id="js-chat-container">
+
+        <div class="absolute bg-white lg:bottom-5 bottom-0 chat-container dark:bg-slate-800 flex flex-col h-96 overflow-hidden right-0 rounded-lg shadow-xl w-80">
+        
             <div class="shadow-md border-b border-gray-300 bg-indigo-600 flex items-center justify-between px-4 py-2 text-white">
                 <span class="font-bold text-sm js-chat-title">Chat de Suporte</span>
                 <div class="flex items-center justify-between">

@@ -33,7 +33,7 @@ export class ChatManager {
         // Lê a configuração do atributo data-* para saber se o WebSocket está ativo
         this.isWebSocketEnabled = this.config.websocketEnabled === 'true';
         this.viewMode = this.config.viewMode || 'user'; // O padrão é 'user'
-        this.logEvents = true;
+        this.logEvents = false;
 
         // Lógica de reconexão
         this.reconnectAttempts = 0;
@@ -214,7 +214,8 @@ export class ChatManager {
             this.messageTextarea.dispatchEvent(new Event("input"));
 
             // Bloqueia a UI
-            this.messageTextarea.disabled = true;
+            this.messageTextarea.readOnly = true;
+            this.messageTextarea.classList.add("opacity-50", "cursor-not-allowed"); // feedback visual
             this.submitButton.disabled = true;
 
             try {
@@ -243,7 +244,8 @@ export class ChatManager {
                     
                     this.updateOrAddMessage(savedMessage);
                     // Re-habilita a UI
-                    this.messageTextarea.disabled = false;
+                    this.messageTextarea.readOnly = false;
+                    this.messageTextarea.classList.remove("opacity-50", "cursor-not-allowed");
                     this.submitButton.disabled = false;
                     this.messageTextarea.focus();
                 }
@@ -254,7 +256,8 @@ export class ChatManager {
                 this.messageTextarea.value = content;
             } finally {
                 // Re-habilita a UI
-                this.messageTextarea.disabled = false;
+                this.messageTextarea.readOnly = false;
+                this.messageTextarea.classList.remove("opacity-50", "cursor-not-allowed");
                 this.submitButton.disabled = false;
                 this.messageTextarea.focus();
             }

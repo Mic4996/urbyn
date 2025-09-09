@@ -88,9 +88,9 @@ img.fileUploadPreview[data-proportion="square"] {
     max-width: 90%; /* Aumenta a largura das mensagens em telas pequenas */
   }
   .chat-container {
-    width: 95vw;
-    max-width: 400px;
-    height: 90vh;
+      width: 100vw;
+      max-width: 400px;
+      height: 100vh;
   }
 }
 /* Links dentro do bubble à esquerda (mensagens recebidas) */
