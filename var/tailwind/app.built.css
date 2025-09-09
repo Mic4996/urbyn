@@ -3593,7 +3593,7 @@ img.fileUploadPreview[data-proportion="square"] {
   .chat-container {
     width: 100vw;
     max-width: 400px;
-    height: 100vh;
+    height: 90vh;
   }
 }
 .message-bubble-left .message-content a[href^="mailto:"] {

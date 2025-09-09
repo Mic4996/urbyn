@@ -158,7 +158,9 @@ export class ChatManager {
                 }
 
                 this.pingTimeout = setTimeout(() => {
-                    console.warn("Nenhum 'pong' recebido. Fechando a conexão.");
+                    if (this.logEvents) {
+                        console.warn("Nenhum 'pong' recebido. Fechando a conexão.");
+                    }
                     this.webSocket.close();
                 }, pongTimeout);
             }
@@ -214,8 +216,8 @@ export class ChatManager {
             this.messageTextarea.dispatchEvent(new Event("input"));
 
             // Bloqueia a UI
-            this.messageTextarea.readOnly = true;
-            this.messageTextarea.classList.add("opacity-50", "cursor-not-allowed"); // feedback visual
+            //this.messageTextarea.readOnly = true;
+            //this.messageTextarea.classList.add("opacity-50", "cursor-not-allowed"); // feedback visual
             this.submitButton.disabled = true;
 
             try {
@@ -244,8 +246,8 @@ export class ChatManager {
                     
                     this.updateOrAddMessage(savedMessage);
                     // Re-habilita a UI
-                    this.messageTextarea.readOnly = false;
-                    this.messageTextarea.classList.remove("opacity-50", "cursor-not-allowed");
+                    //this.messageTextarea.readOnly = false;
+                    //this.messageTextarea.classList.remove("opacity-50", "cursor-not-allowed");
                     this.submitButton.disabled = false;
                     this.messageTextarea.focus();
                 }
@@ -256,8 +258,8 @@ export class ChatManager {
                 this.messageTextarea.value = content;
             } finally {
                 // Re-habilita a UI
-                this.messageTextarea.readOnly = false;
-                this.messageTextarea.classList.remove("opacity-50", "cursor-not-allowed");
+                //this.messageTextarea.readOnly = false;
+                //this.messageTextarea.classList.remove("opacity-50", "cursor-not-allowed");
                 this.submitButton.disabled = false;
                 this.messageTextarea.focus();
             }

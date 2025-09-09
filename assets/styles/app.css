@@ -90,7 +90,7 @@ img.fileUploadPreview[data-proportion="square"] {
   .chat-container {
       width: 100vw;
       max-width: 400px;
-      height: 100vh;
+      height: 90vh;
   }
 }
 /* Links dentro do bubble à esquerda (mensagens recebidas) */
