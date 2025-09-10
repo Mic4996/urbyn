@@ -56,7 +56,7 @@ final class VerifyEmailAction implements ActionInterface
         //$redirectParams = [];
         if ($loggedInUser) {
             // Se o usuário está logado, ele deve voltar para o seu hub/perfil.
-            $redirectRoute = 'app_me_profile';
+            $redirectRoute = 'app_user.hub';
             //$redirectParams = ['handle' => $loggedInUser->getHandle()];
         }
 

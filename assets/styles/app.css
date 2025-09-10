@@ -95,6 +95,7 @@ img.fileUploadPreview[data-proportion="square"] {
   body.chat-open {
     overflow: hidden;
   }
+  
 }
 /* Links dentro do bubble à esquerda (mensagens recebidas) */
 .message-bubble-left .message-content a[href^="mailto:"] {

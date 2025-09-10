@@ -27,7 +27,7 @@
         {# Verifica se o usuário tem permissão para adicionar mais 1 endereço ao perfil #}
         {% if is_granted('ADDITIONAL_ADDRESS_1_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.address') }}">
                     Endereço Adicional
                 </a>
             </li>
@@ -35,7 +35,7 @@
         {# Verifica se o usuário tem permissão para adicionar mais 2 endereço ao perfil #}
         {% if is_granted('ADDITIONAL_ADDRESS_2_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_business.address') }}">
                     Endereços Adicional
                 </a>
             </li>

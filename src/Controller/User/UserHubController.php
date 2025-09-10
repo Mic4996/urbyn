@@ -12,7 +12,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 class UserHubController extends AbstractController
 {
-    #[Route('/app/me', name:"app_me_profile", methods:["GET"])]
+    #[Route('/app/me', name:"app_user.hub", methods:["GET"])]
     public function hub(
         Request $request, 
         UserHubPageBuilder $builder

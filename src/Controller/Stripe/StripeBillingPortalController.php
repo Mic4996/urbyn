@@ -42,7 +42,7 @@ class StripeBillingPortalController extends AbstractController
             $this->logger->error(sprintf('Usuário %d (%s) não possui um Customer ID Stripe associado. Não é possível criar sessão do portal.', $user->getId(), $user->getEmail()));
             // Redirecionar para uma página de erro ou para o hub do usuário com uma mensagem flash
             $this->addFlash('error', 'Não foi possível acessar o portal de faturamento. Por favor, entre em contato com o suporte.');
-            return $this->redirectToRoute('app_me_profile');
+            return $this->redirectToRoute('app_user.hub');
         }
 
         // A URL para onde a Stripe deve redirecionar o usuário após sair do portal
@@ -58,6 +58,6 @@ class StripeBillingPortalController extends AbstractController
 
         $this->logger->error(sprintf('Falha ao obter URL da sessão do portal de faturamento para o cliente Stripe "%s".', $stripeCustomerId));
         $this->addFlash('error', 'Não foi possível gerar o link para o portal de faturamento. Tente novamente mais tarde.');
-        return $this->redirectToRoute('app_me_profile');
+        return $this->redirectToRoute('app_user.hub');
     }
 }

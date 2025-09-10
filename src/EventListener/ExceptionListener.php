@@ -10,14 +10,19 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\RouterInterface;
+use Twig\Environment;
 
 class ExceptionListener
 {
     public function __construct(
         private RouterInterface $router,
-        private FlashBagInterface $flashBag
+        private FlashBagInterface $flashBag,
+        private Environment $twig
         ){}
 
     #[AsEventListener(event: KernelEvents::EXCEPTION, priority: 99)]
@@ -28,6 +33,11 @@ class ExceptionListener
     
         // Define as ações para cada tipo de exceção
         $response = match (true) {
+            $exception instanceof NotFoundHttpException => new Response(
+                $this->twig->render('bundles/TwigBundle/views/404.html.twig'),
+                Response::HTTP_NOT_FOUND
+            ),
+    
             $exception instanceof GoogleAccountMismatchException,
             $exception instanceof GoogleAccountAlreadyLinkedException,
             $exception instanceof GoogleAccountConnectionException => $this->handleException(
@@ -35,6 +45,8 @@ class ExceptionListener
                 'app_user.preferences',
                 $exception->getMessage()
             ), 
+            
+            $exception instanceof HttpExceptionInterface => $this->handleHttpExceptionResponse($exception),
 
             default => null,
         };
@@ -70,5 +82,30 @@ class ExceptionListener
         }
         // Retorna a resposta de redirecionamento
         return new RedirectResponse($url);
+    }
+    
+    /**
+     * Método auxiliar para renderizar páginas de erro HTTP.
+     */
+    private function handleHttpExceptionResponse(HttpExceptionInterface $exception): Response
+    {
+        $statusCode = $exception->getStatusCode();
+
+        return match ($statusCode) {
+            Response::HTTP_BAD_REQUEST => new Response(
+                $this->twig->render('bundles/TwigBundle/views/400.html.twig'),
+                $statusCode
+            ),
+            Response::HTTP_INTERNAL_SERVER_ERROR => new Response(
+                $this->twig->render('bundles/TwigBundle/views/500.html.twig'),
+                $statusCode
+            ),
+            default => new Response(
+                $this->twig->render('bundles/TwigBundle/views/error.html.twig', [
+                    'status_code' => $statusCode,
+                ]),
+                $statusCode
+            ),
+        };
     }
 }

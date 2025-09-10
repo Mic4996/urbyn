@@ -26,6 +26,21 @@
     }) }}
 
     <section class="mt-8">
+        {# Verifica se o usuário tem permissão para acessar o suporte premium #}
+        {% if is_granted('PREMIUM_SUPPORT_ACCESS') %}
+            <div class="mt-4 p-4 text-sm text-indigo-700 bg-indigo-100 rounded-lg dark:bg-indigo-900 dark:text-indigo-200" role="alert">
+                <div class="sm:items-center">
+                    <span class="font-medium flex items-center mb-2 sm:mb-0">
+                        {{ ux_icon('lucide:badge-check', { class: 'size-4 mr-2' }) }} Benefício da sua assinatura:
+                    </span>
+                    <span>
+                        Acesse o seu suporte exclusivo **Premium** para atendimento prioritário e especializado.
+                        <a href="{{ path('support.premium_index') }}" class="text-indigo-700 dark:text-indigo-400 underline font-semibold">Inicie um ticket aqui</a>
+                    </span>
+                </div>
+            </div>
+        {% endif %}
+
         {% if tickets is not empty %}
             <div class="flex flex-wrap gap-2 mb-4">
                 <a href="{{ path('support.new_chat') }}" class="{{ ui_button_primary_classes() }}">

@@ -20,7 +20,7 @@ class HomePageController extends AbstractController
     {
         // Se o usuário estiver logado, redireciona para o hub principal.
         if ($this->getUser()) {
-            return $this->redirectToRoute('app_me_profile');
+            return $this->redirectToRoute('app_user.hub');
         }
 
         // TODO: Renderizar o template da homepage pública no futuro.
