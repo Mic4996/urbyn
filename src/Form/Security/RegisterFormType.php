@@ -3,6 +3,7 @@
 namespace App\Form\Security;
 
 use App\Entity\User;
+use App\Security\User\PostAuthenticationRedirectManager;
 use App\Support\UI\TailwindForms;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -15,8 +16,19 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class RegisterFormType extends AbstractType
 {
+
+    public function __construct(
+        private readonly PostAuthenticationRedirectManager $redirectManager
+    ){}
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        /** @var string|null $urlRedirect */
+        $urlRedirect = $options['urlRedirect'] ?? null;
+        if($urlRedirect !== null) {
+            $this->redirectManager->store($urlRedirect);
+        }
+
         $builder
             ->add('firstName', TextType::class, [
                 'label' => 'Nome',
@@ -147,6 +159,7 @@ class RegisterFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => User::class,
+            'urlRedirect' => null
         ]);
     }
 }

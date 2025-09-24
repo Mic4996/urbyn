@@ -2,7 +2,7 @@
 
 namespace App\Bundles\PluginsBundle\Service;
 
-use App\Bundles\PluginsBundle\Contracts\PluginDataClearerInterface;
+use App\Bundles\PluginsBundle\Contracts\PluginDataInterface;
 use App\Bundles\PluginsBundle\Entity\Plugin;
 use App\Bundles\PluginsBundle\Entity\PluginInstallation;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
@@ -46,7 +46,7 @@ class PluginManager
             return 'Este plugin não está instalado.';
         }
 
-        $this->clearPluginData($plugin);
+        $this->clearPluginData($plugin, $workspaceProfile);
 
         $costInCents = $this->calculateProRataCost($plugin, $installation->getInstalledAt());
 
@@ -81,7 +81,7 @@ class PluginManager
         ]);
     }
 
-    private function clearPluginData(Plugin $plugin): void
+    private function clearPluginData(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): void
     {
         $pluginIdentifier = $plugin->getIdentifier();
         $plugins = $this->pluginRegistry->all();
@@ -90,8 +90,8 @@ class PluginManager
         }
         $pluginService = $plugins[$pluginIdentifier];
 
-        if ($pluginService instanceof PluginDataClearerInterface) {
-            $pluginService->clearPluginData($this->entityManager);
+        if ($pluginService instanceof PluginDataInterface) {
+            $pluginService->clearData($this->entityManager, $workspaceProfile);
         }
     }
 

@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Constraints\Regex;
 class ProfileSettingsFormType extends AbstractType
 {
     // Padrões regex para validação
-    private const ABSENCE_MESSAGE_REGEX_PATTERN = "^[a-zA-ZÀ-ÿ0-9\s.,!?&'\"()\-\+]{10,300}$";
+    private const ABSENCE_MESSAGE_REGEX_PATTERN = "^[a-zA-ZÀ-ÿ0-9\s.,!?&'\"()\-\+]{10,255}$";
 
     public function __construct(
         private readonly RouterInterface $router
@@ -46,10 +46,10 @@ class ProfileSettingsFormType extends AbstractType
                         'placeholder' => 'Digite uma mensagem de ausência',
                         'rows' => 5,
                         'minlength' => 10,
-                        'maxlength' => 300,
+                        'maxlength' => 255,
                         'data-pattern' => json_encode([
                             'pattern' => self::ABSENCE_MESSAGE_REGEX_PATTERN,
-                            'message' => 'A mensagem de ausência deve ter entre 10 e 300 caracteres e pode conter letras, números, espaços e os seguintes símbolos: . , ! ? & \' " ( ) - +',
+                            'message' => 'A mensagem de ausência deve ter entre 10 e 255 caracteres e pode conter letras, números, espaços e os seguintes símbolos: . , ! ? & \' " ( ) - +',
                             'feedback-id' => 'profile_settings_form_absenceMessage_feedback'
                         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     ],
@@ -57,7 +57,7 @@ class ProfileSettingsFormType extends AbstractType
                         new Length(
                             min: 10,
                             minMessage: 'A mensagem de ausência deve ter pelo menos {{ limit }} caracteres.',
-                            max: 300,
+                            max: 255,
                             maxMessage: 'A mensagem de ausência não pode ter mais de {{ limit }} caracteres.',
                         ),
                         new Regex(

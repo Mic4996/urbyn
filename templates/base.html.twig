@@ -49,10 +49,16 @@
         <main class="container mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col lg:flex-row px-4 pt-4 pb-12 lg:px-6 lg:pt-8 lg:pb-12">
                 {# Sidebar #}
-                {% block sidebar %}
-                    {% include 'partials/_app_sidebar.html.twig' %}
-                {% endblock %}
+                {% if app.user %}
+                    {% block sidebar %}
+                        {% include 'partials/_app_sidebar.html.twig' %}
+                    {% endblock %}
+
                 <div class="flex-grow w-full lg:w-9/12 lg:pl-6 mt-8 lg:mt-0">
+                {% else %}
+                    <div class="flex-grow w-full mt-8 lg:mt-0">
+                {% endif %}
+                
                     {# Main Content #}
                     {% block body %}
                         {# Exibe as mensagens flash como toasts #}

@@ -28,6 +28,16 @@ class PostAuthenticationRedirectManager
     }
 
     /**
+     * Salva diretamente uma URL de redirecionamento na sessão se for relativa (começa com "/").
+     */
+    public function store(string $url): void
+    {
+        if (str_starts_with($url, '/')) {
+            $this->session->set(self::SESSION_KEY, $url);
+        }
+    }
+
+    /**
      * Recupera e limpa a URL de redirecionamento.
      */
     public function consume(): ?string

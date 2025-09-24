@@ -24,7 +24,7 @@
                 {{ form_widget(form.email, {'attr': {
                     'class': ui_input_classes()
                 }}) }}
-                <div id="{{ field_id(form.email) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                <div id="{{ feedback_id(form.email) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                     {{ form_errors(form.email) }}
                 </div>
                 {{ form_help(form.email, { 'help_attr': { class: ui_help_text_classes() }}) }}
@@ -35,7 +35,7 @@
                 {{ form_widget(form.subject, {
                     attr: { class: ui_input_classes() }
                 }) }}
-                <div id="{{ field_id(form.subject) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                <div id="{{ feedback_id(form.subject) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                     {{ form_errors(form.subject) }}
                 </div>
                 {{ form_help(form.subject, { 'help_attr': { class: ui_help_text_classes() }}) }}

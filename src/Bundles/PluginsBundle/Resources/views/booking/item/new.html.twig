@@ -1,0 +1,91 @@
+{% extends '@Plugin/booking/base.html.twig' %}
+
+{% block title %}Novo Item Reservável - Reserva | {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+     <link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
+{% endblock %}
+
+{% block content %}
+<div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4">
+
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'plugin.booking_manager.item.index',
+        title: 'Novo Item Reservável',
+        breadcrumbs: [
+            { title: 'Inicio', route: 'plugin.booking_manager.item.index'},
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
+        <div class="singleCrop mt-12">
+            {{ form_start(form, {
+                'action': path('plugin.booking_manager.item.new'),
+                'method': 'post',
+                'attr': {
+                    'class': 'js-form-image fieldCrop',
+                    'data-turbo':'false'
+                }
+            }) }}
+
+            <div class=" flex items-center gap-x-6 mb-8">
+
+                {% set widgetImage = form.image %}
+                {% set attrs = widgetImage.vars.attr %}
+
+                {# Modal de recorte - Definições #}
+                {% set definitions = {
+                    maxFileUploads: 1,
+                    maxSize: attrs['data-max-size'],
+                    maxSizeText: attrs['data-max-size-text'],
+                    allowedFilesFormats: attrs['data-formats'],
+                    allowedFilesFormatsText: attrs['data-formats-text'],
+                    viewPorts: attrs['data-view-ports'],
+                    viewPortDefault: attrs['data-view-port-default']
+                } %}
+
+                {% include 'partials/_modal_image_crop.html.twig' with { definitions: definitions } only %}
+
+                {{ form_widget(widgetImage) }}
+                {{ form_widget(form.delete_image) }}
+
+                <div class="flex items-center gap-x-6">
+                    <div class="relative">
+                        <img
+                            class="bg-white fileUploadPreview border-gray-200 object-contain rounded-lg"
+                            src="{{ asset(attrs['data-default-image-path']) }}"
+                            alt="Imagem do item" data-proportion="square">
+
+                        <button 
+                                type="button"
+                                command="show-modal" commandfor="crop-image-modal"
+                                class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4" id="camera-button">
+                                {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
+                            </button>
+
+                    </div>
+                    <div>
+                        <p>Imagen do item (Opcional)</p>
+                        <p class="mt-2 text-xs leading-5 text-gray-400">{{ definitions.allowedFilesFormatsText|raw }}. Máx. {{ definitions.maxSizeText }}.</p>
+                    </div>
+                </div>
+            </div>
+
+            {# Campos do formulário #}
+            {% include '@Plugin/booking/partials/_item_form_fields.html.twig' with {
+                'form': form,
+                'extencions': extencions
+            } only %}
+
+            {{ form_end(form) }}
+
+            </div>
+        </div>
+    </div>
+
+    </div>
+{% endblock %}
+
+

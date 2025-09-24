@@ -241,7 +241,7 @@
                                         }) }}
                                     </div>
                                     {{ form_errors(form.email) }}
-                                    <div class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}" id="{{ field_id(form.email) }}_feedback">{{ form_errors(form.email) }}</div>
+                                    <div class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}" id="{{ feedback_id(form.email) }}">{{ form_errors(form.email) }}</div>
                                 </div>
 
                                 <!-- Campo Telefone -->
@@ -251,7 +251,7 @@
                                         {{ form_widget(form.phone, {
                                             attr: { class: ui_input_classes('js-phone-input') }
                                         }) }}
-                                        <div id="{{ field_id(form.phone) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phone) }}</div>
+                                        <div id="{{ feedback_id(form.phone) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phone) }}</div>
                                     </div>
                                 </div>
                             </div>

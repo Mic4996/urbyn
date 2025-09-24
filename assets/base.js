@@ -10,6 +10,7 @@ import { citySelector } from './js/city-selector.min.js';
 import Cleave from 'cleave.js';
 import PushManager from './js/push_manager.min.js';
 import { initializeChatSafely } from './js/chat-loader.min.js';
+import NumericFormat from './js/numeric_format.js'
 
 // Chama a função no carregamento inicial da página.
 //document.addEventListener('DOMContentLoaded', theme);
@@ -32,7 +33,496 @@ function theme() {
     if (chatContainer) {
         initializeChatSafely(chatContainer);
     }
-    
+
+    (function() {
+
+        if (document.querySelectorAll('[data-options-display-name]') === 0) {
+            return;
+        }
+
+    // Procura por todos os contêineres de seleção de opções na página
+    document.querySelectorAll('[data-options-display-name]').forEach(container => {
+        const selectedNameElement = container.querySelector('[data-selected-option-name]');
+        const selectedNameDescriptionElement = container.querySelector('[data-selected-option-description]');
+        const optionInputs = container.querySelectorAll('[data-option-value]');
+
+        // Adiciona um ouvinte para o evento de mudança em cada opção
+        optionInputs.forEach(input => {
+            // Define o nome da opção inicial, se houver uma pré-selecionada.
+            if (input.checked) {
+                selectedNameElement.textContent = input.dataset.optionName;
+                if (input.dataset.optionDescription) {
+                    selectedNameDescriptionElement.textContent = input.dataset.optionDescription;
+                }
+            }
+
+            // Ouve as mudanças para atualizar o texto.
+            input.addEventListener('change', () => {
+                selectedNameElement.textContent = input.dataset.optionName;
+                if (input.dataset.optionDescription) {
+                    selectedNameDescriptionElement.textContent = input.dataset.optionDescription;
+                }
+            });
+        });
+    });
+    })();
+
+    (function() {
+        const categorySelect = document.querySelector('.form_category');
+        const subcategorySelect = document.querySelector('.form_subcategory');
+
+        if (!categorySelect || !subcategorySelect) {
+            //console.warn('Subcategories dynamic JS: Selects de categoria/subcategoria não encontrados.');
+            return;
+        }
+
+        // Para evitar URLs fixas no JS, pegamos a rota da API de um atributo data-* no HTML.
+        const apiEndpoint = categorySelect.dataset.subcategoriesUrl;
+        if (!apiEndpoint) {
+            console.error('O atributo data-subcategories-url não foi definido no select de categoria.');
+            return;
+        }
+
+        // Função para carregar subcategorias
+        async function loadSubcategories(selectedCategory, initialSubcategoryValue = null) {
+            subcategorySelect.innerHTML = '<option value="">Carregando...</option>';
+            subcategorySelect.disabled = true;
+
+            if (!selectedCategory) {
+                subcategorySelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiEndpoint}/${selectedCategory}`);
+                const subcategories = await response.json();
+
+                subcategorySelect.innerHTML = '<option value="">Selecione uma subcategoria...</option>';
+                subcategories.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.value;
+                    option.textContent = item.label;
+                    if (initialSubcategoryValue && item.value === initialSubcategoryValue) {
+                        option.selected = true;
+                    }
+                    subcategorySelect.appendChild(option);
+                });
+
+                subcategorySelect.disabled = false;
+            } catch (error) {
+                subcategorySelect.innerHTML = '<option value="">Erro ao carregar subcategorias</option>';
+                console.error('Erro ao buscar subcategorias:', error);
+            }
+        }
+
+        // Inicializa subcategorias se uma categoria já estiver selecionada (para edição)
+        const initialCategoryValue = categorySelect.value;
+        const initialSubcategoryValue = subcategorySelect.value; // Pega o valor inicial da subcategoria
+        if (initialCategoryValue) {
+            loadSubcategories(initialCategoryValue, initialSubcategoryValue);
+        } else {
+            subcategorySelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
+            subcategorySelect.disabled = true;
+        }
+
+        categorySelect.addEventListener('change', function () {
+            loadSubcategories(this.value);
+        });
+    })();
+
+    (function() {
+        const collections = document.querySelectorAll(".js-collection-holder");
+        if (collections.length === 0) return;
+        collections.forEach(holder => {
+            const list = holder.querySelector(".js-collection-list");
+            const addBtn = holder.querySelector(".js-collection-add");
+
+            if (!addBtn || !addBtn.dataset.target) return;
+
+            const maxItems = addBtn.dataset.max ? parseInt(addBtn.dataset.max) : null;
+
+            // Helpers -------------------
+
+            const getFieldName = (input) => {
+                if (input.hasAttribute("data-color-name")) return "nome da cor";
+                if (input.hasAttribute("data-color-picker")) return "código HEX";
+                if (input.hasAttribute("data-size-name")) return "nome do tamanho";
+                if (input.hasAttribute("data-size-abbreviation")) return "abreviação do tamanho";
+                return "item";
+            };
+
+            const clearError = (input) => {
+                input.classList.remove("border-red-500", "ring-red-500");
+                const errorMsg = input.parentElement.querySelector(".js-error-message");
+                if (errorMsg) errorMsg.remove();
+            };
+
+            const showError = (input, message) => {
+                clearError(input);
+                input.classList.add("border-red-500", "ring-red-500");
+
+                const error = document.createElement("p");
+                error.className = "js-error-message mt-1 w-25 text-[10px] text-red-500";
+                error.textContent = message;
+                input.parentElement.appendChild(error);
+            };
+
+            const validateInput = (input) => {
+                clearError(input);
+                
+                // obrigatório
+                if (input.hasAttribute("required") && input.value.trim() === "") {
+                    showError(input, `O campo ${getFieldName(input)} é obrigatório.`);
+                    return false;
+                }
+
+                // duplicados
+                const value = input.value.trim().toLowerCase();
+                if (value !== "") {
+                    const allInputs = list.querySelectorAll("[data-color-name], [data-color-picker], [data-size-name], [data-size-abbreviation]");
+                    let count = 0;
+                    allInputs.forEach(i => {
+                        if (i.value.trim().toLowerCase() === value) count++;
+                    });
+                    if (count > 1) {
+                        showError(input, `Já existe um item com este ${getFieldName(input)}.`);
+                        return false;
+                    }
+                }
+
+                return true;
+            };
+
+            const validateAllInputs = () => {
+                let allValid = true;
+                const inputs = list.querySelectorAll("[data-color-name], [data-color-picker], [data-size-name], [data-size-abbreviation]");
+                inputs.forEach(input => {
+                    if (!validateInput(input)) {
+                        allValid = false;
+                    }
+                });
+                return allValid;
+            };
+
+            const attachValidation = (input) => {
+                input.addEventListener("blur", () => {
+                    validateInput(input);
+                    });
+                input.addEventListener("input", () => {
+                    validateInput(input);
+                }); // tempo real
+            };
+
+            const updateAddButtonState = () => {
+                if (maxItems !== null && list.children.length >= maxItems) {
+                    addBtn.disabled = true;
+                } else {
+                    addBtn.disabled = false;
+                }
+            };
+
+            // Remoção inicial -------------------
+            holder.querySelectorAll(".js-collection-remove").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    btn.closest(".js-collection-item").remove();
+                    updateAddButtonState();
+                    clearAllErrors();
+                });
+            });
+
+                // limpar erros
+            const clearAllErrors = () => {
+                const inputs = list.querySelectorAll("[data-color-name], [data-color-picker], [data-size-name], [data-size-abbreviation]");
+                inputs.forEach(input => clearError(input));
+            };
+
+            // Adicionar -------------------
+            addBtn.addEventListener("click", () => {
+                clearAllErrors();
+                // validar todos os existentes antes
+                if (!validateAllInputs()) {
+                    return; // bloqueia adicionar se houver inválidos
+                }
+
+                if (maxItems !== null && list.children.length >= maxItems) return;
+
+                const prototype = holder.dataset.prototype;
+                const index = holder.dataset.index || list.children.length;
+                const newFormHtml = prototype.replace(/__name__/g, index);
+                holder.dataset.index = parseInt(index) + 1;
+
+                const tempDiv = document.createElement("div");
+                tempDiv.innerHTML = newFormHtml.trim();
+                const newElement = tempDiv.firstChild;
+
+                //list.appendChild(newElement);
+                // Adicionar item antes do ultimo elemento
+                const lastElement = list.lastElementChild;
+                if (lastElement) {  
+                    list.insertBefore(newElement, lastElement);
+                } else {
+                    list.appendChild(newElement);
+                }
+                
+                // botão remover
+                const removeBtn = newElement.querySelector(".js-collection-remove");
+                if (removeBtn) {
+                    removeBtn.addEventListener("click", () => {
+                        newElement.remove();
+                        updateAddButtonState();
+                        clearAllErrors();
+                    });
+                }
+
+                // validação inputs
+                const inputs = newElement.querySelectorAll("[data-color-name], [data-color-picker], [data-size-name], [data-size-abbreviation]");
+                inputs.forEach(input => attachValidation(input));
+
+                updateAddButtonState();
+            });
+
+            updateAddButtonState();
+        });
+    })();
+
+    (function () {
+        // Formata campos monetários e numéricos
+        document.querySelectorAll('[data-price], [data-amount], [data-currency]').forEach(el => {
+            new NumericFormat(el, {
+                prefix: '',
+            });
+        });
+        // Campos em quilos
+        document.querySelectorAll('[data-kilogram]').forEach(el => {
+            new NumericFormat(el, {
+                prefix: '',
+                suffix: ' kg',
+                centsSeparator: ',',
+                thousandsSeparator: '.',
+                centsLimit: 3
+            });
+        });
+        // Campos em Uni
+        document.querySelectorAll('[data-unit]').forEach(el => {
+            new NumericFormat(el, {
+                prefix: '',
+                suffix: ' un',
+                centsSeparator: '',   // sem separador de decimais
+                thousandsSeparator: '.', // ainda pode usar separador de milhar
+                centsLimit: 0,        // sem casas decimais
+                leadingZero: false
+            });
+        });
+    })();
+
+
+    /**
+     * Analisa uma string de número formatada para um valor float, 
+     * removendo separadores de milhares e tratando a vírgula como decimal.
+     * @param {string} value A string com o número formatado.
+     * @param {string} locale O locale a ser usado para a formatação (ex: 'pt-BR').
+     * @returns {number} O valor numérico analisado.
+     */
+    function parseLocaleFloat(value, locale = 'pt-BR') {
+        if (typeof value !== 'string') {
+            return NaN;
+        }
+        
+        // Remove todos os separadores de milhares (ponto)
+        const sanitizedValue = value.replace(/\./g, '');
+
+        // Substitui a vírgula pelo ponto decimal
+        const normalizedValue = sanitizedValue.replace(',', '.');
+
+        return parseFloat(normalizedValue);
+    }
+
+    (function () {
+
+        if (document.querySelectorAll('.js-order-item-quantity-container').length === 0) {
+            return;
+        }
+
+    // Itera sobre todos os inputs de quantidade customizáveis
+    document.querySelectorAll('.js-order-item-quantity-container').forEach(container => {
+
+        //const id = select.id.replace('quantity-select-', '');
+        const customQuantityContainer = container.querySelector(`.js-custom-quantity-container`);
+        const quantitySelect = container.querySelector(`.js-quantity-select`);
+
+        // Pega os elementos relacionados
+        const customQuantityInput = customQuantityContainer.querySelector(`.js-custom-quantity-input`);
+        const feedbackDiv = customQuantityContainer.querySelector(`.js-custom-quantity-feedback`);
+
+        // Verifica se todos os elementos necessários existem
+        if (!customQuantityContainer || !customQuantityInput || !feedbackDiv || !quantitySelect) {
+            return;
+        }
+        
+        // Pega os valores min/max diretamente dos atributos data-
+        const min = parseFloat(customQuantityInput.getAttribute('data-min'));
+        const max = parseFloat(customQuantityInput.getAttribute('data-max'));
+        
+        // Determina a unidade e o tipo (unidade ou kg)
+        const isKilogram = customQuantityInput.getAttribute('data-unit-type') === 'kilogram';
+        const unitLabel = isKilogram ? 'kg' : 'unidades';
+
+        // Lógica para mostrar/esconder o input customizável
+        quantitySelect.addEventListener('change', e => {
+            const value = e.target.value;
+            if (value === 'custom') {
+                customQuantityContainer.classList.remove('hidden');
+                customQuantityInput.focus();
+            } else {
+                customQuantityContainer.classList.add('hidden');
+            }
+        });
+
+        var numericFormat = null;
+
+        if (isKilogram) {
+            numericFormat = new NumericFormat(customQuantityInput, {
+                prefix: '',
+                suffix: ' kg',
+                centsSeparator: ',',
+                thousandsSeparator: '.',
+                centsLimit: 3
+            });
+        } else {
+            numericFormat = new NumericFormat(customQuantityInput, {
+                prefix: '',
+                suffix: ' un',
+                centsSeparator: '',   // sem separador de decimais
+                thousandsSeparator: '.', // ainda pode usar separador de milhar
+                centsLimit: 0,        // sem casas decimais
+                leadingZero: false,
+            });
+        }
+        
+        customQuantityInput.addEventListener('numberformatchange', () => {
+            const value = parseLocaleFloat(numericFormat.get());
+            // Limpa erros anteriores
+            feedbackDiv.textContent = '';
+            
+            let errorMessage = '';
+
+            if (isNaN(value)) {
+                errorMessage = `Por favor, digite um número válido.`;
+            } else if (value < min) {
+                errorMessage = `A quantidade mínima é de ${min} ${unitLabel}.`;
+            } else if (value > max) {
+                errorMessage = `A quantidade máxima é de ${max} ${unitLabel}.`;
+            }
+
+            if (errorMessage) {
+                customQuantityInput.classList.remove('!focus:ring-indigo-300');
+                customQuantityInput.classList.add('!border-red-500', '!focus:ring-red-500');
+                feedbackDiv.textContent = errorMessage;
+            } else {
+                customQuantityInput.classList.remove('!border-red-500', '!focus:ring-red-500');
+                customQuantityInput.classList.add('!focus:ring-indigo-300');
+            }
+        });
+
+        // Configura o estado inicial do contêiner
+        if (quantitySelect.value !== 'custom') {
+            customQuantityContainer.classList.add('hidden');
+        }
+    });
+    })();
+
+
+(function () {
+  const unitTypeSelect = document.querySelector(".js-unit-type-select");
+  if (!unitTypeSelect) return;
+
+  const labels = [
+    document.querySelector(".js-quantity-available-label"),
+    document.querySelector(".js-min-quantity-label"),
+    document.querySelector(".js-max-quantity-label"),
+  ].filter(Boolean);
+
+  const inputs = [
+    document.querySelector(".js-min-quantity-input"),
+    document.querySelector(".js-max-quantity-input"),
+    document.querySelector(".js-quantity-available-input"),
+  ].filter(Boolean);
+
+  // guarda texto original
+  labels.forEach(label => {
+    if (!label.dataset.original) {
+      label.dataset.original = label.textContent.trim();
+    }
+  });
+
+  // função para criar NumericFormat de acordo com data-*
+  function initNumericFormat(input, type) {
+    if (!input) return null;
+
+    // zera valores antigos
+    //input.value = '';
+
+    if (type === "unit") {
+      return new NumericFormat(input, {
+        prefix: '',
+        suffix: ' un',
+        centsSeparator: '',
+        thousandsSeparator: '.',
+        centsLimit: 0
+      });
+    }
+
+    if (type === "kilogram") {
+      return new NumericFormat(input, {
+        prefix: '',
+        suffix: ' kg',
+        centsSeparator: ',',
+        thousandsSeparator: '.',
+        centsLimit: 3
+      });
+    }
+
+    return null;
+  }
+
+  let activeFormatters = [];
+
+  function updateLabelsAndInputs() {
+    const unitType = unitTypeSelect?.value || "unit";
+
+    // limpa instâncias antigas
+    activeFormatters = [];
+
+    // recria instâncias
+    inputs.forEach(input => {
+      if (!input) return;
+
+      // garante que apenas um data-* fica ativo
+      input.removeAttribute("data-unit");
+      input.removeAttribute("data-kilogram");
+      input.setAttribute(`data-${unitType === "unit" ? "unit" : "kilogram"}`, "");
+
+      const formatter = initNumericFormat(input, unitType);
+      if (formatter) {
+        activeFormatters.push(formatter);
+      }
+        
+    });
+
+    // ajusta labels
+    const suffix = unitType === "unit" ? " (un)" : " (kg)";
+    labels.forEach(label => {
+      label.textContent = label.dataset.original + suffix;
+    });
+  }
+
+  // inicializa
+  updateLabelsAndInputs();
+
+  // observa mudanças
+  unitTypeSelect?.addEventListener("change", updateLabelsAndInputs);
+})();
+
     (function() {
   const textareas = document.querySelectorAll("textarea[data-autoresize]");
   if (textareas.length === 0) {
@@ -344,10 +834,12 @@ function theme() {
 
         // Função para atualizar o estado do botão "Salvar"
         function updateSubmitButtonState() {
-            if (fileInput.files.length > 0) {
-                submitBtn.disabled = false;
-            } else {
-                submitBtn.disabled = true;
+            if (submitBtn){
+                if (fileInput.files.length > 0) {
+                    submitBtn.disabled = false;
+                } else {
+                    submitBtn.disabled = true;
+                }
             }
         }
 

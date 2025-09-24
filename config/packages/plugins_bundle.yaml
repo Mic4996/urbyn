@@ -1,0 +1,7 @@
+# config/packages/plugins_bundle.yaml
+plugins_bundle:
+    # Booking
+    booking:
+        item_max_colors: 10
+        item_max_sizes: 10
+        catalog_max_items: 15

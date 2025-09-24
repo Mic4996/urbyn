@@ -15,4 +15,14 @@ class CommercialAccountRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, CommercialAccount::class);
     }
+
+    public function findByHandle(string $handle): ?CommercialAccount
+    {
+        return $this->createQueryBuilder('c')
+            ->where('c.handle = :handle')
+            ->setParameter('handle', $handle)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+    
 }

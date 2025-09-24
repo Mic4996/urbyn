@@ -235,3 +235,9 @@ services:
     App\Bundles\SupportBundle\Service\WebSocketNotifier:
         arguments:
             $isWebSocketEnabled: '%support_websocket_enabled%'
+
+    App\Bundles\PluginsBundle\File\Booking\Item\ImageManager:
+        arguments:
+            $baseUploadsDir: '%app.uploads_dir%'
+            $baseInternalFilesDir: '%app.internal_files_dir%'
+

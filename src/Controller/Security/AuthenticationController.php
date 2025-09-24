@@ -42,7 +42,9 @@ class AuthenticationController extends AbstractController {
         
         $lastUsername = $authenticationUtils->getLastUsername();
         
-        $form = $this->createForm(LoginFormType::class, ['lastUsername' => $lastUsername]);
+        $form = $this->createForm(LoginFormType::class, ['lastUsername' => $lastUsername], [
+            "urlRedirect" => $request->query->get('redirect')           
+        ]);
         $form->handleRequest($request);
 
         return $this->render('security/login.html.twig', [

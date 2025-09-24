@@ -1,0 +1,42 @@
+{% extends '@Plugin/booking/base.html.twig' %}
+{% import 'macros/switch_field.html.twig' as switch %}
+
+{% block title %}Configurações - Reserva | {{ parent() }}{% endblock %}
+
+{% block content %}
+
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'plugin.booking_manager.item.index',
+        title: 'Configurações',
+        breadcrumbs: [
+            { title: 'Inicio', route: 'plugin.booking_manager.item.index' },
+            { title: null, route: null }
+        ]
+    }) }}
+
+<div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10 w-full lg:w-9/12">
+
+    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3 mt-8">
+        {{ form_start(form, {
+            'attr': {
+                'action': path('plugin.booking_manager.settings.update'),
+                'class': 'md:col-span-2 space-y-6',
+                'data-turbo': 'false'
+            },
+            'method': 'post'
+        }) }}
+
+            <h3 class="font-semibold">Extensões para itens</h3>
+            <div class="space-y-4">
+                {{ switch.switch_field(form.hasColors) }}
+                {{ switch.switch_field(form.hasSizes) }}
+            </div>
+
+            {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
+
+        {{ form_end(form) }}
+    </div>
+
+
+</div>
+{% endblock %}

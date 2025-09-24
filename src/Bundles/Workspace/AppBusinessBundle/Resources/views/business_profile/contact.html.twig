@@ -93,13 +93,13 @@
                     <div>
                         {{ form_label(form.phone, null, {'label_attr': {'class': ui_label_classes() }}) }}
                         {{ form_widget(form.phone, {'attr': {'class': ui_input_classes('js-phone-input') }}) }}
-                        <div id="{{ field_id(form.phone) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phone) }}</div>
+                        <div id="{{ feedback_id(form.phone) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.phone) }}</div>
                     </div>
 
                     <div>
                         {{ form_label(form.email, null, {'label_attr': {'class': ui_label_classes() }}) }}
                         {{ form_widget(form.email, {'attr': {'class': ui_input_classes() }}) }}
-                        <div id="{{ field_id(form.email) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.email) }}</div>
+                        <div id="{{ feedback_id(form.email) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.email) }}</div>
                     </div>
                 </div>
                 

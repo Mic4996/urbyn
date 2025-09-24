@@ -3,6 +3,7 @@
 namespace App\Form\Security;
 
 use App\Helper\Security\PasswordRegexHelper;
+use App\Security\User\PostAuthenticationRedirectManager;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -16,10 +17,17 @@ class LoginFormType extends AbstractType
 {
     public function __construct(
         private readonly PasswordRegexHelper $passwordRegexHelper,
+        private readonly PostAuthenticationRedirectManager $redirectManager
     ){}
     
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        /** @var string|null $urlRedirect */
+        $urlRedirect = $options['urlRedirect'] ?? null;
+        if($urlRedirect !== null) {
+            $this->redirectManager->store($urlRedirect);
+        }
+
         $builder
             ->add('_username', EmailType::class, [
                 'label' => 'Endereço de E-mail',
@@ -86,7 +94,8 @@ class LoginFormType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => null
+            'data_class' => null,
+            'urlRedirect' => null
         ]);
 
     }

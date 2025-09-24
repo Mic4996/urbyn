@@ -4,6 +4,7 @@ namespace App\Bundles\Workspace\AppBusinessBundle\Service;
 
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountNotFoundException;
+use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
 use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
 use App\DTO\Subscription\SubscriptionDTO;
 use App\Entity\Feature;
@@ -31,8 +32,14 @@ class BusinessContext
         private readonly WorkspaceProfileResolverRegistry $workspaceProfileResolverRegistry,
         private readonly StatusBehaviorRegistry $statusBehaviorRegistry,
         private readonly SubscriptionFeatureChecker $featureChecker,
+        private readonly CommercialAccountRepository $commercialAccountRepository,
         private readonly Security $security,
     ) {
+    }
+
+    public function getCommercialAccountByHandle(string $handle): ?CommercialAccount
+    {
+        return $this->commercialAccountRepository->findByHandle($handle);
     }
 
     /**

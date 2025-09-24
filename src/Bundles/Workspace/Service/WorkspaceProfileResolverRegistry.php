@@ -127,6 +127,20 @@ class WorkspaceProfileResolverRegistry
         
         return $userSubscription->getProduct();
     }
+
+    // Resolver pelo handle commercial
+    /* public function resolveByHandle(string $handle): ?WorkspaceProfileInterface
+    {
+        foreach ($this->resolversMap as $resolver) {
+            if ($resolver->supportsCommercialHandle($commercialHandle)) {
+                return $resolver->resolveByCommercialHandle($commercialHandle);
+            }
+        }
+
+        $this->logger->warning(sprintf('Nenhum resolver de perfil de workspace encontrado para o handle comercial: %s.', $commercialHandle));
+
+        return null;
+    } */
     
     /**
      * Resolve o resolver de perfil para o usuário logado e lida com validações.

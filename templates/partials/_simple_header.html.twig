@@ -10,7 +10,7 @@
                 </a>
             </div>
 
-            <div class="flex-1 flex justify-end">
+            <div class="flex-1 flex justify-end items-center space-x-4">
                 {% if app.user %}
                     {% set unreadCount = getUnreadNotificationCount() %}
                     {% set displayCount = unreadCount > 9 ? '+9' : unreadCount %}
@@ -24,6 +24,15 @@
                                 {{ displayCount }}
                             </span>
                         {% endif %}
+                    </a>
+                {% else %}
+                    <a href="{{ path('app_login', { redirect: app.request.pathInfo }) }}"
+                    class="ml-4 inline-flex items-center gap-2 rounded-lg border border-gray-300 
+                            px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 
+                            hover:bg-gray-50 dark:hover:bg-gray-800 
+                            transition-colors shadow-sm">
+                        {{ ux_icon('lucide:log-in', { class: 'h-4 w-4' }) }}
+                        Entrar
                     </a>
                 {% endif %}
             </div>

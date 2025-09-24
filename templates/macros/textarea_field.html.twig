@@ -14,7 +14,7 @@
             }
         }) }}
         {# Feedback JS #}
-        <div id="{{ field_id(field) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}"></div>
+        <div id="{{ feedback_id(field) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}"></div>
         {% if field.vars.errors|length > 0 %}
             <div class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                 {{ form_errors(field) }}

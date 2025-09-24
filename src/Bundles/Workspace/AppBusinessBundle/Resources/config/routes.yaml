@@ -1,8 +1,22 @@
 # Resources/config/routes.yaml
 app_business:
     resource:
-        path: ../../Controller/
-        namespace: App\Bundles\Workspace\AppBusinessBundle\Controller
+        path: ../../Controller/Backend
+        namespace: App\Bundles\Workspace\AppBusinessBundle\Controller\Backend
     type: attribute
     prefix: /business
     name_prefix: app_business.
+
+app_business_api:
+    resource:
+        path: ../../Controller/API
+        namespace: App\Bundles\Workspace\AppBusinessBundle\Controller\API
+    type: attribute
+    name_prefix: app_business.
+
+commercial_account_frontend:
+    resource:
+        path: ../../Controller/Frontend
+        namespace: App\Bundles\Workspace\AppBusinessBundle\Controller\Frontend
+    type: attribute
+    name_prefix: commercial_account.frontend.

@@ -1,0 +1,67 @@
+{% extends '@Plugin/booking/base.html.twig' %}
+{% import '@Plugin/booking/macros/item.html.twig' as itemMacro %}
+
+{% block title %}Itens para Reserva - {{ commercialAccount.name }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+    {% set breadcrumbs = [
+        { 'title': commercialAccount.name, 'route': 'commercial_account.frontend.index', 'params': { 'commercial_handle': commercialAccount.handle } },
+        { 'title': 'Reserva' }
+    ] %}
+
+    {% set page_header_data = {
+        'back_route_name': 'commercial_account.frontend.index',
+        'back_route_params': { 'commercial_handle': commercialAccount.handle },
+        'commercialAccount': commercialAccount,
+        'breadcrumbs': breadcrumbs,
+        'title': 'Itens para Reserva'
+    } %}
+    
+    {# Inclui o novo cabeçalho de negócio #}
+    {% include '@AppBusiness/partials/_business_page_header.html.twig' with page_header_data %}
+
+    {% if catalogItems|length > 0 %}
+<div class="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 xl:gap-x-8">
+{% for catalogItem in catalogItems %}
+    {% set item = catalogItem.item %}
+    {% set modalId = 'modal-' ~ item.id %}
+    <div class="group relative flex flex-col items-center text-center">
+        <div class="aspect-square w-full max-w-[100px] rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 group-hover:opacity-75">
+            <img 
+                src="{{ booking_item_image_path(item) }}" 
+                alt="{{ item.name }}" 
+                draggable="false"
+                class="w-full h-full object-cover"
+            >
+        </div>
+
+        <h3 class="mt-4 text-sm text-gray-700 dark:text-gray-200">
+            <button type="button" command="show-modal" commandfor="{{ modalId }}" class="w-full">
+                <span aria-hidden="true" class="absolute inset-0 cursor-pointer"></span>
+                <span class="line-clamp-2 overflow-hidden text-ellipsis">{{ item.name }}</span>
+            </button>
+        </h3>
+        
+        <p class="mt-1 font-medium text-gray-900 dark:text-white">
+            <span class="text-sm">R$</span>
+            <span class="text-lg">{{ item.formattedUnitAmount }}</span>
+        </p>
+        
+        {{ itemMacro.item_details_add(modalId, item, catalogItem.orderForm, catalog) }}
+    </div>
+{% endfor %}
+</div>
+
+    {% else %}
+        <div class="mt-12 flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-800 rounded-xl shadow-sm text-center">
+            {{ ux_icon('lucide:boxes', { class: 'size-16 mb-4 text-indigo-600 dark:text-indigo-400' }) }}
+            <p class="text-slate-600 dark:text-slate-400">
+                Ainda não há itens reserváveis disponível no momento. Entre em contato com o estabelecimento para mais informações.
+            </p>
+        </div>
+    {% endif %}
+
+    {% include 'partials/_pagination.html.twig' with { 'pagination': pagination } %}
+
+        </div>
+{% endblock %}

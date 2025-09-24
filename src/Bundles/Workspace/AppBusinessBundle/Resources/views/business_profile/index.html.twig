@@ -16,7 +16,7 @@
         route_name: 'app_user.hub',
         title: 'Perfil Comercial', 
         breadcrumbs: [
-            { title: 'Perfil Pessoal', route: 'app_user.hub' },
+            { title: 'Inicio', route: 'app_user.hub' },
             { title: 'Área de Trabalho', route: null },
             { title: null, route: null }
         ]
@@ -238,7 +238,7 @@
                         <div class="mb-4">
                             {{ form_label(formProfile.name, null, {'label_attr': {'class': ui_label_classes() }}) }}
                             {{ form_widget(formProfile.name, { attr: { class: ui_input_classes() } }) }}
-                            <div id="{{ field_id(formProfile.name) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            <div id="{{ feedback_id(formProfile.name) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                                 {{ form_errors(formProfile.name) }}
                             </div>
                         </div>
@@ -246,7 +246,7 @@
                         <div class="mb-4">
                             {{ form_label(formProfile.slogan, null, {'label_attr': {'class': ui_label_classes() }}) }}
                             {{ form_widget(formProfile.slogan, { attr: { class: ui_textarea_classes() } }) }}
-                            <div id="{{ field_id(formProfile.slogan) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            <div id="{{ feedback_id(formProfile.slogan) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                                 {{ form_errors(formProfile.slogan) }}
                             </div>
                             {{ form_help(formProfile.slogan, { 'help_attr': { class: ui_help_text_classes() }}) }}
@@ -257,7 +257,7 @@
                                 label_attr: { class: ui_label_classes() },
                                 attr: { class: ui_select_classes('form_category') }
                             }) }}
-                            <div id="{{ field_id(formProfile.category) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            <div id="{{ feedback_id(formProfile.category) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                                 {{ form_errors(formProfile.category) }}
                             </div>
                             <p class="{{ ui_help_text_classes() }}">Selecione a categoria que melhor descreve seu negócio.</p>
@@ -268,7 +268,7 @@
                                 label_attr: { class: ui_label_classes() },
                                 attr: { class: ui_select_classes('form_subcategory') }
                             }) }}
-                            <div id="{{ field_id(formProfile.subcategory) }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            <div id="{{ feedback_id(formProfile.subcategory) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                                 {{ form_errors(formProfile.subcategory) }}
                             </div>
                             <p class="{{ ui_help_text_classes() }}">Opcional, mas recomendado para maior precisão.</p>

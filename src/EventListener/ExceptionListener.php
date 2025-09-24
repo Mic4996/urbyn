@@ -2,6 +2,8 @@
 
 namespace App\EventListener;
 
+use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountUnavailableException;
+use App\Exception\ResolverParamNotFoundException;
 use App\Security\Exception\GoogleAccountAlreadyLinkedException;
 use App\Security\Exception\GoogleAccountConnectionException;
 use App\Security\Exception\GoogleAccountMismatchException;
@@ -44,7 +46,24 @@ class ExceptionListener
                 $event,
                 'app_user.preferences',
                 $exception->getMessage()
-            ), 
+            ),
+
+            // Tratamento da exceção de conta indisponível
+            $exception instanceof CommercialAccountUnavailableException => new Response(
+                $this->twig->render('bundles/AppBusinessBundle/views/unavailable.html.twig', [
+                    'message' => $exception->getMessage(),
+                    'commercialAccount' => $exception->getCommercialAccount()
+                ]),
+                $exception->getStatusCode()
+            ),
+
+            $exception instanceof ResolverParamNotFoundException => $this->handleException(
+                $event,
+                $exception->getRedirectRoute(),
+                $exception->getMessage(),
+                $exception->getRedirectParams(),
+                Toast::ERROR
+            ),
             
             $exception instanceof HttpExceptionInterface => $this->handleHttpExceptionResponse($exception),
 

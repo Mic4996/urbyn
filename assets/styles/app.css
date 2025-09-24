@@ -15,6 +15,47 @@ body {
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Firefox */
+* {
+  scrollbar-width: thin;                /* deixa slim */
+  scrollbar-color: #9ca3af transparent; /* cinza claro, trilha invisível */
+}
+
+/* WebKit (Chrome, Edge, Safari) */
+*::-webkit-scrollbar {
+  width: 12px;      /* largura bem slim */
+  height: 16px;     /* slim também em scroll horizontal */
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent; /* trilha invisível */
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #9ca3af; /* cor do thumb */
+  border-radius: 9999px;     /* totalmente arredondado */
+  border: 2px solid transparent; /* cria espaço entre thumb e trilha */
+  background-clip: content-box;  /* mantém só a parte central */
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #6b7280; /* um pouco mais escuro no hover */
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  * {
+    scrollbar-color: #4b5563 transparent; /* thumb escuro, trilha invisível */
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: #4b5563;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #9ca3af; /* no dark fica mais claro no hover */
+  }
+}
+
 .brand-logo {
     width: 113px;
     height: 38.51px;

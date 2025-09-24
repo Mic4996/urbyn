@@ -32,7 +32,9 @@ final class CreateUserAccountPageBuilder implements PageBuilderInterface
 
     public function build(Request $request, array $options = []): Response
     {
-        $form = $this->formFactory->create(RegisterFormType::class);
+        $form = $this->formFactory->create(RegisterFormType::class, null, [
+            "urlRedirect" => $request->query->get('redirect')
+        ]);
         $form->handleRequest($request);
         
         if ($form->isSubmitted() && $form->isValid())

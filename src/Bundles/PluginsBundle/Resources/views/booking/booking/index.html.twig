@@ -1,0 +1,72 @@
+{% extends '@Plugin/booking/base.html.twig' %}
+
+{% block title %}Minhas Reservas{% endblock %}
+
+{% block content %}
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">Minhas Reservas</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for booking in bookings %}
+            <div class="bg-white dark:bg-slate-800 rounded-lg shadow-md overflow-hidden transform hover:scale-105 transition duration-300 ease-in-out">
+                <div class="p-6">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="flex-shrink-0">
+                            <svg class="h-10 w-10 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">Reserva #{{ booking.id }}</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Criada em: {{ booking.createdAt|date('d/m/Y') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-200 dark:border-slate-700 pt-4 mt-4 space-y-2">
+                        <p class="text-gray-600 dark:text-gray-300">
+                            <span class="font-medium">Item:</span> {{ booking.bookableItem.name }}
+                        </p>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            <span class="font-medium">Quantidade:</span> {{ booking.quantity }}
+                        </p>
+                        <p class="text-gray-600 dark:text-gray-300">
+                            <span class="font-medium">Status:</span>
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                {% if booking.status == 'PENDING' %}
+                                    bg-yellow-100 text-yellow-800
+                                {% elseif booking.status == 'CONFIRMED' %}
+                                    bg-green-100 text-green-800
+                                {% elseif booking.status == 'COMPLETED' %}
+                                    bg-blue-100 text-blue-800
+                                {% elseif booking.status == 'CANCELLED' %}
+                                    bg-red-100 text-red-800
+                                {% endif %}
+                            ">{{ booking.status.getTranslatedName() }}</span>
+                        </p>
+                    </div>
+
+                    <div class="mt-6 flex justify-end space-x-2">
+                        <a href="{{ path('plugin.booking_manager.booking.edit', {id: booking.id}) }}"
+                           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 14l-4 4-4-4 4-4 4 4zM12.97 18.03l-3.536-3.536"/>
+                            </svg>
+                            Editar
+                        </a>
+                        <form method="post" action="{{ path('plugin.booking_manager.booking.delete', {'id': booking.id}) }}" onsubmit="return confirm('Tem certeza que deseja excluir esta reserva?');" class="inline-block">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
+                            <button type="submit"
+                                    class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                                Excluir
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <p class="col-span-full text-center text-gray-500 dark:text-gray-400">Nenhuma reserva encontrada.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

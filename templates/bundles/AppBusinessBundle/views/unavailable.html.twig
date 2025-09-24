@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% block title %}Conta Indisponível - {{ app_name }}{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+    {# Otimizado para telas grandes, centralizando e limitando a largura do conteúdo. #}
+    <div class="w-full lg:w-9/12 mx-auto pt-4 pb-2 sm:pb-4">
+        <div class="flex flex-col justify-center items-center text-center px-4 py-12 sm:px-6 lg:px-8">
+          
+            <img class="h-24 w-auto mx-auto mb-4 rounded-full shadow-lg" src="{{ logo_business_path(commercialAccount) }}" alt="{{ commercialAccount.getName() }} logo" />
+            <p class="mt-4 text-2xl font-bold tracking-tight text-gray-900 dark:text-white {# sm:text-3xl #}">
+                {% if commercialAccount.getName() is defined %}
+                    {{ commercialAccount.getName() }}
+                {% else %}
+                    Conta Comercial
+                {% endif %}
+                temporariamente indisponível.
+            </p>
+            <p class="mt-2 text-base leading-7 text-gray-600 dark:text-gray-300">
+                {{ message }}
+            </p>
+            <div class="mt-8">
+                <a href="{{ path('app_homepage') }}" class="{{ ui_button_primary_classes() }}">
+                    Voltar para a página inicial
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}
