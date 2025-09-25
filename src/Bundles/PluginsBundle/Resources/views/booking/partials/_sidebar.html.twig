@@ -1,11 +1,4 @@
-{% extends '/base.html.twig' %}
-
-{% block sidebar %}
-    
-{% import 'macros/drawer.html.twig' as drawer %}
-
 {% set sidebar_options %}
-
     {# Menu do Plugin #}
     <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
         <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Reserva</h4>
@@ -40,7 +33,6 @@
         </a>
     </nav>
 {% endset %}
-
 
 <div class="w-full lg:w-3/12 lg:flex-shrink-0 lg:pr-6 max-w-md">
     <div class="lg:sticky lg:top-8 lg:h-screen lg:overflow-y-auto">
@@ -86,12 +78,3 @@
         {{ drawer.left_drawer(sidebarHeader, sidebarContent, 'sidebar-drawer') }}
     </div>
 </div>
-
-{% endblock %}
-
-{% block body %}
-    {{ parent() }}
-    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4 {{ app.user ? '' : 'lg:mx-auto' }}">
-        {% block content %}{% endblock %}
-    </div>
-{% endblock %}

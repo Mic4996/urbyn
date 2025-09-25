@@ -1,0 +1,13 @@
+{% extends '/base.html.twig' %}
+{% import 'macros/drawer.html.twig' as drawer %}
+
+{% block sidebar %}
+    {% include '@Plugin/booking/partials/_sidebar.html.twig' with { 'drawer': drawer } only %}
+{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+        {% block content %}{% endblock %}
+    </div>
+{% endblock %}

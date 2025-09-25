@@ -1,0 +1,7 @@
+{% extends '/base.html.twig' %}
+{% block body %}
+    {{ parent() }}
+    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4 {{ app.user ? '' : 'lg:mx-auto' }}">
+        {% block content %}{% endblock %}
+    </div>
+{% endblock %}
