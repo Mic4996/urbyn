@@ -5,15 +5,14 @@ namespace App\Bundles\PluginsBundle\Plugin;
 use App\Bundles\PluginsBundle\Contracts\PluginDataInterface;
 use App\Bundles\PluginsBundle\Contracts\PluginInterface;
 use App\Bundles\PluginsBundle\Contracts\PluginNotifierInterface;
-use App\Bundles\PluginsBundle\Repository\Booking\BookingRepository;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
 class BookingPlugin implements PluginInterface, PluginDataInterface, PluginNotifierInterface
 {
 
-    public function __construct(
-        private readonly BookingRepository $bookingRepository){}
+/*     public function __construct(
+        private readonly BookingRepository $bookingRepository){} */
     
     public function getIdentifier(): string
     {
@@ -60,12 +59,12 @@ class BookingPlugin implements PluginInterface, PluginDataInterface, PluginNotif
     public function clearData(EntityManagerInterface $entityManager, WorkspaceProfileInterface $profile): void
     {
         // Apaga todos os dados relacionados ao plugin de reservas para o perfil do workspace.
-        $bookings = $this->bookingRepository->findBy(['workspace' => $profile]);
+ /*        $bookings = $this->bookingRepository->findBy(['workspace' => $profile]);
         foreach ($bookings as $booking) {
             $entityManager->remove($booking);
         }
 
-        $entityManager->flush();
+        $entityManager->flush(); */
     }
 
     public function getDataPath(string $dataType): string

@@ -1,10 +1,12 @@
 <?php
+
 namespace App\Bundles\PluginsBundle\ArgumentResolver\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
 use App\Bundles\PluginsBundle\Repository\Booking\BookableItemRepository;
 use App\Bundles\PluginsBundle\Security\Booking\BookableItemGuard;
 use App\Exception\ResolverParamNotFoundException;
+use App\Support\Router\RouteConfigTrait;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
@@ -12,6 +14,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class BookableItemValueResolver implements ValueResolverInterface
 {
+    use RouteConfigTrait;
+    private const PARAM_KEY = 'item_id';
+
     public function __construct(
         private readonly BookableItemRepository $bookableItemRepository,
         private readonly BookableItemGuard $guard
@@ -22,61 +27,66 @@ class BookableItemValueResolver implements ValueResolverInterface
      */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
-        // Apenas verifique o typehint do argumento — não o nome.
+        // Verifica o typehint
         if ($argument->getType() !== BookableItem::class) {
             return [];
         }
 
-        $redirectRoute = $request->attributes->get('fail_route');
-        $redirectParams = $request->attributes->get('fail_params', []);
+        // Tenta obter o ID, usando 'item_id'
+        $itemId = $request->attributes->get(self::PARAM_KEY);
 
-        // Preenche parâmetros que vieram como `null` no defaults
-        foreach ($redirectParams as $key => $value) {
-            if ($value === null && $request->attributes->has($key)) {
-                $redirectParams[$key] = $request->attributes->get($key);
-            }
+        if (!$itemId || !is_numeric($itemId)) {
+            $this->throwNotFoundException(self::PARAM_KEY, 'Parâmetro de rota inválido ou ausente.');
         }
 
-        $bookableItemId = $request->attributes->get('item_id')
-            ?? $request->attributes->get($argument->getName());
-
-        if (!$bookableItemId || !is_numeric($bookableItemId)) {
-            throw new NotFoundHttpException(sprintf(
-                "Parâmetro de rota inválido ou ausente para '%s'.",
-                $argument->getName()
-            ));
-        }
-
-        $item = $this->bookableItemRepository->find($bookableItemId);
+        // Busca o Item e lida com a falha
+        $item = $this->bookableItemRepository->find($itemId);
         if ($item === null) {
-
-            if ($redirectRoute === null) {
-                throw new NotFoundHttpException(
-                    sprintf("O item reservável com id '%s' não encontrado.", $bookableItemId)
-                );
-            }
-
-            throw new ResolverParamNotFoundException(
-                $redirectRoute,
-                $redirectParams,
-                sprintf(
-                    "O item reservável com id '%s' não encontrado.",
-                    $bookableItemId
-                )
-            );
+            $this->throwResolverNotFoundException($request, self::PARAM_KEY, $itemId);
         }
 
         // Aplica regras de acesso
         $context = $request->attributes->get('context');
         if ($context === null) {
-            // Lançar exessao generica
-            throw new NotFoundHttpException(
-                "Contexto de acesso não definido para verificação de permissão."
-            );
+            $this->throwNotFoundException(self::PARAM_KEY, 'Contexto de acesso não definido para verificação de permissão.');
         }
 
-        $this->guard->assertAccessible($item, $context, $redirectRoute, $redirectParams);
+        $failConfig = $this->getFailConfig($request, self::PARAM_KEY);
+        $this->guard->assertAccessible(
+            $item, 
+            $context, 
+            $failConfig['fail_route'] ?? null, 
+            $failConfig['fail_params'] ?? []
+        );
 
         yield $item;
+    }
+
+    /**
+     * Lança NotFoundHttpException para erros gerais (ID ausente/inválido ou contexto).
+     */
+    private function throwNotFoundException(string $paramName, string $message): never
+    {
+        throw new NotFoundHttpException(
+            sprintf("Erro no parâmetro de rota '%s': %s", $paramName, $message)
+        );
+    }
+
+    /**
+     * Lança ResolverParamNotFoundException se o item não for encontrado e houver uma rota de falha definida.
+     * Caso contrário, lança NotFoundHttpException genérica.
+     */
+    private function throwResolverNotFoundException(Request $request, string $argumentName, int|string $itemId): never
+    {
+        $failConfig = $this->getFailConfig($request, $argumentName);
+        $redirectRoute = $failConfig['fail_route'] ?? null;
+        $redirectParams = $failConfig['fail_params'] ?? [];
+        $errorMessage = sprintf("O item reservável com id '%s' não encontrado.", $itemId);
+
+        if ($redirectRoute) {
+            throw new ResolverParamNotFoundException($redirectRoute, $redirectParams, $errorMessage);
+        }
+
+        throw new NotFoundHttpException($errorMessage);
     }
 }

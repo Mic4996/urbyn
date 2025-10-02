@@ -79,9 +79,9 @@
             {# Botão Área de Trabalho #}
             {% if currentStatus.isSubscriber() %}
                 <div class="mt-8">
-                    {% set workspaceRoute = workspace_profile_resolver_registry.getWorkspaceRoute() %}
-                    {% if workspaceRoute %}
-                    <a href="{{ path(workspaceRoute) }}" class="{{ ui_button_primary_classes() }}">
+                    {% set workspaceUrl = is_granted('COMMERCIAL_ACCOUNT_ACCESS') ? current_workspace_url : null %}
+                    {% if workspaceUrl %}
+                    <a href="{{ workspaceUrl }}" class="{{ ui_button_primary_classes() }}">
                         Área de Trabalho
                     </a>
                     {% endif %}

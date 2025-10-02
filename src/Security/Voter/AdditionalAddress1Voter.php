@@ -2,10 +2,8 @@
 
 namespace App\Security\Voter;
 
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
 use App\Enum\FeatureTypes;
-use App\Service\Subscription\SubscriptionFeatureChecker;
+use App\Provider\SubscriptionProvider;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
@@ -14,8 +12,7 @@ class AdditionalAddress1Voter extends Voter
     public const ACCESS = 'ADDITIONAL_ADDRESS_1_ACCESS';
 
     public function __construct(
-        private readonly WorkspaceProfileResolverRegistry $workspaceProfileResolverRegistry,
-        private readonly SubscriptionFeatureChecker $featureChecker,
+        private readonly SubscriptionProvider $subscriptionProvider,
     ) {}
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -25,16 +22,6 @@ class AdditionalAddress1Voter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
-        $workspaceProfile = $this->workspaceProfileResolverRegistry->resolveForCurrentUser();
-        if (!$workspaceProfile instanceof WorkspaceProfileInterface) {
-            return false;
-        }
-
-        $product = $this->workspaceProfileResolverRegistry->getProduct();
-        if ($product === null) {
-            return false;
-        }
-
-        return $this->featureChecker->getFeature($product, FeatureTypes::ADDITIONAL_ADDRESS_1) !== null;
+        return $this->subscriptionProvider->getFeature(FeatureTypes::ADDITIONAL_ADDRESS_1) !== null;
     }
 }

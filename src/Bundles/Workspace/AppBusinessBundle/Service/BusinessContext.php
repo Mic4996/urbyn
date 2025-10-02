@@ -15,6 +15,9 @@ use App\Service\Subscription\SubscriptionFeatureChecker;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
+/**
+ * @deprecated use {@see \App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext} instead.
+ */
 class BusinessContext
 {
     //private ?User $user = null;

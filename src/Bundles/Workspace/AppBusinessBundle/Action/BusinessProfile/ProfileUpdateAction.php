@@ -41,7 +41,9 @@ class ProfileUpdateAction implements ActionInterface
         }
 
         // Com parametros para abrir o drawer
-        return new RedirectResponse($this->urlGenerator->generate('app_business.profile'));
+        return new RedirectResponse($this->urlGenerator->generate('business_manager.profile.index', [
+            'business_id' => $commercialAccount->getId()
+        ]));
     }
 
     /**

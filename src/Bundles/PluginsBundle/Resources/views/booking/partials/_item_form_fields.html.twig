@@ -18,9 +18,9 @@
         </div>
     </div>
 
-{% if extencions is defined and (extencions.hasColors or extencions.hasSizes)  %}
+{% if settings is defined and (settings.hasColors or settings.hasSizes)  %}
 <div class="border-b border-dashed border-gray-400 border-t col-span-2 gap-y-6 grid mb-2 mt-2 py-6 dark:border-gray-500">
-    {% if extencions.hasColors %}
+    {% if settings.hasColors %}
     <!-- Cores -->
     <div class="js-collection-holder colors-collection"
         data-prototype="{{ include('@Plugin/booking/partials/_color_prototype.html.twig', { form: form.colors.vars.prototype })|e('html_attr') }}"
@@ -46,7 +46,7 @@
     </div>
     {% endif %}
 
-    {% if extencions.hasSizes %}
+    {% if settings.hasSizes %}
     <!-- Tamanhos -->
     <div class="col-span-2 js-collection-holder sizes-collection"
         data-prototype="{{ include('@Plugin/booking/partials/_size_prototype.html.twig', { form: form.sizes.vars.prototype })|e('html_attr') }}"
@@ -87,10 +87,10 @@
     <!-- Unidade + Quantidade disponível -->
     <div class="grid grid-cols-2 gap-4 col-span-2">
         <div>
-            {{ form_label(form.displayUnitAmount, null, {'label_attr': {'class': ui_label_classes() }}) }}
-            {{ form_widget(form.displayUnitAmount, { attr: { class: ui_select_classes() } }) }}
-            <div id="{{ feedback_id(form.displayUnitAmount) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                {{ form_errors(form.displayUnitAmount) }}
+            {{ form_label(form.unitAmount, null, {'label_attr': {'class': ui_label_classes() }}) }}
+            {{ form_widget(form.unitAmount, { attr: { class: ui_select_classes() } }) }}
+            <div id="{{ feedback_id(form.unitAmount) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                {{ form_errors(form.unitAmount) }}
             </div>
         </div>
 
@@ -127,14 +127,22 @@
     <!-- Disponibilidade Delivery -->
     <div>
         {{ switch.switch_field(form.isAvailableForDelivery) }}
-        <div class="col-span-2">
-            {{ form_label(form.displayDeliveryFee, null, {'label_attr': {'class': ui_label_classes() }}) }}
-            {{ form_widget(form.displayDeliveryFee, { attr: { class: ui_input_classes() } }) }}
-            <div id="{{ feedback_id(form.displayDeliveryFee) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                {{ form_errors(form.displayDeliveryFee) }}
-            </div>
+        {# ---------------------------------------------------- #}
+        {# Informação/Ajuda sobre a Taxa de Entrega #}
+        {# ---------------------------------------------------- #}
+        <div class="mt-2 pl-12">
+            {% if settings is defined and settings.isDeliveryFeeValidAndPositive() %}
+                {# Se a taxa está definida e é positiva #}
+                <p class="{{ ui_help_text_classes() }}">
+                    A taxa de entrega é de **{{ settings.getDeliveryFee()|brl }}** e será adicionada ao total do pedido se este item for reservado.
+                </p>
+            {% else %}
+                {# Se a taxa não está definida ou é 0.00 #}
+                <p class="{{ ui_help_text_classes() }}">
+                    **Taxa de Entrega ({{ 'R$ 0,00'|brl }})**: Para cobrar a entrega, defina um valor nas <a href="{{ path('plugin.booking_manager.settings.index') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Configurações</a>.
+                </p>
+            {% endif %}
         </div>
-
     </div>
 
     <!-- Disponibilidade Pickup -->

@@ -40,12 +40,10 @@ class PluginStoreController extends AbstractController
 
             // Busca plugins compatíveis e verifica o status de instalação em uma única consulta
             $plugins = $pluginRepository->findStorePluginsForProfile($this->workspaceProfile);
-            $workspaceRoute = $this->workspaceProfileResolverRegistry->getWorkspaceRoute();
 
             // Renderiza o template Twig com a lista filtrada de plugins e os IDs dos instalados
             return $this->render('@Plugin/plugin_store/index.html.twig', [
-                'plugins' => $plugins,
-                'workspaceRoute' => $workspaceRoute
+                'plugins' => $plugins
             ]);
         } catch (AccessDeniedException $e) {
             $this->addFlash(Toast::INFO, 'Recurso de loja de plugins não disponível para o seu plano.');

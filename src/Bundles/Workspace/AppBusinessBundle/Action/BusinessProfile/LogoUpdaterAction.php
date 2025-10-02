@@ -44,7 +44,9 @@ final class LogoUpdaterAction implements PageBuilderInterface
             $this->handleFormSubmission($form, $request, $commercialAccount);
         }
 
-        return new RedirectResponse($this->router->generate('app_business.profile'));
+        return new RedirectResponse($this->router->generate('business_manager.profile.index', [
+            'business_id' => $commercialAccount->getId()
+        ]));
     }
 
     private function handleFormSubmission(FormInterface $form, Request $request, CommercialAccount $commercialAccount): void

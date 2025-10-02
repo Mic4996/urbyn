@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4">
+<div class="w-full lg:w-10/12 pt-4 pb-2 sm:pb-4">
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'plugin.booking_manager.item.index',
@@ -19,7 +19,7 @@
         ]
     }) }}
 
-    {% if extencions is defined and extencions.hasColors == false and extencions.hasSizes == false %}
+    {% if settings is defined and settings.hasColors == false and settings.hasSizes == false %}
         {% set alert = {
             'message': 'Ative as extensões de cores e tamanhos nas configurações para adicionar essas opções aos seus itens.',
             'link': { 'url': path('plugin.booking_manager.settings.index'), 'label': 'Ativar Extensões' }
@@ -114,7 +114,7 @@
             {# Campos do formulário #}
             {% include '@Plugin/booking/partials/_item_form_fields.html.twig' with {
                 'form': form,
-                'extencions': extencions
+                'settings': settings
             } only %}
 
             {{ form_end(form) }}

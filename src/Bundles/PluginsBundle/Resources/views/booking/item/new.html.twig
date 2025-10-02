@@ -8,7 +8,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4">
+<div class="w-full lg:w-10/12 pt-4 pb-2 sm:pb-4">
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'plugin.booking_manager.item.index',
@@ -76,7 +76,7 @@
             {# Campos do formulário #}
             {% include '@Plugin/booking/partials/_item_form_fields.html.twig' with {
                 'form': form,
-                'extencions': extencions
+                'settings': settings
             } only %}
 
             {{ form_end(form) }}

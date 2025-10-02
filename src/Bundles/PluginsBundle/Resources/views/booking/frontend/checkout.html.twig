@@ -1,0 +1,133 @@
+{% extends '/base.html.twig' %}
+{% import 'macros/form_macros.html.twig' as form_macros %}
+
+
+{# Define o título da página #}
+{% block title %}Finalizar Reserva | {{ commercialAccount.name }} | {{ parent() }}{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+
+    {# Verifica se o telefone está ausente #}
+    {% set isPhoneMissing = user.phone is not defined or user.phone is empty %}
+
+    <div class="w-full pt-4 pb-2 sm:pb-4">
+
+    {# ----------------------------------------------------------- #}
+    {# Estrutura de Cabeçalho e Breadcrumbs #}
+    {# ----------------------------------------------------------- #}
+    {% set breadcrumbs = [
+        { 'title': 'Itens para Reserva', 'route': 'plugin.booking.frontend.index', 'params': { 'commercial_handle': commercialAccount.handle } },
+        { 'title': 'Minha Lista', 'route': 'plugin.booking.frontend.booking_draft_order_view', 'params': { 'commercial_handle': commercialAccount.handle } },
+        { 'title': null }
+    ] %}
+
+    {% set page_header_data = {
+        'back_route_name': 'plugin.booking.frontend.booking_draft_order_view',
+        'back_route_params': { 'commercial_handle': commercialAccount.handle },
+        'commercialAccount': commercialAccount,
+        'breadcrumbs': breadcrumbs,
+        'title': 'Finalizar Reserva'
+    } %}
+
+    {# Inclui o cabeçalho base #}
+    {% include '@AppBusiness/partials/_business_page_header.html.twig' with page_header_data %}
+    
+    {# ----------------------------------------------------------- #}
+    {# Início do Formulário de Checkout #}
+    {# ----------------------------------------------------------- #}
+    {{ form_start(form) }}
+
+    <div class="mt-8">
+        
+        {# Layout em Duas Colunas (Responsivo) #}
+        <div class="lg:grid lg:grid-cols-3 lg:gap-8">
+            
+            <!-- Coluna Principal (Formulário de Dados) - Ocupa 2/3 da largura no desktop -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <!-- Card de Dados do Cliente -->
+                {% include '@Plugin/partials/checkout/_user_contact_info.html.twig' with { 
+                    isPhoneMissing: isPhoneMissing, user: user 
+                    } only %}
+
+                <!-- Card de Opções de Logística (Entrega / Retirada) -->
+                {% include '@Plugin/partials/checkout/_shipping_type_options.html.twig' with {
+                    form: form, 
+                    orderPricingManager: orderPricingManager, 
+                    commercialAccount: commercialAccount,
+                    userAddress: userAddress
+                    } only %}
+                
+                {# ----------------------------------------------------------- #}
+                {# Card de Opções de Pagamento #}
+                {# ----------------------------------------------------------- #}
+                <div class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mb-6 flex items-center">
+                        {{ ux_icon('lucide:credit-card', { class: 'w-6 h-6 mr-3' }) }}
+                        Método de Pagamento
+                    </h2>
+                    
+                    {# Campo de escolha do PaymentMethod (Radio Buttons) #}
+                    <div class="space-y-4">
+                        {% for choice in form.paymentMethod %}
+                            {{ form_macros.radio_field(choice) }}
+                        {% endfor %}
+                    </div>
+
+                    {# Campo para Notas/Observações #}
+                    <div class="mt-8">
+                        <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 mb-3 flex items-center">
+                            {{ ux_icon('lucide:message-square', { class: 'w-5 h-5 mr-2 text-indigo-600' }) }}
+                            Observações do Pedido
+                        </h3>
+                        {{ form_macros.textarea_field(form.notes, 'resize: none;') }}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Coluna de Resumo do Pedido - Ocupa 1/3 da largura no desktop -->
+            <div class="lg:col-span-1 mt-8 lg:mt-0">
+                <div class="sticky top-20 bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-xl border border-indigo-300 dark:border-indigo-700">
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6 border-b pb-3">
+                        Resumo da Reserva
+                    </h2>
+                    
+                    {# Detalhes do Pedido #}
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                            <span>Subtotal de Itens ({{ orderPricingManager.getItemsCount() }} itens)</span>
+                            <span class="font-semibold">{{ orderPricingManager.calculateItemsSubtotal()|brl }}</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600 dark:text-gray-400 js-order-shipping-cost-container">
+                            <span class="js-cost-label"></span>
+                            <span class="font-semibold text-green-600 dark:text-green-400 js-cost-value"></span>
+                        </div>
+                        
+                        {# Separador #}
+                        <div class="border-t border-dashed border-gray-300 dark:border-gray-700 pt-3"></div>
+
+                        <!-- Total Final -->
+                        <div class="flex justify-between items-center text-xl font-extrabold text-indigo-700 dark:text-indigo-300">
+                            <span>Total Final</span>
+                            <span class="js-order-total">{{ orderPricingManager.calculateItemsSubtotal()|brl }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Botão de Finalizar (Aponta para o formulário) -->
+                    {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('justify-center mt-8 w-full') }}) }}
+
+                    <p class="mt-4 text-xs text-center text-gray-500 dark:text-gray-400">Ao clicar em confirmar, você concorda com nossos termos de serviço.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {{ form_end(form) }}
+    {# ----------------------------------------------------------- #}
+    {# Fim do Formulário de Checkout #}
+    {# ----------------------------------------------------------- #}
+</div>
+{% endblock %}
+

@@ -60,12 +60,12 @@
           </ul>
           {# <div class="flex items-center justify-between">
             <span class="text-xl font-bold text-indigo-600 dark:text-indigo-400">
-              R$ {{ (plugin.unitAmount / 100)|number_format(2, ',', '.') }} / 
+              R$ {{ (plugin.unitAmount / 100)|brl }} / 
             </span>
           </div> #}
           <div class="flex mt-2 items-center justify-between">
               <div class="text-xl font-bold text-indigo-600 dark:text-indigo-400">
-                  R$ {{ (plugin.unitAmount / 100)|number_format(2, ',', '.') }}
+                  {{ (plugin.unitAmount / 100)|brl }}
                   <span class="text-sm text-gray-500 font-normal">/ mês</span>
               </div>
           </div>
@@ -85,7 +85,7 @@
 
             {% if estimated_due_cents >= 1 %}
                 <div class="py-4 w-full text-center sm:text-left text-sm text-red-600 dark:text-red-400 mb-2 sm:mb-0 sm:mr-auto">
-                    Ao desinstalar, o valor de uso devido de <strong>R$ {{ (estimated_due_cents / 100)|number_format(2, ',', '.') }}</strong> será adicionado à sua próxima fatura.
+                    Ao desinstalar, o valor de uso devido de <strong>{{ (estimated_due_cents / 100)|brl }}</strong> será adicionado à sua próxima fatura.
                 </div>
             {% endif %}
         {% endif %}

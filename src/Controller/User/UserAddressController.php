@@ -6,6 +6,7 @@ use App\DTO\User\AddressDTO;
 use App\Entity\User;
 use App\Exception\UserFacingException;
 use App\Form\User\UserAddressFormType;
+use App\Helper\RedirectHelper;
 use App\Service\GeographicService;
 use App\Service\User\AddressManager;
 use App\Support\UI\Toast;
@@ -24,6 +25,7 @@ class UserAddressController extends AbstractController
     public function __construct(
         private readonly AddressManager $addressManager,
         private readonly GeographicService $geographicService,
+        private readonly RedirectHelper $redirectHelper,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -31,12 +33,15 @@ class UserAddressController extends AbstractController
      * Exibe o formulário de endereço do usuário.
      */
     #[Route('/address', name: 'app_user.address', methods: ['GET'])]
-    public function address(): Response
+    public function address(Request $request): Response
     {
         $user = $this->getUserOrRedirect();
         if ($user === null) {
             return $this->redirectToRoute('app_login');
         }
+
+        // Salva a URL de redirecionamento, se houver
+        $this->redirectHelper->save($request);
 
         $form = $this->createAddressForm($user);
         $statesAndCitiesJson = json_encode($this->geographicService->options());
@@ -63,6 +68,7 @@ class UserAddressController extends AbstractController
         $form = $this->createForm(UserAddressFormType::class, $addressDto);
         $form->handleRequest($request);
 
+        $sucessUpdate = false;
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $isNewAddress = ($existingAddress === null);
@@ -72,6 +78,7 @@ class UserAddressController extends AbstractController
                     : 'Endereço atualizado com sucesso!';
                 
                 $this->addFlash(Toast::SUCCESS, $message);
+                $sucessUpdate = true;
             } catch (UserFacingException $e) {
                 $this->addFlash(Toast::ERROR, $e->getMessage());
                 $this->logger->warning('Erro de usuário ao salvar endereço.', ['user_id' => $user->getId(), 'error' => $e->getMessage()]);
@@ -87,6 +94,13 @@ class UserAddressController extends AbstractController
             $this->logger->warning('Formulário de endereço inválido.', ['errors' => $errors, 'user_id' => $user->getId()]);
         }
 
+        if ($sucessUpdate && $this->redirectHelper->hasRedirect()) {
+            $redirectUrl = $this->redirectHelper->consume();
+            if ($redirectUrl !== null) {
+                return $this->redirect($redirectUrl);
+            }
+        }
+        
         return $this->redirectToRoute('app_user.address');
     }
 

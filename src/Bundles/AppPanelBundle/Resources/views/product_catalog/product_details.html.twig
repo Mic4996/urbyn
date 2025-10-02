@@ -36,7 +36,7 @@
                         {% endif %}
                     </h3>
                     <div class="flex items-center text-gray-600 dark:text-gray-400 text-sm">
-                        <span>R$ {{ (product.getPrice().getUnitAmount() / 100 )|number_format(2, ',', '.') }}</span>
+                        <span>{{ (product.getPrice().getUnitAmount() / 100 )|brl }}</span>
                         <span class="mx-2 text-gray-400">&bull;</span>
                         <div class="flex items-center text-xs text-gray-500 dark:text-gray-400">
                             <svg fill="currentColor" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
@@ -72,7 +72,7 @@
                             <tr class="hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors duration-150">
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">
                                     <div>
-                                        R$ {{ (price.getUnitAmount() / 100 )|number_format(2, ',', '.') }}
+                                        R$ {{ (price.getUnitAmount() / 100 )|brl }}
                                         <div class="text-xs text-gray-500 dark:text-gray-400 flex items-center mt-1">
                                             <svg fill="currentColor" aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
                                                 <path d="M8 1a.75.75 0 1 0 0 1.5c1.757 0 3.474.883 4.547 2.47.817 1.212.997 2.864.608 4.482-.287 1.192-.868 2.304-1.655 3.141V10.25a.75.75 0 0 0-1.5 0v4c0 .414.336.75.75.75h3.75a.75.75 0 0 0 0-1.5h-1.796c.93-1.034 1.584-2.343 1.91-3.697.46-1.912.288-4.024-.824-5.672C12.443 2.137 10.263 1 8 1ZM4 5.75a.75.75 0 0 0 1.5 0v-4A.75.75 0 0 0 4.75 1H1a.75.75 0 0 0 0 1.5h1.796c-.93 1.034-1.584 2.343-1.91 3.697-.46 1.912-.288 4.024.824 5.673C3.057 13.863 5.237 15 7.5 15a.75.75 0 0 0 0-1.5c-1.757 0-3.474-.883-4.547-2.47-.817-1.212-.997-2.864-.608-4.482.287-1.192.868-2.304 1.655-3.141V5.75Z"></path>

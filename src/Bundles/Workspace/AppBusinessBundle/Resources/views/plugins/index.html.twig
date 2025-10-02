@@ -8,10 +8,11 @@
 {% block content %}
 <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'app_business.profile',
+        route_name: 'business_manager.profile.index',
+        params: { business_id: commercial.account.id },
         title: 'Plugins',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'app_business.profile' },
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: commercial.account.id }},
             { title: null, route: null }
         ]
     }) }}

@@ -34,6 +34,113 @@ function theme() {
         initializeChatSafely(chatContainer);
     }
 
+    (function () {
+        // Seletores dos elementos do resumo do pedido
+        const totalContainer = document.querySelector('.js-order-shipping-cost-container');
+        if (!totalContainer) return;
+
+        const costLabelEl = totalContainer ? totalContainer.querySelector('.js-cost-label') : null;
+        const costValueEl = totalContainer ? totalContainer.querySelector('.js-cost-value') : null;
+        const orderTotalEl = document.querySelector('.js-order-total');
+        // Seletores das opções de envio/retirada
+        const shippingOptions = document.querySelectorAll('.js-shipping-option');
+        if (!shippingOptions || shippingOptions.length === 0) {
+            console.error('Nenhuma opção de envio/retirada encontrada. Verifique as classes JS.');
+            return;
+        }
+
+        shippingOptions.forEach(option => {
+            option.addEventListener('change', (e) => {
+                updateOrderSummary(e.target);
+            });
+        });
+
+        // Configurar o estado inicial na carga da página (usa a opção que veio checked do servidor)
+        const checkedOption = document.querySelector('.js-shipping-option:checked');
+        if (checkedOption) {
+            updateOrderSummary(checkedOption);
+        }
+
+        /**
+         * Formata um valor numérico para o formato BRL (R$ X,XX).
+         * @param {number|string} value O valor numérico a ser formatado.
+         * @returns {string} O valor formatado como moeda brasileira.
+         */
+        function formatBRL(value) {
+            const numericValue = parseFloat(value);
+            if (isNaN(numericValue)) return 'R$ 0,00';
+            
+            // Usando Intl.NumberFormat para formatação correta de moeda
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(numericValue);
+        }
+
+        /**
+         * Determina o texto de custo (GRÁTIS ou R$) e aplica a estilização de cor.
+         *
+         * @param {number} numericCostValue O valor numérico do custo logístico.
+         * @returns {string} O valor formatado para exibição ("GRÁTIS" ou o valor em BRL).
+         */
+        function updateCostDisplay(numericCostValue) {
+            // Reset classes para a coloração dinâmica
+            costValueEl.classList.remove('text-green-600', 'dark:text-green-400', 'text-gray-600', 'dark:text-gray-400');
+            
+            // Aplica a cor com base no custo
+            if (numericCostValue === 0) {
+                costValueEl.classList.add('text-green-600', 'dark:text-green-400', 'font-semibold');
+                return 'GRÁTIS';
+            } else {
+                costValueEl.classList.add('text-gray-600', 'dark:text-gray-400', 'font-semibold');
+                return formatBRL(numericCostValue); 
+            }
+        }
+
+        /**
+         * Atualiza o resumo do pedido no sidebar com base na opção de logística selecionada.
+         * @param {HTMLElement} selectedOption O input radio button selecionado.
+         */
+        function updateOrderSummary(selectedOption) {
+            if (!selectedOption || !costLabelEl || !costValueEl || !orderTotalEl) {
+                console.error('Um ou mais elementos de resumo ou opção de envio não foram encontrados. Verifique as classes JS.');
+                return;
+            }
+            
+            // ASSUMIMOS que os data-attributes agora contêm valores numéricos com ponto decimal (e.g., "8.00")
+            const costLabel = selectedOption.dataset.costLabel || 'Custo Logístico';
+            
+            // Parseando os valores como float diretamente (sem conversão de R$ para número)
+            const numericCostValue = parseFloat(selectedOption.dataset.costValue) || 0.00;
+            const numericTotalAfterCost = parseFloat(selectedOption.dataset.totalAfterCost) || parseFloat(selectedOption.dataset.totalBeforeCost) || 0.00;
+            
+            // 1. Atualizar o Label e o Valor do Custo Logístico
+            costLabelEl.textContent = costLabel;
+            costValueEl.textContent = updateCostDisplay(numericCostValue); // Passa o valor numérico
+            
+            // 2. Atualizar o Total Final do Pedido (Formatando o total para exibição)
+            orderTotalEl.textContent = formatBRL(numericTotalAfterCost);
+            
+            // 3. Destacar a opção selecionada (Ajuste a borda da label)
+            shippingOptions.forEach(radio => {
+                const label = radio.closest('label');
+                // As classes 'js-shipping-option-label' devem ser aplicadas no seu Twig!
+                if (radio.checked) {
+                    // Estilo para o radio button marcado (Classes Indigo de destaque)
+                    label.classList.add('border-indigo-400', 'dark:border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-900/30');
+                    label.classList.remove('border-gray-200', 'dark:border-gray-700', 'hover:bg-gray-50', 'dark:hover:bg-gray-700');
+                } else {
+                    // Estilo para radio buttons desmarcados
+                    label.classList.remove('border-indigo-400', 'dark:border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-900/30');
+                    label.classList.add('border-gray-200', 'dark:border-gray-700', 'hover:bg-gray-50', 'dark:hover:bg-gray-700');
+                }
+            });
+        }
+
+    })();
+
     (function() {
 
         if (document.querySelectorAll('[data-options-display-name]') === 0) {

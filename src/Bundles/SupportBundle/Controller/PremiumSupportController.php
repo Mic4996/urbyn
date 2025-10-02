@@ -48,14 +48,11 @@ class PremiumSupportController extends AbstractController
             $this->denyAccessUnlessGranted(PremiumSupportVoter::ACCESS);
 
             $user = $this->workspaceProfile->getUser();
-            $workspaceRoute = $this->workspaceProfileResolverRegistry->getWorkspaceRoute();
-
             $data = $this->supportService->getPaginatedTicketsForUser($user, $request, TicketPriority::HIGH);
 
             return $this->render('@Support/premium/index.html.twig', [
                 'tickets' => $data['tickets'],
                 'pagination' => $data['pagination'],
-                'workspaceRoute' => $workspaceRoute,
                 // Valores para o macro de widget de chat
                 'ticket' => null,
                 'chatState' => null,
@@ -73,8 +70,6 @@ class PremiumSupportController extends AbstractController
             $this->denyAccessUnlessGranted(PremiumSupportVoter::ACCESS);
 
             $user = $this->workspaceProfile->getUser();
-            $workspaceRoute = $this->workspaceProfileResolverRegistry->getWorkspaceRoute();
-
             $data = $this->supportService->getPaginatedTicketsForUser($user, $request, TicketPriority::HIGH);
 
             if ($ticket->getUser() !== $this->workspaceProfile->getUser() || $ticket->getType() === TicketType::EMAIL) {
@@ -89,7 +84,6 @@ class PremiumSupportController extends AbstractController
             return $this->render('@Support/premium/index.html.twig', [
                 'tickets' => $data['tickets'],
                 'pagination' => $data['pagination'],
-                'workspaceRoute' => $workspaceRoute,
                 'ticket' => $ticket,
                 'form' => $form,
                 'chatState' => $chatState

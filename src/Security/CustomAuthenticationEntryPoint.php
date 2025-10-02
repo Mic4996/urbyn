@@ -59,7 +59,7 @@ class CustomAuthenticationEntryPoint implements AuthenticationEntryPointInterfac
             InteractiveLoginEvent::class
         );
 
-        return new Response('<meta http-equiv="refresh" content="0">', Response::HTTP_OK);
+        return new RedirectResponse($request->getUri());
     }
 
     private function handleInvalidCookie(\Throwable $e): RedirectResponse

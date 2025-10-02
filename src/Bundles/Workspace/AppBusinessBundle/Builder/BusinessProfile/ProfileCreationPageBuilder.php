@@ -48,7 +48,7 @@ class ProfileCreationPageBuilder implements PageBuilderInterface
                     $this->setupService->create($form, $user); // Passa o objeto User
                     $this->flashBag->add(Toast::SUCCESS, "Perfil de negócio criado com sucesso!");
                     // Sucesso: Redireciona para o dashboard do perfil comercial
-                    return new RedirectResponse($this->urlGenerator->generate('app_business.profile'));
+                    return new RedirectResponse($this->urlGenerator->generate('business_manager.profile.index'));
                 } catch (\App\Exception\UserFacingException $e) { // Captura exceções de negócio
                     $this->flashBag->add(Toast::ERROR, $e->getMessage());
                 } catch (\Throwable $th) { // Captura outras exceções inesperadas
@@ -65,7 +65,7 @@ class ProfileCreationPageBuilder implements PageBuilderInterface
                 }
             }
             
-            return new RedirectResponse($this->urlGenerator->generate('app_business.profile_create_wizard_start'));
+            return new RedirectResponse($this->urlGenerator->generate('business_creation.profile_create_wizard_start'));
         }
 
         // Se o formulário não foi submetido, não é válido, ou houve um erro,

@@ -4,7 +4,6 @@ namespace App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile;
 
 use App\Builder\Contracts\ActionInterface;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAddress;
-use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\CommercialAddressService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
@@ -20,7 +19,6 @@ use Symfony\Component\Security\Csrf\CsrfToken;
 class AddressDeleteAction implements ActionInterface
 {
     public function __construct(
-        private readonly BusinessContext $businessContext,
         private readonly FlashBagInterface $flashBag,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly LoggerInterface $logger,
@@ -30,10 +28,12 @@ class AddressDeleteAction implements ActionInterface
 
     public function execute(Request $request, array $options = []): Response
     {
+
         try {
+
+            $commercialAccount = $options['commercial_account'] ?? null;
             // Verificações
             $addressId = $this->validateAddressId($options);
-            $commercialAccount = $this->businessContext->getCommercialAccount();
             $address = $this->findAndValidateAddress($commercialAccount, $addressId);
 
             $this->validateCsrfToken($request, $address);
@@ -50,7 +50,9 @@ class AddressDeleteAction implements ActionInterface
             $this->flashBag->add(Toast::ERROR, "Erro inesperado ao remover o endereço.");
         }
 
-        return new RedirectResponse($this->urlGenerator->generate('app_business.address'));
+        return new RedirectResponse($this->urlGenerator->generate('business_manager.address.index', [
+            'business_id' => $commercialAccount->getId()
+        ]));
     }
 
     private function validateAddressId(array $options): int

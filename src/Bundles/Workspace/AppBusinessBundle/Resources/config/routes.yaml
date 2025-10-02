@@ -1,11 +1,27 @@
 # Resources/config/routes.yaml
-app_business:
+business_creation:
     resource:
-        path: ../../Controller/Backend
-        namespace: App\Bundles\Workspace\AppBusinessBundle\Controller\Backend
+        path: ../../Controller/Creation
+        namespace: App\Bundles\Workspace\AppBusinessBundle\Controller\Creation
     type: attribute
     prefix: /business
-    name_prefix: app_business.
+    name_prefix: business_creation.
+
+business_manager:
+    resource:
+        path: ../../Controller/Manager
+        namespace: App\Bundles\Workspace\AppBusinessBundle\Controller\Manager
+    type: attribute
+    prefix: /business/{business_id}/manager
+    name_prefix: business_manager.
+
+business_client:
+    resource:
+        path: ../../Controller/Client
+        namespace: App\Bundles\Workspace\AppBusinessBundle\Controller\Client
+    type: attribute
+    prefix: /business/{business_id}
+    name_prefix: business_client.
 
 app_business_api:
     resource:

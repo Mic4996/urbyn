@@ -3,6 +3,7 @@
 namespace App\EventListener;
 
 use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountUnavailableException;
+use App\Contracts\RedirectableExceptionInterface;
 use App\Exception\ResolverParamNotFoundException;
 use App\Security\Exception\GoogleAccountAlreadyLinkedException;
 use App\Security\Exception\GoogleAccountConnectionException;
@@ -32,6 +33,13 @@ class ExceptionListener
     {
         // Obtém a exceção lançada
         $exception = $event->getThrowable();
+
+        // Tratamento de exceções redirecionáveis
+        if ($exception instanceof RedirectableExceptionInterface) {
+            $response = $this->handleRedirectableException($event, $exception);
+            $event->setResponse($response);
+            return;
+        }
     
         // Define as ações para cada tipo de exceção
         $response = match (true) {
@@ -57,13 +65,14 @@ class ExceptionListener
                 $exception->getStatusCode()
             ),
 
-            $exception instanceof ResolverParamNotFoundException => $this->handleException(
+            // Depreciado
+            /* $exception instanceof ResolverParamNotFoundException => $this->handleException(
                 $event,
                 $exception->getRedirectRoute(),
                 $exception->getMessage(),
                 $exception->getRedirectParams(),
                 Toast::ERROR
-            ),
+            ), */
             
             $exception instanceof HttpExceptionInterface => $this->handleHttpExceptionResponse($exception),
 
@@ -127,4 +136,41 @@ class ExceptionListener
             ),
         };
     }
+
+/**
+ * Trata qualquer exceção que implemente RedirectableExceptionInterface
+ */
+private function handleRedirectableException(ExceptionEvent $event, RedirectableExceptionInterface $exception): Response
+{
+    if ($exception->isAutoRedirect()) {
+        return $this->handleException(
+            $event,
+            $exception->getRedirectRoute(),
+            $exception->getMessage(),
+            $exception->getRedirectParams()
+        );
+    }
+
+    // Caso não seja auto-redirect, renderiza uma página com botão de retorno
+    $event->stopPropagation();
+
+    $url = '#';
+    try {
+        $url = $this->router->generate(
+            $exception->getRedirectRoute(),
+            $exception->getRedirectParams()
+        );
+    } catch (\Exception $e) {
+        // fallback seguro
+        $url = '/';
+    }
+
+    $html = $this->twig->render('bundles/TwigBundle/views/redirectable_exception.html.twig', [
+        'status_code' => $exception->getStatusCode(),
+        'message' => $exception->getMessage(),
+        'redirectUrl' => $url,
+    ]);
+
+    return new Response($html, $exception instanceof HttpExceptionInterface ? $exception->getStatusCode() : 403);
+}
 }

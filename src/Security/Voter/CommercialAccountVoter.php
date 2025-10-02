@@ -2,16 +2,18 @@
 
 namespace App\Security\Voter;
 
-use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessContext;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Provider\CommercialAccountProvider;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 class CommercialAccountVoter extends Voter
 {
     public const ACCESS = 'COMMERCIAL_ACCOUNT_ACCESS';
 
     public function __construct(
-        private readonly BusinessContext $businessContext
+        private readonly CommercialAccountProvider $commercialAccount
     ) {}
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -21,6 +23,25 @@ class CommercialAccountVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
-        return $this->businessContext->getCommercialAccount() !== null;
+        $user = $token->getUser();
+
+        // precisa estar logado
+        if (!$user instanceof UserInterface) {
+            return false;
+        }
+
+        // precisa ter role de manager
+        if (!in_array('ROLE_BUSINESS_MANAGER', $user->getRoles(), true)) {
+            return false;
+        }
+
+        // precisa existir um business no contexto
+        $business = $this->commercialAccount->get();
+        if (!$business instanceof CommercialAccount) {
+            return false;
+        }
+
+        // precisa ser dono do business
+        return $business->getUser() === $user;
     }
 }

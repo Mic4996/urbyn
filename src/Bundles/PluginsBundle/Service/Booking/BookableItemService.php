@@ -99,7 +99,6 @@ class BookableItemService {
             $item->setUnitAmount($form->get('unitAmount')->getData());
             $item->setIsAvailableForPickup($form->get('isAvailableForPickup')->getData());
             $item->setIsAvailableForDelivery($form->get('isAvailableForDelivery')->getData());
-            $item->setDeliveryFee($form->get('deliveryFee')->getData());
             $item->setIsAvailable($form->get('isAvailable')->getData());
             $item->setPickupDeliverySchedule($form->get('pickupDeliverySchedule')->getData());
 

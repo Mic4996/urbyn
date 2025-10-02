@@ -1,0 +1,216 @@
+{% extends '@Plugin/booking/layout/frontend.html.twig' %}
+
+{% block title %}Minha Lista de Reserva | {{ commercialAccount.name }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+    {% set breadcrumbs = [
+        { 'title': 'Itens para Reserva', 'route': 'plugin.booking.frontend.index', 'params': { 'commercial_handle': commercialAccount.handle } },
+        { 'title': 'Minha Lista' }
+    ] %}
+
+    {% set page_header_data = {
+        'back_route_name': 'plugin.booking.frontend.index',
+        'back_route_params': { 'commercial_handle': commercialAccount.handle },
+        'commercialAccount': commercialAccount,
+        'breadcrumbs': breadcrumbs,
+        'title': 'Minha Lista de Reserva'
+    } %}
+
+    {% include '@AppBusiness/partials/_business_page_header.html.twig' with page_header_data %}
+
+    <div class="mt-8 max-w-7xl">
+
+        {# Variáveis de Controle de Checkout #}
+        {# Assumindo que orderPricingManager está injetado no contexto Twig. #}
+        {% set conflict = orderPricingManager.hasShippingTypeConflict() %}
+        {% set minimumNotMet = not orderPricingManager.isMinimumOrderValueMet() %}
+        {% set canCheckout = not conflict and not minimumNotMet %}
+
+        {# ---------------------------------------------------------------- #}
+        {# ALERTA DE VALOR MÍNIMO (NOVO) #}
+        {# ---------------------------------------------------------------- #}
+        {% if minimumNotMet %}
+            <div role="alert" class="p-4 mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-gray-800 dark:text-yellow-400 border border-yellow-300 dark:border-yellow-700">
+                <div class="flex items-center space-x-3">
+                    {{ ux_icon('lucide:alert-triangle', { class: 'flex-shrink-0 w-5 h-5' }) }}
+                    <span class="sr-only">Aviso</span>
+                    <h3 class="text-lg font-bold">Valor Mínimo para Reserva</h3>
+                </div>
+                <p class="mt-2 ml-8">
+                    Para finalizar a reserva, o subtotal dos itens deve atingir <strong>{{ orderPricingManager.getMinimumOrderValue()|brl }}</strong>. 
+                    Por favor, adicione mais itens à sua lista. Subtotal atual: {{ orderPricingManager.calculateItemsSubtotal()|brl }}.
+                </p>
+            </div>
+        {% endif %}
+        
+        {# ---------------------------------------------------------------- #}
+        {# ALERTA DE CONFLITO LOGÍSTICO (Existente) #}
+        {# ---------------------------------------------------------------- #}
+        {% if conflict %}
+            <div role="alert" class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 border border-red-300 dark:border-red-700">
+                <div class="flex items-center space-x-3">
+                    {{ ux_icon('lucide:alert-octagon', { class: 'flex-shrink-0 w-5 h-5' }) }}
+                    <span class="sr-only">Aviso</span>
+                    <h3 class="text-lg font-bold">Conflito de Logística no Pedido</h3>
+                </div>
+                <p class="mt-2 ml-8">
+                    Não é possível finalizar a reserva com os itens atuais. Alguns produtos **exigem** entrega, e outros **exigem** retirada no local. 
+                    Por favor, remova ou altere os itens que estão em conflito para prosseguir.
+                </p>
+            </div>
+        {% endif %}
+        
+        {# Botão de Ação Principal: Finalizar Pedido - Lógica de Bloqueio Atualizada #}
+        {%  if orderPricingManager.getItemsCount() > 0 %}
+            <div class="mb-6 flex justify-end">
+                {% set button_classes = ui_button_primary_classes() %}
+
+                {% if canCheckout %}
+                    {# O pedido pode ser finalizado: Sem conflitos E valor mínimo atingido. #}
+                    <a href="{{ path('plugin.booking.frontend.checkout', {'commercial_handle': commercialAccount.handle}) }}" 
+                        class="{{ button_classes }}">
+                        Finalizar Reserva ({{ orderPricingManager.calculateItemsSubtotal()|brl }})
+                    </a>
+                {% else %}
+                    {# O botão está desabilitado. Exibe a razão mais relevante. #}
+                    {% set reason = conflict ? 'Conflito Logístico' : 'Valor Mínimo Não Atingido' %}
+                    <span class="{{ button_classes }} opacity-50 cursor-not-allowed pointer-events-none" title="Não é possível finalizar a reserva. Motivo: {{ reason }}">
+                        Finalizar Reserva ({{ orderPricingManager.calculateItemsSubtotal()|brl }})
+                    </span>
+                {% endif %}
+            </div>
+        {% endif %}
+        
+
+
+        {# ----------------------------------------------------------- #}
+        {# LISTA DE ITENS #}
+        {# ----------------------------------------------------------- #}
+        
+        {% if order.items is not empty %}
+            <div class="space-y-4">
+                {% for item in order.items %}
+                    {# Define o link de busca do item, passando o commercial_handle e o nome slugificado como 'q' #}
+                    {% set item_search_params = { 
+                        'commercial_handle': commercialAccount.handle,
+                        'q': item.bookableItem.name
+                    } %}
+                    {% set item_search_route = path('plugin.booking.frontend.index', item_search_params) %}
+                    
+                    {# Card Estilizado. No mobile, a estrutura será vertical e alinhada à esquerda. #}
+                    <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between">
+                        
+                        {# Bloco 1: Informações do Item (Imagem, Nome, Cor/Tamanho/Preço) #}
+                        <div class="flex items-start space-x-4 flex-1 min-w-0 mb-4 md:mb-0">
+                            {# Imagem do Item (Agora Linkável para a busca) #}
+                            <a href="{{ item_search_route }}" 
+                                class="flex-shrink-0 h-16 w-16 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:opacity-75 transition-opacity">
+                                <img src="{{ booking_item_image_path(item.bookableItem) }}" alt="{{ item.bookableItem.name }}" class="w-full h-full object-cover">
+                            </a>
+                            
+                            <div class="flex flex-col min-w-0">
+
+                                <div class="flex items-center space-x-2 mb-1">
+                                    {% set bookableItem = item.bookableItem %}
+                                    
+                                    {# Badge para Retirada no Local: Exibe SOMENTE se a retirada for permitida #}
+                                    {% if bookableItem.isAvailableForPickup() %}
+                                        <span class="inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800 dark:bg-indigo-900 dark:text-indigo-300">
+                                            Retirada
+                                        </span>
+                                    {% endif %}
+
+                                    {# Badge para Entrega: Exibe SOMENTE se a entrega for permitida #}
+                                    {% if bookableItem.isAvailableForDelivery() %}
+                                        <span class="inline-flex items-center rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-300">
+                                            Entrega
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                {# Nome do Item (Agora Linkável para a busca) #}
+                                <a href="{{ item_search_route }}" 
+                                    class="text-lg font-semibold text-gray-900 dark:text-white truncate hover:text-indigo-600 transition-colors">
+                                    {{ item.bookableItem.name }}
+                                </a>
+
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                                    {% if item.bookableItemColor %}
+                                        <span class="mr-3">Cor: {{ item.bookableItemColor.name }}</span>
+                                    {% endif %}
+                                    {% if item.bookableItemSize %}
+                                        <span>Tamanho: {{ item.bookableItemSize.abbreviation }}</span>
+                                    {% endif %}
+                                </p>
+                                
+                                <p class="text-sm font-medium text-indigo-600 dark:text-indigo-400 mt-1">
+                                    {# Preço unitário. Assumindo que o preço é sempre 2 decimais para BRL. #}
+                                    {{ item.unitPrice|brl }} / {{ item.bookableItem.unitType.getLabel() }}
+                                </p>
+                            </div>
+                        </div>
+
+                        {# Bloco 2: Quantidade, Subtotal e Ações. Layout horizontal em MD+, vertical/bloco em SM. #}
+                        <div class="flex items-end justify-between md:items-center md:space-x-6 w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-gray-100 dark:border-gray-700">
+                            
+                            {# Quantidade (corrigida com o filtro format_decimal) #}
+                            <div class="text-left md:text-center w-1/2 md:w-auto">
+                                <span class="block text-sm text-gray-500 dark:text-gray-400">Qtd.</span>
+                                {# A lógica de 3 ou 0 decimais é definida pelo tipo de unidade (Kilogram) #}
+                                <span class="block text-base font-bold text-gray-800 dark:text-white">{{ item.quantity|format_decimal(item.bookableItem.unitType.isKilogram() ? 3 : 0) }}</span>
+                            </div>
+                            
+                            {# Subtotal do Item #}
+                            <div class="text-right w-1/2 md:w-24">
+                                <span class="block text-sm text-gray-500 dark:text-gray-400">Subtotal</span>
+                                <span class="block text-lg font-extrabold text-gray-900 dark:text-white">
+                                    {# Uso do subtotal float, formatado para BRL. #}
+                                    {{ item.subtotal|brl }}
+                                </span>
+                            </div>
+                            
+                            {# Botão de Ação #}
+                            <div class="flex space-x-2 flex-shrink-0 ml-4 md:ml-0">
+                                {# Rota corrigida para Remover Item #}
+                                <a href="{{ path('plugin.booking.frontend.remove_item', {'order_item_id': item.id, 'commercial_handle': commercialAccount.handle}) }}" 
+                                    class="p-2 text-red-500 hover:text-red-700 rounded-full hover:bg-red-50 dark:hover:bg-red-900/50 transition-colors"
+                                    title="Remover Item">
+                                    {{ ux_icon('lucide:trash-2', { class: 'h-5 w-5' }) }}
+                                </a>
+                                {# Adicionar botão de Edição/Atualização aqui se necessário #}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            {# Resumo do Pedido (Total) #}
+            <div class="mt-8 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-xl border-t-4 border-indigo-600">
+                {# Total Final #}
+                <div class="flex justify-between items-center">
+                    <span class="text-xl font-bold text-gray-900 dark:text-white">Total da Reserva</span>
+                    <span class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
+                        {{ orderPricingManager.calculateItemsSubtotal()|brl }} 
+                    </span>
+                </div>
+                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">O total não inclui custos de entrega, que serão calculados na próxima etapa. </p></p>
+            </div>
+
+
+        {% else %}
+            {# Estado Vazio #}
+            <div class="mt-12 flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-800 rounded-xl shadow-lg text-center border-2 border-dashed border-gray-300 dark:border-gray-700">
+                {{ ux_icon('lucide:package-open', { class: 'size-16 mb-4 text-indigo-600 dark:text-indigo-400' }) }}
+                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Sua lista de reserva está vazia</h3>
+                <p class="text-slate-600 dark:text-slate-400 mb-6">
+                    Parece que você ainda não adicionou nenhum item.
+                </p>
+                <a href="{{ path('plugin.booking.frontend.index', {'commercial_handle': commercialAccount.handle}) }}" 
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm 
+                            text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    Começar a adicionar itens
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+{% endblock %}

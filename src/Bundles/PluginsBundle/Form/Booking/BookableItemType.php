@@ -3,6 +3,7 @@
 namespace App\Bundles\PluginsBundle\Form\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
 use App\Bundles\PluginsBundle\Enum\Booking\UnitType;
 use App\Bundles\PluginsBundle\File\Booking\Item\ImageConfiguration;
 use App\Bundles\PluginsBundle\Validator\Constraints\MaxQuantityForKilogram;
@@ -10,6 +11,7 @@ use App\Bundles\PluginsBundle\Validator\Constraints\MaxQuantityForUnit;
 use App\Bundles\PluginsBundle\Validator\Constraints\MinQuantityForKilogram;
 use App\Bundles\PluginsBundle\Validator\Constraints\MinQuantityForUnit;
 use App\Bundles\PluginsBundle\Validator\Constraints\QuantityAvailable;
+use App\Helper\NumberHelper;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -39,10 +41,11 @@ class BookableItemType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $currentLogoProportion = $options['current_image_proportion'] ?? 'square';
-        $extencions = $options['extencions'] ?? [
-            'hasColors' => false,
-            'hasSizes' => false
-        ];
+
+        /** @var BookingPluginSettings $settings */
+        $settings = $options['settings'] ?? new BookingPluginSettings();
+
+        /** @var BookableItem|null $data */
         $data = $options['data'] ?? null;
 
         $builder
@@ -130,9 +133,7 @@ class BookableItemType extends AbstractType
                 'data' => $data?->getQuantityAvailable() ?? '0.000',
                 'mapped' => false
             ])
-
-            ->add('unitAmount', HiddenType::class)
-            ->add('displayUnitAmount', TextType::class, [
+            ->add('unitAmount', TextType::class, [
                 'label' => 'Valor por Unidade (R$)',
                 'required' => true,
                 'attr' => [
@@ -145,12 +146,10 @@ class BookableItemType extends AbstractType
                         message: 'O valor por unidade deve ser um número positivo.'
                     ),
                     new Regex(
-                        pattern: '/^\d{1,3}(\.\d{3})*,\d{2}$/',
+                        pattern: '/^[\d\.\,]+$/',
                         message: 'Insira um valor no formato correto, ex: 12,00',
                     ),
                 ],
-                'data' => $data?->getUnitAmount() ?? '0.00',
-                'mapped' => false
             ])
             ->add('unitType', ChoiceType::class, [
                 'label' => 'Tipo de Unidade',
@@ -194,27 +193,6 @@ class BookableItemType extends AbstractType
                 'label' => 'Disponível para Retirada',
                 'required' => false,
             ])
-            ->add('deliveryFee', HiddenType::class)
-            ->add('displayDeliveryFee', TextType::class, [
-                'label' => 'Taxa de Entrega (R$)',
-                'required' => false,
-                'attr' => [
-                    'data-amount' => true,
-                    'placeholder' => 'Opcional'
-                ],
-                'constraints' => [
-                    new GreaterThan(
-                        value: -0.01,
-                        message: 'A taxa de entrega deve ser um número positivo.'
-                    ),
-                    new Regex(
-                        pattern: '/^\d{1,3}(\.\d{3})*,\d{2}$/',
-                        message: 'Insira um valor no formato correto, ex: 12,00',
-                    ),
-                ],
-                'data' => $data?->getDeliveryFee() ?? '0.00',
-                'mapped' => false
-            ])
             ->add('isAvailableForDelivery', CheckboxType::class, [
                 'label' => 'Disponível para Entrega',
                 'required' => false,
@@ -235,7 +213,7 @@ class BookableItemType extends AbstractType
             ]);
 
             // cores
-            if ($extencions['hasColors']) {
+            if ($settings->getHasColors()) {
                 $builder->add('colors', CollectionType::class, [
                     'entry_type' => BookableItemColorType::class,
                     'allow_add' => true,
@@ -247,7 +225,7 @@ class BookableItemType extends AbstractType
                 ]);
             }
             // tamanhos
-            if ($extencions['hasSizes']) {
+            if ($settings->getHasSizes()) {
                 $builder->add('sizes', CollectionType::class, [
                     'entry_type' => BookableItemSizeType::class,
                     'allow_add' => true,
@@ -262,38 +240,32 @@ class BookableItemType extends AbstractType
         // Listener para converter o valor do campo exibido antes de submeter
         $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) {
             $data = $event->getData();
-            if (isset($data['displayUnitAmount'])) {
-                $data['unitAmount'] = $this->convertToFloat($data['displayUnitAmount']);
-                $event->setData($data);
-            }
-
-            if (isset($data['displayDeliveryFee'])) {
-                $data['deliveryFee'] = $this->convertToFloat($data['displayDeliveryFee']);
+            // CONVERSÃO DO VALOR POR UNIDADE
+            if (isset($data['unitAmount']) && $data['unitAmount'] !== null) {
+                // Converter a string formatada pelo usuário em float
+                $floatValue = NumberHelper::normalizeToFloat($data['unitAmount']);
+                
+                // O FormType deve setar o valor no DataMapper como string/DECIMAL
+                $data['unitAmount'] = (string)$floatValue; 
+                
                 $event->setData($data);
             }
 
             if (isset($data['displayQuantityAvailable'])) {
-                $data['quantityAvailable'] = $this->convertToFloat($data['displayQuantityAvailable']);
+                $data['quantityAvailable'] = NumberHelper::normalizeToFloat($data['displayQuantityAvailable']);
                 $event->setData($data);
             }
 
             if (isset($data['displayMinQuantity'])) {
-                $data['minQuantity'] = $this->convertToFloat($data['displayMinQuantity']);
+                $data['minQuantity'] = NumberHelper::normalizeToFloat($data['displayMinQuantity']);
                 $event->setData($data);
             }
 
             if (isset($data['displayMaxQuantity'])) {
-                $data['maxQuantity'] = $this->convertToFloat($data['displayMaxQuantity']);
+                $data['maxQuantity'] = NumberHelper::normalizeToFloat($data['displayMaxQuantity']);
                 $event->setData($data);
             }
         });  
-    }
-
-    private function convertToFloat(string $value): float
-    {
-        // Remove pontos e substitui vírgula por ponto para conversão
-        $value = str_replace(['.', ','], ['', '.'], $value);
-        return (float) $value;
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -301,13 +273,10 @@ class BookableItemType extends AbstractType
         $resolver->setDefaults([
             'data_class' => BookableItem::class,
             'current_image_proportion' => 'square',
-            'extencions' => [
-                'hasColors' => false,
-                'hasSizes' => false
-            ]
+            'settings' => BookingPluginSettings::class
         ]);
 
+        $resolver->setRequired('settings');
         $resolver->setAllowedTypes('current_image_proportion', 'string');
-        $resolver->setAllowedTypes('extencions', 'array');
     }
 }

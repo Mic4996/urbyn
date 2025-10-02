@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Contracts\EncryptedFieldInterface;
 use App\Repository\UserAddressRepository;
 use App\Security\Crypto\EncryptedField;
 use Doctrine\ORM\Mapping as ORM;
@@ -9,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: UserAddressRepository::class)]
 #[ORM\Table(name: 'user__addresses')]
 #[ORM\HasLifecycleCallbacks]
-class UserAddress
+class UserAddress implements EncryptedFieldInterface
 {
 
     #[ORM\Id]
@@ -250,13 +251,13 @@ class UserAddress
      *
      * @return string O endereço formatado.
      */
-   /*  public function getFormattedAddress(): string
+    public function getFormattedAddress(): string
     {
         // Obtém os detalhes do endereço
         $street = $this->getStreet(); // Método para obter a rua
         $number = $this->getNumber(); // Método para obter o número
         $complement = $this->getComplement(); // Método para obter o complemento
-        $district = $this->getDistrict(); // Método para obter o bairro
+        $district = $this->getNeighborhood(); // Método para obter o bairro
         $city = $this->getCity(); // Método para obter a cidade
         $state = $this->getState(); // Método para obter o estado
         $postalCode = $this->getPostalCode(); // Método para obter o código postal
@@ -272,7 +273,7 @@ class UserAddress
             $state,
             $postalCode
         );
-    } */
+    }
 
     /**
      * Retorna a URL para exibir o endereço em um iframe do Google Maps.

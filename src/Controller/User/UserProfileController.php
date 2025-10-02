@@ -9,6 +9,7 @@ use App\Exception\UserFacingException;
 use App\Form\Security\ConfirmActionFormType;
 use App\Form\User\UserAvatarFormType;
 use App\Form\User\UserDataFormType;
+use App\Helper\RedirectHelper;
 use App\Service\User\UserProfileUpdater;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -24,6 +25,7 @@ class UserProfileController extends AbstractController
 {
     public function __construct(
         private readonly UserProfileUpdater $userProfileUpdater,
+        private readonly RedirectHelper $redirectHelper,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -31,12 +33,15 @@ class UserProfileController extends AbstractController
      * Exibe a página do perfil do usuário com todos os formulários.
      */
     #[Route('/profile', name:"app_user.profile", methods:["GET"])]
-    public function profile(): Response
+    public function profile(Request $request): Response
     {
         $user = $this->getUserOrRedirect();
         if ($user === null) {
             return $this->redirectToRoute('app_login');
         }
+
+        // Salva a URL de redirecionamento, se houver
+        $this->redirectHelper->save($request);
 
         $dto = UserProfileDTO::createFromUser($user);
         $form = $this->createForm(UserDataFormType::class, $dto);
@@ -65,10 +70,12 @@ class UserProfileController extends AbstractController
         $form = $this->createForm(UserDataFormType::class, $dto);
         $form->handleRequest($request);
 
+        $sucessUpdate = false;
         if ($form->isSubmitted() && $form->isValid()) {
             try {
                 $this->userProfileUpdater->update($user, $dto);
                 $this->addFlash(Toast::SUCCESS, 'Dados atualizados com sucesso.');
+                $sucessUpdate = true;
             } catch (UserFacingException $e) {
                $this->addFlash(Toast::ERROR, $e->getMessage());
             } catch (\Exception $e) {
@@ -87,6 +94,13 @@ class UserProfileController extends AbstractController
             
             $this->addFlash(Toast::ERROR, $errorMessage);
             $this->logger->warning('Formulário de perfil inválido.', ['errors' => $errors, 'user_id' => $user->getId()]);
+        }
+
+        if ($sucessUpdate && $this->redirectHelper->hasRedirect()) {
+            $redirectUrl = $this->redirectHelper->consume();
+            if ($redirectUrl !== null) {
+                return $this->redirect($redirectUrl);
+            }
         }
         
         return $this->redirectToRoute('app_user.profile');

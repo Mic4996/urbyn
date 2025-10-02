@@ -1,7 +1,5 @@
 <?php
 
-// src/Bundles/Workspace/AppBusinessBundle/Action/BusinessProfile/AddressSaveAction.php
-
 namespace App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile;
 
 use App\Builder\Contracts\ActionInterface;
@@ -33,7 +31,7 @@ class AddressSaveAction implements ActionInterface
         /** @var FormInterface $form */
         $form = $options['form'];
         /** @var CommercialAccount $account */
-        $account = $options['account'];
+        $account = $options['commercial_account'];
         /** @var CommercialAddress|null $address */
         $address = $options['address'] ?? null;
         
@@ -59,6 +57,8 @@ class AddressSaveAction implements ActionInterface
             $this->logger->error("Formulário de {$actionType} endereço inválido.", ['errors' => $errors]);
         }
 
-        return new RedirectResponse($this->urlGenerator->generate('app_business.address'));
+        return new RedirectResponse($this->urlGenerator->generate('business_manager.address.index', [
+            'business_id' => $account->getId()
+        ]));
     }
 }

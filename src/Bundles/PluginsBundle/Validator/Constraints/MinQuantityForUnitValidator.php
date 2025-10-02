@@ -29,6 +29,7 @@ class MinQuantityForUnitValidator extends ConstraintValidator
 
         // Tenta obter unitType do form root
         $root = $this->context->getRoot();
+        $unitValue = null;
         if ($root instanceof FormInterface && $root->has('unitType')) {
             $unitType = $root->get('unitType')->getData();
         }

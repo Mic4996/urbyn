@@ -38,7 +38,7 @@ class CommercialAccountValueResolver implements ValueResolverInterface
         $account = $this->commercialAccountRepository->findOneBy(['handle' => $handle]);
 
         if (!$account) {
-            throw new NotFoundHttpException(sprintf('Conta comercial com o handle "%s" não encontradxa.', $handle));
+            throw new NotFoundHttpException(sprintf('Conta comercial com o handle "%s" não encontrada.', $handle));
         }
 
         // Verificação de status da conta.

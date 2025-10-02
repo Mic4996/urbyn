@@ -85,6 +85,9 @@ class CommercialAccount extends WorkspaceProfile
     #[ORM\OneToMany(targetEntity: CommercialAddress::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
     private Collection $addresses;
 
+    #[ORM\OneToOne(mappedBy: 'commercialAccount', targetEntity: PixAccount::class, cascade: ['persist', 'remove'])]
+    private ?PixAccount $pixAccount = null;
+
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
@@ -423,6 +426,23 @@ class CommercialAccount extends WorkspaceProfile
     public function canAddMoreAddresses(): bool
     {
         return $this->countAddresses() < CommercialAddress::MAX_ADDRESSES;
+    }
+
+    public function getPixAccount(): ?PixAccount
+    {
+        return $this->pixAccount;
+    }
+
+    public function setPixAccount(PixAccount $pixAccount): static
+    {
+        // Seta o relacionamento inverso
+        if ($pixAccount->getCommercialAccount() !== $this) {
+            $pixAccount->setCommercialAccount($this);
+        }
+
+        $this->pixAccount = $pixAccount;
+
+        return $this;
     }
 
     // --- interface WorkspaceProfileInterface ---

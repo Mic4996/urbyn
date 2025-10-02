@@ -58,9 +58,6 @@ class BookableItem
     #[ORM\Column(type: Types::BOOLEAN, name: 'is_available_for_delivery', options: ["default" => true])]
     private $isAvailableForDelivery = true;
 
-    #[ORM\Column(type: Types::DECIMAL, name: 'delivery_fee', precision: 8, scale: 2, options: ["default" => '0.00'])]
-    private string $deliveryFee = '0.00';
-
     #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'pickup_delivery_schedule')]
     private ?\DateTimeInterface $pickupDeliverySchedule = null;
 
@@ -201,9 +198,9 @@ class BookableItem
         return number_format((float)$this->unitAmount, 2, ',', '.');
     }
 
-    public function setUnitAmount(float $unitAmount): static
+    public function setUnitAmount(string $unitAmount): self
     {
-        $this->unitAmount = (string)$unitAmount;
+        $this->unitAmount = $unitAmount;
 
         return $this;
     }
@@ -238,17 +235,6 @@ class BookableItem
     public function setIsAvailableForDelivery(bool $isAvailableForDelivery): self
     {
         $this->isAvailableForDelivery = $isAvailableForDelivery;
-        return $this;
-    }
-
-    public function getDeliveryFee(): string
-    {
-        return number_format((float)$this->deliveryFee, 2, '.', '');
-    }
-
-    public function setDeliveryFee(float $deliveryFee): self
-    {
-        $this->deliveryFee = (string)$deliveryFee;
         return $this;
     }
 

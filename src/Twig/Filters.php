@@ -2,19 +2,82 @@
 
 namespace App\Twig;
 
+use App\Helper\NumberHelper;
+use Cocur\Slugify\SlugifyInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 
 class Filters extends AbstractExtension
 {
-    public function __construct(){}
+    private SlugifyInterface $slugifyService;
+
+    public function __construct(SlugifyInterface $slugify)
+    {
+        $this->slugifyService = $slugify;
+    }
 
     public function getFilters(): array
     {
         return [
             new TwigFilter('format_brazilian_date', [$this, 'formatBrazilianDate']),
             new TwigFilter('format_relative_brazilian_date', [$this, 'formatRelativeBrazilianDate']),
+            // O nome do filtro no Twig será 'brl'
+            new TwigFilter('brl', [$this, 'formatBRL']),
+            // Filtro genérico para formatar números decimais com casas específicas
+            new TwigFilter('format_decimal', [$this, 'formatDecimal']),
+            // Filtro para converter texto em um slug seguro para URLs (ex: nome do item)
+            new TwigFilter('slugify', [$this, 'slugify']),
+            new TwigFilter('json_decode', [$this, 'decodeJson']),
+            new TwigFilter('linkify', [$this, 'linkify'], ['is_safe' => ['html']]),
         ];
+    }
+
+    public function linkify(string $text): string
+    {
+        $pattern = '/(https?:\/\/[^\s]+)/i';
+        return preg_replace($pattern, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>', $text);
+    }
+
+    public function decodeJson(string $json, bool $assoc = true): mixed
+    {
+        return json_decode($json, $assoc);
+    }
+
+    /**
+     * Converte uma string para um formato "slug" seguro para URLs, 
+     * utilizando a biblioteca Cocur/Slugify injetada.
+     */
+    public function slugify(string $text): string
+    {
+        // Utiliza o serviço Slugify injetado para criar um slug limpo e seguro para URL (separador padrão é o hífen).
+        return $this->slugifyService->slugify($text);
+    }
+
+    /**
+     * Formata um valor numérico float para string no padrão brasileiro, 
+     * com o número de casas decimais especificado.
+     *
+     * @param float $value O valor numérico a ser formatado.
+     * @param int $decimals O número de casas decimais desejado. Padrão 2 para consistência, mas o usuário pode definir.
+     * @return string O valor formatado no padrão pt_BR.
+     */
+    public function formatDecimal(float $value, int $decimals = 2): string
+    {
+        // Usa o NumberHelper centralizado para garantir a formatação pt_BR
+        // O NumberHelper fará o trabalho de arredondamento e localização.
+        return NumberHelper::formatDecimalForDisplay($value, $decimals);
+    }
+
+    /**
+     * Formata um valor numérico para o formato de moeda brasileira.
+     * * @param float|string|null $value O valor numérico (deve ser um float ou string do DB).
+     * @param bool $withSymbol Se deve incluir o símbolo R$.
+     * @return string
+     */
+    public function formatBRL(float|string|null $value, bool $withSymbol = true): string
+    {
+        // Delega a lógica de formatação para o helper centralizado
+        return NumberHelper::formatToBRL($value, $withSymbol);
     }
 
     /**

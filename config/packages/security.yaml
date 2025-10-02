@@ -82,6 +82,8 @@ security:
 
     # Controle de acesso
     access_control:
+        - { path: ^/business/create, roles: ROLE_USER }
+        - { path: ^/business/\d+/manager, roles: ROLE_USER }
         # Rotas públicas (exceções)
         #- { path: ^/$, roles: PUBLIC_ACCESS }
         #- { path: ^/login, roles: PUBLIC_ACCESS }

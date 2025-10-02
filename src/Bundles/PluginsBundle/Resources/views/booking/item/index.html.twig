@@ -3,13 +3,13 @@
 {% block title %}Itens Reserváveis - Reserva | {{ parent() }}{% endblock %}
 
 {% block content %}
-<div class="w-full lg:w-7/12 pt-4 pb-2 sm:pb-4">
+<div class="w-full lg:w-10/12 pt-4 pb-2 sm:pb-4">
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'app_business.profile',
+        route_name: 'business_manager.profile.index',
         title: 'Itens Reserváveis',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'app_business.profile'},
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index'},
             { title: 'Plugin Reserva', route: null },
             { title: null, route: null }
         ]
@@ -46,7 +46,7 @@
                         </a>
                         
                         <p class="text-sm text-slate-500 dark:text-slate-400">
-                            R$ {{ item.unitAmount|number_format(2, ',', '.') }} / {{ item.unitType.getLabel() }}
+                            R$ {{ item.unitAmountbrl }} / {{ item.unitType.getLabel() }}
                         </p>
                         
                         <p class="text-xs text-slate-500 dark:text-slate-400">

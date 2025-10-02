@@ -3,6 +3,7 @@
 
 namespace App\EventListener\Security;
 
+use App\Contracts\EncryptedFieldInterface;
 use App\Security\Crypto\EncryptedField;
 use App\Security\User\UserCryptoManager;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
@@ -39,6 +40,11 @@ class DoctrineEncryptListener
     {
         $reflection = new ReflectionClass($entity);
 
+        // Verfifcar se a entidade implementa EncryptedFieldInterface
+        if (!($entity instanceof EncryptedFieldInterface)) {
+            return;
+        }
+
         foreach ($reflection->getProperties() as $property) {
             if (!$this->isEncryptedField($property)) {
                 continue;
@@ -50,7 +56,7 @@ class DoctrineEncryptListener
             if ($value === null) {
                 continue;
             }
-            
+
             // Validação para garantir que a entidade tem o método getUser()
             if (!method_exists($entity, 'getUser') || !$user = $entity->getUser()) {
                 throw new \RuntimeException(sprintf('A entidade %s com um campo criptografado deve ter um método getUser() que retorna um objeto User.', get_class($entity)));

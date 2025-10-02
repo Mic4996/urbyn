@@ -11,10 +11,10 @@
     <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
 
         {{ include('/partials/_page_header.html.twig', {
-            route_name: workspaceRoute,
+            back_url: current_workspace_url ?? '#',
             title: pageTitle,
             breadcrumbs: [
-                { title: 'Área de Trabalho', route: workspaceRoute },
+                { title: 'Área de Trabalho', url: current_workspace_url ?? '#' },
                 { title: 'Assinatura', route: 'app_user.subscription' },
                 { title: 'Recursos', route: null },
                 { title: null, route: null }
@@ -51,7 +51,7 @@
                 </div>
 
                 <div class="mt-2 text-base font-semibold text-gray-800 dark:text-gray-200">
-                    R$ {{ (plugin.unitAmount / 100)|number_format(2, ',', '.') }}
+                    {{ (plugin.unitAmount / 100)|brl }}
                     <span class="text-sm text-gray-500 dark:text-gray-400 font-normal">/ mês</span>
                 </div>
 

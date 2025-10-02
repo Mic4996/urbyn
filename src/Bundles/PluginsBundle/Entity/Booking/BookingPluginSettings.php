@@ -28,6 +28,12 @@ class BookingPluginSettings
     #[ORM\Column(type: Types::BOOLEAN, name: 'has_sizes', options: ["default" => false])]
     private bool $hasSizes = false;
 
+    #[ORM\Column(type: Types::DECIMAL, name: 'delivery_fee', precision: 8, scale: 2, options: ["default" => '0.00'])]
+    private string $deliveryFee = '0.00';
+
+    #[ORM\Column(type: Types::DECIMAL, name: 'minimum_order_value', precision: 8, scale: 2, options: ["default" => '0.00'])]
+    private string $minimumOrderValue = '0.00';
+
     public function getId(): ?int
     {
         return $this->id;
@@ -65,5 +71,44 @@ class BookingPluginSettings
         $this->catalog = $catalog;
         return $this;
     }
+
+    public function isDeliveryFeeValidAndPositive(): bool {
+        return is_numeric($this->deliveryFee) && (float)$this->deliveryFee >= 0.01;
+    }
+
+    public function getDeliveryFee(): string
+    {
+        return number_format((float)$this->deliveryFee, 2, '.', '');
+    }
+
+    public function setDeliveryFee(string $deliveryFee): self
+    {
+        $this->deliveryFee = $deliveryFee;
+        return $this;
+    }
     
+    /**
+     * Retorna o valor mínimo do pedido como string de float (ex: "50.00").
+     */
+    public function getMinimumOrderValue(): string
+    {
+        return number_format((float)$this->minimumOrderValue, 2, '.', '');
+    }
+
+    /**
+     * Define o valor mínimo do pedido.
+     */
+    public function setMinimumOrderValue(string $minimumOrderValue): self
+    {
+        $this->minimumOrderValue = $minimumOrderValue;
+        return $this;
+    }
+    
+    /**
+     * Verifica se o valor mínimo do pedido está definido e é maior que zero.
+     */
+    public function hasMinimumOrderValue(): bool
+    {
+        return (float)$this->minimumOrderValue > 0.00;
+    }
 }

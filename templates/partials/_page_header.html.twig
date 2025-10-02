@@ -20,6 +20,10 @@
                                 <a href="{{ path(crumb.route, crumb.params|default({})) }}" class="{{ not loop.first ? 'ml-2' : '' }} text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">
                                     {{ crumb.title }}
                                 </a>
+                            {% elseif crumb.url is defined and crumb.url %}
+                                <a href="{{ crumb.url }}" class="{{ not loop.first ? 'ml-2' : '' }} text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white">
+                                    {{ crumb.title }}
+                                </a>
                             {% else %}
                                 {# O item ativo/atual não é um link #}
                                 <span class="ml-2 text-sm font-medium text-gray-400 dark:text-gray-500">
@@ -33,8 +37,8 @@
         </nav>
     {% endif %}
     <div class="flex items-center gap-x-3 mt-2">
-        {% if route_name is defined %}
-            <a href="{{ path(route_name, params|default({})) }}"
+        {% if route_name is defined and route_name is not empty or back_url is defined and back_url is not empty %}
+            <a href="{{ route_name is defined ? path(route_name, params|default({})) : back_url }}"
                title="Voltar"
                class="flex items-center justify-center w-8 h-8 rounded-full border border-gray-300 bg-white text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 transition-colors">
                 <span class="sr-only">Voltar</span>

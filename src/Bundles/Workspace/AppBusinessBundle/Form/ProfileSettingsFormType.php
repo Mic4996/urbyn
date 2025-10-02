@@ -26,14 +26,12 @@ class ProfileSettingsFormType extends AbstractType
     {
         if ($this->shouldShowField($options, 'isActive')) {
             // Gerar url para a pagina da mensagem de ausência
-            $absenceMessageUrl = $this->router->generate('app_business.absence_message');
+            $absenceMessageUrl = $this->router->generate('business_manager.settings.absence_message');
             $builder->add('isActive', CheckboxType::class, [
                     'label' => 'Exibir perfil publicamente',
                     'disabled' => $options['disabled_form'],
                     'required' => false,
-                    'attr' => [
-                        'description' => 'Se desativado, os aplicativos, informações de contato, endereço e horários não serão exibidos publicamente. Você poderá configurar uma mensagem personalizada para os visitantes. <a href="' . $absenceMessageUrl . '" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200">Saiba mais</a>',
-                    ]
+                    'help' => 'Se desativado, os aplicativos, informações de contato, endereço e horários não serão exibidos publicamente. Você poderá configurar uma mensagem personalizada para os visitantes. <a href="' . $absenceMessageUrl . '" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200">Saiba mais</a>',
                     ]);
             }
 

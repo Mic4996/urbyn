@@ -26,10 +26,41 @@
             'method': 'post'
         }) }}
 
-            <h3 class="font-semibold">Extensões para itens</h3>
+            {# ---------------------------------------------------- #}
+            {# 1. Extensões para itens #}
+            {# ---------------------------------------------------- #}
+            <h3 class="font-semibold text-lg text-gray-900 dark:text-white">Extensões de Itens</h3>
             <div class="space-y-4">
                 {{ switch.switch_field(form.hasColors) }}
                 {{ switch.switch_field(form.hasSizes) }}
+            </div>
+
+            {# Adiciona um separador visual #}
+            <hr class="border-gray-200 dark:border-white/10 mt-6 mb-6">
+
+            {# ---------------------------------------------------- #}
+            {# 2. Configurações Logísticas/Financeiras (NOVO TÍTULO) #}
+            {# ---------------------------------------------------- #}
+            <h3 class="font-semibold text-lg text-gray-900 dark:text-white">Logística e Valores</h3>
+            
+            {# Campo Taxa de Entrega #}
+            <div class="col-span-2">
+                {{ form_label(form.deliveryFee, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.deliveryFee, { attr: { class: ui_input_classes() } }) }}
+                {{ form_help(form.deliveryFee, { help_attr: { class: ui_help_text_classes() }} ) }}
+                <div id="{{ feedback_id(form.deliveryFee) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                    {{ form_errors(form.deliveryFee) }}
+                </div>
+            </div>
+
+            {# Valor Mínimo do Pedido #}
+            <div class="col-span-2">
+                {{ form_label(form.minimumOrderValue, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.minimumOrderValue, { attr: { class: ui_input_classes() } }) }}
+                {{ form_help(form.minimumOrderValue, { help_attr: { class: ui_help_text_classes() }} ) }}
+                <div id="{{ feedback_id(form.minimumOrderValue) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                    {{ form_errors(form.minimumOrderValue) }}
+                </div>
             </div>
 
             {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}

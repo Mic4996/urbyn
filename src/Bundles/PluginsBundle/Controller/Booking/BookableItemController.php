@@ -44,12 +44,8 @@ class BookableItemController extends AbstractController
     public function new(Request $request): Response
     {
         $settings = $this->getCatalogSettings();
-        $extencions = [
-            'hasColors' => $settings->getHasColors(),
-            'hasSizes' => $settings->getHasSizes()
-        ];
         $form = $this->createForm(BookableItemType::class, new BookableItem(), [
-            'extencions' => $extencions,
+            'settings' => $settings,
             'current_image_proportion' => 'square'
         ]);
         $form->handleRequest($request);
@@ -67,7 +63,7 @@ class BookableItemController extends AbstractController
 
         return $this->render('@Plugin/booking/item/new.html.twig', [
             'form' => $form,
-            'extencions' => $extencions
+            'settings' => $settings
         ]);
     }
 
@@ -76,20 +72,18 @@ class BookableItemController extends AbstractController
         name: 'edit',
         defaults: [
             'context' => 'backend',
-            'fail_route' => 'plugin.booking_manager.item.index',
-            'fail_params' => []
+            '_item_id' => [
+                'fail_route' => 'plugin.booking_manager.item.index',
+                'fail_params' => []
+            ]
         ],
         methods: ['GET', 'POST']
     )]
     public function edit(Request $request, BookableItem $item): Response
     {
         $settings = $this->getCatalogSettings();
-        $extencions = [
-            'hasColors' => $settings->getHasColors(),
-            'hasSizes' => $settings->getHasSizes()
-        ];
         $form = $this->createForm(BookableItemType::class, $item, [
-            'extencions' => $extencions
+            'settings' => $settings
         ]);
         $form->handleRequest($request);
 
@@ -111,7 +105,7 @@ class BookableItemController extends AbstractController
         return $this->render('@Plugin/booking/item/edit.html.twig', [
             'item' => $item,
             'form' => $form,
-            'extencions' => $extencions
+            'settings' => $settings
         ]);
     }
 
@@ -120,8 +114,10 @@ class BookableItemController extends AbstractController
         name: 'delete',
         defaults: [
             'context' => 'backend',
-            'fail_route' => 'plugin.booking_manager.item.index',
-            'fail_params' => []
+            '_item_id' => [
+                'fail_route' => 'plugin.booking_manager.item.index',
+                'fail_params' => []
+            ]
         ],
         methods: ['POST']
     )]

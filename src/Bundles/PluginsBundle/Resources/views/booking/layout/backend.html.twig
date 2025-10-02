@@ -1,8 +1,7 @@
 {% extends '/base.html.twig' %}
-{% import 'macros/drawer.html.twig' as drawer %}
 
 {% block sidebar %}
-    {% include '@Plugin/booking/partials/_sidebar.html.twig' with { 'drawer': drawer } only %}
+    {% include '@Plugin/booking/partials/_sidebar.html.twig' %}
 {% endblock %}
 
 {% block body %}
