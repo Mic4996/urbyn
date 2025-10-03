@@ -79,7 +79,7 @@
             {# Botão Área de Trabalho #}
             {% if currentStatus.isSubscriber() %}
                 <div class="mt-8">
-                    {% set workspaceUrl = is_granted('COMMERCIAL_ACCOUNT_ACCESS') ? current_workspace_url : null %}
+                    {% set workspaceUrl = is_granted('WORKSPACE_ACCESS') ? current_workspace_url : null %}
                     {% if workspaceUrl %}
                     <a href="{{ workspaceUrl }}" class="{{ ui_button_primary_classes() }}">
                         Área de Trabalho

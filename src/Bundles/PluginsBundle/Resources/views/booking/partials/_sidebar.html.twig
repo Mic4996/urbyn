@@ -20,7 +20,7 @@
     </nav>
 
     <nav class="flex flex-col pt-4">
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.profile.index') }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.profile.index', { business_id: commercial.account.id }) }}">
             {{ ux_icon('lucide:building', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Perfil Comercial
         </a>
         <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_user.hub') }}">
@@ -59,7 +59,7 @@
             {% set logoExists = commercial.account.name is defined and commercial.account.name %}
 
             <div class="flex-shrink-0">
-                <a href="{{ path('business_manager.profile.index') }}" class="text-slate-800 dark:text-white flex items-center">
+                <a href="{{ path('business_manager.profile.index', { business_id: commercial.account.id }) }}" class="text-slate-800 dark:text-white flex items-center">
                     {% if logoExists %}
                         <img src="{{ logo_business_path(commercial.account) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
                     {% else %}

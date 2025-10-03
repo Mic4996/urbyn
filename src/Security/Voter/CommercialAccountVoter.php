@@ -40,7 +40,7 @@ class CommercialAccountVoter extends Voter
         if (!$business instanceof CommercialAccount) {
             return false;
         }
-
+        
         // precisa ser dono do business
         return $business->getUser() === $user;
     }

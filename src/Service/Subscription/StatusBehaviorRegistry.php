@@ -60,15 +60,9 @@ class StatusBehaviorRegistry
         return new SubscriptionDTO($subscription, $this->subscriptionFeatureChecker);
     }
 
-    public function isConfigurationBlocked(): bool
-    {
+    public function allowsUsage(): bool {
         $subscription = $this->userContext->getSubscription();
-
-        if (!$subscription) {
-            return false;
-        }
-
-        return !in_array(
+        return $subscription !== null && in_array(
             $subscription->getSubscriptionStatus(),
             [
                 SubscriptionStatus::ACTIVE,
@@ -77,6 +71,11 @@ class StatusBehaviorRegistry
             ],
             true
         );
+    }
+
+    public function isConfigurationBlocked(): bool
+    {
+        return !$this->allowsUsage();
     }
     
     /**

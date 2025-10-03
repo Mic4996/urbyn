@@ -51,6 +51,11 @@ class SubscriptionProvider
         return $this->get() !== null && $this->statusBehaviorRegistry->isConfigurationBlocked();
     }
 
+    public function allowsUsage(): bool
+    {
+        return $this->get() !== null && $this->statusBehaviorRegistry->allowsUsage();
+    }
+
     public function getFeature(FeatureTypes|string $featureLookupKey): ?Feature
     {
         $lookup = is_string($featureLookupKey) ? $featureLookupKey : $featureLookupKey->value;

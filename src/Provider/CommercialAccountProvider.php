@@ -42,7 +42,7 @@ class CommercialAccountProvider
     public function getWorkspaceUrl(): ?string
     {
         if (!$this->get()) {
-            return null;
+            return $this->router->generate("business_creation.profile_create_wizard_start");
         }
 
         $route = $this->profileResolver->getWorkspaceRoute();
