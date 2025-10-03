@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\AppBusinessBundle\Security;
+namespace App\Http\ArgumentResolver;
 
 use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
@@ -10,7 +10,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-final class CommercialAccountGuard
+final class CommercialAccountValueResolverGuard
 {
     public function __construct(
         private readonly Security $security

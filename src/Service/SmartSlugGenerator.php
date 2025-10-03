@@ -13,6 +13,8 @@ use Cocur\Slugify\SlugifyInterface;
  */
 class SmartSlugGenerator
 {
+    public const MAX_LENGTH_COMMERCIAL_HANDLE = 20;
+
     public function __construct(
         private SlugifyInterface $slugify
     ) {}
@@ -97,5 +99,20 @@ class SmartSlugGenerator
 
         // 3. Se o formato e tamanho são válidos, verifica a unicidade
         return $isUniqueCallback($slug);
+    }
+
+    public static function isValidHandleCommercial(string $handle): bool
+    {
+        // 1. Valida o tamanho máximo
+        if (strlen($handle) > self::MAX_LENGTH_COMMERCIAL_HANDLE) {
+            return false;
+        }
+
+        // 2. Valida o formato com Regex.
+        // O padrão exige que o slug comece com um caractere alfanumérico e
+        // seja seguido por zero ou mais grupos de ".palavra".
+        // Isso impede slugs como ".invalido", "invalido.", "invalido" ou "duplo..ponto".
+        $pattern = '/^[a-z0-9]+(?:\.[a-z0-9]+)+$/';
+        return preg_match($pattern, $handle) === 1;
     }
 }

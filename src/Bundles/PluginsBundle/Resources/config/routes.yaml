@@ -1,8 +1,26 @@
-#  Resources/config/routes.yaml
-plugin_routes:
+# Resources/config/routes.yaml
+# Rotas de recursos da assinatura
+subscription_feature:
     resource:
-        path: ../../Controller/
-        namespace: App\Bundles\PluginsBundle\Controller
+        path: ../../Controller/SubscriptionFeature
+        namespace: App\Bundles\PluginsBundle\Controller\SubscriptionFeature
     type: attribute
-    #prefix: /subscription/feature/plugins
-    name_prefix: plugin.
+    prefix: /subscription/{product_type}features
+    name_prefix: subscription_feature.
+
+# Rotas do plugin Booking
+booking_manager:
+    resource:
+        path: ../../Controller/Booking/Manager
+        namespace: App\Bundles\PluginsBundle\Controller\Booking\Manager
+    type: attribute
+    prefix: /{business_id}/panel/booking/manager
+    name_prefix: booking_manager.
+
+booking_client:
+    resource:
+        path: ../../Controller/Booking/Client
+        namespace: App\Bundles\PluginsBundle\Controller\Booking\Client
+    type: attribute
+    prefix: /{commercial_handle}/booking
+    name_prefix: booking_client.

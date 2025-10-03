@@ -46,7 +46,7 @@ class SetupService
             $handle = $this->slugGenerator->generate(
                 $form->get('name')->getData(),
                 fn(string $slug) => $this->commercialAccountRepository->findOneBy(['handle' => $slug]) === null,
-                20
+                SmartSlugGenerator::MAX_LENGTH_COMMERCIAL_HANDLE
             );
 
             $commercialAccount = (new CommercialAccount())

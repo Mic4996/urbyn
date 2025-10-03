@@ -14,7 +14,7 @@
             <p class="mt-6 text-lg leading-7 text-gray-600 dark:text-gray-300">
                 {{ message }}
             </p>
-            {% if redirectUrl is defined %}
+            {% if redirectUrl is defined and redirectUrl is not null %}
                 <div class="mt-8">
                     <a href="{{ redirectUrl }}" class="{{ ui_button_primary_classes() }}">
                         Voltar

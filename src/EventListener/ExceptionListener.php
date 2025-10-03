@@ -4,7 +4,6 @@ namespace App\EventListener;
 
 use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountUnavailableException;
 use App\Contracts\RedirectableExceptionInterface;
-use App\Exception\ResolverParamNotFoundException;
 use App\Security\Exception\GoogleAccountAlreadyLinkedException;
 use App\Security\Exception\GoogleAccountConnectionException;
 use App\Security\Exception\GoogleAccountMismatchException;
@@ -142,7 +141,7 @@ class ExceptionListener
  */
 private function handleRedirectableException(ExceptionEvent $event, RedirectableExceptionInterface $exception): Response
 {
-    if ($exception->isAutoRedirect()) {
+    if ($exception->isAutoRedirect() && $exception->getRedirectRoute() !== null) {
         return $this->handleException(
             $event,
             $exception->getRedirectRoute(),
@@ -154,12 +153,14 @@ private function handleRedirectableException(ExceptionEvent $event, Redirectable
     // Caso não seja auto-redirect, renderiza uma página com botão de retorno
     $event->stopPropagation();
 
-    $url = '#';
+    $url = null;
     try {
-        $url = $this->router->generate(
-            $exception->getRedirectRoute(),
-            $exception->getRedirectParams()
-        );
+        if ($exception->getRedirectRoute() !== null) {
+            $url = $this->router->generate(
+                $exception->getRedirectRoute(),
+                $exception->getRedirectParams()
+            );
+        }
     } catch (\Exception $e) {
         // fallback seguro
         $url = '/';

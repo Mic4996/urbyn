@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\AppBusinessBundle\Controller\Frontend;
+namespace App\Bundles\Workspace\AppBusinessBundle\Controller\Client;
 
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

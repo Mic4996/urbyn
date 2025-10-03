@@ -4,6 +4,7 @@ namespace App\Service\Subscription;
 
 use App\Context\UserContext;
 use App\DTO\Subscription\SubscriptionDTO;
+use App\Enum\ProductProfileType;
 use App\Enum\SubscriptionStatus;
 use App\Service\Subscription\Behavior\StatusBehaviorInterface;
 
@@ -73,6 +74,11 @@ class StatusBehaviorRegistry
         );
     }
 
+    public function getProductProfileType(): ?ProductProfileType
+    {
+        return $this->userContext->getSubscription()?->getProduct()?->getProductProfileType();
+    }
+    
     public function isConfigurationBlocked(): bool
     {
         return !$this->allowsUsage();

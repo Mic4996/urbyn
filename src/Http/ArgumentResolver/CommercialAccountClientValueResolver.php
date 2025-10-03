@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Bundles\Workspace\AppBusinessBundle\ArgumentResolver;
+namespace App\Http\ArgumentResolver;
 
 use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountUnavailableException;
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
-use App\Bundles\Workspace\AppBusinessBundle\Security\CommercialAccountGuard;
 use App\Exception\ResolverParamException;
+use App\Service\SmartSlugGenerator;
 use App\Support\Router\RouteConfigTrait;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,14 +15,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-class BusinessValueResolver implements ValueResolverInterface
+class CommercialAccountClientValueResolver implements ValueResolverInterface
 {
     use RouteConfigTrait;
-    private const PARAM_KEY = 'business_id';
+    private const PARAM_KEY = 'commercial_handle';
 
     public function __construct(
         private readonly CommercialAccountRepository $commercialAccountRepository,
-        private readonly CommercialAccountGuard $guard,
+        private readonly CommercialAccountValueResolverGuard $guard,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -30,20 +31,19 @@ class BusinessValueResolver implements ValueResolverInterface
      */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
-        // Verifica o typehint
+        // Apenas verifique o typehint
         if ($argument->getType() !== CommercialAccount::class) {
             return [];
         }
 
         $failConfig = $this->getFailConfig($request, self::PARAM_KEY);
-        
-        // Tenta obter o ID, usando 'business_id'
-        $businessId = $request->attributes->get(self::PARAM_KEY);
 
-        if (!$businessId || !is_numeric($businessId)) {
-            $this->logger->warning('Parâmetro de rota inválido ou ausente para BusinessValueResolver.', [
+        // Pegamos o handle da rota (classe ainda espera que o route param seja 'commercial_handle')
+        $handle = $request->attributes->get(self::PARAM_KEY);
+        if (!$handle || !SmartSlugGenerator::isValidHandleCommercial($handle)) {
+            $this->logger->warning('Parâmetro de rota inválido ou ausente para CommercialAccountClientValueResolver.', [
                 'param_key' => self::PARAM_KEY,
-                'value' => $businessId,
+                'value' => $handle,
                 'route' => $request->attributes->get('_route'),
                 'controller' => $request->attributes->get('_controller')
             ]);
@@ -55,22 +55,35 @@ class BusinessValueResolver implements ValueResolverInterface
             );
         }
 
-        // Busca a conta comercial e lida com a falha
-        $business = $this->commercialAccountRepository->find($businessId);
-        if ($business === null) {
-            $this->logger->warning('CommercialAccount não encontrada pelo BusinessValueResolver.', [
-                'business_id' => $businessId,
+        /** @var CommercialAccount|null $account */
+        $account = $this->commercialAccountRepository->findOneBy(['handle' => $handle]);
+       if (!$account) {
+            $this->logger->warning('CommercialAccount não encontrada pelo CommercialAccountClientValueResolver.', [
                 'route' => $request->attributes->get('_route'),
-                'controller' => $request->attributes->get('_controller')
+                'controller' => $request->attributes->get('_controller'),
+                'handle' => $handle
             ]);
             throw new ResolverParamException(
                 self::PARAM_KEY,
-                "Conta comercial não encontrada.",
+                sprintf('Conta comercial "%s" não encontrada.', $handle),
                 $failConfig['fail_route'] ?? null,
                 $failConfig['fail_params'] ?? [],
                 false,
                 Response::HTTP_NOT_FOUND
             );
+        }
+
+        // Verificação de status da conta.
+        // Obter configuraçoes do perfil.
+        $settings = $account->getSettings();
+        if ($settings) {
+            if(!$settings->getIsActive()){
+                $message = $settings->getAbsenceMessage() ?? 'Esta conta comercial está desativada.';
+                throw new CommercialAccountUnavailableException($account, $message);
+            }
+        }else{
+            // Se nao houver configuraçoes, considere a conta inativa por segurança.
+            throw new CommercialAccountUnavailableException($account, 'Esta conta comercial está desativada.');
         }
 
         // Aplica regras de acesso
@@ -80,7 +93,7 @@ class BusinessValueResolver implements ValueResolverInterface
                 'context' => $context,
                 'route' => $request->attributes->get('_route'),
                 'controller' => $request->attributes->get('_controller'),
-                'business_id' => $businessId
+                'handle' => $handle
             ]);
             throw new ResolverParamException(
                 self::PARAM_KEY,
@@ -93,13 +106,12 @@ class BusinessValueResolver implements ValueResolverInterface
         }
 
         $this->guard->assertAccessible(
-            $business, 
+            $account, 
             $context, 
             $failConfig['fail_route'] ?? null, 
             $failConfig['fail_params'] ?? []
         );
 
-        yield $business;
+        yield $account;
     }
-
 }

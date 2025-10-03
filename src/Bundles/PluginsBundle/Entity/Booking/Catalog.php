@@ -52,9 +52,9 @@ class Catalog
         return $this;
     }
 
-    public function getSettings(): ?BookingPluginSettings
+    public function getSettings(): BookingPluginSettings
     {
-        return $this->settings;
+        return $this->settings ?? new BookingPluginSettings();
     }
 
     public function setSettings(?BookingPluginSettings $settings): self
