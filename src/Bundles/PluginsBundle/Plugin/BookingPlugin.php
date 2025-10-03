@@ -107,7 +107,7 @@ class BookingPlugin implements PluginInterface, PluginDataInterface, PluginNotif
      */
     public function getManagementRoute(): string
     {
-        return 'plugin.booking_manager.item.index';
+        return 'booking_manager.catalog.index';
     }
 
     public function getNotificationsCount(WorkspaceProfileInterface $profile): int

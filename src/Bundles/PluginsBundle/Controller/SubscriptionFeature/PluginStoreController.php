@@ -46,7 +46,7 @@ class PluginStoreController extends AbstractController
      * Rota para a loja de plugins.
      * Lista todos os plugins disponíveis para o usuário, filtrados por perfil.
      */
-    #[Route(name: '_index')]
+    #[Route(name: 'index')]
     public function index(PluginRepository $pluginRepository): Response
     {
         try {
@@ -65,7 +65,7 @@ class PluginStoreController extends AbstractController
         }
     }
 
-    #[Route('/install/{id}', name: '_install')]
+    #[Route('/install/{id}', name: 'install')]
     public function install(Plugin $plugin): Response
     {
         try {
@@ -77,14 +77,14 @@ class PluginStoreController extends AbstractController
                 ? $this->addFlash(Toast::SUCCESS, sprintf('O plugin "%s" foi instalado com sucesso!', $plugin->getName()))
                 : $this->addFlash(Toast::INFO, $result);
 
-            return $this->redirectToRoute('subscription_feature.plugin_store_index');
+            return $this->redirectToRoute('subscription_feature.plugin_store.index');
         } catch (AccessDeniedException $e) {
             $this->addFlash(Toast::INFO, 'Recurso de loja de plugins não disponível para o seu plano.');
             return $this->redirectToRoute('app_user.subscription');
         }
     }
 
-    #[Route('/uninstall/{id}', name: '_uninstall')]
+    #[Route('/uninstall/{id}', name: 'uninstall')]
     public function uninstall(Plugin $plugin): Response
     {
         try {
@@ -96,7 +96,7 @@ class PluginStoreController extends AbstractController
                 ? $this->addFlash(Toast::SUCCESS, sprintf('O plugin "%s" foi desinstalado com sucesso!', $plugin->getName()))
                 : $this->addFlash(Toast::INFO, $result);
 
-            return $this->redirectToRoute('subscription_feature.plugin_store_index');
+            return $this->redirectToRoute('subscription_feature.plugin_store.index');
         } catch (AccessDeniedException $e) {
             $this->addFlash(Toast::INFO, 'Recurso de loja de plugins não disponível para o seu plano.');
             return $this->redirectToRoute('app_user.subscription');

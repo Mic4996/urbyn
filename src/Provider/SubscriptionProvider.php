@@ -59,7 +59,7 @@ class SubscriptionProvider
 
     public function getProductProfileType(): ?ProductProfileType
     {
-       return $this->get() === null ? null : $this->statusBehaviorRegistry->getProductProfileType();
+       return $this->statusBehaviorRegistry->getProductProfileType();
     }
     
     public function getFeature(FeatureTypes|string $featureLookupKey): ?Feature

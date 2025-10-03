@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\PluginsBundle\Controller\Booking;
+namespace App\Bundles\PluginsBundle\Controller\Booking\Manager;
 
 use App\Bundles\PluginsBundle\Form\Booking\BookingPluginSettingsFormType;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;

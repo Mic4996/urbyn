@@ -33,11 +33,34 @@ class CommercialAccountManagerValueResolver implements ValueResolverInterface
         if ($argument->getType() !== CommercialAccount::class) {
             return [];
         }
-
-        $failConfig = $this->getFailConfig($request, self::PARAM_KEY);
         
         // Tenta obter o ID, usando 'business_id'
         $businessId = $request->attributes->get(self::PARAM_KEY);
+        $failConfig = $this->getFailConfig($request, self::PARAM_KEY);
+
+        // Aplica regras de acesso
+        $context = $request->attributes->get('context');
+        if (!$context || !in_array($context, [BusinessContext::MANAGER, BusinessContext::CLIENT], true)) {
+            $this->logger->error('Contexto de acesso inválido ou ausente na rota.', [
+                'context' => $context,
+                'route' => $request->attributes->get('_route'),
+                'controller' => $request->attributes->get('_controller'),
+                'business_id' => $businessId
+            ]);
+            throw new ResolverParamException(
+                self::PARAM_KEY,
+                'Não conseguimos identificar o contexto de acesso para esta conta. Por favor, tente novamente ou entre em contato com o suporte.',
+                $failConfig['fail_route'] ?? null,
+                $failConfig['fail_params'] ?? [],
+                false,
+                Response::HTTP_BAD_REQUEST
+            );
+        }
+
+        // validar context para o resolver
+        if ($context === BusinessContext::CLIENT) {
+            return [];
+        }
 
         if (!$businessId || !is_numeric($businessId)) {
             $this->logger->warning('Parâmetro de rota inválido ou ausente para CommercialAccountManagerValueResolver.', [
@@ -69,25 +92,6 @@ class CommercialAccountManagerValueResolver implements ValueResolverInterface
                 $failConfig['fail_params'] ?? [],
                 false,
                 Response::HTTP_NOT_FOUND
-            );
-        }
-
-        // Aplica regras de acesso
-        $context = $request->attributes->get('context');
-        if (!$context || !in_array($context, [BusinessContext::MANAGER, BusinessContext::CLIENT], true)) {
-            $this->logger->error('Contexto de acesso inválido ou ausente na rota.', [
-                'context' => $context,
-                'route' => $request->attributes->get('_route'),
-                'controller' => $request->attributes->get('_controller'),
-                'business_id' => $businessId
-            ]);
-            throw new ResolverParamException(
-                self::PARAM_KEY,
-                'Não conseguimos identificar o contexto de acesso para esta conta. Por favor, tente novamente ou entre em contato com o suporte.',
-                $failConfig['fail_route'] ?? null,
-                $failConfig['fail_params'] ?? [],
-                false,
-                Response::HTTP_BAD_REQUEST
             );
         }
 

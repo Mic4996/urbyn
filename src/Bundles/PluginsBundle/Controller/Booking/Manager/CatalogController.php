@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Bundles\PluginsBundle\Controller\Booking;
+namespace App\Bundles\PluginsBundle\Controller\Booking\Manager;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
 use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,37 +12,46 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Bundles\PluginsBundle\Form\Booking\BookableItemType;
 use App\Bundles\PluginsBundle\Service\Booking\BookableItemService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
-use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Context\AccessContext;
 use App\Support\UI\Toast;
 
-#[Route('/panel/plugins/booking/item', name: 'booking_manager.item.')]
-#[IsGranted('ROLE_USER')]
+#[Route(
+    path: '/catalog',
+    name: 'catalog.',
+    defaults: [
+        'context' => AccessContext::CLIENT,
+        '_business_id' => [
+            'fail_route' => 'app_user.subscription',
+            'fail_params' => []
+        ]
+    ],
+    methods: ['GET', 'POST']
+)]
+//#[Route('/panel/plugins/booking/item', name: 'booking_manager.item.')]
+//#[IsGranted('ROLE_USER')]
 #[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
-class BookableItemController extends AbstractController
+class CatalogController extends AbstractController
 {
-    private ?WorkspaceProfileInterface $workspaceProfile = null;
-
     public function __construct(
-        private readonly WorkspaceProfileResolverRegistry $workspaceProfileResolverRegistry,
         private readonly BookableItemService $bookableItemService,
         private readonly CatalogService $catalogService
     ) {
-        $this->workspaceProfile = $workspaceProfileResolverRegistry->resolveForCurrentUser();
     }
 
-    #[Route('/', name: 'index', methods: ['GET'])]
-    public function index(): Response
+    #[Route(name: 'index', methods: ['GET'])]
+    public function index(CommercialAccount $commercialAccount): Response
     {
-        $bookableItems = $this->bookableItemService->getItemsByWorkspaceProfile($this->workspaceProfile);
+        $bookableItems = $this->bookableItemService->getItemsByWorkspaceProfile($commercialAccount);
         return $this->render('@Plugin/booking/item/index.html.twig', [
             'bookableItems' => $bookableItems,
         ]);
     }
 
     #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
-    public function new(Request $request): Response
+    public function new(CommercialAccount $commercialAccount, Request $request): Response
     {
-        $settings = $this->getCatalogSettings();
+        $settings = $this->getCatalogSettings($commercialAccount);
         $form = $this->createForm(BookableItemType::class, new BookableItem(), [
             'settings' => $settings,
             'current_image_proportion' => 'square'
@@ -51,7 +59,7 @@ class BookableItemController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->bookableItemService->createItem($form, $request, $this->workspaceProfile);
+                $this->bookableItemService->createItem($form, $request, $commercialAccount);
                 $this->addFlash(Toast::SUCCESS, 'Item reservável criado com sucesso!');
             } catch (\Exception $e) {
                 $this->addFlash(Toast::ERROR, 'Erro ao criar o item reservável: ' . $e->getMessage());
@@ -79,9 +87,9 @@ class BookableItemController extends AbstractController
         ],
         methods: ['GET', 'POST']
     )]
-    public function edit(Request $request, BookableItem $item): Response
+    public function edit(CommercialAccount $commercialAccount, Request $request, BookableItem $item): Response
     {
-        $settings = $this->getCatalogSettings();
+        $settings = $this->getCatalogSettings($commercialAccount);
         $form = $this->createForm(BookableItemType::class, $item, [
             'settings' => $settings
         ]);
@@ -131,9 +139,9 @@ class BookableItemController extends AbstractController
         return $this->redirectToRoute('plugin.booking_manager.item.index');
     }
 
-    private function getCatalogSettings(): BookingPluginSettings
+    private function getCatalogSettings(CommercialAccount $commercialAccount): BookingPluginSettings
     {
-        $catalog = $this->catalogService->getCatalog($this->workspaceProfile);
+        $catalog = $this->catalogService->getCatalog($commercialAccount);
         return $catalog->getSettings();
     }
 }
