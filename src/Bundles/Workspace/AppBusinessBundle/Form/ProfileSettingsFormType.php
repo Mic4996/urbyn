@@ -2,6 +2,7 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Form;
 
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialSettings;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -24,9 +25,14 @@ class ProfileSettingsFormType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        /** @var CommercialAccount $commercialAccount */
+        $commercialAccount = $options['commercial_account'];
+
         if ($this->shouldShowField($options, 'isActive')) {
             // Gerar url para a pagina da mensagem de ausência
-            $absenceMessageUrl = $this->router->generate('business_manager.settings.absence_message');
+            $absenceMessageUrl = $this->router->generate('business_manager.settings.absence_message', [
+                'business_id' => $commercialAccount->getId()
+            ]);
             $builder->add('isActive', CheckboxType::class, [
                     'label' => 'Exibir perfil publicamente',
                     'disabled' => $options['disabled_form'],
@@ -89,12 +95,17 @@ class ProfileSettingsFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => CommercialSettings::class,
-            'csrf_protection' => false,
+            'commercial_account' => null,
             'visible_fields' => null, // null = mostrar tudo
             'disabled_form' => false,
         ]);
 
+        // Campos requeridos
+        $resolver->setRequired('commercial_account');
+        $resolver->setRequired('visible_fields');
+
         // Tipos permitidos
+        $resolver->setAllowedTypes('commercial_account', [CommercialAccount::class, 'null']);
         $resolver->setAllowedTypes('visible_fields', ['array', 'null']);
         $resolver->setAllowedTypes('disabled_form', ['bool']);
     }

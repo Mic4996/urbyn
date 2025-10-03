@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Bundles\Workspace\AppBusinessBundle\Builder\BusinessProfile;
+namespace App\Bundles\Workspace\AppBusinessBundle\Builder;
 
 use App\Builder\Contracts\PageBuilderInterface;
+use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Form\ProfileSettingsFormType;
-use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\CommercialSettingsService;
+use App\Provider\SubscriptionProvider;
 use App\Support\UI\Toast;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -23,7 +24,7 @@ class ProfileSettingsPageBuilder implements PageBuilderInterface
     private const ROUTE_ABSENCE_MESSAGE = 'business_manager.settings.absence_message';
 
     public function __construct(
-        private readonly BusinessContext $businessContext,
+        private readonly SubscriptionProvider $subscriptionProvider,
         private readonly CommercialSettingsService $settingsService,
         private readonly FlashBagInterface $flashBag,
         private readonly UrlGeneratorInterface $urlGenerator,
@@ -35,20 +36,24 @@ class ProfileSettingsPageBuilder implements PageBuilderInterface
     public function build(Request $request, array $options = []): Response
     {
         // Validação inicial e configuração
-        if (!isset($options['template']) || !isset($options['visible_fields'])) {
+        if (!isset($options['template']) || !isset($options['visible_fields']) || !isset($options['commercial_account'])) {
             throw new LogicException('As opções "template" e "visible_fields" são obrigatórias.');
         }
 
-        $isBlocked = $this->businessContext->isConfigurationBlocked();
+        /** @var CommercialAccount $commercialAccount */
+        $commercialAccount = $options['commercial_account'];
+        $settings = $commercialAccount->getSettings();
+
+        $isBlocked = $this->subscriptionProvider->isConfigurationBlocked();
         $isAbsenceMessageForm = in_array('absenceMessage', $options['visible_fields']);
         
         $formOptions = [
             'visible_fields' => $options['visible_fields'],
             'disabled' => $isBlocked,
+            'commercial_account' => $commercialAccount
         ];
 
         // Criação e processamento do formulário
-        $settings = $this->businessContext->getCommercialAccount()?->getSettings();
         $form = $this->formFactory->create(ProfileSettingsFormType::class, $settings, $formOptions);
         $form->handleRequest($request);
 
@@ -57,7 +62,7 @@ class ProfileSettingsPageBuilder implements PageBuilderInterface
             try {
                 $this->settingsService->updateSettings(
                     $form,
-                    $this->businessContext->getCommercialAccount(),
+                    $commercialAccount,
                     $settings,
                     $options
                 );
@@ -72,7 +77,9 @@ class ProfileSettingsPageBuilder implements PageBuilderInterface
                 
                 $this->flashBag->add(Toast::SUCCESS, $successMessage);
                 
-                return new RedirectResponse($this->urlGenerator->generate($redirectRoute));
+                return new RedirectResponse($this->urlGenerator->generate($redirectRoute, [
+                    'business_id' => $commercialAccount->getId()
+                ]));
             
             } catch (\Throwable $th) {
                 $this->flashBag->add(Toast::ERROR, 'Algo deu errado, não foi possível atualizar as configurações do perfil.');

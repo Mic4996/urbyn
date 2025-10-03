@@ -28,7 +28,9 @@ class CreationController extends AbstractController
         $existingProfile = $this->commercialAccount->get();
         if ($existingProfile) {
             $this->addFlash(Toast::INFO, "Você já possui um perfil comercial. Redirecionando para o seu dashboard.");
-            return $this->redirectToRoute('business_manager.profile.index');
+            return $this->redirectToRoute('business_manager.profile.index', [
+                'business_id' => $existingProfile->getId()
+            ]);
         }
 
         // Criação e manipulação do formulário
@@ -39,11 +41,13 @@ class CreationController extends AbstractController
             try {
                 /** @var User $user */
                 $user = $this->getUser();
-                $this->setupService->create($form, $user);
+                $commercialAccount = $this->setupService->create($form, $user);
                 $this->addFlash(Toast::SUCCESS, "Perfil de negócio criado com sucesso!");
                 
                 // Sucesso: Redireciona para o dashboard do perfil comercial
-                return $this->redirectToRoute('business_manager.profile.index');
+                return $this->redirectToRoute('business_manager.profile.index', [
+                    'business_id' => $commercialAccount->getId()
+                ]);
             } catch (UserFacingException $e) {
                 $this->addFlash(Toast::ERROR, $e->getMessage());
             } catch (\Throwable $th) {

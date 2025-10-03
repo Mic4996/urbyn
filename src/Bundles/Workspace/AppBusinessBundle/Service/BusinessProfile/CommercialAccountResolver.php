@@ -36,9 +36,9 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
         if ($commercialAccount === null) {
             $this->logger->info(sprintf('Nenhum CommercialAccount encontrado para o usuário %d. Lançando exceção para redirecionar para a criação.', $user->getId()));
             throw new CommercialAccountNotFoundException(sprintf('Perfil comercial não encontrado para o usuário %d.', $user->getId()));
-        } else {
+        }/*  else {
             $this->logger->info(sprintf('CommercialAccount existente encontrado para o usuário %d.', $user->getId()));
-        }
+        } */
 
         return $commercialAccount;
     }

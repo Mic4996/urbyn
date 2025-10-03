@@ -31,7 +31,7 @@
                     {% set alert = {
                         'title': 'Endereço Pendente',
                         'message': 'Seu perfil comercial precisa de um endereço para ser visível aos visitantes.',
-                        'link': { 'url': path('business_manager.address.index'), 'label': 'Adicionar Endereço Agora' }
+                        'link': { 'url': path('business_manager.address.index', { business_id: commercial.account.id }), 'label': 'Adicionar Endereço Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
@@ -55,7 +55,7 @@
                     {% set alert = {
                         'title': 'Perfil Inativo',
                         'message': 'Para o seu perfil comercial ser visível aos visitantes, você precisa ativá-lo.',
-                        'link': { 'url': path('business_manager.settings.index'), 'label': 'Ativar Perfil Agora' }
+                        'link': { 'url': path('business_manager.settings.index', { business_id: commercial.account.id }), 'label': 'Ativar Perfil Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
