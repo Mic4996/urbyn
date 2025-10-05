@@ -11,10 +11,10 @@
 <div class="w-full lg:w-10/12 pt-4 pb-2 sm:pb-4">
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'plugin.booking_manager.item.index',
+        route_name: 'booking_manager.catalog.index',
         title: 'Editar Item Reservável',
         breadcrumbs: [
-            { title: 'Inicio', route: 'plugin.booking_manager.item.index'},
+            { title: 'Inicio', route: 'booking_manager.catalog.index'},
             { title: null, route: null }
         ]
     }) }}
@@ -22,7 +22,7 @@
     {% if settings is defined and settings.hasColors == false and settings.hasSizes == false %}
         {% set alert = {
             'message': 'Ative as extensões de cores e tamanhos nas configurações para adicionar essas opções aos seus itens.',
-            'link': { 'url': path('plugin.booking_manager.settings.index'), 'label': 'Ativar Extensões' }
+            'link': { 'url': path('booking_manager.settings.index'), 'label': 'Ativar Extensões' }
         } %}
         <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
             <span class="flex-shrink-0 mr-3">
@@ -40,7 +40,7 @@
     <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
         <div class="singleCrop mt-12">
             {{ form_start(form, {
-                'action': path('plugin.booking_manager.item.edit', { item_id: item.id }),
+                'action': path('booking_manager.catalog.edit_item', { item_id: item.id }),
                 'method': 'post',
                 'attr': {
                     'class': 'js-form-image fieldCrop',

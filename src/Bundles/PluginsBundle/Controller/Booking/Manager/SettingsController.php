@@ -5,31 +5,28 @@ namespace App\Bundles\PluginsBundle\Controller\Booking\Manager;
 use App\Bundles\PluginsBundle\Form\Booking\BookingPluginSettingsFormType;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use  App\Bundles\Workspace\Registry\WorkspaceProfileResolverRegistry;
+use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[AsController]
-#[Route('/panel/plugins/booking/settings', name: 'booking_manager.settings.')]
-#[IsGranted('ROLE_USER')]
+#[Route(path: '/settings', name: 'settings.')]
 #[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
-class BookingSettingsController extends AbstractController
+class SettingsController extends AbstractController
 {
     private ?WorkspaceProfileInterface $workspaceProfile = null;
 
     public function __construct(
-        private readonly WorkspaceProfileResolverRegistry $workspaceProfileResolverRegistry,
+        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly CatalogService $catalogService,
         private readonly LoggerInterface $logger
     ) {
-        $this->workspaceProfile = $workspaceProfileResolverRegistry->resolveForCurrentUser();
+        $this->workspaceProfile = $workspaceProfileProvider->getProfile();
     }
 
     #[Route(name: 'index', methods: ['GET'])]
@@ -63,7 +60,7 @@ class BookingSettingsController extends AbstractController
             $this->logger->warning('Formulário de configurações do plugin de reserva inválido.');
         }
 
-        return $this->redirectToRoute('plugin.booking_manager.settings.index');
+        return $this->redirectToRoute('booking_manager.settings.index');
     }
 
     private function getFirstMessageErrorByForm(FormInterface $form): string

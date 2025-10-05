@@ -139,7 +139,7 @@
             {% else %}
                 {# Se a taxa não está definida ou é 0.00 #}
                 <p class="{{ ui_help_text_classes() }}">
-                    **Taxa de Entrega ({{ 'R$ 0,00'|brl }})**: Para cobrar a entrega, defina um valor nas <a href="{{ path('plugin.booking_manager.settings.index') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Configurações</a>.
+                    **Taxa de Entrega ({{ 'R$ 0,00'|brl }})**: Para cobrar a entrega, defina um valor nas <a href="{{ path('booking_manager.settings.index') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Configurações</a>.
                 </p>
             {% endif %}
         </div>

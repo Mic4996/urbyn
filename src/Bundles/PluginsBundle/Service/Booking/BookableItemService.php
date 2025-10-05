@@ -31,7 +31,7 @@ class BookableItemService {
         private readonly LoggerInterface $logger
     ) {}
 
-    public function getItemsByWorkspaceProfile(WorkspaceProfileInterface $workspaceProfile): Collection
+    public function getCatalogItems(WorkspaceProfileInterface $workspaceProfile): Collection
     {
         $catalog = $this->getCatalog($workspaceProfile);
         return $catalog->getItems();

@@ -4,8 +4,8 @@ namespace App\Http\ArgumentResolver;
 
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Context\AccessContext;
-use App\Exception\ResolverParamException;
 use App\Http\ParamIdentifier;
+use App\Http\Resolver\AbstractHttpArgumentResolver;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\Router\RouteConfigTrait;
 use Psr\Log\LoggerInterface;
@@ -14,29 +14,32 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
-class WorkspaceProfileInterfaceValueResolver implements ValueResolverInterface
+class WorkspaceProfileInterfaceValueResolver extends AbstractHttpArgumentResolver implements ValueResolverInterface
 {
     use RouteConfigTrait;
 
     public function __construct(
         private readonly WorkspaceProfileProvider $provider,
-        private readonly LoggerInterface $logger
-    ) {}
+        LoggerInterface $logger
+    ) {
+        parent::__construct($logger);
+    }
+
+    public function supports(ArgumentMetadata $argument): bool
+    {
+        return $argument->getType() === WorkspaceProfileInterface::class;
+    }
 
     /**
      * @return iterable<WorkspaceProfileInterface>
      */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
-        if ($argument->getType() !== WorkspaceProfileInterface::class) {
+        if (!$this->supports($argument)) {
             return [];
         }
 
-        $identifier = ParamIdentifier::fromRequest(
-            $request,
-            ['workspace_profile_id', 'workspace_product_type']
-        );
-
+        $identifier = $this->createIdentifier($request, ['workspace_profile_id', 'workspace_product_type']);
         if ($identifier->isEmpty()) {
             return [];
         }
@@ -77,11 +80,6 @@ class WorkspaceProfileInterfaceValueResolver implements ValueResolverInterface
         );
     }
 
-    private function isValidContext(?string $context): bool
-    {
-        return in_array($context, [AccessContext::MANAGER, AccessContext::CLIENT], true);
-    }
-
     private function resolveByNumericId(ParamIdentifier $identifier, array $failConfig, Request $request): WorkspaceProfileInterface
     {
         $profile = $this->provider->getProfile();
@@ -117,27 +115,4 @@ class WorkspaceProfileInterfaceValueResolver implements ValueResolverInterface
         return $profile;
     }
 
-    private function fail(
-        string $message,
-        ParamIdentifier $identifier,
-        Request $request,
-        array $failConfig,
-        int $statusCode = Response::HTTP_BAD_REQUEST
-    ): never {
-        $this->logger->warning($message, [
-            'param_key'   => $identifier->getKey(),
-            'param_value' => $identifier->getValue(),
-            'route'       => $request->attributes->get('_route'),
-            'controller'  => $request->attributes->get('_controller'),
-        ]);
-
-        throw new ResolverParamException(
-            $identifier->getKey(),
-            $message,
-            $failConfig['fail_route'] ?? null,
-            $failConfig['fail_params'] ?? [],
-            false,
-            $statusCode
-        );
-    }
 }

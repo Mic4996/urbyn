@@ -14,7 +14,7 @@ booking_manager:
         path: ../../Controller/Booking/Manager
         namespace: App\Bundles\PluginsBundle\Controller\Booking\Manager
     type: attribute
-    prefix: /{workspace_profile_id}/panel/booking/manager
+    prefix: /booking/manager
     name_prefix: booking_manager.
 
 booking_client:

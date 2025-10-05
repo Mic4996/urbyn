@@ -12,46 +12,38 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Bundles\PluginsBundle\Form\Booking\BookableItemType;
 use App\Bundles\PluginsBundle\Service\Booking\BookableItemService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Context\AccessContext;
+use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 
-#[Route(
-    path: '/catalog',
-    name: 'catalog.',
-    defaults: [
-        'context' => AccessContext::CLIENT,
-        '_workspace_profile_id' => [
-            'fail_route' => 'app_user.subscription',
-            'fail_params' => []
-        ]
-    ],
-    methods: ['GET', 'POST']
-)]
-//#[Route('/panel/plugins/booking/item', name: 'booking_manager.item.')]
-//#[IsGranted('ROLE_USER')]
+#[Route(path: '/catalog', name: 'catalog.')]
 #[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
 class CatalogController extends AbstractController
 {
+    private ?WorkspaceProfileInterface $workspaceProfile = null;
+
     public function __construct(
+        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly BookableItemService $bookableItemService,
         private readonly CatalogService $catalogService
     ) {
+        $this->workspaceProfile = $workspaceProfileProvider->getProfile();
     }
 
     #[Route(name: 'index', methods: ['GET'])]
-    public function index(CommercialAccount $commercialAccount): Response
+    public function index(): Response
     {
-        $bookableItems = $this->bookableItemService->getItemsByWorkspaceProfile($commercialAccount);
-        return $this->render('@Plugin/booking/item/index.html.twig', [
-            'bookableItems' => $bookableItems,
+        $catalogItems = $this->bookableItemService->getCatalogItems($this->workspaceProfile);
+        return $this->render('@Plugin/booking/catalog/index.html.twig', [
+            'catalogItems' => $catalogItems,
         ]);
     }
 
-    #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
-    public function new(CommercialAccount $commercialAccount, Request $request): Response
+    #[Route('/new-item', name: 'new_item', methods: ['GET', 'POST'])]
+    public function new(Request $request): Response
     {
-        $settings = $this->getCatalogSettings($commercialAccount);
+        $settings = $this->getCatalogSettings();
         $form = $this->createForm(BookableItemType::class, new BookableItem(), [
             'settings' => $settings,
             'current_image_proportion' => 'square'
@@ -59,37 +51,37 @@ class CatalogController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->bookableItemService->createItem($form, $request, $commercialAccount);
+                $this->bookableItemService->createItem($form, $request, $this->workspaceProfile);
                 $this->addFlash(Toast::SUCCESS, 'Item reservável criado com sucesso!');
             } catch (\Exception $e) {
                 $this->addFlash(Toast::ERROR, 'Erro ao criar o item reservável: ' . $e->getMessage());
             }
-            return $this->redirectToRoute('plugin.booking_manager.item.index');
+            return $this->redirectToRoute('booking_manager.catalog.index');
         }elseif ($form->isSubmitted() && !$form->isValid()) {
             $this->addFlash(Toast::ERROR, 'Erro ao criar o item reservável. Verifique os dados informados.');
         }
 
-        return $this->render('@Plugin/booking/item/new.html.twig', [
+        return $this->render('@Plugin/booking/catalog/new_item.html.twig', [
             'form' => $form,
             'settings' => $settings
         ]);
     }
 
     #[Route(
-        '/{item_id}/edit',
-        name: 'edit',
+        '/{item_id}/edit-item',
+        name: 'edit_item',
         defaults: [
-            'context' => 'backend',
+            'context' => AccessContext::MANAGER,
             '_item_id' => [
-                'fail_route' => 'plugin.booking_manager.item.index',
+                'fail_route' => 'booking_manager.catalog.index',
                 'fail_params' => []
             ]
         ],
         methods: ['GET', 'POST']
     )]
-    public function edit(CommercialAccount $commercialAccount, Request $request, BookableItem $item): Response
+    public function edit(Request $request, BookableItem $item): Response
     {
-        $settings = $this->getCatalogSettings($commercialAccount);
+        $settings = $this->getCatalogSettings();
         $form = $this->createForm(BookableItemType::class, $item, [
             'settings' => $settings
         ]);
@@ -102,7 +94,7 @@ class CatalogController extends AbstractController
             } catch (\Throwable) {
                 $this->addFlash(Toast::ERROR, 'Erro ao atualizar o item reservável por favor tente novamente.');
             }
-            return $this->redirectToRoute('plugin.booking_manager.item.edit',[
+            return $this->redirectToRoute('booking_manager.catalog.edit_item',[
                 'item_id' => $item->getId()
             ]);
 
@@ -110,7 +102,7 @@ class CatalogController extends AbstractController
             $this->addFlash(Toast::ERROR, 'Erro ao atualizar o item reservável. Verifique os dados informados.');
         }
 
-        return $this->render('@Plugin/booking/item/edit.html.twig', [
+        return $this->render('@Plugin/booking/catalog/edit_item.html.twig', [
             'item' => $item,
             'form' => $form,
             'settings' => $settings
@@ -119,11 +111,11 @@ class CatalogController extends AbstractController
 
     #[Route(
         '/{item_id}',
-        name: 'delete',
+        name: 'delete_item',
         defaults: [
-            'context' => 'backend',
+            'context' => AccessContext::MANAGER,
             '_item_id' => [
-                'fail_route' => 'plugin.booking_manager.item.index',
+                'fail_route' => 'booking_manager.catalog.index',
                 'fail_params' => []
             ]
         ],
@@ -136,12 +128,12 @@ class CatalogController extends AbstractController
             $this->addFlash(Toast::SUCCESS, 'Item reservável removido com sucesso!');
         }
 
-        return $this->redirectToRoute('plugin.booking_manager.item.index');
+        return $this->redirectToRoute('booking_manager.catalog.index');
     }
 
-    private function getCatalogSettings(CommercialAccount $commercialAccount): BookingPluginSettings
+    private function getCatalogSettings(): BookingPluginSettings
     {
-        $catalog = $this->catalogService->getCatalog($commercialAccount);
+        $catalog = $this->catalogService->getCatalog($this->workspaceProfile);
         return $catalog->getSettings();
     }
 }

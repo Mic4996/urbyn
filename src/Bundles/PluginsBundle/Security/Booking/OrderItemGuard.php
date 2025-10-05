@@ -4,8 +4,7 @@ namespace App\Bundles\PluginsBundle\Security\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
 use App\Bundles\PluginsBundle\Enum\Booking\BookingOrderStatus;
-use App\Exception\AccessDeniedException;
-use App\Support\Router\RedirectableExceptionTrait;
+use App\Exception\AccessDeniedRedirectableException;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
@@ -15,7 +14,6 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 class OrderItemGuard
 {
-    use RedirectableExceptionTrait;
 
     public function __construct(
         private readonly Security $security // Assumindo injeção do Security para checagem de usuário
@@ -66,9 +64,9 @@ class OrderItemGuard
     /**
      * Helper para lançar a exceção de negação de acesso com redirecionamento opcional.
      */
-    private function createAccessDeniedException(string $message, ?string $failRoute, array $failParams): AccessDeniedException
+    private function createAccessDeniedException(string $message, ?string $failRoute, array $failParams): AccessDeniedRedirectableException
     {
-        return new AccessDeniedException(
+        return new AccessDeniedRedirectableException(
             $message,
             $failRoute,
             $failParams
