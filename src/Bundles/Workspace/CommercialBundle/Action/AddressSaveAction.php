@@ -58,7 +58,7 @@ class AddressSaveAction implements ActionInterface
         }
 
         return new RedirectResponse($this->urlGenerator->generate('business_manager.address.index', [
-            'business_id' => $account->getId()
+            'workspace_profile_id' => $account->getId()
         ]));
     }
 }

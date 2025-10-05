@@ -78,7 +78,7 @@ class ProfileSettingsPageBuilder implements PageBuilderInterface
                 $this->flashBag->add(Toast::SUCCESS, $successMessage);
                 
                 return new RedirectResponse($this->urlGenerator->generate($redirectRoute, [
-                    'business_id' => $commercialAccount->getId()
+                    'workspace_profile_id' => $commercialAccount->getId()
                 ]));
             
             } catch (\Throwable $th) {

@@ -18,15 +18,15 @@
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: workspace.profileid },
+        params: { workspace_profile_id: workspace.profile.id },
         title: 'Endereço',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid } },
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
             { title: null, route: null }
         ]
     }) }}
 
-    {% set addresses = workspace.profilegetAddresses() %}
+    {% set addresses = workspace.profile.getAddresses() %}
     {% set usedAddresses = addresses|length %}
     {% set totalAllowed = additionalAddessLimit + 1 %}
 
@@ -97,7 +97,7 @@
                                         </button>
                                         
                                         {# Form para Excluir #}
-                                        <form action="{{ path('business_manager.address.delete', { business_id: workspace.profileid }) }}" method="POST" class="inline-block w-full">
+                                        <form action="{{ path('business_manager.address.delete', { workspace_profile_id: workspace.profile.id }) }}" method="POST" class="inline-block w-full">
                                             {# Adicione este campo de input oculto para enviar o ID #}
                                             <input type="hidden" name="addressId" value="{{ address.id }}">
                                             
@@ -198,7 +198,7 @@
             'attr' : {
                 'class': 'js-form-with-map',
                 'id': addForm.vars.id,
-                'action': path('business_manager.address.add', { business_id: workspace.profileid })
+                'action': path('business_manager.address.add', { workspace_profile_id: workspace.profile.id })
             }
         }) }}
 

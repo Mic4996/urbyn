@@ -3,9 +3,9 @@
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
 use App\Bundles\Workspace\CommercialBundle\Action\ProfileUpdateAction;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Form\BusinessLogoFormType;
 use App\Bundles\Workspace\CommercialBundle\Form\BusinessProfileFormType;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Context\AccessContext;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,7 +19,7 @@ use Psr\Log\LoggerInterface;
     name: 'profile.',
     defaults: [
         'context' => AccessContext::MANAGER,
-        '_business_id' => [
+        '_workspace_profile_id' => [
             'fail_route' => 'app_user.subscription',
             'fail_params' => []
         ]
@@ -38,12 +38,12 @@ class AccountProfileController extends AbstractController
      * Exibe a página do perfil comercial com todos os dados e formulários.
      */
     #[Route('/', name: 'index', methods: ['GET'])]
-    public function index(CommercialAccount $commercialAccount): Response
+    public function index(WorkspaceProfileInterface $profile): Response
     {
         $logoForm = $this->createForm(BusinessLogoFormType::class, null, [
-            'current_logo_proportion' => $commercialAccount->getLogoType()->value
+            'current_logo_proportion' => $profile->getLogoType()->value
         ]);
-        $formProfile = $this->createForm(BusinessProfileFormType::class, $commercialAccount);
+        $formProfile = $this->createForm(BusinessProfileFormType::class, $profile);
         
         return $this->render('@AppBusiness/profile_index.html.twig', [
             'logoForm' => $logoForm->createView(),
@@ -55,13 +55,13 @@ class AccountProfileController extends AbstractController
      * Atualiza o perfil comercial via formulário.
      */
     #[Route('/profile/update', name: 'update', methods: ['POST'])]
-    public function updateProfile(CommercialAccount $commercialAccount, Request $request): Response
+    public function updateProfile(WorkspaceProfileInterface $profile, Request $request): Response
     {
-        $form = $this->createForm(BusinessProfileFormType::class, $commercialAccount);
+        $form = $this->createForm(BusinessProfileFormType::class, $profile);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            return $this->profileUpdateAction->execute($request, ["form" => $form, "commercial_account" => $commercialAccount]);
+            return $this->profileUpdateAction->execute($request, ["form" => $form, "commercial_account" => $profile]);
         } elseif ($form->isSubmitted() && !$form->isValid()) {
             // Lógica para obter a primeira mensagem de erro e exibir como toast
             $errors = $form->getErrors(true);
@@ -72,7 +72,7 @@ class AccountProfileController extends AbstractController
         }
 
         return $this->redirectToRoute('business_manager.profile.index', [
-            'business_id' => $commercialAccount->getId()
+            'workspace_profile_id' => $profile->getId()
         ]);
     }
     

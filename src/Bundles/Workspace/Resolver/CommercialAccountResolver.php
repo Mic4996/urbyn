@@ -52,7 +52,7 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
 
     public function getManagerRouteParams(WorkspaceProfileInterface $profile): array
     {
-        return ['business_id' => $profile->getId()];
+        return ['workspace_profile_id' => $profile->getId()];
     }
 
     public function getCreationRouteName(): string

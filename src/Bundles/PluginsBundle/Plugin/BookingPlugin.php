@@ -112,7 +112,7 @@ class BookingPlugin implements PluginInterface, PluginDataInterface, PluginNotif
 
     public function getManagerRouteParams(WorkspaceProfileInterface $profile): array
     {
-        return ['business_id' => $profile->getId()];
+        return ['workspace_profile_id' => $profile->getId()];
     }
 
     public function getNotificationsCount(WorkspaceProfileInterface $profile): int

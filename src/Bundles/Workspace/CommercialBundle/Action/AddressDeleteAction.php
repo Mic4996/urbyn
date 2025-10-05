@@ -51,7 +51,7 @@ class AddressDeleteAction implements ActionInterface
         }
 
         return new RedirectResponse($this->urlGenerator->generate('business_manager.address.index', [
-            'business_id' => $commercialAccount->getId()
+            'workspace_profile_id' => $commercialAccount->getId()
         ]));
     }
 

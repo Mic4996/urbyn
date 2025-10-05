@@ -25,9 +25,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
     name: 'address.',
     defaults: [
         'context' => AccessContext::MANAGER,
-        '_business_id' => [
+        '_workspace_profile_id' => [
             'fail_route' => 'business_manager.profile.index',
-            'fail_params' => ['business_id' => null]
+            'fail_params' => ['workspace_profile_id' => null]
         ]
     ],
     methods: ['GET', 'POST']
@@ -113,7 +113,7 @@ class AddressController extends AbstractController
         if (!$address) {
             $this->addFlash(Toast::ERROR, "Endereço não encontrado ou você não tem permissão para editá-lo.");
             return $this->redirectToRoute('business_manager.address.index', [
-                'business_id' => $commercialAccount->getId()
+                'workspace_profile_id' => $commercialAccount->getId()
             ]);
         }
         
@@ -128,7 +128,7 @@ class AddressController extends AbstractController
     {
         return $this->formFactory->createNamed('address_form_edit_' . $addressId, ProfileAddressFormType::class, $addressDTO, [
             'action' => $this->generateUrl('business_manager.address.edit', [
-                'business_id' => $businessId,
+                'workspace_profile_id' => $businessId,
                 'addressId' => $addressId
             ]),
             'form_prefix' => 'address_form_edit_' . $addressId,

@@ -7,10 +7,10 @@
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: workspace.profileid },
+        params: { workspace_profile_id: workspace.profile.id },
         title: 'Handle',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid } },
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
             { title: null, route: null }
         ]
     }) }}
@@ -20,7 +20,7 @@
             <!-- Descrição da seção -->
             <p class="text-sm text-gray-500 dark:text-gray-400">
                 O handle é um identificador único para o seu negócio. Ele é utilizado para criar a URL do seu perfil.
-                <br>Exemplo: <a href="{{ app_domain }}/{{ workspace.profilegetHandle() }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ app_domain }}/{{ workspace.profilegetHandle() }}</a>
+                <br>Exemplo: <a href="{{ app_domain }}/{{ workspace.profile.getHandle() }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ app_domain }}/{{ workspace.profile.getHandle() }}</a>
             </p>
 
             <!-- Formulário ou Aviso de Alteração de Handle -->
@@ -29,7 +29,7 @@
                 {{ form_start(form, {
                     'attr': {
                         'class': 'handle-form mb-4 p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700',
-                        'action': path('business_manager.handle.update', { business_id: workspace.profileid}),
+                        'action': path('business_manager.handle.update', { workspace_profile_id: workspace.profile.id}),
                     },
                     'method': 'post'
                 }) }}
@@ -72,7 +72,7 @@
 
                 <div class="py-4 text-center">
                     <p class="text-sm mb-1 text-gray-500 dark:text-gray-400">Seu handle atual</p>
-                    <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ workspace.profilegetHandle(true) }}</h3>
+                    <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ workspace.profile.getHandle(true) }}</h3>
                 </div>
             {% endif %}
 

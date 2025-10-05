@@ -18,9 +18,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
     name: 'installed_plugins.',
     defaults: [
         'context' => AccessContext::MANAGER,
-        '_business_id' => [
+        '_workspace_profile_id' => [
             'fail_route' => 'business_manager.profile.index',
-            'fail_params' => ['business_id' => null]
+            'fail_params' => ['workspace_profile_id' => null]
         ]
     ],
     methods: ['GET', 'POST']
@@ -45,7 +45,7 @@ class InstalledPluginsController extends AbstractController
         if (!$this->isGranted(PluginStoreVoter::ACCESS)) {
             $this->addFlash(Toast::INFO, 'Recurso de plugins não disponível em sua assinatura.');
             return $this->redirectToRoute('business_manager.profile.index', [
-                'business_id' => $commercialAccount->getId()
+                'workspace_profile_id' => $commercialAccount->getId()
             ]);
         }
 

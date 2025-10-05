@@ -3,7 +3,7 @@
 namespace App\Security\Voter;
 
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Provider\CommercialAccountProvider;
+use App\Provider\WorkspaceProfileProvider;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -13,7 +13,7 @@ class CommercialAccountVoter extends Voter
     public const ACCESS = 'COMMERCIAL_ACCOUNT_ACCESS';
 
     public function __construct(
-        private readonly CommercialAccountProvider $commercialAccount
+        private readonly WorkspaceProfileProvider $workspaceProfileProvider
     ) {}
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -36,7 +36,7 @@ class CommercialAccountVoter extends Voter
         }
 
         // precisa existir um business no contexto
-        $business = $this->commercialAccount->get();
+        $business = $this->workspaceProfileProvider->getProfile();
         if (!$business instanceof CommercialAccount) {
             return false;
         }

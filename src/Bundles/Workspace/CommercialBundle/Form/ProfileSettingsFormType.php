@@ -31,7 +31,7 @@ class ProfileSettingsFormType extends AbstractType
         if ($this->shouldShowField($options, 'isActive')) {
             // Gerar url para a pagina da mensagem de ausência
             $absenceMessageUrl = $this->router->generate('business_manager.settings.absence_message', [
-                'business_id' => $commercialAccount->getId()
+                'workspace_profile_id' => $commercialAccount->getId()
             ]);
             $builder->add('isActive', CheckboxType::class, [
                     'label' => 'Exibir perfil publicamente',

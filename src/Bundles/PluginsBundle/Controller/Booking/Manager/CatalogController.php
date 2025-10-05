@@ -21,7 +21,7 @@ use App\Support\UI\Toast;
     name: 'catalog.',
     defaults: [
         'context' => AccessContext::CLIENT,
-        '_business_id' => [
+        '_workspace_profile_id' => [
             'fail_route' => 'app_user.subscription',
             'fail_params' => []
         ]

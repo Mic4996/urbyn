@@ -9,10 +9,10 @@
 <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: workspace.profileid },
+        params: { workspace_profile_id: workspace.profile.id },
         title: 'Plugins',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid }},
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
             { title: null, route: null }
         ]
     }) }}
@@ -69,7 +69,7 @@
             <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Nenhum plugin instalado</h3>
             <p class="mt-1 text-sm text-gray-500">Visite a loja de plugins para explorar e instalar novos recursos.</p>
             <div class="mt-6">
-                <a href="{{ path('subscription_feature.plugin_store.index', { product_type: workspace.subscription.profile_type }) }}" class="{{ ui_button_primary_classes() }}">
+                <a href="{{ path('subscription_feature.plugin_store.index', { workspace_product_type: workspace.subscription.profile_type }) }}" class="{{ ui_button_primary_classes() }}">
                     Visitar Loja de Plugins
                 </a>
             </div>

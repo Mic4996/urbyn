@@ -7,7 +7,7 @@ use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\SetupService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use App\Entity\User;
-use App\Provider\CommercialAccountProvider;
+use App\Provider\WorkspaceProfileProvider;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -17,7 +17,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 class CreationController extends AbstractController
 {
     public function __construct(
-        private readonly CommercialAccountProvider $commercialAccount,
+        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly SetupService $setupService,
         private readonly LoggerInterface $logger
     ) {}
@@ -25,11 +25,11 @@ class CreationController extends AbstractController
     #[Route("/create", name: "profile_create_wizard_start", methods: ["GET", "POST"])]
     public function create(Request $request): Response
     {
-        $existingProfile = $this->commercialAccount->get();
+        $existingProfile = $this->workspaceProfileProvider->getProfile();
         if ($existingProfile) {
             $this->addFlash(Toast::INFO, "Você já possui um perfil comercial. Redirecionando para o seu dashboard.");
             return $this->redirectToRoute('business_manager.profile.index', [
-                'business_id' => $existingProfile->getId()
+                'workspace_profile_id' => $existingProfile->getId()
             ]);
         }
 
@@ -46,7 +46,7 @@ class CreationController extends AbstractController
                 
                 // Sucesso: Redireciona para o dashboard do perfil comercial
                 return $this->redirectToRoute('business_manager.profile.index', [
-                    'business_id' => $commercialAccount->getId()
+                    'workspace_profile_id' => $commercialAccount->getId()
                 ]);
             } catch (UserFacingException $e) {
                 $this->addFlash(Toast::ERROR, $e->getMessage());

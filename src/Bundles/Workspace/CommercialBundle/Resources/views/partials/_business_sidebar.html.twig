@@ -8,24 +8,24 @@
     {# Menu de Perfil #}
      <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
         <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Perfil Comercial</h4>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.profile.index', { business_id: workspace.profileid }) }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.profile.index', { workspace_profile_id: workspace.profile.id }) }}">
             {{ ux_icon('lucide:building', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Perfil
         </a>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.address.index', { business_id: workspace.profileid }) }}" aria-disabled="true">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.address.index', { workspace_profile_id: workspace.profile.id }) }}" aria-disabled="true">
            {{ ux_icon('lucide:map-pin', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Endereço
         </a>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.contact.index', { business_id: workspace.profileid }) }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.contact.index', { workspace_profile_id: workspace.profile.id }) }}">
             {{ ux_icon('lucide:phone', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Contato
         </a>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.weekday_hours.index', { business_id: workspace.profileid }) }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.weekday_hours.index', { workspace_profile_id: workspace.profile.id }) }}">
             {{ ux_icon('lucide:calendar-days', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Horários
         </a>
         {% if is_granted('PLUGIN_STORE_ACCESS') %}
-            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.installed_plugins.index', { business_id: workspace.profileid }) }}">
+            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.installed_plugins.index', { workspace_profile_id: workspace.profile.id }) }}">
                 {{ ux_icon('lucide:puzzle', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Plugins
             </a>
         {% endif %}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.settings.index', { business_id: workspace.profileid }) }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('business_manager.settings.index', { workspace_profile_id: workspace.profile.id }) }}">
             {{ ux_icon('lucide:settings', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Configurações
         </a>
     </nav>
@@ -64,11 +64,11 @@
 
         {# Sidebar (drawer) para mobile #}
         {% set sidebarHeader %}
-            {% set accountName = workspace.profilename is defined and workspace.profilename ? workspace.profilename : 'Perfil Comercial' %}
-            {% set logoExists = workspace.profilename is defined and workspace.profilename %}
+            {% set accountName = workspace.profile.name is defined and workspace.profile.name ? workspace.profile.name : 'Perfil Comercial' %}
+            {% set logoExists = workspace.profile.name is defined and workspace.profile.name %}
 
             <div class="flex-shrink-0">
-                <a href="{{ path('business_manager.profile.index', { business_id: workspace.profileid }) }}" class="text-slate-800 dark:text-white flex items-center">
+                <a href="{{ path('business_manager.profile.index', { workspace_profile_id: workspace.profile.id }) }}" class="text-slate-800 dark:text-white flex items-center">
                     {% if logoExists %}
                         <img src="{{ logo_business_path(workspace.profile) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
                     {% else %}
