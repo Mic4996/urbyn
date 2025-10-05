@@ -24,8 +24,12 @@ class PluginRepository extends ServiceEntityRepository
      *
      * @return array<array{plugin: Plugin, installed: bool, installedAt: \DateTimeImmutable|null, lastPaymentAt: \DateTimeImmutable|null}>
      */
-    public function findStorePluginsForProfile(WorkspaceProfileInterface $workspaceProfile): array
+    public function findStorePluginsForProfile(?WorkspaceProfileInterface $workspaceProfile = null): array
     {
+        if (!$workspaceProfile) {
+            return [];
+        }
+
         return $this->createQueryBuilder('p')
             ->leftJoin(
                 PluginInstallation::class,

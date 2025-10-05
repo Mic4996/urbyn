@@ -5,7 +5,7 @@ subscription_feature:
         path: ../../Controller/SubscriptionFeature
         namespace: App\Bundles\PluginsBundle\Controller\SubscriptionFeature
     type: attribute
-    prefix: /subscription/{workspace_product_type}/features
+    prefix: /subscription/features
     name_prefix: subscription_feature.
 
 # Rotas do plugin Booking

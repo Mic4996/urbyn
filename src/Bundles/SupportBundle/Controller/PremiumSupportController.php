@@ -13,11 +13,9 @@ use App\Bundles\SupportBundle\Form\SupportTicketType;
 use App\Bundles\SupportBundle\Mailer\TicketCreatedMailer;
 use App\Bundles\SupportBundle\Service\ChatStateHelper;
 use App\Bundles\SupportBundle\Service\SupportService;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use  App\Bundles\Workspace\Registry\WorkspaceProfileResolverRegistry;
+use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\PremiumSupportVoter;
 use App\Support\UI\Toast;
-use DateTime;
 use Imagine\Exception\NotFoundException;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -29,16 +27,13 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 #[Route('/subscription/feature/premium-support', name: 'premium')]
 class PremiumSupportController extends AbstractController
 {
-    private ?WorkspaceProfileInterface $workspaceProfile = null;
-
     public function __construct(
-        private readonly WorkspaceProfileResolverRegistry $workspaceProfileResolverRegistry,
+        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly SupportService $supportService,
         private readonly TicketCreatedMailer $ticketCreatedMailer,
         private readonly ChatStateHelper $chatStateHelper,
         private readonly LoggerInterface $logger
     ) {
-        $this->workspaceProfile = $workspaceProfileResolverRegistry->resolveForCurrentUser();
     }
 
     #[Route(name: '_index')]
@@ -47,7 +42,7 @@ class PremiumSupportController extends AbstractController
         try {
             $this->denyAccessUnlessGranted(PremiumSupportVoter::ACCESS);
 
-            $user = $this->workspaceProfile->getUser();
+            $user = $this->workspaceProfileProvider->getProfile()->getUser();
             $data = $this->supportService->getPaginatedTicketsForUser($user, $request, TicketPriority::HIGH);
 
             return $this->render('@Support/premium/index.html.twig', [
@@ -69,10 +64,10 @@ class PremiumSupportController extends AbstractController
         try {
             $this->denyAccessUnlessGranted(PremiumSupportVoter::ACCESS);
 
-            $user = $this->workspaceProfile->getUser();
+            $user = $this->workspaceProfileProvider->getProfile()->getUser();
             $data = $this->supportService->getPaginatedTicketsForUser($user, $request, TicketPriority::HIGH);
 
-            if ($ticket->getUser() !== $this->workspaceProfile->getUser() || $ticket->getType() === TicketType::EMAIL) {
+            if ($ticket->getUser() !== $user || $ticket->getType() === TicketType::EMAIL) {
                 throw $this->createNotFoundException('Ticket não encontrado.');
             }
 
@@ -125,7 +120,8 @@ class PremiumSupportController extends AbstractController
 
             if ($form->isSubmitted() && $form->isValid()) {
                 try {
-                    $this->supportService->createTicket($ticket, $this->workspaceProfile->getUser(), TicketPriority::HIGH);
+                    $user = $this->workspaceProfileProvider->getProfile()->getUser();
+                    $this->supportService->createTicket($ticket, $user, TicketPriority::HIGH);
 
                     $this->addFlash(Toast::SUCCESS, 'Ticket criado com sucesso!');
                     return $this->redirectToRoute('support.premium_show_chat', ['id' => $ticket->getId()]);
@@ -153,7 +149,8 @@ class PremiumSupportController extends AbstractController
             }
 
             $dto = new EmailSupportDTO();
-            $dto->email = $this->workspaceProfile->getUser()->getEmail();
+            $user = $this->workspaceProfileProvider->getProfile()->getUser();
+            $dto->email = $user->getEmail();
 
             $form = $this->createForm(EmailSupportType::class, $dto);
 
@@ -175,7 +172,8 @@ class PremiumSupportController extends AbstractController
             }
             
             $dto = new EmailSupportDTO();
-            $dto->email = $this->workspaceProfile->getUser()->getEmail();
+            $user = $this->workspaceProfileProvider->getProfile()->getUser();
+            $dto->email = $user->getEmail();
 
             $form = $this->createForm(EmailSupportType::class, $dto)->handleRequest($request);
 
@@ -183,11 +181,11 @@ class PremiumSupportController extends AbstractController
                 try {
                     $ticket = $this->supportService->createTicketFromEmailForm(
                         $dto,
-                        $this->workspaceProfile->getUser(),
+                        $user,
                         TicketPriority::HIGH
                     );
 
-                    $this->ticketCreatedMailer->send($this->workspaceProfile->getUser(), $ticket, 'support.premium_index');
+                    $this->ticketCreatedMailer->send($user, $ticket, 'support.premium_index');
 
                     $this->addFlash(Toast::SUCCESS, 'Seu pedido de suporte foi enviado! Em breve receberá uma resposta.');
                     return $this->redirectToRoute('support.premium_index');
@@ -212,7 +210,8 @@ class PremiumSupportController extends AbstractController
         try {
             $this->denyAccessUnlessGranted(PremiumSupportVoter::ACCESS);
 
-            if ($ticket->getUser() !== $this->workspaceProfile->getUser() || $ticket->getType() === TicketType::CHAT) {
+            $user = $this->workspaceProfileProvider->getProfile()->getUser();
+            if ($ticket->getUser() !== $user || $ticket->getType() === TicketType::CHAT) {
                 throw $this->createNotFoundException('Ticket não encontrado.');
             }
 
@@ -251,7 +250,7 @@ class PremiumSupportController extends AbstractController
 
     private function redirectIfActiveTicketExists(): ?Response
     {
-        $user = $this->workspaceProfile->getUser();
+        $user = $this->workspaceProfileProvider->getProfile()->getUser();
         if ($this->supportService->hasActiveTicket($user, TicketPriority::HIGH)) {
             $this->addFlash(Toast::WARNING, 'Você já tem um ticket aberto. Aguarde a resolução antes de criar um novo.');
             return $this->redirectToRoute('support.premium_index');

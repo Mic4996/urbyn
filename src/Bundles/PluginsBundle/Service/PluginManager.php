@@ -20,8 +20,12 @@ class PluginManager
     /**
      * Instala um plugin para um perfil de workspace.
      */
-    public function installPlugin(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): string|bool
+    public function installPlugin(Plugin $plugin, ?WorkspaceProfileInterface $workspaceProfile = null): string|bool
     {
+        if (!$workspaceProfile) {
+            return 'Não foi possível determinar o perfil do workspace.';
+        }
+        
         if ($this->isPluginInstalled($plugin, $workspaceProfile)) {
             return 'Este plugin já está instalado.';
         }
