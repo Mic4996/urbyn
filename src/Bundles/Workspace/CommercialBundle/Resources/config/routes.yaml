@@ -1,5 +1,4 @@
 # Resources/config/routes.yaml
-# Parametros ['workspace_profile_id', 'workspace_product_type'] resolvidos pelo WorkspaceProfileInterfaceValueResolver
 commercial_creation:
     resource:
         path: ../../Controller/Creation
@@ -8,6 +7,7 @@ commercial_creation:
     prefix: /commercial
     name_prefix: commercial_creation.
 
+# Parametros ['workspace_profile_id', 'workspace_product_type'] resolvidos pelo WorkspaceProfileInterfaceValueResolver
 commercial_manager:
     resource:
         path: ../../Controller/Manager

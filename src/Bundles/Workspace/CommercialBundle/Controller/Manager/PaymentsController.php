@@ -17,7 +17,7 @@ class PaymentsController extends AbstractController
     #[Route(name: 'index', methods: ['GET'])]
     public function index(WorkspaceProfileInterface $profile): Response
     {
-        return $this->render('@AppBusiness/payments/index.html.twig', [
+        return $this->render('@WorkspaceCommercial/payments/index.html.twig', [
             /* 'business' => $business */
         ]);
     }

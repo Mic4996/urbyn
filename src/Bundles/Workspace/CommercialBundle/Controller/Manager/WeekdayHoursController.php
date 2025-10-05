@@ -37,7 +37,7 @@ class WeekdayHoursController extends AbstractController
         }
         $form = $this->createForm(CommercialWeekdayHoursFormType::class, $weekdayHour);
 
-        return $this->render('@AppBusiness/weekday_hours.html.twig', [
+        return $this->render('@WorkspaceCommercial/weekday_hours.html.twig', [
             'form' => $form->createView()
         ]);
     }

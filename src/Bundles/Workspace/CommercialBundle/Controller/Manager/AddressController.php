@@ -49,7 +49,7 @@ class AddressController extends AbstractController
         $statesAndCitiesJson = json_encode($this->geographicService->options());
         $additionalAddressLimit = $this->subscriptionProvider->getAdditionalAddressLimit();
 
-        return $this->render('@AppBusiness/address.html.twig', [
+        return $this->render('@WorkspaceCommercial/address.html.twig', [
             'addForm' => $addForm->createView(),
             'editForms' => $editForms,
             'statesAndCitiesJson' => $statesAndCitiesJson,

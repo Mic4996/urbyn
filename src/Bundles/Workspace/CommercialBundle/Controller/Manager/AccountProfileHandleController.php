@@ -34,7 +34,7 @@ class AccountProfileHandleController extends AbstractController
         $lastHandle = $this->handleService->getLastHandleByProfile($profile);
         $result = $this->handleService->getPaginatedHistory($profile, $request);
 
-        return $this->render('@AppBusiness/profile_handle.html.twig', [
+        return $this->render('@WorkspaceCommercial/profile_handle.html.twig', [
             'form' => $form->createView(),
             'lastHandle' => $lastHandle,
             'history' => $result['history'],

@@ -34,7 +34,7 @@ class AccountProfileController extends AbstractController
         ]);
         $formProfile = $this->createForm(BusinessProfileFormType::class, $profile);
         
-        return $this->render('@AppBusiness/profile_index.html.twig', [
+        return $this->render('@WorkspaceCommercial/profile_index.html.twig', [
             'logoForm' => $logoForm->createView(),
             'formProfile' => $formProfile->createView()
         ]);

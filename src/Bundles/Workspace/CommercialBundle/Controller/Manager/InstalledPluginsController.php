@@ -61,7 +61,7 @@ class InstalledPluginsController extends AbstractController
             }
         }
 
-        return $this->render('@AppBusiness/plugins/index.html.twig', [
+        return $this->render('@WorkspaceCommercial/plugins/index.html.twig', [
             'pluginsWithDetails' => $pluginsWithDetails
         ]);
     }

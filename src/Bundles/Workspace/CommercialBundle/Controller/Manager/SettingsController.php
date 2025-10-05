@@ -19,7 +19,7 @@ class SettingsController extends AbstractController
     {
         return $builder->build($request, [
             'visible_fields' => ['isActive'],
-            'template' => '@AppBusiness/settings.html.twig',
+            'template' => '@WorkspaceCommercial/settings.html.twig',
             'commercial_account' => $profile
         ]);
     }
@@ -29,7 +29,7 @@ class SettingsController extends AbstractController
     {
         return $builder->build($request, [
             'visible_fields' => ['absenceMessage'],
-            'template' => '@AppBusiness/absence_message.html.twig',
+            'template' => '@WorkspaceCommercial/absence_message.html.twig',
             'commercial_account' => $profile
         ]);
     }

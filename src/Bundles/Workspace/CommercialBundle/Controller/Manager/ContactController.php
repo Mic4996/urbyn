@@ -32,7 +32,7 @@ class ContactController extends AbstractController
     public function index(WorkspaceProfileInterface $profile): Response
     {
         $form = $this->getForm($profile);
-        return $this->render('@AppBusiness/contact.html.twig', [
+        return $this->render('@WorkspaceCommercial/contact.html.twig', [
             'form' => $form->createView()
         ]);
     }

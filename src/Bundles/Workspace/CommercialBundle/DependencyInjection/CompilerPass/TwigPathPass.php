@@ -13,6 +13,6 @@ class TwigPathPass extends AbstractTwigPathPass
 
     protected function getNamespace(): string
     {
-        return 'AppBusiness';
+        return 'WorkspaceCommercial';
     }
 }

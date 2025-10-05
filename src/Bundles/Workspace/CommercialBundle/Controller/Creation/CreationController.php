@@ -59,7 +59,7 @@ class CreationController extends AbstractController
         }
     
         // Renderiza o template com o formulário.
-        return $this->render('@AppBusiness/creation/create_wizard.html.twig', [
+        return $this->render('@WorkspaceCommercial/creation/create_wizard.html.twig', [
             'form' => $form->createView(),
             'pageTitle' => 'Criar perfil de negócio',
         ]);

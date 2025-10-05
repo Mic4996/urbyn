@@ -13,7 +13,7 @@ class CommercialAccountFrontendController extends AbstractController
     #[Route(name: 'index')]
     public function index(CommercialAccount $commercialAccount): Response
     {
-        return $this->render('@AppBusiness/frontend/commercial_account/index.html.twig', [
+        return $this->render('@WorkspaceCommercial/frontend/commercial_account/index.html.twig', [
             'commercialAccount' => $commercialAccount,
             'page_title' => 'Painel da Conta Comercial'
         ]);
