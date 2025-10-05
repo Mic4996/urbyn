@@ -103,14 +103,14 @@
             
             {# Botão de Desinstalar (usando formulário POST) #}
             {% if installed %}
-                <form action="{{ path('subscription_feature.plugin_store_uninstall', { 'id': plugin.id }) }}" method="post" class="w-full sm:w-auto">
+                <form action="{{ path('subscription_feature.plugin_store.uninstall', { workspace_product_type: workspace.subscription.product_type, id: plugin.id }) }}" method="post" class="w-full sm:w-auto">
                     <button type="submit" class="{{ ui_button_secondary_classes('!text-red-700') }}">
                         Desinstalar
                     </button>
                 </form>
             {% else %}
             {# Botão de Instalar (usando formulário POST) #}
-                <form action="{{ path('subscription_feature.plugin_store_install', { 'id': plugin.id }) }}" method="post" class="w-full sm:w-auto">
+                <form action="{{ path('subscription_feature.plugin_store.install', { workspace_product_type: workspace.subscription.product_type, id: plugin.id }) }}" method="post" class="w-full sm:w-auto">
                     <button type="submit" class="{{ ui_button_primary_classes() }}">
                         Instalar
                     </button>

@@ -16,10 +16,10 @@
     {{ parent() }}
     
     {{ include('/partials/_page_header.html.twig', {
-        back_url: current_workspace_url,
+        back_url: workspace.url ?? '#',
         title: 'Suporte Premium',
         breadcrumbs: [
-            { title: 'Área de Trabalho', url: current_workspace_url },
+            { title: 'Área de Trabalho', url: workspace.url ?? '#' },
             { title: 'Assinatura', route: 'app_user.subscription' },
             { title: 'Recursos', route: null },
             { title: null, route: null }

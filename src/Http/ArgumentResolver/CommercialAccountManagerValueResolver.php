@@ -2,9 +2,9 @@
 
 namespace App\Http\ArgumentResolver;
 
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
+use App\Context\AccessContext;
 use App\Exception\ResolverParamException;
 use App\Support\Router\RouteConfigTrait;
 use Psr\Log\LoggerInterface;
@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Controller\ValueResolverInterface;
 use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 
+/**
+ * @deprecated Use WorkspaceProfileInterfaceValueResolver em vez de CommercialAccountManagerValueResolver.
+ */
 class CommercialAccountManagerValueResolver implements ValueResolverInterface
 {
     use RouteConfigTrait;
@@ -22,7 +25,15 @@ class CommercialAccountManagerValueResolver implements ValueResolverInterface
         private readonly CommercialAccountRepository $commercialAccountRepository,
         private readonly CommercialAccountValueResolverGuard $guard,
         private readonly LoggerInterface $logger
-    ) {}
+    ) {
+        @trigger_error(
+            sprintf('Class %s is deprecated, use %s instead.', 
+                self::class, 
+                \App\Http\ArgumentResolver\WorkspaceProfileInterfaceValueResolver::class
+            ), 
+            E_USER_DEPRECATED
+        );
+    }
 
     /**
      * @return iterable<CommercialAccount>
@@ -40,7 +51,7 @@ class CommercialAccountManagerValueResolver implements ValueResolverInterface
 
         // Aplica regras de acesso
         $context = $request->attributes->get('context');
-        if (!$context || !in_array($context, [BusinessContext::MANAGER, BusinessContext::CLIENT], true)) {
+        if (!$context || !in_array($context, [AccessContext::MANAGER, AccessContext::CLIENT], true)) {
             $this->logger->error('Contexto de acesso inválido ou ausente na rota.', [
                 'context' => $context,
                 'route' => $request->attributes->get('_route'),
@@ -58,7 +69,7 @@ class CommercialAccountManagerValueResolver implements ValueResolverInterface
         }
 
         // validar context para o resolver
-        if ($context === BusinessContext::CLIENT) {
+        if ($context === AccessContext::CLIENT) {
             return [];
         }
 

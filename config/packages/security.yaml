@@ -2,10 +2,10 @@ security:
 
     role_hierarchy:
         ROLE_USER: []
-        ROLE_BUSINESS_MANAGER: [ROLE_USER]
+        ROLE_COMMERCIAL_MANAGER: [ROLE_USER]
         ROLE_AFFILIATE: [ROLE_USER]
-        ROLE_ADMIN: [ROLE_BUSINESS_MANAGER, ROLE_AFFILIATE, ROLE_USER]
-        ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_BUSINESS_MANAGER, ROLE_AFFILIATE, ROLE_USER]
+        ROLE_ADMIN: [ROLE_COMMERCIAL_MANAGER, ROLE_AFFILIATE, ROLE_USER]
+        ROLE_SUPER_ADMIN: [ROLE_ADMIN, ROLE_COMMERCIAL_MANAGER, ROLE_AFFILIATE, ROLE_USER]
 
     # Configurações de codificação de senha
     password_hashers:
@@ -84,6 +84,7 @@ security:
     access_control:
         - { path: ^/business/create, roles: ROLE_USER }
         - { path: ^/business/\d+/manager, roles: ROLE_USER }
+        - { path: ^/subscription, roles: ROLE_USER }
         # Rotas públicas (exceções)
         #- { path: ^/$, roles: PUBLIC_ACCESS }
         #- { path: ^/login, roles: PUBLIC_ACCESS }

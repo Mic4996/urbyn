@@ -157,14 +157,6 @@ services:
             $behaviors: !tagged_iterator app.subscription_status_behavior
             $userContext: '@App\Context\UserContext'
 
-    # Interface do Resolver de Perfil de Workspace
-    App\Bundles\Workspace\Contracts\WorkspaceProfileResolverInterface:
-        public: true # Para acesso direto
-
-    # Implementação do Resolver para Perfil Comercial
-    App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\CommercialAccountResolver:
-        tags: ['app.workspace_profile_resolver']
-
     App\Bundles\Workspace\AppBusinessBundle\Service\LogoConfiguration:
         arguments:
             $logoConfig:

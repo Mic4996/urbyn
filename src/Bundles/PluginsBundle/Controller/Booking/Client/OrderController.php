@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\PluginsBundle\Controller\Booking\Frontend;
+namespace App\Bundles\PluginsBundle\Controller\Booking\Client;
 
 use App\Bundles\PluginsBundle\Entity\Booking\Order;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
-#[Route('/{commercial_handle}/booking/order', name: 'booking.frontend.')]
+#[Route('/booking/order', name: 'booking.frontend.')]
 class OrderController extends AbstractController
 {
     public function __construct(

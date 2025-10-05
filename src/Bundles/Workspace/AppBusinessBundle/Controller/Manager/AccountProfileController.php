@@ -3,10 +3,10 @@
 namespace App\Bundles\Workspace\AppBusinessBundle\Controller\Manager;
 
 use App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile\ProfileUpdateAction;
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Form\BusinessLogoFormType;
 use App\Bundles\Workspace\AppBusinessBundle\Form\BusinessProfileFormType;
+use App\Context\AccessContext;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +18,7 @@ use Psr\Log\LoggerInterface;
 #[Route(
     name: 'profile.',
     defaults: [
-        'context' => BusinessContext::MANAGER,
+        'context' => AccessContext::MANAGER,
         '_business_id' => [
             'fail_route' => 'app_user.subscription',
             'fail_params' => []

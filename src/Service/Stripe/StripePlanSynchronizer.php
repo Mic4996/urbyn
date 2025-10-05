@@ -7,7 +7,7 @@ use App\Entity\Price;
 use App\Entity\Feature;
 use App\Entity\Embedded\RecurringOptions;
 use App\Entity\ProductFeature;
-use App\Enum\ProductProfileType;
+use App\Enum\ProductType;
 use App\Enum\TaxBehavior;
 use App\Enum\RecurringIntervalType;
 use App\Enum\UsageType;
@@ -102,13 +102,13 @@ class StripePlanSynchronizer
             $product->setCreated($created);
             $product->setUpdated($updated);
 
-            // Mapeamento do ProductProfileType (do metadata)
+            // Mapeamento do ProductType (do metadata)
             $profileTypeValue = $stripeProduct->metadata['profile_type'] ?? null;
             if ($profileTypeValue === null) {
                 $this->logger->warning(sprintf('Produto Stripe "%s" (ID: %s) não possui metadata "profile_type".', $stripeProduct->name, $stripeProduct->id));
                 throw new \RuntimeException("Product '{$stripeProduct->id}' missing 'profile_type' metadata.");
             } else {
-                $product->setProductProfileType(ProductProfileType::tryFrom($profileTypeValue));
+                $product->setProductType(ProductType::tryFrom($profileTypeValue));
             }
 
             $em->persist($product);

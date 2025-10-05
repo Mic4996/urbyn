@@ -117,7 +117,7 @@ class StripeSubscriptionService
            
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($userSubscription, $product) {
             $user = $userSubscription->getUser();
-            $role = $product->getProductProfileType()->getRole();
+            $role = $product->getProductType()->getRole();
             if(!$user->hasRole($role->value)){
                 $user->addRole($role);
                 $em->persist($user);

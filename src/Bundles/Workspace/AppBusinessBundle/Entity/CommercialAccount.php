@@ -6,6 +6,8 @@ use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountReposito
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
 use App\Bundles\Workspace\Enum\CategoryType;
+use App\Entity\Product;
+use App\Enum\ProductType;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -448,6 +450,6 @@ class CommercialAccount extends WorkspaceProfile
     // --- interface WorkspaceProfileInterface ---
     public function getType(): string
     {
-        return 'commercial';
+        return ProductType::COMMERCIAL->value;
     }
 }

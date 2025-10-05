@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Bundles\Workspace\Service;
+//namespace App\Core\Registry;
+namespace App\Bundles\Workspace\Registry;
 
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileResolverInterface;
 use App\Context\UserContext;
-use App\Entity\Product;
-use App\Enum\ProductProfileType;
+use App\Enum\ProductType;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * Registra e gerencia os resolvers de perfil de workspace.
@@ -33,58 +34,44 @@ class WorkspaceProfileResolverRegistry
         $this->buildResolversMap();
     }
 
-    /**
-     * Tenta resolver o perfil de workspace para o usuário logado com base em sua assinatura.
-     *
-     * @return WorkspaceProfileInterface|null O perfil de workspace encontrado ou null.
-     */
-    public function resolveForCurrentUser(): ?WorkspaceProfileInterface
+    public function supportsType(ProductType $type): bool
     {
-        $resolver = $this->resolveResolver();
-        if (!$resolver) {
+        return isset($this->resolversMap[$type->value]);
+    }
+
+    public function resolve(UserInterface $user, ProductType $type): ?WorkspaceProfileInterface
+    {
+        if (!isset($this->resolversMap[$type->value])) {
+            $this->logger->warning(sprintf('Nenhum resolver de perfil de workspace registrado para o tipo de produto: %s.', $type->value));
             return null;
         }
 
-        $user = $this->userContext->getUser();
-        
-        $this->logger->info(sprintf('Resolver "%s" encontrado para o usuário %d. Tentando resolver perfil.', get_class($resolver), $user->getId()));
+        $resolver = $this->resolversMap[$type->value];
+
         return $resolver->resolve($user);
     }
 
-    /**
-     * Retorna o nome da rota do workspace para o usuário logado, com base no seu tipo de assinatura.
-     *
-     * @return string|null O nome da rota ou null se não houver um perfil de workspace aplicável.
-     */
-    public function getWorkspaceRoute(): ?string
+    public function getCreationRouteName(ProductType $type): ?string
     {
-        $resolver = $this->resolveResolver();
-        if (!$resolver) {
-            return null;
-        }
-        
-        return $resolver->getDashboardRoute();
+        return $this->getResolverForType($type)->getCreationRouteName();
+    }
+
+    public function getManagerRouteName(ProductType $type): ?string
+    {
+        return $this->getResolverForType($type)->getManagerRouteName();
+    }
+
+    public function getManagerRouteParams(ProductType $type, WorkspaceProfileInterface $profile): array
+    {
+        return $this->getResolverForType($type)->getManagerRouteParams($profile);
     }
     
     /**
-     * Retorna o produto associado à assinatura do usuário logado.
-     */
-    public function getProduct(): ?Product
-    {
-        $product = $this->resolveProduct();
-        if (!$product) {
-            $this->logger->info('Nenhum usuário logado ou produto associado.');
-        }
-
-        return $product;
-    }
-
-    /**
-     * Retorna um resolver específico para um ProductProfileType.
+     * Retorna um resolver específico para um ProductType.
      *
      * @throws \InvalidArgumentException Se o tipo não for suportado.
      */
-    public function getResolverForType(ProductProfileType $type): WorkspaceProfileResolverInterface
+    public function getResolverForType(ProductType $type): WorkspaceProfileResolverInterface
     {
         if (!isset($this->resolversMap[$type->value])) {
             throw new \InvalidArgumentException(sprintf('Nenhum resolver de perfil de workspace registrado para o tipo: %s.', $type->value));
@@ -102,18 +89,75 @@ class WorkspaceProfileResolverRegistry
                 $this->logger->warning(sprintf('Serviço com a tag "app.workspace_profile_resolver" não implementa a interface correta: %s.', get_class($resolver)));
                 continue;
             }
-            foreach (ProductProfileType::cases() as $type) {
+            foreach (ProductType::cases() as $type) {
                 if ($resolver->supportsType($type)) {
                     $this->resolversMap[$type->value] = $resolver;
                 }
             }
         }
     }
+
+
+
+
+
+
+
+
+
+
+    /**
+     * Tenta resolver o perfil de workspace para o usuário logado com base em sua assinatura.
+     *
+     * @return WorkspaceProfileInterface|null O perfil de workspace encontrado ou null.
+     */
+/*     public function resolveForCurrentUser(): ?WorkspaceProfileInterface
+    {
+        $resolver = $this->resolveResolver();
+        if (!$resolver) {
+            return null;
+        }
+
+        $user = $this->userContext->getUser();
+        
+        $this->logger->info(sprintf('Resolver "%s" encontrado para o usuário %d. Tentando resolver perfil.', get_class($resolver), $user->getId()));
+        return $resolver->resolve($user);
+    } */
+
+    /**
+     * Retorna o nome da rota do workspace para o usuário logado, com base no seu tipo de assinatura.
+     *
+     * @return string|null O nome da rota ou null se não houver um perfil de workspace aplicável.
+     */
+/*     public function getWorkspaceRoute(): ?string
+    {
+        $resolver = $this->resolveResolver();
+        if (!$resolver) {
+            return null;
+        }
+        
+        return $resolver->getDashboardRoute();
+    }
+     */
+    /**
+     * Retorna o produto associado à assinatura do usuário logado.
+     */
+/*     public function getProduct(): ?Product
+    {
+        $product = $this->resolveProduct();
+        if (!$product) {
+            $this->logger->info('Nenhum usuário logado ou produto associado.');
+        }
+
+        return $product;
+    }
+ */
+
     
     /**
      * Resolve o produto do usuário logado e lida com validações.
      */
-    private function resolveProduct(): ?Product
+/*     private function resolveProduct(): ?Product
     {
         $user = $this->userContext->getUser();
         if (!$user) {
@@ -126,7 +170,7 @@ class WorkspaceProfileResolverRegistry
         }
         
         return $userSubscription->getProduct();
-    }
+    } */
 
     // Resolver pelo handle commercial
     /* public function resolveByHandle(string $handle): ?WorkspaceProfileInterface
@@ -147,7 +191,7 @@ class WorkspaceProfileResolverRegistry
      *
      * @return WorkspaceProfileResolverInterface|null
      */
-    private function resolveResolver(): ?WorkspaceProfileResolverInterface
+/*     private function resolveResolver(): ?WorkspaceProfileResolverInterface
     {
         $product = $this->resolveProduct();
         if (!$product) {
@@ -168,5 +212,5 @@ class WorkspaceProfileResolverRegistry
         }
 
         return $resolver;
-    }
+    } */
 }

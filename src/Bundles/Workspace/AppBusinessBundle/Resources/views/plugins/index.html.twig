@@ -9,10 +9,10 @@
 <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: commercial.account.id },
+        params: { business_id: workspace.profileid },
         title: 'Plugins',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: commercial.account.id }},
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid }},
             { title: null, route: null }
         ]
     }) }}
@@ -49,7 +49,7 @@
                         <!-- Ações -->
                         <div class="flex items-center gap-2">
 
-                            <a href="{{ path(item.details.route) }}"
+                            <a href="{{ path(item.details.route, item.details.routeParams) }}"
                                class="inline-flex items-center py-1.5 px-3 rounded-md text-xs font-medium 
                                       text-indigo-700 dark:text-indigo-200 
                                       bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-800 dark:hover:bg-indigo-700
@@ -69,7 +69,7 @@
             <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Nenhum plugin instalado</h3>
             <p class="mt-1 text-sm text-gray-500">Visite a loja de plugins para explorar e instalar novos recursos.</p>
             <div class="mt-6">
-                <a href="{{ path('subscription_feature.plugin_store.index') }}" class="{{ ui_button_primary_classes() }}">
+                <a href="{{ path('subscription_feature.plugin_store.index', { product_type: workspace.subscription.profile_type }) }}" class="{{ ui_button_primary_classes() }}">
                     Visitar Loja de Plugins
                 </a>
             </div>

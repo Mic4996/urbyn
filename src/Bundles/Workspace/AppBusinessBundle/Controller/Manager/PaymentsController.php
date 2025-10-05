@@ -2,8 +2,8 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Controller\Manager;
 
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Context\AccessContext;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -13,7 +13,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
     '/payments',
     name: 'payments.',
     defaults: [
-        'context' => BusinessContext::MANAGER,
+        'context' => AccessContext::MANAGER,
         '_business_id' => [
             'fail_route' => 'business_manager.profile.index',
             'fail_params' => ['business_id' => null]

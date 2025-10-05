@@ -9,10 +9,10 @@
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: commercial.account.id },
+        params: { business_id: workspace.profileid },
         title: 'Configurações',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: commercial.account.id }},
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid }},
             { title: null, route: null }
         ]
     }) }}
@@ -21,7 +21,7 @@
             <div class="md:col-span-2 space-y-6">
             {{ form_start(form, {
                 'attr': {
-                    'action': path('business_manager.settings.index', { business_id: commercial.account.id })
+                    'action': path('business_manager.settings.index', { business_id: workspace.profileid })
                 },
                 'method': 'post'
             }) }}

@@ -6,7 +6,7 @@ use App\Entity\Price;
 use App\Entity\Product;
 use App\Entity\User;
 use App\Entity\UserSubscription;
-use App\Enum\ProductProfileType;
+use App\Enum\ProductType;
 use Doctrine\Common\Collections\Collection;
 
 class SubscriptionDTO
@@ -44,14 +44,14 @@ class SubscriptionDTO
         return $this->formatDate($this->subscription->getCurrentPeriodStart(), $formatted);
     }
 
-    public function getProfileType(): ProductProfileType
+    public function getProductType(): ProductType
     {
-        return $this->getProduct()->getProductProfileType();
+        return $this->getProduct()->getProductType();
     }
 
     public function getProfileTypeName(): string
     {
-        return $this->getProduct()->getProductProfileType()->getName();
+        return $this->getProduct()->getProductType()->getName();
     }
 
     public function getFeatures(): Collection

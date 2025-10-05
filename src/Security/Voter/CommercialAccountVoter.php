@@ -31,7 +31,7 @@ class CommercialAccountVoter extends Voter
         }
 
         // precisa ter role de manager
-        if (!in_array('ROLE_BUSINESS_MANAGER', $user->getRoles(), true)) {
+        if (!in_array('ROLE_COMMERCIAL_MANAGER', $user->getRoles(), true)) {
             return false;
         }
 

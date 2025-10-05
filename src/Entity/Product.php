@@ -2,7 +2,7 @@
 
 namespace App\Entity;
 
-use App\Enum\ProductProfileType;
+use App\Enum\ProductType;
 use App\Repository\ProductRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -77,8 +77,8 @@ class Product
     #[ORM\OneToOne(mappedBy: 'product', targetEntity: Price::class, cascade: ['persist'])]
     private ?Price $price = null;
 
-    #[ORM\Column(type: 'string', name: 'productProfileType', enumType: ProductProfileType::class, length: 255)]
-    private ProductProfileType $productProfileType;
+    #[ORM\Column(type: 'string', name: 'productType', enumType: ProductType::class, length: 255)]
+    private ProductType $productType;
 
     #[ORM\OneToMany(
         mappedBy: 'product',
@@ -169,28 +169,28 @@ class Product
     }
 
     /**
-     * @return ProductProfileType
+     * @return ProductType
      */
-    public function getProductProfileType(): ProductProfileType
+    public function getProductType(): ProductType
     {
-        return $this->productProfileType;
+        return $this->productType;
     }
 
     /**
-     * @param ProductProfileType|string $productProfileType
+     * @param ProductType|string $productType
      * @return self
      */
-    public function setProductProfileType(ProductProfileType|string $productProfileType): self
+    public function setProductType(ProductType|string $productType): self
     {
-        if (is_string($productProfileType)) {
-            $converted = ProductProfileType::tryFrom($productProfileType);
+        if (is_string($productType)) {
+            $converted = ProductType::tryFrom($productType);
             if ($converted === null) {
-                throw new \InvalidArgumentException("O tipo do perfil do produto '{$productProfileType}' é inválido.");
+                throw new \InvalidArgumentException("O tipo do perfil do produto '{$productType}' é inválido.");
             }
-            $productProfileType = $converted;
+            $productType = $converted;
         }
 
-        $this->productProfileType = $productProfileType;
+        $this->productType = $productType;
         return $this;
     }
 

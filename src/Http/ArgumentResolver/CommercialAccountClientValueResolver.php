@@ -2,10 +2,10 @@
 
 namespace App\Http\ArgumentResolver;
 
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountUnavailableException;
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
+use App\Context\AccessContext;
 use App\Exception\ResolverParamException;
 use App\Service\SmartSlugGenerator;
 use App\Support\Router\RouteConfigTrait;
@@ -42,7 +42,7 @@ class CommercialAccountClientValueResolver implements ValueResolverInterface
         $failConfig = $this->getFailConfig($request, self::PARAM_KEY);
         // Aplica regras de acesso
         $context = $request->attributes->get('context');
-        if (!$context || !in_array($context, [BusinessContext::MANAGER, BusinessContext::CLIENT], true)) {
+        if (!$context || !in_array($context, [AccessContext::MANAGER, AccessContext::CLIENT], true)) {
             $this->logger->error('Contexto de acesso inválido ou ausente na rota.', [
                 'context' => $context,
                 'route' => $request->attributes->get('_route'),
@@ -60,7 +60,7 @@ class CommercialAccountClientValueResolver implements ValueResolverInterface
         }
 
         // validar context para o resolver
-        if ($context === BusinessContext::MANAGER) {
+        if ($context === AccessContext::MANAGER) {
             return [];
         }
 

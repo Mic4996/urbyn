@@ -11,10 +11,10 @@
     {# Crie o page header correto #}
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: commercial.account.id },
+        params: { business_id: workspace.profileid },
         title: 'Contato',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: commercial.account.id }},
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid }},
             { title: null, route: null }
         ]
     }) }}
@@ -24,29 +24,29 @@
             {% set drawerId = 'contact_drawer' %}
             
             {# Se o telefone ou e-mail existirem, mostre os dados e o botão de editar #}
-            {% if commercial.account.getContact() and (commercial.account.getContact().getPhone() or commercial.account.getContact().getEmail()) %}
+            {% if workspace.profilegetContact() and (workspace.profilegetContact().getPhone() or workspace.profilegetContact().getEmail()) %}
                 <div class="py-6">
                     {# <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Informações de Contato</h3> #}
                     
                     <dl class="divide-y divide-gray-200 dark:divide-gray-700">
-                        {% if commercial.account.getContact().getPhone() %}
+                        {% if workspace.profilegetContact().getPhone() %}
                             <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                                 <dt class="text-sm font-medium text-gray-900 dark:text-white">Telefone</dt>
-                                <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial.account.getContact().getPhone() }}</dd>
+                                <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ workspace.profilegetContact().getPhone() }}</dd>
                             </div>
                         {% endif %}
 
-                        {% if commercial.account.getContact().getEmail() %}
+                        {% if workspace.profilegetContact().getEmail() %}
                             <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                                 <dt class="text-sm font-medium text-gray-900 dark:text-white">E-mail</dt>
-                                <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ commercial.account.getContact().getEmail() }}</dd>
+                                <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ workspace.profilegetContact().getEmail() }}</dd>
                             </div>
                         {% endif %}
                         
                         <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-0">
                             <dt class="text-sm font-medium text-gray-900 dark:text-white">É WhatsApp?</dt>
                             <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
-                                {{ commercial.account.getContact().getPhoneIsWhatsapp() ? 'Sim' : 'Não' }}
+                                {{ workspace.profilegetContact().getPhoneIsWhatsapp() ? 'Sim' : 'Não' }}
                             </dd>
                         </div>
                     </dl>
@@ -77,7 +77,7 @@
             {# --- O Drawer (modal) com o formulário de contato --- #}
             {% set titleDrawer %}
                 <h2 class="text-lg font-semibold">
-                    {{ commercial.account.getContact() and (commercial.account.getContact().getPhone() or commercial.account.getContact().getEmail()) ? 'Editar Dados de Contato' : 'Adicionar Dados de Contato' }}
+                    {{ workspace.profilegetContact() and (workspace.profilegetContact().getPhone() or workspace.profilegetContact().getEmail()) ? 'Editar Dados de Contato' : 'Adicionar Dados de Contato' }}
                 </h2>
             {% endset %}
 
@@ -85,7 +85,7 @@
                 {{ form_start(form, {
                     'attr': {
                         'class': 'space-y-6',
-                        'action': path('business_manager.contact.update', { business_id: commercial.account.id }),
+                        'action': path('business_manager.contact.update', { business_id: workspace.profileid }),
                         'method': 'post'
                     }
                 }) }}

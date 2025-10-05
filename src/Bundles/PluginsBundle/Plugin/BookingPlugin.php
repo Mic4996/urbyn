@@ -105,9 +105,14 @@ class BookingPlugin implements PluginInterface, PluginDataInterface, PluginNotif
     /**
      * Retorna o nome da rota de gerenciamento do plugin.
      */
-    public function getManagementRoute(): string
+    public function getManagerRouteName(): string
     {
         return 'booking_manager.catalog.index';
+    }
+
+    public function getManagerRouteParams(WorkspaceProfileInterface $profile): array
+    {
+        return ['business_id' => $profile->getId()];
     }
 
     public function getNotificationsCount(WorkspaceProfileInterface $profile): int

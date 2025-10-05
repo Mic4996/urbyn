@@ -7,7 +7,7 @@ use App\Service\Subscription\StatusBehaviorRegistry;
 use App\Service\Subscription\SubscriptionFeatureChecker;
 use App\Entity\Feature;
 use App\Enum\FeatureTypes;
-use App\Enum\ProductProfileType;
+use App\Enum\ProductType;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -57,9 +57,9 @@ class SubscriptionProvider
         return $this->get() !== null && $this->statusBehaviorRegistry->allowsUsage();
     }
 
-    public function getProductProfileType(): ?ProductProfileType
+    public function getProductType(): ?ProductType
     {
-       return $this->statusBehaviorRegistry->getProductProfileType();
+       return $this->statusBehaviorRegistry->getProductType();
     }
     
     public function getFeature(FeatureTypes|string $featureLookupKey): ?Feature

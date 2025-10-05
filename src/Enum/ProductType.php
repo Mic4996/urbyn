@@ -2,9 +2,9 @@
 
 namespace App\Enum;
 
-enum ProductProfileType: string
+enum ProductType: string
 {
-    case BUSINESS = 'business';
+    case COMMERCIAL = 'commercial';
     case AFFILIATE = 'affiliate';
 
     /**
@@ -15,7 +15,7 @@ enum ProductProfileType: string
     public function getName(): string
     {
         return match ($this) {
-            self::BUSINESS => 'Comercial',
+            self::COMMERCIAL => 'Comercial',
             self::AFFILIATE => 'Afiliado',
         };
     }
@@ -29,7 +29,7 @@ enum ProductProfileType: string
     {
         return match($this) {
             self::AFFILIATE => UserRole::AFFILIATE,
-            self::BUSINESS => UserRole::BUSINESS_MANAGER
+            self::COMMERCIAL => UserRole::COMMERCIAL_MANAGER
         };
     }
 }

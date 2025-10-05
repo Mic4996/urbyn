@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile;
+namespace App\Bundles\Workspace\Resolver;
 
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileResolverInterface;
@@ -8,13 +8,15 @@ use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
 use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountNotFoundException;
 use App\Entity\User;
-use App\Enum\ProductProfileType;
+use App\Enum\ProductType;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
  * Resolve o CommercialAccount para um usuário. Lança exceção se não encontrado.
  */
+#[AutoconfigureTag('app.workspace_profile_resolver')]
 class CommercialAccountResolver implements WorkspaceProfileResolverInterface
 {
     public function __construct(
@@ -23,9 +25,9 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
         private readonly LoggerInterface $logger
     ) {}
 
-    public function supportsType(ProductProfileType $type): bool
+    public function supportsType(ProductType $type): bool
     {
-        return $type === ProductProfileType::BUSINESS;
+        return $type === ProductType::COMMERCIAL;
     }
 
     public function resolve(User $user): ?WorkspaceProfileInterface
@@ -43,11 +45,18 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
         return $commercialAccount;
     }
 
-    /**
-     * Retorna o nome da rota do dashboard para o perfil comercial.
-     */
-    public function getDashboardRoute(): string
+    public function getManagerRouteName(): string
     {
         return 'business_manager.profile.index';
+    }
+
+    public function getManagerRouteParams(WorkspaceProfileInterface $profile): array
+    {
+        return ['business_id' => $profile->getId()];
+    }
+
+    public function getCreationRouteName(): string
+    {
+        return 'business_creation.profile_create_wizard_start';
     }
 }

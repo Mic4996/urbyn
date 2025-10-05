@@ -11,7 +11,7 @@ use App\Entity\User;
 enum UserRole: string
 {
     case USER = 'ROLE_USER';
-    case BUSINESS_MANAGER = 'ROLE_BUSINESS_MANAGER';
+    case COMMERCIAL_MANAGER = 'ROLE_COMMERCIAL_MANAGER';
     case AFFILIATE = 'ROLE_AFFILIATE';
     case ADMIN = 'ROLE_ADMIN';
     case SUPER_ADMIN = 'ROLE_SUPER_ADMIN';
@@ -23,7 +23,7 @@ enum UserRole: string
     {
         return match ($this) {
             self::USER => 'Usuário Padrão',
-            self::BUSINESS_MANAGER => 'Gestor de Negócios',
+            self::COMMERCIAL_MANAGER => 'Gestor de Negócios',
             self::AFFILIATE => 'Afiliado',
             self::ADMIN => 'Administrador',
             self::SUPER_ADMIN => 'Super Administrador',
@@ -51,7 +51,7 @@ enum UserRole: string
             }
         }
         // No futuro, você poderia adicionar uma lógica para 'ROLE_ADMIN' aqui,
-        // por exemplo, um admin normal poderia atribuir apenas 'ROLE_BUSINESS_MANAGER'.
+        // por exemplo, um admin normal poderia atribuir apenas 'ROLE_COMMERCIAL_MANAGER'.
 
         return $assignableRoles;
     }

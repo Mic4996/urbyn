@@ -2,10 +2,10 @@
 
 namespace App\Bundles\Workspace\AppBusinessBundle\Controller\Manager;
 
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Form\ProfileContactFormType;
 use App\Bundles\Workspace\AppBusinessBundle\Service\BusinessProfile\CommercialContactService;
+use App\Context\AccessContext;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -20,7 +20,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
     '/contact',
     name: 'contact.',
     defaults: [
-        'context' => BusinessContext::MANAGER,
+        'context' => AccessContext::MANAGER,
         '_business_id' => [
             'fail_route' => 'business_manager.profile.index',
             'fail_params' => ['business_id' => null]

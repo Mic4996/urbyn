@@ -11,19 +11,19 @@
     {# Crie o page header correto #}
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: commercial.account.id },
+        params: { business_id: workspace.profileid },
         title: 'Horários',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: commercial.account.id }},
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid }},
             { title: null, route: null }
         ]
     }) }}
     <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
         <div class="md:col-span-2 space-y-6">
             {% set drawerId = 'weekday-hours-drawer' %}
-            {% if commercial.account.getWeekdayHour() %}
+            {% if workspace.profilegetWeekdayHour() %}
 
-                {% set weekdayHour = commercial.account.getWeekdayHour() %}
+                {% set weekdayHour = workspace.profilegetWeekdayHour() %}
                 {% set hourType = weekdayHour.getHourType().getLabel() %}
                 {% set isBusinessOpenNow = weekdayHour.isOpenNow() %}
                 {% set weekdays_order = { 'sun': 0, 'mon': 1, 'tue': 2, 'wed': 3, 'thu': 4, 'fri': 5, 'sat': 6 } %}
@@ -114,7 +114,7 @@
             {% set contentDrawer %}
                 {{ form_start(form, {
                     'attr': {
-                        'action': path('business_manager.weekday_hours.save', { business_id: commercial.account.id }),
+                        'action': path('business_manager.weekday_hours.save', { business_id: workspace.profileid }),
                         'class': 'js-form-weekday-hours space-y-6',
                     },
                     'method': 'post'

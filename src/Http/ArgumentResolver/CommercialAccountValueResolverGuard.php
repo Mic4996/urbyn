@@ -2,10 +2,10 @@
 
 namespace App\Http\ArgumentResolver;
 
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountAccessDeniedException;
 use App\Bundles\Workspace\AppBusinessBundle\Exception\ResolverParamNotActiveCommercialAccountException;
+use App\Context\AccessContext;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -30,7 +30,7 @@ final class CommercialAccountValueResolverGuard
         $user = $this->security->getUser();
 
         // Acesso ao Manager
-        if ($context === BusinessContext::MANAGER && (!$user || $account->getUser() !== $user)) {
+        if ($context === AccessContext::MANAGER && (!$user || $account->getUser() !== $user)) {
             throw new CommercialAccountAccessDeniedException(
                 $redirectRoute,
                 $redirectParams
@@ -39,7 +39,7 @@ final class CommercialAccountValueResolverGuard
 
         // Acesso ao Cliente
         $settings = $account->getSettings();
-        if ($context === BusinessContext::CLIENT && (!$settings || !$settings->getIsActive())) {
+        if ($context === AccessContext::CLIENT && (!$settings || !$settings->getIsActive())) {
             $message = $settings?->getAbsenceMessage() ?? 'Este perfil comercial está desativado.';
 
             throw new ResolverParamNotActiveCommercialAccountException(

@@ -3,7 +3,7 @@
 namespace App\Bundles\Workspace\Contracts;
 
 use App\Entity\User;
-use App\Enum\ProductProfileType;
+use App\Enum\ProductType;
 
 /**
  * Interface para serviços que resolvem qual perfil de workspace (ex: comercial, afiliado)
@@ -14,7 +14,7 @@ interface WorkspaceProfileResolverInterface
     /**
      * Verifica se este resolver suporta um determinado tipo de perfil de produto.
      */
-    public function supportsType(ProductProfileType $type): bool;
+    public function supportsType(ProductType $type): bool;
 
     /**
      * Resolve e retorna o perfil de workspace para o usuário fornecido.
@@ -23,7 +23,18 @@ interface WorkspaceProfileResolverInterface
     public function resolve(User $user): ?WorkspaceProfileInterface;
 
     /**
-     * Retorna o nome da rota do dashboard para o tipo de perfil de workspace suportado por este resolver.
+     * Retorna o nome da rota do dashboard para o perfil de workspace.
      */
-    public function getDashboardRoute(): string;
+    public function getManagerRouteName(): string;
+
+    /**
+     * Retorna os parâmetros necessários para gerar a rota do painel.
+     */
+    public function getManagerRouteParams(WorkspaceProfileInterface $profile): array;
+
+    /**
+     * Retorna o nome da rota para criação do perfil de workspace.
+     */
+    public function getCreationRouteName(): string;
+
 }

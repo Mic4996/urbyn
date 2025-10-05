@@ -2,14 +2,14 @@
 
 namespace App\Twig;
 
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
+use App\Bundles\Workspace\Context\WorkspaceProfileContext;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
 
 class Globals extends AbstractExtension implements GlobalsInterface
 {
     public function __construct(
-        private readonly BusinessContext $businessContext,
+        private readonly WorkspaceProfileContext $workspaceProfileContext
     ) {
     }
 
@@ -18,6 +18,6 @@ class Globals extends AbstractExtension implements GlobalsInterface
      */
     public function getGlobals(): array
     {
-        return $this->businessContext->getContext();
+        return $this->workspaceProfileContext->getContext();
     }
 }

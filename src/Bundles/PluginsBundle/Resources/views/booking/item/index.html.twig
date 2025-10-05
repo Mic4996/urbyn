@@ -7,10 +7,10 @@
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: commercial.account.id },
+        params: { business_id: workspace.profileid },
         title: 'Itens Reserváveis',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: commercial.account.id }},
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid }},
             { title: 'Plugin Reserva', route: null },
             { title: null, route: null }
         ]

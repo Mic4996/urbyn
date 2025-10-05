@@ -18,15 +18,15 @@
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'business_manager.profile.index',
-        params: { business_id: commercial.account.id },
+        params: { business_id: workspace.profileid },
         title: 'Endereço',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: commercial.account.id } },
+            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { business_id: workspace.profileid } },
             { title: null, route: null }
         ]
     }) }}
 
-    {% set addresses = commercial.account.getAddresses() %}
+    {% set addresses = workspace.profilegetAddresses() %}
     {% set usedAddresses = addresses|length %}
     {% set totalAllowed = additionalAddessLimit + 1 %}
 
@@ -97,7 +97,7 @@
                                         </button>
                                         
                                         {# Form para Excluir #}
-                                        <form action="{{ path('business_manager.address.delete', { business_id: commercial.account.id }) }}" method="POST" class="inline-block w-full">
+                                        <form action="{{ path('business_manager.address.delete', { business_id: workspace.profileid }) }}" method="POST" class="inline-block w-full">
                                             {# Adicione este campo de input oculto para enviar o ID #}
                                             <input type="hidden" name="addressId" value="{{ address.id }}">
                                             
@@ -198,7 +198,7 @@
             'attr' : {
                 'class': 'js-form-with-map',
                 'id': addForm.vars.id,
-                'action': path('business_manager.address.add', { business_id: commercial.account.id })
+                'action': path('business_manager.address.add', { business_id: workspace.profileid })
             }
         }) }}
 

@@ -2,6 +2,8 @@
 
 namespace App\Bundles\PluginsBundle\Contracts;
 
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+
 /**
  * Interface que todos os plugins devem implementar para serem descobertos pelo sistema.
  */
@@ -45,7 +47,12 @@ interface PluginInterface
     public function getType(): string;
 
     /**
-     * Retorna o nome da rota de gerenciamento do plugin.
+     * Retorna o nome da rota para o painel do plugin (manager).
      */
-    public function getManagementRoute(): string;
+    public function getManagerRouteName(): string;
+
+    /**
+     * Retorna os parâmetros necessários para gerar a rota do painel.
+     */
+    public function getManagerRouteParams(WorkspaceProfileInterface $profile): array;
 }

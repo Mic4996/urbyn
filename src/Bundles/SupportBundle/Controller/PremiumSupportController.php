@@ -14,7 +14,7 @@ use App\Bundles\SupportBundle\Mailer\TicketCreatedMailer;
 use App\Bundles\SupportBundle\Service\ChatStateHelper;
 use App\Bundles\SupportBundle\Service\SupportService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
+use  App\Bundles\Workspace\Registry\WorkspaceProfileResolverRegistry;
 use App\Security\Voter\PremiumSupportVoter;
 use App\Support\UI\Toast;
 use DateTime;

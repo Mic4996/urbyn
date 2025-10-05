@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\PluginsBundle\Controller\Booking\Frontend;
+namespace App\Bundles\PluginsBundle\Controller\Booking\Client;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
 use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
-#[Route('/{commercial_handle}/booking', name: 'booking.frontend.')]
+#[Route('/booking', name: 'booking.frontend.')]
 class BookableItemsController extends AbstractController
 {
     public function __construct(

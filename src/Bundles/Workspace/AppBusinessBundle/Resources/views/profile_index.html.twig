@@ -27,11 +27,11 @@
        <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
             <div class="md:col-span-2 space-y-4">
                 {# Alerta 1: Perfil sem endereço #}
-                {% if commercial.account.getAddresses() is empty %}
+                {% if workspace.profilegetAddresses() is empty %}
                     {% set alert = {
                         'title': 'Endereço Pendente',
                         'message': 'Seu perfil comercial precisa de um endereço para ser visível aos visitantes.',
-                        'link': { 'url': path('business_manager.address.index', { business_id: commercial.account.id }), 'label': 'Adicionar Endereço Agora' }
+                        'link': { 'url': path('business_manager.address.index', { business_id: workspace.profileid }), 'label': 'Adicionar Endereço Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
@@ -47,15 +47,15 @@
                 {% endif %}
 
                 {# Alerta 2: Perfil inativo e pode ser ativado #}
-                {% set profileSettings = commercial.account.getSettings() %}
-                {% set isConfigurationBlocked = commercial.config.isConfigurationBlocked %}
+                {% set profileSettings = workspace.profilegetSettings() %}
+                {% set isConfigurationBlocked = workspace.subscription.is_blocked %}
                 {% set needsActivation = (profileSettings is null or not profileSettings.getIsActive()) %}
 
                 {% if not isConfigurationBlocked and needsActivation %}
                     {% set alert = {
                         'title': 'Perfil Inativo',
                         'message': 'Para o seu perfil comercial ser visível aos visitantes, você precisa ativá-lo.',
-                        'link': { 'url': path('business_manager.settings.index', { business_id: commercial.account.id }), 'label': 'Ativar Perfil Agora' }
+                        'link': { 'url': path('business_manager.settings.index', { business_id: workspace.profileid }), 'label': 'Ativar Perfil Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
@@ -71,12 +71,12 @@
                 {% endif %}
 
                 {# Alerta 3: Horários não definidos #}
-                {% set weekdayHour = commercial.account.getWeekdayHour() %}
+                {% set weekdayHour = workspace.profilegetWeekdayHour() %}
                 {% if weekdayHour is null %}
                     {% set alert = {
                         'title': 'Horários de Funcionamento Pendentes',
                         'message': 'Defina seus horários de funcionamento para que os clientes saibam quando o seu negócio está disponível.',
-                        'link': { 'url': path('business_manager.weekday_hours.index', { business_id: commercial.account.id }), 'label': 'Configurar Horários Agora' }
+                        'link': { 'url': path('business_manager.weekday_hours.index', { business_id: workspace.profileid }), 'label': 'Configurar Horários Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
@@ -100,7 +100,7 @@
         <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
             <div class="singleCrop md:col-span-2">
                 {{ form_start(logoForm, {
-                    'action': path('business_manager.logo.update', { business_id: commercial.account.id }),
+                    'action': path('business_manager.logo.update', { business_id: workspace.profileid }),
                     'method': 'post',
                     'attr': {
                         'class': 'js-form-image fieldCrop flex items-center gap-x-6 mb-8' 
@@ -130,8 +130,8 @@
                         <div class="relative">
                             <img
                                 class="bg-white fileUploadPreview border-gray-200 object-contain rounded-lg"
-                                src="{{ logo_business_path(commercial.account) }}"
-                                alt="Logo do negócio" data-proportion="{{ commercial.account.getLogoType().value }}">
+                                src="{{ logo_business_path(workspace.profile) }}"
+                                alt="Logo do negócio" data-proportion="{{ workspace.profilegetLogoType().value }}">
 
                             <el-dropdown class="inline-block">
                                 <button 
@@ -150,7 +150,7 @@
                                         {{ ux_icon('lucide:upload', { class: 'size-4' }) }}
                                         <span class="mx-1">Nova foto</span>
                                     </button>
-                                    {% if commercial.account.getLogoPath() != null and asset(commercial.account.getLogoPath()) != asset(attrs['data-default-logo-path']) %}
+                                    {% if workspace.profilegetLogoPath() != null and asset(workspace.profilegetLogoPath()) != asset(attrs['data-default-logo-path']) %}
                                         <button type="button" class="js-delete-btn cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
                                             {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
                                             <span class="mx-1">Remover foto</span>
@@ -181,21 +181,21 @@
                         <!-- Nome -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Nome</dt>
-                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ commercial.account.getName() }}</dd>
+                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ workspace.profilegetName() }}</dd>
                         </div>
                         
                         <!-- Slogan -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Slogan</dt>
-                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ commercial.account.getSlogan() ?: 'Não informado' }}</dd>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ workspace.profilegetSlogan() ?: 'Não informado' }}</dd>
                         </div>
                         
                         <!-- Handle -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Handle</dt>
                             <dd class="mt-1 text-sm font-semibold">
-                                <a href="{{ path('business_manager.handle.index', { business_id: commercial.account.id }) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
-                                    {{ commercial.account.getHandle() }}
+                                <a href="{{ path('business_manager.handle.index', { business_id: workspace.profileid }) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
+                                    {{ workspace.profilegetHandle() }}
                                 </a>
                             </dd>
                         </div>
@@ -210,13 +210,13 @@
                         <!-- Categoria -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Categoria</dt>
-                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ commercial.account.getCategoryLabel() }}</dd>
+                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ workspace.profilegetCategoryLabel() }}</dd>
                         </div>
                         
                         <!-- Subcategoria -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Subcategoria</dt>
-                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ commercial.account.getSubcategoryLabel() ? commercial.account.getSubcategoryLabel() : 'Não informado' }}</dd>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ workspace.profilegetSubcategoryLabel() ? workspace.profilegetSubcategoryLabel() : 'Não informado' }}</dd>
                         </div>
                     </div>
                 </div>
@@ -230,7 +230,7 @@
                     {% set contentDrawer %}
                         {{ form_start(formProfile, {
                             'attr': {
-                                'action': path('business_manager.profile.update', { business_id: commercial.account.id }),
+                                'action': path('business_manager.profile.update', { business_id: workspace.profileid }),
                                 'method': 'post',
                             }
                         }) }}

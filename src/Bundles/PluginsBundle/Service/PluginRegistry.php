@@ -50,7 +50,8 @@ class PluginRegistry
         }
 
         return [
-            'route' => $plugin->getManagementRoute(),
+            'route' => $plugin->getManagerRouteName(),
+            'routeParams' => $plugin->getManagerRouteParams($profile),
             'notificationCount' => $notificationCount,
         ];
     }

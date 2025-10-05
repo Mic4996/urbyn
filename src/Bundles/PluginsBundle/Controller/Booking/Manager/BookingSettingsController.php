@@ -5,7 +5,7 @@ namespace App\Bundles\PluginsBundle\Controller\Booking\Manager;
 use App\Bundles\PluginsBundle\Form\Booking\BookingPluginSettingsFormType;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Service\WorkspaceProfileResolverRegistry;
+use  App\Bundles\Workspace\Registry\WorkspaceProfileResolverRegistry;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

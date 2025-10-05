@@ -4,7 +4,7 @@ namespace App\Service\Stripe;
 
 use App\Entity\Price;
 use App\Entity\Product;
-use App\Enum\ProductProfileType;
+use App\Enum\ProductType;
 use App\Factory\StripeClientFactory;
 use App\Repository\ProductRepository;
 use App\Service\DateTimeHelper;
@@ -134,8 +134,8 @@ class ProductService
                 throw new \RuntimeException("Metadata do produto não contém a chave 'profile_type'.");
             }
 
-            $productProfileType = ProductProfileType::tryFrom($profileTypeValue);
-            if ($productProfileType === null) {
+            $productType = ProductType::tryFrom($profileTypeValue);
+            if ($productType === null) {
                 throw new \InvalidArgumentException("Tipo de perfil inválido: '{$profileTypeValue}'.");
             }
 
@@ -148,7 +148,7 @@ class ProductService
                 ->setTaxCode($stripeProduct->tax_code ?? null)
                 ->setCreated($created)
                 ->setUpdated($updated)
-                ->setProductProfileType($productProfileType);
+                ->setProductType($productType);
 
             $em->persist($product);
 

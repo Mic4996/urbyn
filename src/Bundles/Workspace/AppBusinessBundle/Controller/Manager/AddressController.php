@@ -4,11 +4,11 @@ namespace App\Bundles\Workspace\AppBusinessBundle\Controller\Manager;
 
 use App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile\AddressDeleteAction;
 use App\Bundles\Workspace\AppBusinessBundle\Action\BusinessProfile\AddressSaveAction;
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
 use App\Bundles\Workspace\AppBusinessBundle\DTO\AddressDTO;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAddress;
 use App\Bundles\Workspace\AppBusinessBundle\Form\ProfileAddressFormType;
+use App\Context\AccessContext;
 use App\Provider\SubscriptionProvider;
 use App\Service\GeographicService;
 use App\Support\UI\Toast;
@@ -24,7 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
     '/address',
     name: 'address.',
     defaults: [
-        'context' => BusinessContext::MANAGER,
+        'context' => AccessContext::MANAGER,
         '_business_id' => [
             'fail_route' => 'business_manager.profile.index',
             'fail_params' => ['business_id' => null]

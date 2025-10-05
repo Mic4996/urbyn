@@ -2,8 +2,8 @@
 
 namespace App\Http\ArgumentResolver;
 
-use App\Bundles\Workspace\AppBusinessBundle\Context\BusinessContext;
-use App\Enum\ProductProfileType;
+use App\Context\AccessContext;
+use App\Enum\ProductType;
 use App\Exception\ResolverParamException;
 use App\Provider\SubscriptionProvider;
 use App\Support\Router\RouteConfigTrait;
@@ -24,19 +24,19 @@ class SubscriptionProductTypeValueResolver implements ValueResolverInterface
     ) {}
 
     /**
-     * @return iterable<ProductProfileType>
+     * @return iterable<ProductType>
      */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {
         // Apenas verifique o typehint
-        if ($argument->getType() !== ProductProfileType::class) {
+        if ($argument->getType() !== ProductType::class) {
             return [];
         }
 
         $failConfig = $this->getFailConfig($request, self::PARAM_KEY);
 
         $productType = $request->attributes->get(self::PARAM_KEY);
-        if (!$productType || ProductProfileType::tryFrom($productType) === null) {
+        if (!$productType || ProductType::tryFrom($productType) === null) {
             $this->logger->warning('Parâmetro de rota inválido ou ausente para SubscriptionProductTypeValueResolver.', [
                 'param_key' => self::PARAM_KEY,
                 'value' => $productType,
@@ -53,7 +53,7 @@ class SubscriptionProductTypeValueResolver implements ValueResolverInterface
 
         // Aplica regras de acesso
         $context = $request->attributes->get('context');
-        if (!$context || !in_array($context, [BusinessContext::MANAGER, BusinessContext::CLIENT], true)) {
+        if (!$context || !in_array($context, [AccessContext::MANAGER, AccessContext::CLIENT], true)) {
             $this->logger->error('Contexto de acesso inválido ou ausente na rota.', [
                 'context' => $context,
                 'route' => $request->attributes->get('_route'),
@@ -70,8 +70,8 @@ class SubscriptionProductTypeValueResolver implements ValueResolverInterface
             );
         }
 
-        $productProfileType = $this->subscriptionProvider->getProductProfileType();
-        if ($productProfileType === null || $productProfileType !== ProductProfileType::tryFrom($productType)) {
+        $subscriptionProductType = $this->subscriptionProvider->getProductType();
+        if ($subscriptionProductType === null || $subscriptionProductType !== ProductType::tryFrom($productType)) {
             $this->logger->warning('A assinatura do usuário não permite acesso ao tipo de produto solicitado.', [
                 'param_key' => self::PARAM_KEY,
                 'value' => $productType,
@@ -86,6 +86,6 @@ class SubscriptionProductTypeValueResolver implements ValueResolverInterface
             );
         }
 
-        yield $productProfileType;
+        yield $subscriptionProductType;
     }
 }
