@@ -12,7 +12,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Bundles\PluginsBundle\Form\Booking\BookableItemType;
 use App\Bundles\PluginsBundle\Service\Booking\BookableItemService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Context\AccessContext;
 use App\Support\UI\Toast;
 

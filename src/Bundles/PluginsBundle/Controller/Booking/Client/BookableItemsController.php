@@ -7,7 +7,7 @@ use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
 use App\Bundles\PluginsBundle\Form\Booking\OrderItemFormType;
 use App\Bundles\PluginsBundle\Service\Booking\BookingOrderService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

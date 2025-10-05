@@ -9,7 +9,7 @@ use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
 use App\Bundles\PluginsBundle\Service\Booking\BookingOrderService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderPricingManager;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Entity\User;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;

@@ -16,7 +16,7 @@ return [
     HWI\Bundle\OAuthBundle\HWIOAuthBundle::class => ['all' => true],
     Symfony\Bundle\MakerBundle\MakerBundle::class => ['dev' => true],
     App\Bundles\AppPanelBundle\AppPanelBundle::class => ['all' => true],
-    App\Bundles\Workspace\AppBusinessBundle\AppBusinessBundle::class => ['all' => true],
+    App\Bundles\Workspace\CommercialBundle\CommercialBundle::class => ['all' => true],
     App\Bundles\PluginsBundle\PluginsBundle::class => ['all' => true],
     App\Bundles\SupportBundle\SupportBundle::class => ['all' => true],
     Nelmio\SecurityBundle\NelmioSecurityBundle::class => ['all' => true],

@@ -2,9 +2,9 @@
 
 namespace App\Http\ArgumentResolver;
 
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountUnavailableException;
-use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\CommercialBundle\Exception\CommercialAccountUnavailableException;
+use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
 use App\Context\AccessContext;
 use App\Exception\ResolverParamException;
 use App\Service\SmartSlugGenerator;

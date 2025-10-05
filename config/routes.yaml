@@ -11,7 +11,7 @@ app_panel:
 
 # Importa as rotas do bundle de araea de trabalho comercial
 app_business:
-    resource: ../src/Bundles/Workspace/AppBusinessBundle/Resources/config/routes.yaml
+    resource: ../src/Bundles/Workspace/CommercialBundle/Resources/config/routes.yaml
     type: yaml
 
 plugin_routes:

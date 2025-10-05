@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Workspace\Entity;
 
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Entity\User;
 use Doctrine\ORM\Mapping as ORM;

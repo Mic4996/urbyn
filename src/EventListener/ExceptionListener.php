@@ -2,7 +2,7 @@
 
 namespace App\EventListener;
 
-use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountUnavailableException;
+use App\Bundles\Workspace\CommercialBundle\Exception\CommercialAccountUnavailableException;
 use App\Contracts\RedirectableExceptionInterface;
 use App\Security\Exception\GoogleAccountAlreadyLinkedException;
 use App\Security\Exception\GoogleAccountConnectionException;
@@ -57,7 +57,7 @@ class ExceptionListener
 
             // Tratamento da exceção de conta indisponível
             $exception instanceof CommercialAccountUnavailableException => new Response(
-                $this->twig->render('bundles/AppBusinessBundle/views/unavailable.html.twig', [
+                $this->twig->render('bundles/CommercialBundle/views/unavailable.html.twig', [
                     'message' => $exception->getMessage(),
                     'commercialAccount' => $exception->getCommercialAccount()
                 ]),

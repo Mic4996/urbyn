@@ -5,7 +5,7 @@ namespace App\Twig\Runtime;
 use App\Entity\User;
 use Symfony\Component\Asset\Packages;
 use Twig\Extension\RuntimeExtensionInterface;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 
 class AssetExtensionRuntime implements RuntimeExtensionInterface
 {

@@ -3,7 +3,7 @@
 namespace App\Bundles\PluginsBundle\File\Booking\Item;
 
 use App\Bundles\PluginsBundle\Plugin\BookingPlugin;
-use App\Bundles\Workspace\AppBusinessBundle\Enum\LogoType;
+use App\Bundles\Workspace\CommercialBundle\Enum\LogoType;
 use App\Context\UserContext;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;

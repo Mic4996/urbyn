@@ -4,9 +4,9 @@ namespace App\Bundles\Workspace\Resolver;
 
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileResolverInterface;
-use App\Bundles\Workspace\AppBusinessBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\AppBusinessBundle\Repository\CommercialAccountRepository;
-use App\Bundles\Workspace\AppBusinessBundle\Exception\CommercialAccountNotFoundException;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
+use App\Bundles\Workspace\CommercialBundle\Exception\CommercialAccountNotFoundException;
 use App\Entity\User;
 use App\Enum\ProductType;
 use Doctrine\ORM\EntityManagerInterface;
