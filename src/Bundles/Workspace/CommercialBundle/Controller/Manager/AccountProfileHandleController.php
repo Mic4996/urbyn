@@ -2,10 +2,9 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Form\ProfileHandleFormType;
 use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialHandleService;
-use App\Context\AccessContext;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -15,18 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route(
-    '/handle',
-    name: 'handle.',
-    defaults: [
-        'context' => AccessContext::MANAGER,
-        '_workspace_profile_id' => [
-            'fail_route' => 'business_manager.profile.index',
-            'fail_params' => ['workspace_profile_id' => null]
-        ]
-    ],
-    methods: ['GET', 'POST']
-)]
+#[Route('/handle', name: 'handle.')]
 #[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
 class AccountProfileHandleController extends AbstractController
 {
@@ -39,12 +27,12 @@ class AccountProfileHandleController extends AbstractController
      * Exibe a página de gerenciamento do handle.
      */
     #[Route(name: "index", methods: ["GET"])]
-    public function index(CommercialAccount $commercialAccount, Request $request): Response
+    public function index(WorkspaceProfileInterface $profile, Request $request): Response
     {
-        $form = $this->createForm(ProfileHandleFormType::class, $commercialAccount);
+        $form = $this->createForm(ProfileHandleFormType::class, $profile);
 
-        $lastHandle = $this->handleService->getLastHandleByProfile($commercialAccount);
-        $result = $this->handleService->getPaginatedHistory($commercialAccount, $request);
+        $lastHandle = $this->handleService->getLastHandleByProfile($profile);
+        $result = $this->handleService->getPaginatedHistory($profile, $request);
 
         return $this->render('@AppBusiness/profile_handle.html.twig', [
             'form' => $form->createView(),
@@ -58,14 +46,14 @@ class AccountProfileHandleController extends AbstractController
      * Processa a submissão do formulário para atualizar o handle.
      */
     #[Route("/update", name: "update", methods: ["POST"])]
-    public function update(CommercialAccount $commercialAccount, Request $request): Response
+    public function update(WorkspaceProfileInterface $profile, Request $request): Response
     {
-        $form = $this->createForm(ProfileHandleFormType::class, $commercialAccount);
+        $form = $this->createForm(ProfileHandleFormType::class, $profile);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->handleService->update($form, $commercialAccount);
+                $this->handleService->update($form, $profile);
                 $this->addFlash(Toast::SUCCESS, "Alterações salvas com sucesso.");
             } catch(UserFacingException $ufe) {
                 $this->addFlash(Toast::INFO, $ufe->getMessage());
@@ -81,8 +69,8 @@ class AccountProfileHandleController extends AbstractController
              $this->logger->error('Formulário de handle inválido.', ['errors' => $errors]);
         }
 
-        return $this->redirectToRoute('business_manager.handle.index', [
-            'workspace_profile_id' => $commercialAccount->getId()
+        return $this->redirectToRoute('commercial_manager.handle.index', [
+            'workspace_profile_id' => $profile->getId()
         ]);
     }
     

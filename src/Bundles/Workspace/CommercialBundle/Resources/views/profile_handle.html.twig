@@ -6,11 +6,11 @@
 {% block content %}
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'business_manager.profile.index',
+        route_name: 'commercial_manager.profile.index',
         params: { workspace_profile_id: workspace.profile.id },
         title: 'Handle',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
+            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
             { title: null, route: null }
         ]
     }) }}
@@ -29,7 +29,7 @@
                 {{ form_start(form, {
                     'attr': {
                         'class': 'handle-form mb-4 p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700',
-                        'action': path('business_manager.handle.update', { workspace_profile_id: workspace.profile.id}),
+                        'action': path('commercial_manager.handle.update', { workspace_profile_id: workspace.profile.id}),
                     },
                     'method': 'post'
                 }) }}

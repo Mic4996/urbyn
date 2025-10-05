@@ -2,10 +2,9 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Form\ProfileContactFormType;
 use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialContactService;
-use App\Context\AccessContext;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -16,18 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route(
-    '/contact',
-    name: 'contact.',
-    defaults: [
-        'context' => AccessContext::MANAGER,
-        '_workspace_profile_id' => [
-            'fail_route' => 'business_manager.profile.index',
-            'fail_params' => ['workspace_profile_id' => null]
-        ]
-    ],
-    methods: ['GET', 'POST']
-)]
+#[Route('/contact', name: 'contact.')]
 #[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
 class ContactController extends AbstractController
 {
@@ -41,9 +29,9 @@ class ContactController extends AbstractController
      * @return Response
      */
     #[Route(name: 'index', methods: ['GET'])]
-    public function index(CommercialAccount $commercialAccount): Response
+    public function index(WorkspaceProfileInterface $profile): Response
     {
-        $form = $this->getForm($commercialAccount);
+        $form = $this->getForm($profile);
         return $this->render('@AppBusiness/contact.html.twig', [
             'form' => $form->createView()
         ]);
@@ -57,15 +45,15 @@ class ContactController extends AbstractController
      * @return Response
      */
     #[Route('/update', name: 'update', methods: ['POST'])]
-    public function update(CommercialAccount $commercialAccount, Request $request, CommercialContactService $contactService): Response
+    public function update(WorkspaceProfileInterface $profile, Request $request, CommercialContactService $contactService): Response
     {
 
-        $form = $this->getForm($commercialAccount);
+        $form = $this->getForm($profile);
         $form->handleRequest($request);
         
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $contactService->saveContact($form, $commercialAccount);
+                $contactService->saveContact($form, $profile);
                 $this->addFlash(Toast::SUCCESS, "Dados de contato salvos com sucesso.");
             } catch(UserFacingException $ufe) {
                 $this->addFlash(Toast::ERROR, $ufe->getMessage());
@@ -82,19 +70,19 @@ class ContactController extends AbstractController
             $this->logger->error('Formulário de contato inválido.', ['errors' => $errors]);
         }
 
-        return $this->redirectToRoute('business_manager.contact.index', [
-            'workspace_profile_id' => $commercialAccount->getId()
+        return $this->redirectToRoute('commercial_manager.contact.index', [
+            'workspace_profile_id' => $profile->getId()
         ]);
     }
 
     /**
      * Cria e retorna o formulário de contato.
      *
-     * @param CommercialAccount $commercialAccount
+     * @param WorkspaceProfileInterface $profile
      * @return FormInterface
      */
-    private function getForm(CommercialAccount $commercialAccount): FormInterface
+    private function getForm(WorkspaceProfileInterface $profile): FormInterface
     {
-        return $this->createForm(ProfileContactFormType::class, $commercialAccount->getContact());
+        return $this->createForm(ProfileContactFormType::class, $profile->getContact());
     }
 }

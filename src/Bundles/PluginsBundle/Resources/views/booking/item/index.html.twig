@@ -6,11 +6,11 @@
 <div class="w-full lg:w-10/12 pt-4 pb-2 sm:pb-4">
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'business_manager.profile.index',
+        route_name: 'commercial_manager.profile.index',
         params: { workspace_profile_id: workspace.profile.id },
         title: 'Itens Reserváveis',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
+            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
             { title: 'Plugin Reserva', route: null },
             { title: null, route: null }
         ]

@@ -47,7 +47,7 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
 
     public function getManagerRouteName(): string
     {
-        return 'business_manager.profile.index';
+        return 'commercial_manager.profile.index';
     }
 
     public function getManagerRouteParams(WorkspaceProfileInterface $profile): array
@@ -57,6 +57,6 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
 
     public function getCreationRouteName(): string
     {
-        return 'business_creation.profile_create_wizard_start';
+        return 'commercial_creation.profile_create_wizard_start';
     }
 }

@@ -5,10 +5,9 @@ namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 use App\Bundles\Workspace\CommercialBundle\Action\AddressDeleteAction;
 use App\Bundles\Workspace\CommercialBundle\Action\AddressSaveAction;
 use App\Bundles\Workspace\CommercialBundle\DTO\AddressDTO;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
 use App\Bundles\Workspace\CommercialBundle\Form\ProfileAddressFormType;
-use App\Context\AccessContext;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
 use App\Service\GeographicService;
 use App\Support\UI\Toast;
@@ -20,18 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route(
-    '/address',
-    name: 'address.',
-    defaults: [
-        'context' => AccessContext::MANAGER,
-        '_workspace_profile_id' => [
-            'fail_route' => 'business_manager.profile.index',
-            'fail_params' => ['workspace_profile_id' => null]
-        ]
-    ],
-    methods: ['GET', 'POST']
-)]
+#[Route('/address', name: 'address.')]
 #[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
 class AddressController extends AbstractController
 {
@@ -45,17 +33,17 @@ class AddressController extends AbstractController
      * Exibe a página de gerenciamento dos endereços.
      */
     #[Route(name: "index", methods: ["GET"])]
-    public function index(CommercialAccount $commercialAccount): Response
+    public function index(WorkspaceProfileInterface $profile): Response
     {
         $addForm = $this->createForm(ProfileAddressFormType::class);
         $editForms = [];
 
         // Cria um formulário de edição para cada endereço existente
-        foreach ($commercialAccount->getAddresses() as $address) {
+        foreach ($profile->getAddresses() as $address) {
             // Converte a entidade para um DTO antes de criar o formulário
             $addressDTO = AddressDTO::fromEntity($address);
             $id = $address->getId();
-            $editForms[$id] = $this->getNamedFormEdit($id, $addressDTO, $commercialAccount->getId())->createView();
+            $editForms[$id] = $this->getNamedFormEdit($id, $addressDTO, $profile->getId())->createView();
         }
 
         $statesAndCitiesJson = json_encode($this->geographicService->options());
@@ -74,7 +62,7 @@ class AddressController extends AbstractController
      */
     #[Route("/delete", name: "delete", methods: ["POST"])]
     public function delete(
-        CommercialAccount $commercialAccount,
+        WorkspaceProfileInterface $profile,
         AddressDeleteAction $deleteAction,
         Request $request
     ): Response
@@ -83,7 +71,7 @@ class AddressController extends AbstractController
         $addressId = $request->request->get('addressId');
         return $deleteAction->execute($request, [
             'addressId' => $addressId, 
-            'commercial_account' => $commercialAccount
+            'commercial_account' => $profile
         ]);
     }
 
@@ -91,43 +79,43 @@ class AddressController extends AbstractController
      * Adiciona um novo endereço ao perfil comercial.
      */
     #[Route("/add", name: "add", methods: ["POST"])]
-    public function add(CommercialAccount $commercialAccount, Request $request, AddressSaveAction $saveAction): Response
+    public function add(WorkspaceProfileInterface $profile, Request $request, AddressSaveAction $saveAction): Response
     {
         $form = $this->createForm(ProfileAddressFormType::class);
         $form->handleRequest($request);
 
-        return $saveAction->execute($request, ['form' => $form, 'commercial_account' => $commercialAccount]);
+        return $saveAction->execute($request, ['form' => $form, 'commercial_account' => $profile]);
     }
 
     /**
      * Atualiza um endereço existente.
      */
     #[Route("/{addressId}/edit", name: "edit", methods: ["POST"])]
-    public function editAddress(CommercialAccount $commercialAccount, string $addressId, Request $request, AddressSaveAction $saveAction): Response
+    public function editAddress(WorkspaceProfileInterface $profile, string $addressId, Request $request, AddressSaveAction $saveAction): Response
     {
         $addressId = (int)$addressId;
-        $address = $commercialAccount->getAddresses()->filter(
+        $address = $profile->getAddresses()->filter(
             fn(CommercialAddress $a) => $a->getId() === $addressId
         )->first();
 
         if (!$address) {
             $this->addFlash(Toast::ERROR, "Endereço não encontrado ou você não tem permissão para editá-lo.");
-            return $this->redirectToRoute('business_manager.address.index', [
-                'workspace_profile_id' => $commercialAccount->getId()
+            return $this->redirectToRoute('commercial_manager.address.index', [
+                'workspace_profile_id' => $profile->getId()
             ]);
         }
         
         $commercialAddressDTO = AddressDTO::fromEntity($address);
-        $form = $this->getNamedFormEdit($addressId, $commercialAddressDTO,  $commercialAccount->getId());
+        $form = $this->getNamedFormEdit($addressId, $commercialAddressDTO, $profile->getId());
         $form->handleRequest($request);
 
-        return $saveAction->execute($request, ['form' => $form, 'commercial_account' => $commercialAccount, 'address' => $address]);
+        return $saveAction->execute($request, ['form' => $form, 'commercial_account' => $profile, 'address' => $address]);
     }
 
     private function getNamedFormEdit(string $addressId, AddressDTO $addressDTO, int $businessId): FormInterface
     {
         return $this->formFactory->createNamed('address_form_edit_' . $addressId, ProfileAddressFormType::class, $addressDTO, [
-            'action' => $this->generateUrl('business_manager.address.edit', [
+            'action' => $this->generateUrl('commercial_manager.address.edit', [
                 'workspace_profile_id' => $businessId,
                 'addressId' => $addressId
             ]),

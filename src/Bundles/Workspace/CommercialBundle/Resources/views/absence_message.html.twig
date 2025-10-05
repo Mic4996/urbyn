@@ -8,11 +8,11 @@
 {% block content %}
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'business_manager.profile.index',
+        route_name: 'commercial_manager.profile.index',
         params: { workspace_profile_id: workspace.profile.id },
         title: 'Mensagem de ausência',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
+            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
             { title: null, route: null }
         ]
     }) }}
@@ -33,7 +33,7 @@
             {{ form_start(form, {
                 'attr': {
                     'class': 'space-y-6',
-                    'action': path('business_manager.settings.absence_message', { workspace_profile_id: workspace.profile.id }),
+                    'action': path('commercial_manager.settings.absence_message', { workspace_profile_id: workspace.profile.id }),
                     'data-turbo': 'false'
                 },
                 'method': 'post'

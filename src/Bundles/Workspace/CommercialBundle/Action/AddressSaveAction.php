@@ -57,7 +57,7 @@ class AddressSaveAction implements ActionInterface
             $this->logger->error("Formulário de {$actionType} endereço inválido.", ['errors' => $errors]);
         }
 
-        return new RedirectResponse($this->urlGenerator->generate('business_manager.address.index', [
+        return new RedirectResponse($this->urlGenerator->generate('commercial_manager.address.index', [
             'workspace_profile_id' => $account->getId()
         ]));
     }

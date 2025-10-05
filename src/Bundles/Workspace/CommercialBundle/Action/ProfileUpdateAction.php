@@ -41,7 +41,7 @@ class ProfileUpdateAction implements ActionInterface
         }
 
         // Com parametros para abrir o drawer
-        return new RedirectResponse($this->urlGenerator->generate('business_manager.profile.index', [
+        return new RedirectResponse($this->urlGenerator->generate('commercial_manager.profile.index', [
             'workspace_profile_id' => $commercialAccount->getId()
         ]));
     }

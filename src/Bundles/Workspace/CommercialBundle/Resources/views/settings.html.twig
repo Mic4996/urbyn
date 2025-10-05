@@ -8,11 +8,11 @@
 {% block content %}
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'business_manager.profile.index',
+        route_name: 'commercial_manager.profile.index',
         params: { workspace_profile_id: workspace.profile.id },
         title: 'Configurações',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
+            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
             { title: null, route: null }
         ]
     }) }}
@@ -21,7 +21,7 @@
             <div class="md:col-span-2 space-y-6">
             {{ form_start(form, {
                 'attr': {
-                    'action': path('business_manager.settings.index', { workspace_profile_id: workspace.profile.id })
+                    'action': path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id })
                 },
                 'method': 'post'
             }) }}

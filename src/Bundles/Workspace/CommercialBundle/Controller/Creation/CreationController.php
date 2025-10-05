@@ -28,7 +28,7 @@ class CreationController extends AbstractController
         $existingProfile = $this->workspaceProfileProvider->getProfile();
         if ($existingProfile) {
             $this->addFlash(Toast::INFO, "Você já possui um perfil comercial. Redirecionando para o seu dashboard.");
-            return $this->redirectToRoute('business_manager.profile.index', [
+            return $this->redirectToRoute('commercial_manager.profile.index', [
                 'workspace_profile_id' => $existingProfile->getId()
             ]);
         }
@@ -45,7 +45,7 @@ class CreationController extends AbstractController
                 $this->addFlash(Toast::SUCCESS, "Perfil de negócio criado com sucesso!");
                 
                 // Sucesso: Redireciona para o dashboard do perfil comercial
-                return $this->redirectToRoute('business_manager.profile.index', [
+                return $this->redirectToRoute('commercial_manager.profile.index', [
                     'workspace_profile_id' => $commercialAccount->getId()
                 ]);
             } catch (UserFacingException $e) {

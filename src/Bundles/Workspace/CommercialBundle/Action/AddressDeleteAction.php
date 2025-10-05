@@ -50,7 +50,7 @@ class AddressDeleteAction implements ActionInterface
             $this->flashBag->add(Toast::ERROR, "Erro inesperado ao remover o endereço.");
         }
 
-        return new RedirectResponse($this->urlGenerator->generate('business_manager.address.index', [
+        return new RedirectResponse($this->urlGenerator->generate('commercial_manager.address.index', [
             'workspace_profile_id' => $commercialAccount->getId()
         ]));
     }

@@ -20,8 +20,8 @@ use Psr\Log\LoggerInterface;
 
 class ProfileSettingsPageBuilder implements PageBuilderInterface
 {
-    private const ROUTE_SETTINGS = 'business_manager.settings.index';
-    private const ROUTE_ABSENCE_MESSAGE = 'business_manager.settings.absence_message';
+    private const ROUTE_SETTINGS = 'commercial_manager.settings.index';
+    private const ROUTE_ABSENCE_MESSAGE = 'commercial_manager.settings.absence_message';
 
     public function __construct(
         private readonly SubscriptionProvider $subscriptionProvider,

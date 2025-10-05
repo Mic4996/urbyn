@@ -8,11 +8,11 @@
 {% block content %}
 <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'business_manager.profile.index',
+        route_name: 'commercial_manager.profile.index',
         params: { workspace_profile_id: workspace.profile.id },
         title: 'Plugins',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'business_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
+            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
             { title: null, route: null }
         ]
     }) }}

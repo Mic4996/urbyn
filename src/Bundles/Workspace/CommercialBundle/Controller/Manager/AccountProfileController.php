@@ -6,7 +6,6 @@ use App\Bundles\Workspace\CommercialBundle\Action\ProfileUpdateAction;
 use App\Bundles\Workspace\CommercialBundle\Form\BusinessLogoFormType;
 use App\Bundles\Workspace\CommercialBundle\Form\BusinessProfileFormType;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Context\AccessContext;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,17 +14,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Psr\Log\LoggerInterface;
 
-#[Route(
-    name: 'profile.',
-    defaults: [
-        'context' => AccessContext::MANAGER,
-        '_workspace_profile_id' => [
-            'fail_route' => 'app_user.subscription',
-            'fail_params' => []
-        ]
-    ],
-    methods: ['GET', 'POST']
-)]
+#[Route(name: 'profile.')]
 #[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
 class AccountProfileController extends AbstractController
 {
@@ -71,7 +60,7 @@ class AccountProfileController extends AbstractController
             $this->logger->error('Formulário de perfil inválido.', ['errors' => $errors]);
         }
 
-        return $this->redirectToRoute('business_manager.profile.index', [
+        return $this->redirectToRoute('commercial_manager.profile.index', [
             'workspace_profile_id' => $profile->getId()
         ]);
     }

@@ -1,19 +1,25 @@
 # Resources/config/routes.yaml
-business_creation:
+# Parametros ['workspace_profile_id', 'workspace_product_type'] resolvidos pelo WorkspaceProfileInterfaceValueResolver
+commercial_creation:
     resource:
         path: ../../Controller/Creation
         namespace: App\Bundles\Workspace\CommercialBundle\Controller\Creation
     type: attribute
-    prefix: /business
-    name_prefix: business_creation.
+    prefix: /commercial
+    name_prefix: commercial_creation.
 
-business_manager:
+commercial_manager:
     resource:
         path: ../../Controller/Manager
         namespace: App\Bundles\Workspace\CommercialBundle\Controller\Manager
     type: attribute
-    prefix: /business/{workspace_profile_id}/manager
-    name_prefix: business_manager.
+    prefix: /commercial/{workspace_profile_id}/manager
+    name_prefix: commercial_manager.
+    defaults:
+        context: 'manager'
+        _workspace_profile_id:
+            fail_route: 'app_user.subscription'
+            fail_params: []
 
 business_client:
     resource:

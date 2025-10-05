@@ -2,13 +2,12 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialDailyHour;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialWeekdayHour;
 use App\Bundles\Workspace\CommercialBundle\Enum\Weekday;
 use App\Bundles\Workspace\CommercialBundle\Form\CommercialWeekdayHoursFormType;
 use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialWeekdayHoursService;
-use App\Context\AccessContext;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -19,33 +18,21 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route(
-    '/weekday-hours',
-    name: 'weekday_hours.',
-    defaults: [
-        'context' => AccessContext::MANAGER,
-        '_workspace_profile_id' => [
-            'fail_route' => 'business_manager.profile.index',
-            'fail_params' => ['workspace_profile_id' => null]
-        ]
-    ],
-    methods: ['GET', 'POST']
-)]
+#[Route(path: '/weekday-hours', name: 'weekday_hours.')]
 #[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
 class WeekdayHoursController extends AbstractController
 {
-
     /**
      * Exibe a página de gerenciamento de horários.
      */
     #[Route(name: 'index', methods: ['GET'])]
-    public function index(CommercialAccount $commercialAccount): Response
+    public function index(WorkspaceProfileInterface $profile): Response
     {
-        $weekdayHour = $commercialAccount->getWeekdayHour();
+        $weekdayHour = $profile->getWeekdayHour();
         if ($weekdayHour === null) {
             $defaultDailyHours = $this->createWeekdayHoursDefault();
             $weekdayHour = (new CommercialWeekdayHour())
-                ->setCommercialAccount($commercialAccount)
+                ->setCommercialAccount($profile)
                 ->setDailyHours($defaultDailyHours);
         }
         $form = $this->createForm(CommercialWeekdayHoursFormType::class, $weekdayHour);
@@ -60,16 +47,16 @@ class WeekdayHoursController extends AbstractController
      */
     #[Route(path: '/save', name: 'save', methods: ['POST'])]
     public function save(
-        CommercialAccount $commercialAccount,
+        WorkspaceProfileInterface $profile,
         CommercialWeekdayHoursService $service,
         Request $request,
     ): Response
     {
-        $weekdayHour = $commercialAccount->getWeekdayHour();
+        $weekdayHour = $profile->getWeekdayHour();
         if ($weekdayHour === null) {
             $defaultDailyHours = $this->createWeekdayHoursDefault();
             $weekdayHour = (new CommercialWeekdayHour())
-                ->setCommercialAccount($commercialAccount)
+                ->setCommercialAccount($profile)
                 ->setDailyHours($defaultDailyHours);
         }
 
@@ -78,7 +65,7 @@ class WeekdayHoursController extends AbstractController
 
         if($form->isSubmitted() && $form->isValid()) {
             try {
-                $service->updateWeekdayHours($commercialAccount, $form);
+                $service->updateWeekdayHours($profile, $form);
                 $this->addFlash(Toast::SUCCESS, "Horários atualizados com sucesso!");
             } catch (UserFacingException $e) {
                 $this->addFlash(Toast::ERROR, $e->getMessage());
@@ -87,8 +74,8 @@ class WeekdayHoursController extends AbstractController
             }
         }
         
-        return $this->redirectToRoute('business_manager.weekday_hours.index', [
-            'workspace_profile_id' => $commercialAccount->getId()
+        return $this->redirectToRoute('commercial_manager.weekday_hours.index', [
+            'workspace_profile_id' => $profile->getId()
         ]);
     }
 

@@ -31,7 +31,7 @@
                     {% set alert = {
                         'title': 'Endereço Pendente',
                         'message': 'Seu perfil comercial precisa de um endereço para ser visível aos visitantes.',
-                        'link': { 'url': path('business_manager.address.index', { workspace_profile_id: workspace.profile.id }), 'label': 'Adicionar Endereço Agora' }
+                        'link': { 'url': path('commercial_manager.address.index', { workspace_profile_id: workspace.profile.id }), 'label': 'Adicionar Endereço Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
@@ -55,7 +55,7 @@
                     {% set alert = {
                         'title': 'Perfil Inativo',
                         'message': 'Para o seu perfil comercial ser visível aos visitantes, você precisa ativá-lo.',
-                        'link': { 'url': path('business_manager.settings.index', { workspace_profile_id: workspace.profile.id }), 'label': 'Ativar Perfil Agora' }
+                        'link': { 'url': path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id }), 'label': 'Ativar Perfil Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
@@ -76,7 +76,7 @@
                     {% set alert = {
                         'title': 'Horários de Funcionamento Pendentes',
                         'message': 'Defina seus horários de funcionamento para que os clientes saibam quando o seu negócio está disponível.',
-                        'link': { 'url': path('business_manager.weekday_hours.index', { workspace_profile_id: workspace.profile.id }), 'label': 'Configurar Horários Agora' }
+                        'link': { 'url': path('commercial_manager.weekday_hours.index', { workspace_profile_id: workspace.profile.id }), 'label': 'Configurar Horários Agora' }
                     } %}
                     <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
                         <span class="flex-shrink-0 mr-3">
@@ -100,7 +100,7 @@
         <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
             <div class="singleCrop md:col-span-2">
                 {{ form_start(logoForm, {
-                    'action': path('business_manager.logo.update', { workspace_profile_id: workspace.profile.id }),
+                    'action': path('commercial_manager.logo.update', { workspace_profile_id: workspace.profile.id }),
                     'method': 'post',
                     'attr': {
                         'class': 'js-form-image fieldCrop flex items-center gap-x-6 mb-8' 
@@ -194,7 +194,7 @@
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
                             <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Handle</dt>
                             <dd class="mt-1 text-sm font-semibold">
-                                <a href="{{ path('business_manager.handle.index', { workspace_profile_id: workspace.profile.id }) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
+                                <a href="{{ path('commercial_manager.handle.index', { workspace_profile_id: workspace.profile.id }) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
                                     {{ workspace.profile.getHandle() }}
                                 </a>
                             </dd>
@@ -230,7 +230,7 @@
                     {% set contentDrawer %}
                         {{ form_start(formProfile, {
                             'attr': {
-                                'action': path('business_manager.profile.update', { workspace_profile_id: workspace.profile.id }),
+                                'action': path('commercial_manager.profile.update', { workspace_profile_id: workspace.profile.id }),
                                 'method': 'post',
                             }
                         }) }}
