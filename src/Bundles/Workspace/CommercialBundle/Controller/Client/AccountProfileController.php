@@ -7,15 +7,14 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/{commercial_handle}')]
-class CommercialAccountFrontendController extends AbstractController
+#[Route(name: 'profile.')]
+class AccountProfileController extends AbstractController
 {
     #[Route(name: 'index')]
     public function index(CommercialAccount $commercialAccount): Response
     {
-        return $this->render('@WorkspaceCommercial/frontend/commercial_account/index.html.twig', [
-            'commercialAccount' => $commercialAccount,
-            'page_title' => 'Painel da Conta Comercial'
+        return $this->render('@WorkspaceCommercial/client/profile_index.html.twig', [
+            'commercial_account' => $commercialAccount
         ]);
     }
 }

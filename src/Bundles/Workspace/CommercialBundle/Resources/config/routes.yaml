@@ -21,13 +21,19 @@ commercial_manager:
             fail_route: 'app_user.subscription'
             fail_params: []
 
-business_client:
+# Parametro ['commercial_handle_id'] resolvido pelo CommercialAccountClientValueResolver
+commercial_client:
     resource:
         path: ../../Controller/Client
         namespace: App\Bundles\Workspace\CommercialBundle\Controller\Client
     type: attribute
-    prefix: /business/{workspace_profile_id}
-    name_prefix: business_client.
+    prefix: /commercial/{commercial_handle_id}
+    name_prefix: commercial_client.
+    defaults:
+        context: 'client'
+        _commercial_handle_id:
+            fail_route: 'app_user.hub'
+            fail_params: []
 
 app_business_api:
     resource:

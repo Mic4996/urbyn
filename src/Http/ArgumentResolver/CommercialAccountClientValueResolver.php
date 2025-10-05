@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 class CommercialAccountClientValueResolver implements ValueResolverInterface
 {
     use RouteConfigTrait;
-    private const PARAM_KEY = 'commercial_handle';
+    private const PARAM_KEY = 'commercial_handle_id';
 
     public function __construct(
         private readonly CommercialAccountRepository $commercialAccountRepository,
