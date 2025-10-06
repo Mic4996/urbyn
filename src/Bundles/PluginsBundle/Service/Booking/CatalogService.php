@@ -74,7 +74,7 @@ class CatalogService
     public function saveSettings(BookingPluginSettings $settings, WorkspaceProfileInterface $workspaceProfile): void
     {
         $catalog = $this->getCatalog($workspaceProfile);
-        if ($catalog->getSettings() === null){
+        if ($catalog->getSettings() === null || $catalog->getSettings()?->getId() === null){
             $settings->setCatalog($catalog);
         }
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($settings) {

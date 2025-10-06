@@ -25,6 +25,9 @@
                 {{ ux_icon('lucide:puzzle', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Plugins
             </a>
         {% endif %}
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.payments.index', { workspace_profile_id: workspace.profile.id }) }}">
+            {{ ux_icon('lucide:circle-dollar-sign', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }}Pagamentos
+        </a>
         <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id }) }}">
             {{ ux_icon('lucide:settings', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Configurações
         </a>
