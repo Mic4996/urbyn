@@ -4,19 +4,19 @@
 
 {% block content %}
     {% set breadcrumbs = [
-        { 'title': 'Itens para Reserva', 'route': 'plugin.booking.frontend.index', 'params': { 'commercial_handle': commercialAccount.handle } },
+        { 'title': 'Itens para Reserva', 'route': 'booking_client.catalog.index', 'params': { 'commercial_handle_id': commercialAccount.handle } },
         { 'title': 'Minha Lista' }
     ] %}
 
     {% set page_header_data = {
-        'back_route_name': 'plugin.booking.frontend.index',
-        'back_route_params': { 'commercial_handle': commercialAccount.handle },
+        'back_route_name': 'booking_client.catalog.index',
+        'back_route_params': { 'commercial_handle_id': commercialAccount.handle },
         'commercialAccount': commercialAccount,
         'breadcrumbs': breadcrumbs,
         'title': 'Minha Lista de Reserva'
     } %}
 
-    {% include '@WorkspaceCommercial/partials/_business_page_header.html.twig' with page_header_data %}
+    {% include '@WorkspaceCommercial/partials/_commercial_page_header.html.twig' with page_header_data %}
 
     <div class="mt-8 max-w-7xl">
 
@@ -67,7 +67,7 @@
 
                 {% if canCheckout %}
                     {# O pedido pode ser finalizado: Sem conflitos E valor mínimo atingido. #}
-                    <a href="{{ path('plugin.booking.frontend.checkout', {'commercial_handle': commercialAccount.handle}) }}" 
+                    <a href="{{ path('booking_client.order.checkout', {'commercial_handle_id': commercialAccount.handle}) }}" 
                         class="{{ button_classes }}">
                         Finalizar Reserva ({{ orderPricingManager.calculateItemsSubtotal()|brl }})
                     </a>
@@ -92,10 +92,10 @@
                 {% for item in order.items %}
                     {# Define o link de busca do item, passando o commercial_handle e o nome slugificado como 'q' #}
                     {% set item_search_params = { 
-                        'commercial_handle': commercialAccount.handle,
+                        'commercial_handle_id': commercialAccount.handle,
                         'q': item.bookableItem.name
                     } %}
-                    {% set item_search_route = path('plugin.booking.frontend.index', item_search_params) %}
+                    {% set item_search_route = path('booking_client.catalog.index', item_search_params) %}
                     
                     {# Card Estilizado. No mobile, a estrutura será vertical e alinhada à esquerda. #}
                     <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between">
@@ -171,7 +171,7 @@
                             {# Botão de Ação #}
                             <div class="flex space-x-2 flex-shrink-0 ml-4 md:ml-0">
                                 {# Rota corrigida para Remover Item #}
-                                <a href="{{ path('plugin.booking.frontend.remove_item', {'order_item_id': item.id, 'commercial_handle': commercialAccount.handle}) }}" 
+                                <a href="{{ path('booking_client.order.remove_item', {'order_item_id': item.id, 'commercial_handle_id': commercialAccount.handle}) }}" 
                                     class="p-2 text-red-500 hover:text-red-700 rounded-full hover:bg-red-50 dark:hover:bg-red-900/50 transition-colors"
                                     title="Remover Item">
                                     {{ ux_icon('lucide:trash-2', { class: 'h-5 w-5' }) }}
@@ -204,7 +204,7 @@
                 <p class="text-slate-600 dark:text-slate-400 mb-6">
                     Parece que você ainda não adicionou nenhum item.
                 </p>
-                <a href="{{ path('plugin.booking.frontend.index', {'commercial_handle': commercialAccount.handle}) }}" 
+                <a href="{{ path('booking_client.catalog.index', {'commercial_handle_id': commercialAccount.handle}) }}" 
                     class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm 
                             text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                     Começar a adicionar itens

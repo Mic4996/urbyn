@@ -1,24 +1,24 @@
 {% extends '@Plugin/booking/layout/frontend.html.twig' %}
 {% import '@Plugin/booking/macros/item.html.twig' as itemMacro %}
 
-{% block title %}Itens para Reserva - {{ commercialAccount.name }} | {{ parent() }}{% endblock %}
+{% block title %}Catálogo de reserva - {{ commercialAccount.name }} | {{ parent() }}{% endblock %}
 
 {% block content %}
     {% set breadcrumbs = [
-        { 'title': commercialAccount.name, 'route': 'commercial_account.frontend.index', 'params': { 'commercial_handle': commercialAccount.handle } },
+        { 'title': commercialAccount.name, 'route': 'commercial_client.profile.index', 'params': { 'commercial_handle_id': commercialAccount.handle } },
         { 'title': 'Reserva' }
     ] %}
 
     {% set page_header_data = {
-        'back_route_name': 'commercial_account.frontend.index',
-        'back_route_params': { 'commercial_handle': commercialAccount.handle },
+        'back_route_name': 'commercial_client.profile.index',
+        'back_route_params': { 'commercial_handle_id': commercialAccount.handle },
         'commercialAccount': commercialAccount,
         'breadcrumbs': breadcrumbs,
-        'title': 'Itens para Reserva'
+        'title': 'Catálogo'
     } %}
     
     {# Inclui o novo cabeçalho de negócio #}
-    {% include '@WorkspaceCommercial/partials/_business_page_header.html.twig' with page_header_data %}
+    {% include '@WorkspaceCommercial/partials/_commercial_page_header.html.twig' with page_header_data %}
 
     <div class="flex gap-3 items-end justify-center mt-10">
         
@@ -45,7 +45,7 @@
         {# ----------------------------------------------------------- #}
         {# BOTÃO DE LISTA DE RASCUNHO (CARRINHO) #}
         {# ----------------------------------------------------------- #}
-        <a href="{{ path('plugin.booking.frontend.booking_draft_order_view', {'commercial_handle': commercialAccount.handle}) }}"
+        <a href="{{ path('booking_client.order.booking_draft_order_view', {'commercial_handle_id': commercialAccount.handle}) }}"
         class="inline-flex items-center space-x-2 p-2 pl-3 rounded-full 
                 bg-indigo-600 text-white shadow-md hover:bg-indigo-700 
                 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-800"

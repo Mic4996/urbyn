@@ -2,31 +2,81 @@
 
 namespace App\Bundles\PluginsBundle\Controller\Booking\Client;
 
+use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
+use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
 use App\Bundles\PluginsBundle\Entity\Booking\Order;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
 use App\Bundles\PluginsBundle\Form\Booking\CheckoutFormType;
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
+use App\Bundles\PluginsBundle\Form\Booking\OrderItemFormType;
 use App\Bundles\PluginsBundle\Service\Booking\BookingOrderService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderPricingManager;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Context\AccessContext;
 use App\Entity\User;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
-#[Route('/booking/order', name: 'booking.frontend.')]
+#[Route('/order', name: 'order.')]
 class OrderController extends AbstractController
 {
     public function __construct(
         private readonly CatalogService $catalogService,
         private readonly BookingOrderService $bookingOrderService,
+        private readonly FormFactoryInterface $formFactory,
         private readonly EntityManagerInterface $em
     ) {}
+
+    #[Route(
+        '/{item_id}/add-item',
+        name: 'add_item',
+        defaults: [
+            'context' => AccessContext::CLIENT,
+            '_item_id' => [
+                'fail_route' => 'booking_client.catalog.index',
+                'fail_params' => ['commercial_handle_id' => null]
+            ]
+        ],
+        methods: ['POST']
+    )]
+    public function addToList(CommercialAccount $commercialAccount, BookableItem $bookableItem, Request $request): Response
+    {
+        $catalog = $this->catalogService->getCatalog($commercialAccount);
+        if (!$bookableItem || $bookableItem->getCatalog() !== $catalog) {
+            return $this->redirectWithError('Item reservável não encontrado ou não pertence a este catálogo.', $commercialAccount);
+        }
+
+        $form = $this->getNamedOrderItemForm($bookableItem->getId(), $bookableItem, $catalog);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $this->bookingOrderService->addItem($form, $bookableItem, $catalog, $commercialAccount);
+                $this->addFlash(Toast::SUCCESS, 'Item adicionado com sucesso à lista.');
+                return $this->redirectToRoute('booking_client.catalog.index', [
+                    'commercial_handle_id' => $commercialAccount->getHandle()
+                ]);
+            } catch (UserFacingException $e) {
+                return $this->redirectWithError($e->getMessage(), $commercialAccount);
+            } catch (\Exception $e) {
+                return $this->redirectWithError("Não foi possível adicionar o item a lista.", $commercialAccount);
+            }
+        } elseif ($form->isSubmitted() && !$form->isValid()) {
+            // Obtém a primeira mensagem de erro do formulário
+            $errorMessage = $this->getFirstFormError($form, 'Não foi possível adicionar o item a lista.');
+            return $this->redirectWithError($errorMessage, $commercialAccount);
+        }
+
+        return $this->redirectWithError('Não foi possível adicionar o item a lista.', $commercialAccount);
+    }
 
     /**
      * Visualiza a lista de itens (Order em DRAFT) do usuário para um determinado catálogo.
@@ -46,7 +96,7 @@ class OrderController extends AbstractController
         $order = $this->bookingOrderService->getDraftOrder($catalog);
         $orderPricingManager = new OrderPricingManager($order);
 
-        return $this->render('@Plugin/booking/frontend/order_draft_view.html.twig', [
+        return $this->render('@Plugin/booking/client/order_draft_view.html.twig', [
             'commercialAccount' => $commercialAccount,
             'order' => $order,
             'orderPricingManager' => $orderPricingManager,
@@ -64,8 +114,8 @@ class OrderController extends AbstractController
         defaults: [
             'context' => 'frontend',
             '_order_item_id' => [
-                'fail_route' => 'booking.frontend.booking_draft_order_view',
-                'fail_params' => ['commercial_handle' => null]
+                'fail_route' => 'booking_client.order.booking_draft_order_view',
+                'fail_params' => ['commercial_handle_id' => null]
             ]
         ],
         methods: ['GET']
@@ -84,8 +134,8 @@ class OrderController extends AbstractController
             $this->addFlash(Toast::ERROR, "Não foi possivel remover o item da lista.");
         }
         // Redireciona de volta para a lista de reserva
-        return $this->redirectToRoute('plugin.booking.frontend.booking_draft_order_view', [
-            'commercial_handle' => $commercialAccount->getHandle(),
+        return $this->redirectToRoute('booking_client.order.booking_draft_order_view', [
+            'commercial_handle_id' => $commercialAccount->getHandle(),
         ]);
     }
 
@@ -139,8 +189,8 @@ class OrderController extends AbstractController
         // 1. Verifica se o Order tem itens, caso contrário, redireciona
         if ($order->getItems()->isEmpty()) {
             $this->addFlash(Toast::WARNING, 'Seu pedido está vazio. Adicione itens antes de prosseguir para o checkout.');
-            return $this->redirectToRoute('plugin.booking.frontend.booking_draft_order_view', [
-                'commercial_handle' => $commercialAccount->getHandle()
+            return $this->redirectToRoute('booking_client.order.booking_draft_order_view', [
+                'commercial_handle_id' => $commercialAccount->getHandle()
             ]);
         }
 
@@ -149,8 +199,8 @@ class OrderController extends AbstractController
         // Instancia o OrderPricingManager para cálculos relacionados a preços e taxas
         $orderPricingManager = new OrderPricingManager($order);
         if($orderPricingManager->hasShippingTypeConflict() || !$orderPricingManager->isMinimumOrderValueMet()) {
-            return $this->redirectToRoute('plugin.booking.frontend.booking_draft_order_view', [
-                'commercial_handle' => $commercialAccount->getHandle()
+            return $this->redirectToRoute('booking_client.order.booking_draft_order_view', [
+                'commercial_handle_id' => $commercialAccount->getHandle()
             ]);
         }
 
@@ -190,13 +240,47 @@ class OrderController extends AbstractController
         }
 
         // 6. Renderiza a página de checkout
-        return $this->render('@Plugin/booking/frontend/checkout.html.twig', [
+        return $this->render('@Plugin/booking/client/checkout.html.twig', [
             'commercialAccount' => $commercialAccount,
             'order' => $order,
             'orderPricingManager' => $orderPricingManager,
             'user' => $user,
             'form' => $form->createView(),
             'userAddress' => $user->getAddress(), // Passa o endereço para exibição
+        ]);
+    }
+
+    private function getNamedOrderItemForm(string $id, BookableItem $item, Catalog $catalog): FormInterface
+    {
+        return $this->formFactory->createNamed('order_item_form_' . $id, OrderItemFormType::class, null, [
+            'action' => $this->generateUrl('booking_client.order.add_item', [
+                'commercial_handle_id' => $catalog->getWorkspace()->getHandle(),
+                'item_id' => $id
+            ]),
+            'bookable_item' => $item,
+            'catalog' => $catalog
+        ]);
+    }
+
+    /**
+     * Auxiliar para extrair a primeira mensagem de erro de um formulário.
+     */
+    private function getFirstFormError(FormInterface $form, string $defaultMessage): string
+    {
+        /** @var FormError $error */
+        foreach ($form->getErrors(true) as $error) {
+            // Retorna o erro principal do formulário ou o primeiro erro de campo
+            return $error->getMessage();
+        }
+
+        return $defaultMessage;
+    }
+
+    private function redirectWithError(string $message, CommercialAccount $account): Response
+    {
+        $this->addFlash(Toast::ERROR, $message);
+        return $this->redirectToRoute('booking_client.catalog.index', [
+            'commercial_handle_id' => $account->getHandle()
         ]);
     }
 }

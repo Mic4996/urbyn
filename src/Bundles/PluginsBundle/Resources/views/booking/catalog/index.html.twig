@@ -1,6 +1,6 @@
 {% extends '@Plugin/booking/layout/backend.html.twig' %}
 
-{% block title %}Itens Reserváveis - Reserva | {{ parent() }}{% endblock %}
+{% block title %}Catálogo - Reserva | {{ parent() }}{% endblock %}
 
 {% block content %}
 <div class="w-full lg:w-10/12 pt-4 pb-2 sm:pb-4">
@@ -8,7 +8,7 @@
     {{ include('partials/_page_header.html.twig', {
         route_name: 'commercial_manager.profile.index',
         params: { workspace_profile_id: workspace.profile.id },
-        title: 'Itens Reserváveis',
+        title: 'Catálogo',
         breadcrumbs: [
             { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
             { title: 'Plugin Reserva', route: null },
@@ -17,14 +17,6 @@
     }) }}
 
     <div class="py-6">
-        {# <div class="flex items-center justify-between mb-6">
-            <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Seus Itens Reserváveis</h1>
-            <a href="{{ path('plugin.booking_manager.item.new') }}" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition-colors">
-                {{ ux_icon('lucide:plus', { class: 'size-5 me-2' }) }}
-                Adicionar Novo Item
-            </a>
-        </div> #}
-
 {% if catalogItems|length > 0 %}
     <ul class="divide-y divide-gray-200 dark:divide-slate-700">
         {% for item in catalogItems %}

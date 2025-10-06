@@ -17,21 +17,21 @@
     {# Estrutura de Cabeçalho e Breadcrumbs #}
     {# ----------------------------------------------------------- #}
     {% set breadcrumbs = [
-        { 'title': 'Itens para Reserva', 'route': 'plugin.booking.frontend.index', 'params': { 'commercial_handle': commercialAccount.handle } },
-        { 'title': 'Minha Lista', 'route': 'plugin.booking.frontend.booking_draft_order_view', 'params': { 'commercial_handle': commercialAccount.handle } },
+        { 'title': 'Itens para Reserva', 'route': 'booking_client.catalog.index', 'params': { 'commercial_handle_id': commercialAccount.handle } },
+        { 'title': 'Minha Lista', 'route': 'booking_client.order.booking_draft_order_view', 'params': { 'commercial_handle_id': commercialAccount.handle } },
         { 'title': null }
     ] %}
 
     {% set page_header_data = {
-        'back_route_name': 'plugin.booking.frontend.booking_draft_order_view',
-        'back_route_params': { 'commercial_handle': commercialAccount.handle },
+        'back_route_name': 'booking_client.order.booking_draft_order_view',
+        'back_route_params': { 'commercial_handle_id': commercialAccount.handle },
         'commercialAccount': commercialAccount,
         'breadcrumbs': breadcrumbs,
         'title': 'Finalizar Reserva'
     } %}
 
     {# Inclui o cabeçalho base #}
-    {% include '@WorkspaceCommercial/partials/_business_page_header.html.twig' with page_header_data %}
+    {% include '@WorkspaceCommercial/partials/_commercial_page_header.html.twig' with page_header_data %}
     
     {# ----------------------------------------------------------- #}
     {# Início do Formulário de Checkout #}

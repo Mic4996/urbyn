@@ -6,10 +6,10 @@
 {% block content %}
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'plugin.booking_manager.item.index',
+        route_name: 'booking_manager.catalog.index',
         title: 'Configurações',
         breadcrumbs: [
-            { title: 'Inicio', route: 'plugin.booking_manager.item.index' },
+            { title: 'Inicio', route: 'booking_manager.catalog.index' },
             { title: null, route: null }
         ]
     }) }}
@@ -19,7 +19,7 @@
     <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3 mt-8">
         {{ form_start(form, {
             'attr': {
-                'action': path('plugin.booking_manager.settings.update'),
+                'action': path('booking_manager.settings.update'),
                 'class': 'md:col-span-2 space-y-6',
                 'data-turbo': 'false'
             },
