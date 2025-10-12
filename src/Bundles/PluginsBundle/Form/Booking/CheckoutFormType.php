@@ -2,6 +2,7 @@
 
 namespace App\Bundles\PluginsBundle\Form\Booking;
 
+use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PluginsBundle\Enum\Booking\DeliveryType;
 use App\Bundles\PluginsBundle\Enum\Booking\PaymentMethod;
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
@@ -32,7 +33,10 @@ class CheckoutFormType extends AbstractType
         $user = $options['user'];
         /** @var OrderPricingManager $orderPricingManager */
         $orderPricingManager = $options['orderPricingManager'];
-        $disableForm = empty($user->getPhone());
+        /** @var PaymentMethodSetting|null $paymentMethodSetting */
+        $paymentMethodSetting = $options['paymentMethodSetting'];
+        
+        $disableForm = empty($user->getPhone()) || empty($paymentMethodSetting->getEnabledMethods());
 
         // 1. Dados de Contato (Exibidos e Editáveis)
        /*  $builder
@@ -113,7 +117,7 @@ $builder
                 'class' => PaymentMethod::class,
                 'label' => 'Escolha o Método de Pagamento',
                 'placeholder' => false,
-                'choices' => PaymentMethod::cases(),
+                'choices' => $paymentMethodSetting ? $paymentMethodSetting->getEnabledMethods() : [],
                 'choice_label' => fn(PaymentMethod $enum) => $enum->getLabel(),
                 'choice_attr' => fn (PaymentMethod $enum) => 
                      [
@@ -153,12 +157,15 @@ $builder
             // Adicionamos a opção para passar a entidade User, se necessário para pré-população
             'user' => User::class, 
             'orderPricingManager' => OrderPricingManager::class, 
+            'paymentMethodSetting' => PaymentMethodSetting::class,
             'attr' => ['novalidate' => 'novalidate'], // Boa prática em produção
         ]);
         $resolver->setRequired('user');
         $resolver->setAllowedTypes('user', User::class);
         $resolver->setRequired('orderPricingManager');
         $resolver->setAllowedTypes('orderPricingManager', OrderPricingManager::class);
+        $resolver->setRequired('paymentMethodSetting');
+        $resolver->setAllowedTypes('paymentMethodSetting', PaymentMethodSetting::class);
         
     }
 }

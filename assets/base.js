@@ -42,7 +42,6 @@ function theme() {
         const feedbackPixKeyValue = document.querySelector('.js-pix-key-value-feedback');
 
         if (!selectPixKeyType || !inputPixKeyValue) {
-            console.warn('[PixAccount] Campos Pix não encontrados no DOM.');
             return;
         }
 

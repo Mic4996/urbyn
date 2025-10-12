@@ -24,12 +24,6 @@ class PixAccountType extends AbstractType
         $disabled = $options['disabled_form'];
 
         $builder
-            ->add('pixEnabled', CheckboxType::class, [
-                'label' => 'Ativar pagamentos via Pix',
-                'required' => false,
-                'help' => 'Permite que seus clientes paguem via Pix manual durante o checkout.',
-                'disabled' => $disabled,
-            ])
             ->add('pixKeyType', ChoiceType::class, [
                 'label' => 'Tipo da chave Pix',
                 'choices' => PixKeyType::cases(),

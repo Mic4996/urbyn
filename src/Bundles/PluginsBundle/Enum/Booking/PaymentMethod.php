@@ -7,8 +7,11 @@ namespace App\Bundles\PluginsBundle\Enum\Booking;
  */
 enum PaymentMethod: string
 {
+    case ONLINE = 'online'; // Stripe / MercadoPago
     case PIX_MANUAL = 'pix_manual';
-    case ON_DELIVERY = 'on_delivery'; // Pagamento na Entrega/Retirada
+    case CASH_ON_DELIVERY = 'cash_on_delivery'; // Pagamento na entrega/retirada
+
+
 
     /**
      * Retorna o label amigável para exibição na UI.
@@ -16,8 +19,9 @@ enum PaymentMethod: string
     public function getLabel(): string
     {
         return match($this) {
+            self::ONLINE => 'Pagamento Online',
             self::PIX_MANUAL => 'PIX (Manual)',
-            self::ON_DELIVERY => 'Pagamento na Entrega/Retirada',
+            self::CASH_ON_DELIVERY => 'Pagamento na Entrega/Retirada',
         };
     }
    
@@ -27,8 +31,9 @@ enum PaymentMethod: string
     public function getHelp(): string
     {
         return match($this) {
+            self::ONLINE => 'Pague com cartão de crédito ou débito.',
             self::PIX_MANUAL => 'Você receberá os dados do PIX após a confirmação do pedido.',
-            self::ON_DELIVERY => 'Pague no momento da entrega ou retirada do pedido.',
+            self::CASH_ON_DELIVERY => 'Pague no momento da entrega ou retirada do pedido.',
         };
     }
     

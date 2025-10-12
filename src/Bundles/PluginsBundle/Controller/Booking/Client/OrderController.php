@@ -205,9 +205,11 @@ class OrderController extends AbstractController
         }
 
         // 3. Cria e manipula o formulário
+        $paymentMethodSetting = $commercialAccount->getPaymentMethodSetting();
         $form = $this->createForm(CheckoutFormType::class, $checkoutData, [
             'user' => $user, // Passa o objeto User para o form, se necessário
-            'orderPricingManager' => $orderPricingManager // Passa o OrderPricingManager para o form
+            'orderPricingManager' => $orderPricingManager, // Passa o OrderPricingManager para o form
+            'paymentMethodSetting' => $paymentMethodSetting // Passa as configurações de pagamento para o form
         ]);
         
         $form->handleRequest($request);

@@ -30,7 +30,7 @@
                 </span>
             </div>
 
-            {{ form_start(form, {
+            {{ form_start(formSettings, {
                 'attr': {
                     'class': 'space-y-6',
                     'action': path('commercial_manager.settings.absence_message', { workspace_profile_id: workspace.profile.id }),
@@ -39,11 +39,11 @@
                 'method': 'post'
             }) }}
 
-                {{ textarea.textarea_field(form.absenceMessage) }}
+                {{ textarea.textarea_field(formSettings.absenceMessage) }}
 
-                {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-3') }}) }}
+                {{ form_widget(formSettings.submit, { 'attr':{ class: ui_button_primary_classes('!mt-3') }}) }}
 
-            {{ form_end(form) }}
+            {{ form_end(formSettings) }}
         </div>
     </div>
 {% endblock %}

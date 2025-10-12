@@ -2,6 +2,7 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile;
 
+use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialSettings;
 use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;

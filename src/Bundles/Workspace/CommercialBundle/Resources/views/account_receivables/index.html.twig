@@ -1,5 +1,4 @@
 {% extends '@WorkspaceCommercial/base.html.twig' %}
-{% import 'macros/form_macros.html.twig' as macros %}
 {% import 'macros/drawer.html.twig' as drawer %}
 
 {% set pageTitle = 'Perfil Comercial - Recebimentos' %}
@@ -105,18 +104,6 @@
             <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Conta Pix Manual</h2>
-                    {% if pix_account %}
-                        <span class="flex items-center gap-1.5 text-xs px-2 py-1 rounded-full
-                            {% if pix_account.pixEnabled %}
-                                bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400
-                            {% else %}
-                                bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400
-                            {% endif %}
-                        ">
-                            {{ ux_icon(pix_account.pixEnabled ? 'lucide:check-circle' : 'lucide:pause-circle', { class: 'size-3.5' }) }}
-                            {{ pix_account.pixEnabled ? 'Ativo' : 'Desativado' }}
-                        </span>
-                    {% endif %}
                 </div>
 
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
@@ -222,8 +209,6 @@
                         </div>
                         {{ form_help(formPix.pixBankName, { 'help_attr': { class: ui_help_text_classes() }}) }}
                     </div>
-
-                    {{ macros.switch_field(formPix.pixEnabled) }}
 
                     <div class="mt-6 flex justify-end">
                         <button type="button"  command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }} mr-2">Cancelar</button>

@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Entity;
 
 use App\Bundles\PaymentBundle\Repository\PaymentMethodSettingRepository;
+use App\Bundles\PluginsBundle\Enum\Booking\PaymentMethod;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -28,9 +29,9 @@ class PaymentMethodSetting
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $enableCashOnDelivery = false; // Pagamento na entrega/retirada
 
-    public function isOnlinePaymentEnabled(): bool { return $this->enableOnlinePayment; }
-    public function isManualPixEnabled(): bool { return $this->enableManualPix; }
-    public function isCashOnDeliveryEnabled(): bool { return $this->enableCashOnDelivery; }
+    public function getEnableOnlinePayment(): bool { return $this->enableOnlinePayment; }
+    public function getEnableManualPix(): bool { return $this->enableManualPix; }
+    public function getEnableCashOnDelivery(): bool { return $this->enableCashOnDelivery; }
 
     public function getId(): ?int
     {
@@ -66,4 +67,20 @@ class PaymentMethodSetting
         return $this;
     }
     
+    public function getEnabledMethods(): array
+    {
+        $methods = [];
+
+        if ($this->enableOnlinePayment) {
+            $methods[] = PaymentMethod::ONLINE;
+        }
+        if ($this->enableManualPix) {
+            $methods[] = PaymentMethod::PIX_MANUAL;
+        }
+        if ($this->enableCashOnDelivery) {
+            $methods[] = PaymentMethod::CASH_ON_DELIVERY;
+        }
+
+        return $methods;
+    }
 }

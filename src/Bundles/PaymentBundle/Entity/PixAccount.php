@@ -44,9 +44,6 @@ class PixAccount implements EncryptedFieldInterface
     #[ORM\Column(length: 20, enumType: BankCode::class, nullable: true)]
     private ?BankCode $pixBankName = null;
 
-    #[ORM\Column(type: Types::BOOLEAN)]
-    private bool $isPixEnabled = false;
-
     public function getId(): ?int
     {
         return $this->id;
@@ -111,18 +108,6 @@ class PixAccount implements EncryptedFieldInterface
         return $this;
     }
 
-    public function isPixEnabled(): bool
-    {
-        return $this->isPixEnabled;
-    }
-
-    public function setPixEnabled(bool $isPixEnabled): self
-    {
-        $this->isPixEnabled = $isPixEnabled;
-
-        return $this;
-    }
-
     // Implement the EncryptedFieldInterface method
     public function getUser(): ?User
     {
@@ -135,7 +120,7 @@ class PixAccount implements EncryptedFieldInterface
      */
     public function isFullyEnabled(): bool
     {
-        return $this->isPixEnabled && $this->pixKeyType !== null && !empty($this->pixKeyValue) && !empty($this->pixAccountHolder);
+        return $this->pixKeyType !== null && !empty($this->pixKeyValue) && !empty($this->pixAccountHolder);
     }
     
 }

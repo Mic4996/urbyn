@@ -1,0 +1,26 @@
+{# @PaymentBundle/macros/configure_payment_settings.html.twig #}
+{% macro payment_methods_form(form, after_action_url = '', method = 'post') %}
+
+    {# Importar macros de formulários #}
+    {% import 'macros/form_macros.html.twig' as macros %}
+
+    {{ form_start(form, {
+        'attr': {
+            'action': path('payment_bundle.manager.payment_methods.update', { after_action_url: after_action_url }),
+            'class': 'space-y-6'
+        },
+        'method': method
+    }) }}
+
+        {{ macros.switch_field(form.enableOnlinePayment) }}
+        {{ macros.switch_field(form.enableManualPix) }}
+        {{ macros.switch_field(form.enableCashOnDelivery) }}
+
+        <div class="mt-10">
+            <button type="submit" class="{{ ui_button_primary_classes() }}">
+                Salvar Métodos de Pagamento
+            </button>
+        </div>
+
+    {{ form_end(form) }}
+{% endmacro %}

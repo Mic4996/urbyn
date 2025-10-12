@@ -1,5 +1,6 @@
 {% extends '@WorkspaceCommercial/base.html.twig' %}
 {% import 'macros/form_macros.html.twig' as macros %}
+{% import '@PaymentBundle/macros/configure_payment_settings.html.twig' as configure_payment_settings %}
 
 {% set pageTitle = 'Perfil Comercial - Configurações' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
@@ -27,19 +28,19 @@
                     Configurações Gerais
                 </h2>
 
-                {{ form_start(form, {
+                {{ form_start(formSettings, {
                     'attr': {
-                        'action': path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id }),
+                        'action': path('commercial_manager.settings.update', { workspace_profile_id: workspace.profile.id }),
                         'class': 'space-y-6'
                     },
                     'method': 'post'
                 }) }}
 
-                    {{ macros.switch_field(form.isActive) }}
+                    {{ macros.switch_field(formSettings.isActive) }}
 
-                    {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
+                    {{ form_widget(formSettings.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
 
-                {{ form_end(form) }}
+                {{ form_end(formSettings) }}
             </section>
 
             {# ======================================= #}
@@ -54,25 +55,10 @@
                     Escolha as formas de pagamento que você deseja oferecer no seu checkout.
                 </p>
 
-                {{ form_start(formPaymentMethods, {
-                    'attr': {
-                        'action': path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id }),
-                        'class': 'space-y-6'
-                    },
-                    'method': 'post'
-                }) }}
-
-                    {{ macros.switch_field(formPaymentMethods.enableOnlinePayment) }}
-                    {{ macros.switch_field(formPaymentMethods.enableManualPix) }}
-                    {{ macros.switch_field(formPaymentMethods.enableCashOnDelivery) }}
-
-                    <div class="mt-10">
-                        <button type="submit" class="{{ ui_button_primary_classes() }}">
-                            Salvar Métodos de Pagamento
-                        </button>
-                    </div>
-
-                {{ form_end(formPaymentMethods) }}
+                {{ configure_payment_settings.payment_methods_form(
+                    formPaymentMethods,
+                    path('commercial_manager.settings.index', { 'workspace_profile_id': workspace.profile.id })
+                ) }}
             </section>
         </div>
     </div>
