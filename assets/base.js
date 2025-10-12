@@ -34,6 +34,142 @@ function theme() {
         initializeChatSafely(chatContainer);
     }
 
+    (() => {
+        'use strict';
+
+        const selectPixKeyType = document.querySelector('.js-pix-key-type-select');
+        const inputPixKeyValue = document.querySelector('.js-pix-key-value-input');
+        const feedbackPixKeyValue = document.querySelector('.js-pix-key-value-feedback');
+
+        if (!selectPixKeyType || !inputPixKeyValue) {
+            console.warn('[PixAccount] Campos Pix não encontrados no DOM.');
+            return;
+        }
+
+        /**
+         *  Regras de validação para cada tipo de chave Pix.
+         */
+        const pixValidators = {
+            CPF: value => /^\d{11}$/.test(value.replace(/\D/g, '')),
+            CNPJ: value => /^\d{14}$/.test(value.replace(/\D/g, '')),
+            EMAIL: value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+            PHONE: value => {
+                const digits = value.replace(/\D/g, '');
+                // Aceita com ou sem +55, mas valida o formato (DDD + número com 10 ou 11 dígitos)
+                const localNumber = digits.startsWith('55') ? digits.slice(2) : digits;
+                return /^\d{10,11}$/.test(localNumber);
+            },
+            RANDOM: value => /^[0-9a-f]{32}$/i.test(value),
+        };
+
+        /**
+         * Exibe ou remove feedback abaixo do campo.
+         */
+        const showFeedback = (message) => {
+            if (!feedbackPixKeyValue) return;
+            feedbackPixKeyValue.textContent = message || '';
+            feedbackPixKeyValue.classList.toggle('hidden', !message);
+        };
+
+        /**
+         *  Máscaras dinâmicas para CPF, CNPJ e Telefone.
+         */
+        const applyMask = (type, value) => {
+            const digits = value.replace(/\D/g, '');
+
+            if (type === 'CPF') {
+                return digits
+                    .slice(0, 11)
+                    .replace(/(\d{3})(\d)/, '$1.$2')
+                    .replace(/(\d{3})(\d)/, '$1.$2')
+                    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            }
+
+            if (type === 'CNPJ') {
+                return digits
+                    .slice(0, 14)
+                    .replace(/^(\d{2})(\d)/, '$1.$2')
+                    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+                    .replace(/\.(\d{3})(\d)/, '.$1/$2')
+                    .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+            }
+
+            if (type === 'PHONE') {
+                let localDigits = digits.startsWith('55') ? digits.slice(2) : digits;
+                return localDigits
+                    .slice(0, 11)
+                    .replace(/^(\d{2})(\d)/, '($1) $2')
+                    .replace(/(\d{5})(\d{4})$/, '$1-$2');
+            }
+
+            return value;
+        };
+
+        /**
+         *  Valida o valor da chave Pix com base no tipo selecionado.
+         */
+        const validatePixKey = () => {
+            const type = selectPixKeyType.value;
+            const value = inputPixKeyValue.value.trim();
+
+            if (!type) {
+                showFeedback('Selecione o tipo de chave Pix.');
+                return false;
+            }
+
+            if (!value) {
+                showFeedback('Informe a chave Pix.');
+                return false;
+            }
+
+            const validator = pixValidators[type];
+            const isValid = validator ? validator(value) : true;
+
+            if (!isValid) {
+                showFeedback(`O valor informado não é válido para o tipo ${type}.`);
+                return false;
+            }
+
+            showFeedback('');
+            return true;
+        };
+
+        /**
+         *  Evento para aplicar máscara dinamicamente conforme digita.
+         */
+        const handleInput = (event) => {
+            const type = selectPixKeyType.value;
+            if (!type) return;
+
+            const masked = applyMask(type, event.target.value);
+            event.target.value = masked;
+            validatePixKey();
+        };
+
+        /**
+         * Inicialização automática (caso o form já tenha dados).
+         */
+        const initialize = () => {
+            if (selectPixKeyType.value || inputPixKeyValue.value) {
+                inputPixKeyValue.value = applyMask(selectPixKeyType.value, inputPixKeyValue.value);
+                validatePixKey();
+            }
+        };
+
+        /**
+         * Eventos principais
+         */
+        selectPixKeyType.addEventListener('change', () => {
+            //inputPixKeyValue.value = '';
+            showFeedback('');
+        });
+
+        inputPixKeyValue.addEventListener('input', handleInput);
+
+        initialize();
+    })();
+
+
     (function () {
         // Seletores dos elementos do resumo do pedido
         const totalContainer = document.querySelector('.js-order-shipping-cost-container');

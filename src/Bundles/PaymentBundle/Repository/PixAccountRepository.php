@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Repository;
+namespace App\Bundles\PaymentBundle\Repository;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\PixAccount;
+use App\Bundles\PaymentBundle\Entity\PixAccount;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

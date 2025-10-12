@@ -1,9 +1,11 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Entity;
+namespace App\Bundles\PaymentBundle\Entity;
 
-use App\Bundles\Workspace\CommercialBundle\Enum\PixKeyType;
-use App\Bundles\Workspace\CommercialBundle\Repository\PixAccountRepository;
+use App\Bundles\PaymentBundle\Enum\BankCode;
+use App\Bundles\PaymentBundle\Enum\PixKeyType;
+use App\Bundles\PaymentBundle\Repository\PixAccountRepository;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Contracts\EncryptedFieldInterface;
 use App\Entity\User;
 use App\Security\Crypto\EncryptedField;
@@ -12,7 +14,8 @@ use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Entity(repositoryClass: PixAccountRepository::class)]
-#[ORM\Table(name: 'commercial__pix_account')]
+#[ORM\Table(name: 'payment_bundle__pix_account')]
+#[ORM\HasLifecycleCallbacks]
 class PixAccount implements EncryptedFieldInterface
 {
     use TimestampableEntity;
@@ -22,24 +25,24 @@ class PixAccount implements EncryptedFieldInterface
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\OneToOne(inversedBy: 'pixAccount', targetEntity: CommercialAccount::class)]
+    // Relacionamento com o perfil de trabalho (comercial, afiliado, etc)
+    #[ORM\OneToOne(inversedBy: 'pixAccount', targetEntity: WorkspaceProfile::class, cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?CommercialAccount $commercialAccount = null;
+    private WorkspaceProfile $profile;
 
     #[ORM\Column(length: 20, enumType: PixKeyType::class)]
     private ?PixKeyType $pixKeyType = null;
 
     #[ORM\Column(type: Types::BINARY, length: 512)]
     #[EncryptedField]
-    private $pixKeyValue = null;
+    private $pixKeyValue;
 
     #[ORM\Column(type: Types::BINARY, length: 512)]
     #[EncryptedField]
-    private $pixAccountHolder = null;
+    private $pixAccountHolder;
 
-    #[ORM\Column(type: Types::BINARY, length: 512)]
-    #[EncryptedField]
-    private $pixBankName = null;
+    #[ORM\Column(length: 20, enumType: BankCode::class, nullable: true)]
+    private ?BankCode $pixBankName = null;
 
     #[ORM\Column(type: Types::BOOLEAN)]
     private bool $isPixEnabled = false;
@@ -49,14 +52,14 @@ class PixAccount implements EncryptedFieldInterface
         return $this->id;
     }
 
-    public function getCommercialAccount(): CommercialAccount
+    public function getProfile(): WorkspaceProfile
     {
-        return $this->commercialAccount;
+        return $this->profile;
     }
 
-    public function setCommercialAccount(CommercialAccount $commercialAccount): self
+    public function setProfile(WorkspaceProfile $profile): self
     {
-        $this->commercialAccount = $commercialAccount;
+        $this->profile = $profile;
         return $this;
     }
 
@@ -65,43 +68,43 @@ class PixAccount implements EncryptedFieldInterface
         return $this->pixKeyType;
     }
 
-    public function setPixKeyType(PixKeyType $pixKeyType): static
+    public function setPixKeyType(PixKeyType $pixKeyType): self
     {
         $this->pixKeyType = $pixKeyType;
 
         return $this;
     }
 
-    public function getPixKeyValue(): ?string
+    public function getPixKeyValue(): string
     {
         return $this->pixKeyValue;
     }
 
-    public function setPixKeyValue(string $pixKeyValue): static
+    public function setPixKeyValue(string $pixKeyValue): self
     {
         $this->pixKeyValue = $pixKeyValue;
 
         return $this;
     }
 
-    public function getPixAccountHolder(): ?string
+    public function getPixAccountHolder(): string
     {
         return $this->pixAccountHolder;
     }
 
-    public function setPixAccountHolder(?string $pixAccountHolder): static
+    public function setPixAccountHolder(string $pixAccountHolder): self
     {
         $this->pixAccountHolder = $pixAccountHolder;
 
         return $this;
     }
 
-    public function getPixBankName(): ?string
+    public function getPixBankName(): ?BankCode
     {
         return $this->pixBankName;
     }
 
-    public function setPixBankName(?string $pixBankName): static
+    public function setPixBankName(?BankCode $pixBankName): self
     {
         $this->pixBankName = $pixBankName;
 
@@ -113,7 +116,7 @@ class PixAccount implements EncryptedFieldInterface
         return $this->isPixEnabled;
     }
 
-    public function setPixEnabled(bool $isPixEnabled): static
+    public function setPixEnabled(bool $isPixEnabled): self
     {
         $this->isPixEnabled = $isPixEnabled;
 
@@ -124,8 +127,15 @@ class PixAccount implements EncryptedFieldInterface
     public function getUser(): ?User
     {
         // Return the user associated with this PixAccount, or null if not applicable.
-        // Adjust this logic as needed for your application's requirements.
-        return $this->commercialAccount ? $this->commercialAccount->getUser() : null;
+        return $this->profile? $this->profile->getUser() : null;
+    }
+
+    /**
+     * Verifica se a conta está totalmente operacional
+     */
+    public function isFullyEnabled(): bool
+    {
+        return $this->isPixEnabled && $this->pixKeyType !== null && !empty($this->pixKeyValue) && !empty($this->pixAccountHolder);
     }
     
 }

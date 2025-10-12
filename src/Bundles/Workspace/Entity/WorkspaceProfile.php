@@ -2,6 +2,9 @@
 
 namespace App\Bundles\Workspace\Entity;
 
+use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
+use App\Bundles\PaymentBundle\Entity\PixAccount;
+use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Entity\User;
@@ -25,6 +28,15 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'workspaceProfiles', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     protected User $user;
+
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PixAccount::class, cascade: ['persist', 'remove'])]
+    protected ?PixAccount $pixAccount = null;
+
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: StripeConnectAccount::class, cascade: ['persist', 'remove'])]
+    protected ?StripeConnectAccount $stripeConnectAccount = null;
+
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PaymentMethodSetting::class, cascade: ['persist', 'remove'])]
+    protected ?PaymentMethodSetting $paymentMethodSetting = null;
 
     #[ORM\Column(type: 'string', name: 'name', length: 120)]
     protected string $name;
@@ -55,4 +67,57 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         $this->name = $name;
         return $this;
     }
+
+    public function getPixAccount(): ?PixAccount
+    {
+        return $this->pixAccount;
+    }
+
+    public function setPixAccount(PixAccount $pixAccount): static
+    {
+        // Seta o relacionamento inverso
+        if ($pixAccount->getProfile() !== $this) {
+            $pixAccount->setProfile($this);
+        }
+
+        $this->pixAccount = $pixAccount;
+
+        return $this;
+    }
+
+    public function getStripeConnectAccount(): ?StripeConnectAccount
+    {
+        return $this->stripeConnectAccount;
+    }
+
+    public function setStripeConnectAccount(?StripeConnectAccount $stripeConnectAccount): static
+    {
+        // set the owning side of the relation if necessary
+        if ($stripeConnectAccount !== null && $stripeConnectAccount->getProfile() !== $this) {
+            $stripeConnectAccount->setProfile($this);
+        }
+
+        $this->stripeConnectAccount = $stripeConnectAccount;
+
+        return $this;
+    }
+
+    public function getPaymentMethodSetting(): ?PaymentMethodSetting
+    {
+        return $this->paymentMethodSetting;
+    }
+
+    public function setPaymentMethodSetting(?PaymentMethodSetting $paymentMethodSetting): static
+    {
+        // set the owning side of the relation if necessary
+        if ($paymentMethodSetting !== null && $paymentMethodSetting->getProfile() !== $this) {
+            $paymentMethodSetting->setProfile($this);
+        }
+
+        $this->paymentMethodSetting = $paymentMethodSetting;
+
+        return $this;
+    }
+    
+    
 }

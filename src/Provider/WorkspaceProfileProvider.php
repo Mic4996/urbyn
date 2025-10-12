@@ -5,6 +5,8 @@ namespace App\Provider;
 use App\Bundles\Workspace\CommercialBundle\Exception\CommercialAccountNotFoundException;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use  App\Bundles\Workspace\Registry\WorkspaceProfileResolverRegistry;
+use App\Context\AccessContext;
+use App\Enum\ProductType;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\RouterInterface;
 
@@ -62,4 +64,5 @@ class WorkspaceProfileProvider
 
         return $this->router->generate($managerRoute, $managerParams);
     }
+
 }

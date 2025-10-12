@@ -3,6 +3,8 @@
 namespace App\Bundles\Workspace\CommercialBundle\Builder;
 
 use App\Builder\Contracts\PageBuilderInterface;
+use App\Bundles\PaymentBundle\Form\PaymentMethodSettingType;
+use App\Bundles\PaymentBundle\Form\PixAccountType;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Form\ProfileSettingsFormType;
 use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialSettingsService;
@@ -89,10 +91,55 @@ class ProfileSettingsPageBuilder implements PageBuilderInterface
             }
         }
 
+        // Urls
+        $urlConfigureGateway = $this->urlGenerator->generate(
+            'commercial_manager.receivables.index',
+            ['workspace_profile_id' => $commercialAccount->getId()]
+        );
+        $urlConfigurePix = $this->urlGenerator->generate(
+            'commercial_manager.receivables.index',
+            ['workspace_profile_id' => $commercialAccount->getId()]
+        );
+
+        $stripeGatewayEnabled = $commercialAccount->getStripeConnectAccount()?->isFullyEnabled() ?? false;
+        $pixManualEnabled = $commercialAccount->getPixAccount()?->isPixEnabled() ?? false;
+        $paymentMethodsOptions = [
+            'disabled_form' => $isBlocked,
+            'stripe_gateway_enabled' => $stripeGatewayEnabled,
+            'url_configure_gateway' => $urlConfigureGateway,
+            'url_configure_pix' => $urlConfigurePix,
+            'pix_manual_enabled' => $pixManualEnabled,
+        ];
+        $formPaymentMethods = $this->formFactory->create(PaymentMethodSettingType::class, $commercialAccount->getPaymentMethodSetting(), $paymentMethodsOptions);
+        $formPaymentMethods->handleRequest($request);
+
+        if (!$isBlocked && $formPaymentMethods->isSubmitted() && $formPaymentMethods->isValid()) {
+            try {
+                /* $this->settingsService->updatePaymentMethodSettings(
+                    $formPaymentMethods,
+                    $commercialAccount,
+                    $commercialAccount->getPaymentMethodSetting()
+                ); */
+
+                $this->flashBag->add(Toast::SUCCESS, 'Configurações de métodos de pagamento salvas com sucesso.');
+
+                return new RedirectResponse($this->urlGenerator->generate(self::ROUTE_SETTINGS, [
+                    'workspace_profile_id' => $commercialAccount->getId()
+                ]));
+
+            } catch (\Throwable $th) {
+                $this->flashBag->add(Toast::ERROR, 'Algo deu errado, não foi possível atualizar as configurações de métodos de pagamento.');
+                $this->logger->error('Não foi possivel atualizar as configurações de métodos de pagamento de um perfil.',[
+                    'error' => $th->getMessage()
+                ]);
+            }
+        }
+
         // Renderização do template
         return new Response(
             $this->twig->render($options['template'], [
                 'form' => $form->createView(),
+                'formPaymentMethods' => $formPaymentMethods->createView()
             ])
         );
     }

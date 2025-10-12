@@ -1,0 +1,33 @@
+payment_bundle:
+    # Gateway padrão usado pela plataforma
+    default_gateway: 'stripe'
+
+    # Configurações dos gateways de pagamento suportados
+    gateways:
+
+        stripe:
+            # Chaves da API do Stripe
+            secret_key: '%env(STRIPE_SECRET_KEY)%'
+            publishable_key: '%env(STRIPE_PUBLISHABLE_KEY)%'
+
+            # Modo de operação (sandbox ou live)
+            mode: 'sandbox'
+
+            # Webhooks de retorno de eventos Stripe
+            webhook_secret_catalog: '%env(STRIPE_WEBHOOK_SECRET_CATALOG)%'
+            webhook_secret_customer: '%env(STRIPE_WEBHOOK_SECRET_CUSTOMER)%'
+            webhook_secret_subscription: '%env(STRIPE_WEBHOOK_SECRET_SUBSCRIPTION)%'
+            webhook_secret_payment_method: '%env(STRIPE_WEBHOOK_SECRET_PAYMENT_METHOD)%'
+
+            # Configurações específicas do Connect
+            connect:
+                enabled: true
+                # URLs usadas durante o onboarding
+                return_url: '%env(APP_DOMAIN)%/payment/connect/return'
+                refresh_url: '%env(APP_DOMAIN)%/payment/connect/refresh'
+
+        # Estrutura pronta para futuros gateways (ex: Mercado Pago)
+        mercadopago:
+            enabled: false
+            access_token: '%env(resolve:MERCADOPAGO_ACCESS_TOKEN)%'
+            test_mode: true

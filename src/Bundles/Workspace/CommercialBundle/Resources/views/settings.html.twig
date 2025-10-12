@@ -1,6 +1,5 @@
-{# @WorkspaceCommercial/settings.html.twig #}
 {% extends '@WorkspaceCommercial/base.html.twig' %}
-{% import 'macros/switch_field.html.twig' as switch %}
+{% import 'macros/form_macros.html.twig' as macros %}
 
 {% set pageTitle = 'Perfil Comercial - Configurações' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
@@ -17,20 +16,65 @@
         ]
     }) }}
 
-       <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
-            <div class="md:col-span-2 space-y-6">
-            {{ form_start(form, {
-                'attr': {
-                    'action': path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id })
-                },
-                'method': 'post'
-            }) }}
-            
-                {{ switch.switch_field(form.isActive) }}
+    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+        <div class="md:col-span-2 space-y-10">
 
-                {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
+            {# ======================================= #}
+            {# SEÇÃO 1 — Configurações Gerais          #}
+            {# ======================================= #}
+            <section>
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
+                    Configurações Gerais
+                </h2>
 
-            {{ form_end(form) }}
+                {{ form_start(form, {
+                    'attr': {
+                        'action': path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id }),
+                        'class': 'space-y-6'
+                    },
+                    'method': 'post'
+                }) }}
+
+                    {{ macros.switch_field(form.isActive) }}
+
+                    {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
+
+                {{ form_end(form) }}
+            </section>
+
+            {# ======================================= #}
+            {# SEÇÃO 2 — Métodos de Pagamento          #}
+            {# ======================================= #}
+            <section>
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
+                    Métodos de Pagamento Disponíveis
+                </h2>
+
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
+                    Escolha as formas de pagamento que você deseja oferecer no seu checkout.
+                </p>
+
+                {{ form_start(formPaymentMethods, {
+                    'attr': {
+                        'action': path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id }),
+                        'class': 'space-y-6'
+                    },
+                    'method': 'post'
+                }) }}
+
+                    {{ macros.switch_field(formPaymentMethods.enableOnlinePayment) }}
+                    {{ macros.switch_field(formPaymentMethods.enableManualPix) }}
+                    {{ macros.switch_field(formPaymentMethods.enableCashOnDelivery) }}
+
+                    <div class="mt-10">
+                        <button type="submit" class="{{ ui_button_primary_classes() }}">
+                            Salvar Métodos de Pagamento
+                        </button>
+                    </div>
+
+                {{ form_end(formPaymentMethods) }}
+            </section>
         </div>
     </div>
+
 {% endblock %}

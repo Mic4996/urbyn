@@ -6,7 +6,6 @@ use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepositor
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
 use App\Bundles\Workspace\Enum\CategoryType;
-use App\Entity\Product;
 use App\Enum\ProductType;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -86,9 +85,6 @@ class CommercialAccount extends WorkspaceProfile
 
     #[ORM\OneToMany(targetEntity: CommercialAddress::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
     private Collection $addresses;
-
-    #[ORM\OneToOne(mappedBy: 'commercialAccount', targetEntity: PixAccount::class, cascade: ['persist', 'remove'])]
-    private ?PixAccount $pixAccount = null;
 
     #[ORM\PrePersist]
     public function onPrePersist(): void
@@ -430,26 +426,16 @@ class CommercialAccount extends WorkspaceProfile
         return $this->countAddresses() < CommercialAddress::MAX_ADDRESSES;
     }
 
-    public function getPixAccount(): ?PixAccount
-    {
-        return $this->pixAccount;
-    }
-
-    public function setPixAccount(PixAccount $pixAccount): static
-    {
-        // Seta o relacionamento inverso
-        if ($pixAccount->getCommercialAccount() !== $this) {
-            $pixAccount->setCommercialAccount($this);
-        }
-
-        $this->pixAccount = $pixAccount;
-
-        return $this;
-    }
-
     // --- interface WorkspaceProfileInterface ---
     public function getType(): string
     {
         return ProductType::COMMERCIAL->value;
+    }
+
+    public function getBillingContactEmail(): ?string {
+        if ($this->contact) {
+            return $this->contact->getEmail();
+        }
+        return null;
     }
 }

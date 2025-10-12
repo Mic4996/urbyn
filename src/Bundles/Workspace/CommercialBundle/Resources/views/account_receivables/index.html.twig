@@ -1,0 +1,240 @@
+{% extends '@WorkspaceCommercial/base.html.twig' %}
+{% import 'macros/form_macros.html.twig' as macros %}
+{% import 'macros/drawer.html.twig' as drawer %}
+
+{% set pageTitle = 'Perfil Comercial - Recebimentos' %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block content %}
+
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'commercial_manager.receivables.index',
+        params: { workspace_profile_id: workspace.profile.id },
+        title: 'Recebimentos',
+        breadcrumbs: [
+            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
+            { title: 'Recebimentos', route: null }
+        ]
+    }) }}
+
+    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+        
+        {# --- Coluna principal --- #}
+        <div class="md:col-span-2 space-y-6">
+
+            <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Conta de Pagamento</h2>
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-5">
+                    Conecte uma conta para receber seus pagamentos de forma automática via gateway.
+                </p>
+
+                {# Se o usuário ainda não conectou uma conta Stripe #}
+                {% if stripe_account is null %}
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 rounded-xl p-4">
+                        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+                            {{ ux_icon('lucide:plug', { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta Stripe não conectada</h3>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Conecte agora para começar a receber pagamentos automáticos.</p>
+                            </div>
+                        </div>
+                        {% set refresh_url = path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id }) %}
+                        {% set return_url = path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id }) %}
+                        <a href="{{ path('payment_bundle.stripe_connect.onboarding', { 
+                              refresh_url: url_encode(refresh_url),
+                              return_url: url_encode(return_url),
+                         }) }}"
+                           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-200">
+                            {{ ux_icon('lucide:link', { class: 'size-4 mr-1.5' }) }}
+                            Conectar Stripe
+                        </a>
+                    </div>
+                {% elseif not stripe_account.detailsSubmitted %}
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-800 rounded-xl p-4">
+                        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+                            {{ ux_icon('lucide:alert-triangle', { class: 'size-5 text-orange-600 dark:text-orange-400' }) }}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Onboarding Stripe pendente</h3>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Complete o processo de onboarding para ativar os recebimentos.</p>
+                            </div>
+                        </div>
+                        {% set refresh_url = path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id }) %}
+                        {% set return_url = path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id }) %}
+                        <a href="{{ path('payment_bundle.stripe_connect.onboarding', { 
+                              refresh_url: url_encode(refresh_url),
+                              return_url: url_encode(return_url),
+                         }) }}"
+                           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-orange-600 text-white hover:bg-orange-700 transition-colors duration-200">
+                            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+                            Continuar Onboarding
+                        </a>
+                    </div>
+                {% elseif not stripe_account.chargesEnabled or not stripe_account.payoutsEnabled %}
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4">
+                        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+                            {{ ux_icon('lucide:info', { class: 'size-5 text-yellow-600 dark:text-yellow-400' }) }}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta Stripe desativada</h3>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Sua conta está conectada, mas os recebimentos automáticos estão desativados. Verifique os detalhes da conta.</p>
+                            </div>
+                        </div>
+                        <a href="{{ path('payment_bundle.stripe_connect.login_link') }}"
+                           class="{{ ui_button_primary_classes() }}">
+                            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+                            Painel
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="flex items-center justify-between bg-green-50 dark:bg-green-950/40 border border-green-100 dark:border-green-800 rounded-xl p-4">
+                        <div class="flex items-center space-x-3">
+                            {{ ux_icon('lucide:check-circle', { class: 'size-5 text-green-600 dark:text-green-400' }) }}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta Stripe conectada</h3>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Recebimentos automáticos habilitados.</p>
+                            </div>
+                        </div>
+                        <a href="{{ path('payment_bundle.stripe_connect.login_link') }}"
+                           class="{{ ui_button_primary_classes() }}">
+                            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+                            Painel
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Conta Pix Manual</h2>
+                    {% if pix_account %}
+                        <span class="flex items-center gap-1.5 text-xs px-2 py-1 rounded-full
+                            {% if pix_account.pixEnabled %}
+                                bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400
+                            {% else %}
+                                bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400
+                            {% endif %}
+                        ">
+                            {{ ux_icon(pix_account.pixEnabled ? 'lucide:check-circle' : 'lucide:pause-circle', { class: 'size-3.5' }) }}
+                            {{ pix_account.pixEnabled ? 'Ativo' : 'Desativado' }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
+                    Configure uma chave Pix para receber transferências diretas de clientes.
+                </p>
+
+                {% set drawerId = 'pf_drawer' %}
+
+                {% if pix_account %}
+                    <div class="border border-gray-100 dark:border-gray-700 rounded-xl bg-gray-50 dark:bg-gray-800/40 p-4 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                            <div>
+                                <p class="text-gray-500 dark:text-gray-400 text-xs">Titular</p>
+                                <p class="font-medium text-gray-900 dark:text-gray-100">{{ pix_account.pixAccountHolder }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 dark:text-gray-400 text-xs">Tipo de Chave</p>
+                                <p class="font-medium text-gray-900 dark:text-gray-100">{{ pix_account.pixKeyType.getLabel()|trans }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 dark:text-gray-400 text-xs">Chave Pix</p>
+                                <p class="font-mono text-sm text-gray-900 dark:text-gray-100">{{ pix_account.pixKeyValue }}</p>
+                            </div>
+                            <div>
+                                <p class="text-gray-500 dark:text-gray-400 text-xs">Banco</p>
+                                <p class="font-medium text-gray-900 dark:text-gray-100">{{ pix_account.pixBankName.label()|trans }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-4 border-t border-gray-200 dark:border-gray-700">
+                            <button command="show-modal" commandfor="{{ drawerId }}" type="button"
+                                class="{{ ui_button_primary_classes() }}">
+                                {{ ux_icon('lucide:pencil', { class: 'size-4 mr-1.5' }) }}
+                                Editar dados Pix
+                            </button>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="flex items-center justify-between bg-gray-50 dark:bg-gray-900/40 border border-gray-200 dark:border-gray-800 rounded-xl p-4">
+                        <div class="flex items-center space-x-3">
+                            {{ ux_icon('lucide:alert-circle', { class: 'size-5 text-gray-500 dark:text-gray-400' }) }}
+                            <div>
+                                <h3 class="text-sm font-medium text-gray-800 dark:text-gray-200">Nenhuma conta Pix configurada</h3>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Adicione uma chave Pix para começar a receber pagamentos.</p>
+                            </div>
+                        </div>
+                        <button command="show-modal" commandfor="{{ drawerId }}" type="button"
+                            class="{{ ui_button_primary_classes() }}">
+                            {{ ux_icon('lucide:plus', { class: 'size-4 mr-1.5' }) }}
+                            Adicionar
+                        </button>
+                    </div>
+                {% endif %}
+
+                {# Drawer de configuração/edição de chave Pix #}
+                {% set titleDrawer %}
+                    <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Configurar conta Pix</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Informe os dados bancários para receber pagamentos diretamente via Pix.</p>
+                {% endset %}
+
+                {% set contentDrawer %}
+                    {{ form_start(formPix, {
+                        'attr': {
+                            'action': path('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }),
+                            'method': 'post',
+                            'data-turbo': 'false'
+                        }
+                    }) }}
+
+                    <div class="mb-4">
+                        {{ form_row(formPix.pixKeyType, {
+                            label_attr: { class: ui_label_classes() },
+                            attr: { class: ui_select_classes('js-pix-key-type-select') }
+                        }) }}
+                        <div id="{{ feedback_id(formPix.pixKeyType) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(formPix.pixKeyType) }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form_label(formPix.pixKeyValue, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                        {{ form_widget(formPix.pixKeyValue, { attr: { class: ui_input_classes('js-pix-key-value-input') } }) }}
+                        <div id="{{ feedback_id(formPix.pixKeyValue) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 js-pix-key-value-feedback') }}">
+                            {{ form_errors(formPix.pixKeyValue) }}
+                        </div>
+                        {{ form_help(formPix.pixKeyValue, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form_label(formPix.pixAccountHolder, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                        {{ form_widget(formPix.pixAccountHolder, { attr: { class: ui_input_classes() } }) }}
+                        <div id="{{ feedback_id(formPix.pixAccountHolder) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(formPix.pixAccountHolder) }}
+                        </div>
+                        {{ form_help(formPix.pixAccountHolder, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form_label(formPix.pixBankName, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                        {{ form_widget(formPix.pixBankName, { attr: { class: ui_select_classes() } }) }}
+                        <div id="{{ feedback_id(formPix.pixBankName) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(formPix.pixBankName) }}
+                        </div>
+                        {{ form_help(formPix.pixBankName, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                    </div>
+
+                    {{ macros.switch_field(formPix.pixEnabled) }}
+
+                    <div class="mt-6 flex justify-end">
+                        <button type="button"  command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }} mr-2">Cancelar</button>
+                        <button class="{{ ui_button_primary_classes() }}" type="submit">Salvar</button>
+                    </div>
+                    {{ form_end(formPix) }}
+                {% endset %}
+
+                {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
+            </div>
+        </div>
+
+    </div>
+{% endblock %}

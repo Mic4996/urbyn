@@ -1,0 +1,24 @@
+# Resources/config/routes.yaml
+payment_bundle:
+    resource:
+        path: ../../Controller
+        namespace: App\Bundles\PaymentBundle\Controller
+    type: attribute
+    prefix: /payment-hub       # Prefixo principal do bundle
+    name_prefix: payment_bundle.
+
+payment_bundle_user:
+    resource:
+        path: ../../Controller/User
+        namespace: App\Bundles\PaymentBundle\Controller\User
+    type: attribute
+    prefix: /payment-hub/user
+    name_prefix: payment_bundle.user.
+
+payment_bundle_webhook:
+    resource:
+        path: ../../Controller/Webhook
+        namespace: App\Bundles\PaymentBundle\Controller\Webhook
+    type: attribute
+    prefix: /payment-hub/webhook
+    name_prefix: payment_bundle.webhook.

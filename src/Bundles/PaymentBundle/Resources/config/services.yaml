@@ -1,0 +1,34 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    # Namespace base do PaymentBundle
+    App\Bundles\PaymentBundle\:
+        resource: '../../*'
+        exclude:
+            - '../../DependencyInjection/'
+            - '../../Entity/'
+            - '../../Tests/'
+
+    # Config para acesso aos parâmetros do bundle
+    App\Bundles\PaymentBundle\PaymentBundleConfig: ~
+
+    # Registrando a classe principal de configuração do bundle (caso precise expor)
+    App\Bundles\PaymentBundle\DependencyInjection\PaymentBundleExtension:
+        public: true
+
+    # Exemplo de registro para gateways de pagamento (caso tenha múltiplos)
+    App\Bundles\PaymentBundle\Service\Gateway\:
+        resource: '../../Service/Gateway'
+        tags: ['app.payment_gateway']
+
+    # Adiciona automaticamente o namespace de Twig dentro do bundle
+    App\Bundles\PaymentBundle\DependencyInjection\CompilerPass\TwigPathPass:
+        tags: ['kernel.compiler_pass']
+
+
+
+
+
+

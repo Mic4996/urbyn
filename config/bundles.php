@@ -23,4 +23,5 @@ return [
     Symfony\UX\Icons\UXIconsBundle::class => ['all' => true],
     WebPush\Bundle\WebPushBundle::class => ['all' => true],
     Stof\DoctrineExtensionsBundle\StofDoctrineExtensionsBundle::class => ['all' => true],
+    App\Bundles\PaymentBundle\PaymentBundle::class => ['all' => true],
 ];

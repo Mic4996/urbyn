@@ -26,12 +26,25 @@ class Functions extends AbstractExtension
             new TwigFunction('feedback_id', [$this, 'feedbackId']),
             new TwigFunction('getUnreadNotificationCount', [$this, 'getUnreadNotificationCount']),
             new TwigFunction('_csp_nonce', [$this->nonceProvider, 'getNonce']),
+            new TwigFunction('url_encode', [$this, 'urlEncode']),
 
             // Asset
             new TwigFunction('avatar_path', [AssetExtensionRuntime::class, 'getAvatarPath']),
             new TwigFunction('logo_business_path', [AssetExtensionRuntime::class, 'getLogoBusinessPath']),
             new TwigFunction('booking_item_image_path', [BookingPluginRuntime::class, 'getBookingItemImage']),
         ];
+    }
+
+    /**
+     * Codifica uma string para uso em uma URL (URL-encoding)
+     *
+     * @param string $string A string a ser codificada.
+     * @return string
+     */
+    public function urlEncode(string $string): string
+    {
+        // A função nativa urlencode do PHP faz exatamente o que precisamos
+        return urlencode($string);
     }
 
     public function fieldId(FormView $view): string

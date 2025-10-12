@@ -232,4 +232,3 @@ services:
         arguments:
             $baseUploadsDir: '%app.uploads_dir%'
             $baseInternalFilesDir: '%app.internal_files_dir%'
-
