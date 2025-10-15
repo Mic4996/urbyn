@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\PluginsBundle\Enum\Booking;
+namespace App\Enum;
 
 enum DeliveryType: string
 {

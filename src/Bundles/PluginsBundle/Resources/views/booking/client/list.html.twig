@@ -20,42 +20,15 @@
 
     <div class="mt-8 max-w-7xl">
 
-        {# Variáveis de Controle de Checkout #}
-        {# Assumindo que orderPricingManager está injetado no contexto Twig. #}
-        {% set conflict = orderPricingManager.hasShippingTypeConflict() %}
-        {% set minimumNotMet = not orderPricingManager.isMinimumOrderValueMet() %}
-        {% set canCheckout = not conflict and not minimumNotMet %}
-
-        {# ---------------------------------------------------------------- #}
-        {# ALERTA DE VALOR MÍNIMO (NOVO) #}
-        {# ---------------------------------------------------------------- #}
-        {% if minimumNotMet %}
+        {% if not validation.isAllowed() and order.items is not empty %}
             <div role="alert" class="p-4 mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-gray-800 dark:text-yellow-400 border border-yellow-300 dark:border-yellow-700">
                 <div class="flex items-center space-x-3">
                     {{ ux_icon('lucide:alert-triangle', { class: 'flex-shrink-0 w-5 h-5' }) }}
                     <span class="sr-only">Aviso</span>
-                    <h3 class="text-lg font-bold">Valor Mínimo para Reserva</h3>
+                    <h3 class="text-lg font-bold">Atenção</h3>
                 </div>
                 <p class="mt-2 ml-8">
-                    Para finalizar a reserva, o subtotal dos itens deve atingir <strong>{{ orderPricingManager.getMinimumOrderValue()|brl }}</strong>. 
-                    Por favor, adicione mais itens à sua lista. Subtotal atual: {{ orderPricingManager.calculateItemsSubtotal()|brl }}.
-                </p>
-            </div>
-        {% endif %}
-        
-        {# ---------------------------------------------------------------- #}
-        {# ALERTA DE CONFLITO LOGÍSTICO (Existente) #}
-        {# ---------------------------------------------------------------- #}
-        {% if conflict %}
-            <div role="alert" class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400 border border-red-300 dark:border-red-700">
-                <div class="flex items-center space-x-3">
-                    {{ ux_icon('lucide:alert-octagon', { class: 'flex-shrink-0 w-5 h-5' }) }}
-                    <span class="sr-only">Aviso</span>
-                    <h3 class="text-lg font-bold">Conflito de Logística no Pedido</h3>
-                </div>
-                <p class="mt-2 ml-8">
-                    Não é possível finalizar a reserva com os itens atuais. Alguns produtos **exigem** entrega, e outros **exigem** retirada no local. 
-                    Por favor, remova ou altere os itens que estão em conflito para prosseguir.
+                    {{ validation.getMessage()|boldify|raw }}
                 </p>
             </div>
         {% endif %}
@@ -65,16 +38,15 @@
             <div class="mb-6 flex justify-end">
                 {% set button_classes = ui_button_primary_classes() %}
 
-                {% if canCheckout %}
+                {% if validation.isAllowed() %}
                     {# O pedido pode ser finalizado: Sem conflitos E valor mínimo atingido. #}
-                    <a href="{{ path('booking_client.order.checkout', {'commercial_handle_id': commercialAccount.handle}) }}" 
+                    <a href="{{ path('booking_client.checkout.index', {'commercial_handle_id': commercialAccount.handle}) }}" 
                         class="{{ button_classes }}">
                         Finalizar Reserva ({{ orderPricingManager.calculateItemsSubtotal()|brl }})
                     </a>
                 {% else %}
-                    {# O botão está desabilitado. Exibe a razão mais relevante. #}
-                    {% set reason = conflict ? 'Conflito Logístico' : 'Valor Mínimo Não Atingido' %}
-                    <span class="{{ button_classes }} opacity-50 cursor-not-allowed pointer-events-none" title="Não é possível finalizar a reserva. Motivo: {{ reason }}">
+                    {# O botão está desabilitado. #}
+                    <span class="{{ button_classes }} opacity-50 cursor-not-allowed pointer-events-none" title="Não é possível finalizar a reserva.">
                         Finalizar Reserva ({{ orderPricingManager.calculateItemsSubtotal()|brl }})
                     </span>
                 {% endif %}
@@ -171,7 +143,7 @@
                             {# Botão de Ação #}
                             <div class="flex space-x-2 flex-shrink-0 ml-4 md:ml-0">
                                 {# Rota corrigida para Remover Item #}
-                                <a href="{{ path('booking_client.order.remove_item', {'order_item_id': item.id, 'commercial_handle_id': commercialAccount.handle}) }}" 
+                                <a href="{{ path('booking_client.list.remove_item', {'order_item_id': item.id, 'commercial_handle_id': commercialAccount.handle}) }}" 
                                     class="p-2 text-red-500 hover:text-red-700 rounded-full hover:bg-red-50 dark:hover:bg-red-900/50 transition-colors"
                                     title="Remover Item">
                                     {{ ux_icon('lucide:trash-2', { class: 'h-5 w-5' }) }}
@@ -195,14 +167,17 @@
                 <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">O total não inclui custos de entrega, que serão calculados na próxima etapa. </p></p>
             </div>
 
-
         {% else %}
             {# Estado Vazio #}
-            <div class="mt-12 flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-800 rounded-xl shadow-lg text-center border-2 border-dashed border-gray-300 dark:border-gray-700">
+            <div class="bg-white dark:bg-slate-800 dark:border-gray-700 flex flex-col items-center justify-center mt-12 p-8 rounded-xl text-center">
                 {{ ux_icon('lucide:package-open', { class: 'size-16 mb-4 text-indigo-600 dark:text-indigo-400' }) }}
                 <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Sua lista de reserva está vazia</h3>
                 <p class="text-slate-600 dark:text-slate-400 mb-6">
+                {% if not validation.isAllowed() %}
+                    {{ validation.getMessage()|boldify|raw }}
+                {% else %}
                     Parece que você ainda não adicionou nenhum item.
+                {% endif %}
                 </p>
                 <a href="{{ path('booking_client.catalog.index', {'commercial_handle_id': commercialAccount.handle}) }}" 
                     class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm 

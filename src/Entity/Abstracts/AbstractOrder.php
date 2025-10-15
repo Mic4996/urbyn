@@ -1,0 +1,256 @@
+<?php
+
+namespace App\Entity\Abstracts;
+
+use App\Bundles\PluginsBundle\Entity\Booking\Order as BookingOrder;
+use App\Enum\OrderStatus;
+use App\Contracts\CustomerDataInterface;
+use App\Contracts\OrderInterface;
+use App\Entity\User;
+use App\Enum\DeliveryType;
+use App\Enum\PaymentMethod;
+use App\Repository\AbstractOrderRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Gedmo\Timestampable\Traits\TimestampableEntity;
+
+#[ORM\Entity(repositoryClass: AbstractOrderRepository::class)]
+#[ORM\Table(name: 'orders')]
+#[ORM\InheritanceType('JOINED')]
+#[ORM\DiscriminatorColumn(name: 'order_type', type: 'string')]
+#[ORM\DiscriminatorMap([
+    'booking' => BookingOrder::class,
+])]
+abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
+{
+    use TimestampableEntity;
+
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'integer')]
+    protected ?int $id = null;
+
+    #[ORM\Column(name: 'order_status', length: 50, enumType: OrderStatus::class, options: [
+        "default" => OrderStatus::DRAFT
+    ])]
+    protected OrderStatus $status = OrderStatus::DRAFT;
+
+    #[ORM\ManyToOne(inversedBy: 'orders')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    protected ?User $user = null;
+
+    #[ORM\Column(type: 'string', length: 180, nullable: true)]
+    protected ?string $customerName = null;
+
+    #[ORM\Column(type: 'string', length: 20, nullable: true)]
+    protected ?string $customerPhone = null;
+
+    #[ORM\Column(type: 'string', length: 180, nullable: true)]
+    protected ?string $customerEmail = null;
+
+    /**
+     * O tipo de logística escolhido (Entrega ou Retirada), usando o Enum.
+     */
+    #[ORM\Column(type: 'string', length: 30, enumType: DeliveryType::class, nullable: true)]
+    protected ?DeliveryType $deliveryType = null;
+
+    /**
+     * O método de pagamento escolhido pelo cliente (Pix Manual, Na Entrega, etc.), usando o Enum.
+     */
+    #[ORM\Column(type: 'string', length: 50, enumType: PaymentMethod::class, nullable: true)]
+    protected ?PaymentMethod $paymentMethod = null;
+    
+    /**
+     * O endereço de entrega que foi definido no momento da finalização do pedido.
+     */
+    #[ORM\Column(type: 'text', nullable: true)]
+    protected ?string $deliveryAddressText = null;
+
+    /**
+     * Campo para armazenar observações adicionais feitas pelo cliente no checkout.
+     */
+    #[ORM\Column(type: 'text', nullable: true)]
+    protected ?string $notes = null;
+
+    #[ORM\Column(type: Types::DECIMAL, name: 'delivery_type_fee', precision: 8, scale: 2, options: ["default" => '0.00'])]
+    protected string $deliveryTypeFee = '0.00';
+
+    #[ORM\Column(type: Types::DECIMAL, name: 'subtotal', precision: 8, scale: 2, options: ["default" => '0.00'])]
+    protected string $subtotal = '0.00';
+
+    #[ORM\Column(type: Types::DECIMAL, name: 'total', precision: 8, scale: 2, options: ["default" => '0.00'])]
+    protected string $total = '0.00';
+
+    #[ORM\Column(type: 'integer', options: ['default' => 0])]
+    protected int $itemsCount = 0;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getStatus(): OrderStatus
+    {
+        return $this->status;
+    }
+
+    public function setStatus(OrderStatus $status): static
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getDeliveryType(): ?DeliveryType
+    {
+        return $this->deliveryType;
+    }
+
+    public function setDeliveryType(?DeliveryType $deliveryType): self
+    {
+        $this->deliveryType = $deliveryType;
+
+        return $this;
+    }
+
+    public function getPaymentMethod(): ?PaymentMethod
+    {
+        return $this->paymentMethod;
+    }
+
+    public function setPaymentMethod(?PaymentMethod $paymentMethod): self
+    {
+        $this->paymentMethod = $paymentMethod;
+
+        return $this;
+    }
+
+    public function setDeliveryAddressText(?string $address): self
+    {
+        if ($this->status !== OrderStatus::DRAFT && $this->deliveryAddressText !== null) {
+            throw new \LogicException('O endereço de entrega não pode ser alterado após a finalização do pedido.');
+        }
+
+        $this->deliveryAddressText = $address;
+        return $this;
+    }
+
+    public function getDeliveryAddressText(): ?string
+    {
+        return $this->deliveryAddressText;
+    }
+
+    public function getNotes(): ?string
+    {
+        return $this->notes;
+    }
+
+    public function setNotes(?string $notes): self
+    {
+        $this->notes = $notes;
+
+        return $this;
+    }
+
+    public function getCustomerName(): ?string
+    {
+        return $this->customerName;
+    }
+
+    public function setCustomerName(string $customerName): self
+    {
+        if ($this->status !== OrderStatus::DRAFT && isset($this->customerName)) {
+            throw new \LogicException('O nome do cliente não pode ser alterado após a finalização do pedido.');
+        }
+
+        $this->customerName = $customerName;
+        return $this;
+    }
+
+    public function getCustomerPhone(): ?string
+    {
+        return $this->customerPhone;
+    }
+
+    public function setCustomerPhone(string $customerPhone): self
+    {
+        if ($this->status !== OrderStatus::DRAFT && isset($this->customerPhone)){
+            throw new \LogicException('O telefone do cliente não pode ser alterado após a finalização do pedido.');
+        }
+
+        $this->customerPhone = $customerPhone;
+        return $this;
+    }
+
+    public function getCustomerEmail(): ?string
+    {
+        return $this->customerEmail;
+    }
+
+    public function setCustomerEmail(string $customerEmail): self
+    {
+        if ($this->status !== OrderStatus::DRAFT && isset($this->customerEmail)) {
+            throw new \LogicException('O e-mail do cliente não pode ser alterado após a finalização do pedido.');
+        }
+
+        $this->customerEmail = $customerEmail;
+        return $this;
+    }
+
+    public function getSubtotal(): float
+    {
+        return (float)$this->subtotal;
+    
+    }
+
+    public function setSubtotal(string $subtotal): static
+    {
+        $this->subtotal = $subtotal;
+        return $this;
+    }
+
+    public function getTotal(): float
+    {
+        return (float)$this->total;
+    }
+
+    public function setTotal(string $total): static
+    {
+        $this->total = $total;
+        return $this;
+    }
+
+    public function getItemsCount(): int
+    {
+        return $this->itemsCount;
+    }
+
+    public function setItemsCount(int $itemsCount): static
+    {
+        $this->itemsCount = $itemsCount;
+        return $this;
+    }
+
+    public function getDeliveryTypeFee(): float
+    {
+        return (float)$this->deliveryTypeFee;
+    }
+
+    public function setDeliveryTypeFee(string $deliveryTypeFee): static
+    {
+        $this->deliveryTypeFee = $deliveryTypeFee;
+        return $this;
+    }
+}

@@ -3,7 +3,7 @@
 namespace App\Bundles\PaymentBundle\Entity;
 
 use App\Bundles\PaymentBundle\Repository\PaymentMethodSettingRepository;
-use App\Bundles\PluginsBundle\Enum\Booking\PaymentMethod;
+use App\Enum\PaymentMethod;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\ORM\Mapping as ORM;
 

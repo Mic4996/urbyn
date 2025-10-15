@@ -2,7 +2,7 @@
 
 namespace App\Bundles\PluginsBundle\Entity\Booking;
 
-use App\Bundles\PluginsBundle\Enum\Booking\UnitType;
+use App\Enum\UnitType;
 use App\Bundles\PluginsBundle\Repository\Booking\OrderRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;

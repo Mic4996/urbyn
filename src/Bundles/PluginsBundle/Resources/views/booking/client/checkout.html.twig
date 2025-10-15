@@ -18,12 +18,12 @@
     {# ----------------------------------------------------------- #}
     {% set breadcrumbs = [
         { 'title': 'Itens para Reserva', 'route': 'booking_client.catalog.index', 'params': { 'commercial_handle_id': commercialAccount.handle } },
-        { 'title': 'Minha Lista', 'route': 'booking_client.order.booking_draft_order_view', 'params': { 'commercial_handle_id': commercialAccount.handle } },
+        { 'title': 'Minha Lista', 'route': 'booking_client.list.index', 'params': { 'commercial_handle_id': commercialAccount.handle } },
         { 'title': null }
     ] %}
 
     {% set page_header_data = {
-        'back_route_name': 'booking_client.order.booking_draft_order_view',
+        'back_route_name': 'booking_client.list.index',
         'back_route_params': { 'commercial_handle_id': commercialAccount.handle },
         'commercialAccount': commercialAccount,
         'breadcrumbs': breadcrumbs,
@@ -36,7 +36,15 @@
     {# ----------------------------------------------------------- #}
     {# Início do Formulário de Checkout #}
     {# ----------------------------------------------------------- #}
-    {{ form_start(form) }}
+    {{ form_start(form, {
+        'method': 'POST',
+        'attr' : {
+            'data-turbo': 'false',
+            'action': path('booking_client.checkout.index', {
+                'commercial_handle_id': commercialAccount.handle
+            })
+        }
+    }) }}
 
     <div class="mt-8">
         
@@ -45,12 +53,25 @@
             
             <!-- Coluna Principal (Formulário de Dados) - Ocupa 2/3 da largura no desktop -->
             <div class="lg:col-span-2 space-y-8">
+
+                {% if not validation.isAllowed() %}
+                    <div role="alert" class="p-4 mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-gray-800 dark:text-yellow-400 border border-yellow-300 dark:border-yellow-700">
+                        <div class="flex items-center space-x-3">
+                            {{ ux_icon('lucide:alert-triangle', { class: 'flex-shrink-0 w-5 h-5' }) }}
+                            <span class="sr-only">Aviso</span>
+                            <h3 class="text-lg font-bold">Atenção</h3>
+                        </div>
+                        <p class="mt-2 ml-8">
+                            {{ validation.getMessage()|boldify|raw }}
+                        </p>
+                    </div>
+                {% endif %}
                 
                 <!-- Card de Dados do Cliente -->
                 {% include '@Plugin/partials/checkout/_user_contact_info.html.twig' with { 
                     isPhoneMissing: isPhoneMissing, user: user 
                     } only %}
-
+                    
                 <!-- Card de Opções de Logística (Entrega / Retirada) -->
                 {% include '@Plugin/partials/checkout/_shipping_type_options.html.twig' with {
                     form: form, 
@@ -70,9 +91,13 @@
                     
                     {# Campo de escolha do PaymentMethod (Radio Buttons) #}
                     <div class="space-y-4">
+                    {% if form.paymentMethod is not empty %}
                         {% for choice in form.paymentMethod %}
                             {{ form_macros.radio_field(choice) }}
                         {% endfor %}
+                    {% else %}
+                        {% do form.paymentMethod.setRendered %}
+                    {% endif %}
                     </div>
 
                     {# Campo para Notas/Observações #}

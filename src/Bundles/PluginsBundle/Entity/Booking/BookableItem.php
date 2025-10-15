@@ -2,7 +2,7 @@
 
 namespace App\Bundles\PluginsBundle\Entity\Booking;
 
-use App\Bundles\PluginsBundle\Enum\Booking\UnitType;
+use App\Enum\UnitType;
 use App\Bundles\PluginsBundle\Repository\Booking\BookableItemRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;

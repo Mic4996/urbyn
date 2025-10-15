@@ -3,7 +3,7 @@
 namespace App\Bundles\PluginsBundle\Security\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
-use App\Bundles\PluginsBundle\Enum\Booking\BookingOrderStatus;
+use App\Enum\OrderStatus;
 use App\Exception\AccessDeniedRedirectableException;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -43,7 +43,7 @@ class OrderItemGuard
         }
 
         // O pedido deve estar no status de RASCUNHO (DRAFT) para ser editável
-        if ($order->getStatus() !== BookingOrderStatus::DRAFT) {
+        if ($order->getStatus() !== OrderStatus::DRAFT) {
              throw $this->createAccessDeniedException(
                  'Pedido não está em rascunho e não pode ser editado.',
                  $failRoute, 

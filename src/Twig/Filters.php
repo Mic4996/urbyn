@@ -29,7 +29,23 @@ class Filters extends AbstractExtension
             new TwigFilter('slugify', [$this, 'slugify']),
             new TwigFilter('json_decode', [$this, 'decodeJson']),
             new TwigFilter('linkify', [$this, 'linkify'], ['is_safe' => ['html']]),
+            new TwigFilter('boldify', [$this, 'boldify'], ['is_safe' => ['html']]),
         ];
+    }
+
+    public function boldify(?string $text): string
+    {
+        if ($text === null) {
+            return '';
+        }
+
+        // Substitui **texto** por <strong>texto</strong>
+        $text = preg_replace('/\*\*(.*?)\*\*/', '<strong>$1</strong>', $text);
+
+        // Opcional: também converter _texto_ em <em>texto</em>
+        $text = preg_replace('/_(.*?)_/', '<em>$1</em>', $text);
+
+        return $text;
     }
 
     public function linkify(string $text): string

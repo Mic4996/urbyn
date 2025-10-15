@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\PluginsBundle\Enum\Booking;
+namespace App\Enum;
 
 /**
  * Define os métodos de pagamento suportados no checkout para confirmação manual.

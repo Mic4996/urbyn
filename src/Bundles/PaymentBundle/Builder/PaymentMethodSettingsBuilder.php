@@ -42,7 +42,7 @@ class PaymentMethodSettingsBuilder
         return [
             'disabled_form' => $isBlocked,
             'stripe_gateway_enabled' => $profile->getStripeConnectAccount()?->isFullyEnabled() ?? false,
-            'pix_manual_enabled' => $profile->getPixAccount()?->isPixEnabled() ?? false,
+            'pix_manual_enabled' => $profile->getPixAccount()?->isFullyEnabled() ?? false,
             'url_configure_gateway' => $urlConfigureGateway,
             'url_configure_pix' => $urlConfigurePix
         ];

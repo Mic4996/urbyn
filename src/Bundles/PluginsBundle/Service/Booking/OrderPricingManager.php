@@ -5,8 +5,7 @@ namespace App\Bundles\PluginsBundle\Service\Booking;
 use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
 use App\Bundles\PluginsBundle\Entity\Booking\Order;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
-use App\Bundles\PluginsBundle\Enum\Booking\DeliveryType;
-use App\Helper\NumberHelper;
+use App\Enum\DeliveryType;
 
 /**
  * Gerenciador de Precificação e Sumário do Pedido.
@@ -115,9 +114,9 @@ class OrderPricingManager
      */
     public function calculateDeliveryFee(): float
     {
-        if ($this->order->getDeliveryType() !== DeliveryType::DELIVERY) {
+        /* if ($this->order->getDeliveryType() !== DeliveryType::DELIVERY) {
             return 0.00;
-        }
+        } */
 
         // 1. Verificar se a entrega é necessária, baseada nos itens
         if (!$this->isDeliveryAvailable()) {

@@ -2,8 +2,8 @@
 
 namespace App\Bundles\PluginsBundle\Form\Booking\DTO;
 
-use App\Bundles\PluginsBundle\Enum\Booking\DeliveryType;
-use App\Bundles\PluginsBundle\Enum\Booking\PaymentMethod;
+use App\Enum\DeliveryType;
+use App\Enum\PaymentMethod;
 use App\Entity\User;
 use App\Entity\UserAddress;
 
@@ -27,7 +27,7 @@ class CheckoutData
     /**
      * Popula o DTO a partir da entidade User.
      */
-    public static function fromUser(User $user): self
+    /* public static function fromUser(User $user): self
     {
         $dto = new self();
         //$dto->fullName = $user->getFullName();
@@ -38,5 +38,5 @@ class CheckoutData
         // Defina valores padrão se necessário
         
         return $dto;
-    }
+    } */
 }

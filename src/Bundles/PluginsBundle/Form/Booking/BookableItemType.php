@@ -4,7 +4,7 @@ namespace App\Bundles\PluginsBundle\Form\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
 use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
-use App\Bundles\PluginsBundle\Enum\Booking\UnitType;
+use App\Enum\UnitType;
 use App\Bundles\PluginsBundle\File\Booking\Item\ImageConfiguration;
 use App\Bundles\PluginsBundle\Validator\Constraints\MaxQuantityForKilogram;
 use App\Bundles\PluginsBundle\Validator\Constraints\MaxQuantityForUnit;

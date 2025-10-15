@@ -6,7 +6,7 @@ use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
 use App\Bundles\PluginsBundle\Entity\Booking\Order;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
-use App\Bundles\PluginsBundle\Enum\Booking\BookingOrderStatus;
+use App\Enum\OrderStatus;
 use App\Bundles\PluginsBundle\Repository\Booking\BookableItemRepository;
 use App\Bundles\PluginsBundle\Repository\Booking\CatalogRepository;
 use App\Bundles\PluginsBundle\Repository\Booking\OrderRepository;
@@ -321,13 +321,13 @@ class BookingOrderService
      */
     public function finalizeOrder(Order $order): Order
     {
-        if ($order->getStatus() !== BookingOrderStatus::DRAFT) {
+        if ($order->getStatus() !== OrderStatus::DRAFT) {
             // Lança uma exceção se a Order não estiver no estado DRAFT
             throw new \LogicException('O pedido não está em estado de rascunho e não pode ser finalizado.');
         }
 
         // 1. Define o novo status: Aguardando Pagamento
-        $order->setStatus(BookingOrderStatus::PENDING);
+        $order->setStatus(OrderStatus::AWAITING_CONFIRMATION);
 
         // 2. Persiste as alterações (incluindo deliveryType, paymentMethod, notes do Controller)
         $this->em->flush();
@@ -354,14 +354,14 @@ class BookingOrderService
         }
 
         $order = $this->orderRepository->findOneBy([
-            'status' => BookingOrderStatus::DRAFT,
+            'status' => OrderStatus::DRAFT,
             'user' => $user,
             'catalog' => $catalog
         ]);
 
         if (!$order) {
             $order = (new Order())
-                      ->setStatus(BookingOrderStatus::DRAFT)
+                      ->setStatus(OrderStatus::DRAFT)
                       ->setCatalog($catalog)
                       ->setUser($user);
             $this->em->persist($order);

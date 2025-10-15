@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pedido Concluído - {{ app_name }}{% endblock %}
+
+{# {% block header %}{% endblock %} #}
+{% block sidebar %}{% endblock %}
+{# {% block footer %}{% endblock %} #}
+
+{% block body %}
+    {{ parent() }}
+    
+    <div class="w-full lg:w-6/12 mx-auto pt-4 pb-2 sm:pb-4">
+        <div class="flex flex-col justify-center items-center text-center px-4 py-12 sm:px-6 lg:px-8">
+            
+            {# Logo e nome do estabelecimento (se disponível) #}
+            <img 
+                class="h-24 w-auto mx-auto mb-4 rounded-full shadow-lg" 
+                src="{{ logo_business_path(commercialAccount) }}" 
+                alt="{{ commercialAccount.name }} logo" 
+            />
+            
+            <p class="mt-4 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                Pedido realizado com sucesso!
+            </p>
+
+            <p class="mt-2 text-base leading-7 text-gray-600 dark:text-gray-300">
+                Obrigado por comprar com <strong>{{ commercialAccount.name }}</strong>.  
+                Seu pedido foi processado e está aguardando confirmação.
+            </p>
+
+            <div class="mt-6 bg-gray-100 dark:bg-gray-800 rounded-xl px-6 py-4 shadow-md w-full md:w-3/4 sm:w-3/4 text-left">
+                <p class="text-sm text-gray-500 dark:text-gray-400">Resumo do pedido:</p>
+                <ul class="mt-2 space-y-1 text-gray-700 dark:text-gray-200">
+                    <li><strong>ID do Pedido:</strong> #{{ order.id }}</li>
+                    <li><strong>Status:</strong> {{ order.status.label()|capitalize }}</li>
+                    {% if order.totalAmount is defined %}
+                        <li><strong>Total:</strong> {{ order.totalAmount|brl }}</li>
+                    {% endif %}
+                    {% if order.createdAt is defined %}
+                        <li><strong>Data:</strong> {{ order.createdAt|date('d/m/Y H:i') }}</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="mt-8 space-y-3">
+                {# Botão para acompanhar o pedido #}
+                <a href="{# {{ path('order.details', { workspaceSlug: workspace.slug, orderId: order.id }) }} #}"
+                   class="{{ ui_button_primary_classes() }}">
+                    Acompanhar Pedido
+                </a>
+
+                {# Botão opcional para voltar à página inicial do estabelecimento #}
+                <a href="{{ path('commercial_client.profile.index', {'commercial_handle_id': commercialAccount.handle }) }}"
+                   class="{{ ui_button_secondary_classes() }}">
+                    Voltar à Página Inicial
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

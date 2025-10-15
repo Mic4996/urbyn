@@ -1,0 +1,217 @@
+<?php
+
+namespace App\Bundles\PluginsBundle\Service\Booking;
+
+use App\Bundles\PaymentBundle\Service\CheckoutValidationResult;
+use App\Bundles\PluginsBundle\Entity\Booking\Order;
+use App\Enum\OrderStatus;
+use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
+use App\Bundles\PluginsBundle\Repository\Booking\BookableItemRepository;
+use App\Bundles\PluginsBundle\Repository\Booking\CatalogRepository;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Entity\User;
+use App\Exception\UserFacingException;
+use App\Helper\NumberHelper;
+use Doctrine\ORM\EntityManagerInterface;
+use App\Enum\DeliveryType;
+use App\Enum\PaymentMethod;
+
+class CheckoutService
+{
+    public function __construct(
+        private readonly CatalogRepository $catalogRepository,
+        private readonly BookableItemRepository $bookableItemRepository,
+        private readonly EntityManagerInterface $em
+    ) {}
+
+    public function validateListItems(
+        Order $order,
+    ): CheckoutValidationResult {  
+
+        $orderPricingManager = new OrderPricingManager($order);
+
+        // Messagem de lista vazia padrão
+        if ($order?->getItems()->isEmpty()) {
+            return CheckoutValidationResult::deny(
+                'Parece que você ainda não adicionou nenhum item a sua lista.'
+            );
+        }
+
+        // Conflito de tipos de entrega
+        if ($orderPricingManager->hasShippingTypeConflict()) {
+            return CheckoutValidationResult::deny(
+                'Detectamos um conflito nos métodos de envio: os itens selecionados exigem simultaneamente **Entrega** e **Retirada no Local**. ' .
+                'Para continuar, garanta que todos os itens possuam o mesmo tipo de envio. Se necessário, finalize um pedido e inicie outro.'
+            );
+        }
+
+        // Valor mínimo não atingido
+        if (!$orderPricingManager->isMinimumOrderValueMet()) {
+            return CheckoutValidationResult::deny(sprintf(
+                'O valor mínimo do pedido é de **%s**. ' .
+                'Adicione mais itens para atingir o valor necessário antes de finalizar sua reserva.',
+                NumberHelper::formatToBRL($orderPricingManager->getMinimumOrderValue())
+            ));
+        }
+
+        return CheckoutValidationResult::allow();
+    }
+
+    public function validateCheckoutRequirements(
+        WorkspaceProfile $workspaceProfile,
+        User $user,
+        Order $order
+    ): CheckoutValidationResult {
+
+        // Métodos de pagamento
+        $settings = $workspaceProfile->getPaymentMethodSetting();
+        if (!$settings || empty($settings->getEnabledMethods())) {
+            return CheckoutValidationResult::deny(
+                'Nenhum método de pagamento está configurado para este estabelecimento no momento. ' .
+                'Tente novamente mais tarde ou entre em contato com o responsável.'
+            );
+        }
+
+        // Telefone do usuário
+        if (empty($user->getPhone())) {
+            return CheckoutValidationResult::deny(
+                'Adicione um número de telefone ao seu perfil para prosseguir com o checkout.'
+            );
+        }
+
+        if ($order->getDeliveryType() === DeliveryType::DELIVERY) {
+            // Endereço do usuário
+            if (empty($user->getAddress())) {
+                return CheckoutValidationResult::deny(
+                    'Adicione um endereço ao seu perfil para prosseguir com o checkout.'
+                );
+            }
+
+            // Área de entrega
+            /* $pluginSettings = $order->getCatalog()->getSettings();
+            if ($pluginSettings instanceof BookingPluginSettings) {
+                $deliveryArea = $pluginSettings->getDeliveryArea();
+                if ($deliveryArea && !$deliveryArea->containsPoint($user->getAddress()->getLatitude(), $user->getAddress()->getLongitude())) {
+                    return CheckoutValidationResult::deny(
+                        'Seu endereço está fora da área de entrega deste estabelecimento. ' .
+                        'Atualize seu endereço ou escolha a opção de Retirada no Local para continuar.'
+                    );
+                }
+            } */
+        }
+
+        return CheckoutValidationResult::allow();
+    }
+
+    public function validate(
+        Order $order,
+        User $user,
+    ): CheckoutValidationResult {
+
+        $workspaceProfile = $order->getCatalog()->getWorkspace();
+        if (!$workspaceProfile instanceof WorkspaceProfile) {
+            return CheckoutValidationResult::deny(
+                'Não foi possível identificar o perfil do estabelecimento. Tente novamente mais tarde.'
+            );
+        }
+
+        // Validação da lista de itens
+        $listValidation = $this->validateListItems($order);
+        if (!$listValidation->isAllowed()) {
+            return $listValidation;
+        }
+
+        // Validação dos requisitos de checkout
+        $checkoutValidation = $this->validateCheckoutRequirements($workspaceProfile, $user, $order);
+        if (!$checkoutValidation->isAllowed()) {
+            return $checkoutValidation;
+        }
+
+        return CheckoutValidationResult::allow();
+    }
+
+    public function processCheckout(CheckoutData $data, Order $order, OrderPricingManager $orderPricingManager): void
+    {
+        $user = $order->getUser();
+
+        // Validação geral do pedido
+        $validation = $this->validate($order, $user);
+        if (!$validation->isAllowed()) {
+            throw new UserFacingException($validation->getMessage());
+        }
+
+        // Validação e atribuição de DeliveryType
+        $deliveryType = $data->deliveryType ?? null;
+        if (!$deliveryType instanceof DeliveryType) {
+            throw new UserFacingException('Tipo de entrega inválido.');
+        }
+
+        if (!$orderPricingManager->isDeliveryTypeGloballyAvailable($deliveryType)) {
+            throw new UserFacingException(sprintf(
+                'O tipo de entrega "%s" não está disponível no momento.',
+                $deliveryType->getLabel()
+            ));
+        }
+
+        // Validação e atribuição de PaymentMethod
+        $paymentMethod = $data->paymentMethod ?? null;
+        if (!$paymentMethod instanceof PaymentMethod) {
+            throw new UserFacingException('Método de pagamento inválido.');
+        }
+
+        $workspaceProfile = $order->getCatalog()->getWorkspace();
+        if (!in_array($paymentMethod, $workspaceProfile->getPaymentMethodSetting()?->getEnabledMethods() ?? [])) {
+            throw new UserFacingException(sprintf(
+                'O método de pagamento "%s" não está disponível no momento.',
+                $paymentMethod->getLabel()
+            ));
+        }
+
+
+        // taxa para o tipo de entrega
+        $deliveryFee = $orderPricingManager->getRawCostAmountByDeliveryType($deliveryType);
+
+        // Montagem do pedido final
+        $order
+            ->setDeliveryType($deliveryType)
+            ->setDeliveryTypeFee((string)$deliveryFee)
+            ->setPaymentMethod($paymentMethod)
+            ->setNotes($data->notes)
+            ->setDeliveryAddressText(
+                $deliveryType === DeliveryType::DELIVERY
+                    ? $user->getAddress()?->getFormattedAddress()
+                    : null
+            )
+            ->setCustomerName($user->getFullName())
+            ->setCustomerPhone($user->getPhone())
+            ->setCustomerEmail($user->getEmail())
+            ->setSubtotal((string)$orderPricingManager->getRawTotalBeforeCost())
+            ->setTotal((string)$orderPricingManager->getRawTotalAfterCostByDeliveryType($deliveryType))
+            ->setItemsCount($orderPricingManager->getItemsCount());
+
+        // Finalização
+        $this->finalizeOrder($order);
+    }
+
+
+    /**
+     * Finaliza o processo de checkout.
+     *
+     * @param Order $order O objeto Order a ser finalizado.
+     * @return void
+     */
+    public function finalizeOrder(Order $order): void
+    {
+        $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order) {
+            if ($order->getStatus() !== OrderStatus::DRAFT) {
+                // Lança uma exceção se a Order não estiver no estado DRAFT
+                throw new \LogicException('O pedido não está em estado de rascunho e não pode ser finalizado.');
+            }
+
+            // Define o novo status: Aguardando confirmação do pedido por parte do estabelecimento.
+            $order->setStatus(OrderStatus::AWAITING_CONFIRMATION);
+            $em->persist($order);
+            $em->flush();
+        });
+    }
+}

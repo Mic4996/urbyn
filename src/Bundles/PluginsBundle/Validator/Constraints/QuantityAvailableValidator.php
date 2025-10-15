@@ -2,7 +2,7 @@
 
 namespace App\Bundles\PluginsBundle\Validator\Constraints;
 
-use App\Bundles\PluginsBundle\Enum\Booking\UnitType;
+use App\Enum\UnitType;
 use App\Helper\NumberHelper;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraint;

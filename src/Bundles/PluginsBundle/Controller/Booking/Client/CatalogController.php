@@ -2,15 +2,11 @@
 
 namespace App\Bundles\PluginsBundle\Controller\Booking\Client;
 
-use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
-use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
-use App\Bundles\PluginsBundle\Form\Booking\OrderItemFormType;
 use App\Bundles\PluginsBundle\Service\Booking\BookingOrderService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
+use App\Bundles\PluginsBundle\Service\Booking\OrderFormFactory;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Form\FormFactoryInterface;
-use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -21,7 +17,7 @@ class CatalogController extends AbstractController
     public function __construct(
         private readonly CatalogService $catalogService,
         private readonly BookingOrderService $bookingOrderService,
-        private readonly FormFactoryInterface $formFactory,
+        private readonly OrderFormFactory $orderFormFactory
     ) {}
 
     #[Route('/', name: 'index', methods: ['GET'])]
@@ -49,7 +45,7 @@ class CatalogController extends AbstractController
             $id = $item->getId();
             $itemsWithForms[$id] = [
                 'item' => $item,
-                'orderForm' => $this->getNamedOrderItemForm($id, $item, $catalog)->createView()
+                'orderForm' => $this->orderFormFactory->createNamedOrderItemForm($id, $item, $catalog)->createView()
             ];
         }
 
@@ -66,15 +62,4 @@ class CatalogController extends AbstractController
         ]);
     }
 
-    private function getNamedOrderItemForm(string $id, BookableItem $item, Catalog $catalog): FormInterface
-    {
-        return $this->formFactory->createNamed('order_item_form_' . $id, OrderItemFormType::class, null, [
-            'action' => $this->generateUrl('booking_client.order.add_item', [
-                'commercial_handle_id' => $catalog->getWorkspace()->getHandle(),
-                'item_id' => $id
-            ]),
-            'bookable_item' => $item,
-            'catalog' => $catalog
-        ]);
-    }
 }
