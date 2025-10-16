@@ -159,6 +159,12 @@ class ListController extends AbstractController
             // Adiciona uma mensagem de sucesso
             $this->addFlash(Toast::SUCCESS, sprintf('Item "%s" removido da sua lista de reserva.', $item->getBookableItem()->getName()));
         } catch(UserFacingException $e){
+            // Log 
+            $this->logger->warning('Erro ao remover item da lista de reserva: ' . $e->getMessage(), [
+                'exception' => $e,
+                'commercial_account_id' => $commercialAccount->getId(),
+                'order_item_id' => $item->getId(),
+            ]);
             $this->addFlash(Toast::ERROR, "Não foi possivel remover o item da lista.");
         }
         // Redireciona de volta para a lista de reserva

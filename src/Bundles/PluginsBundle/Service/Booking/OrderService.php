@@ -47,6 +47,11 @@ class OrderService
 
         // Se não encontrou e autoCreate está habilitado cria um novo
         if ($order === null) {
+
+            if ($this->getOrderInProgress($catalog) !== null) {
+                throw new UserFacingException('Você possui um pedido em andamento. Aguarde a finalização para iniciar um novo pedido.');
+            }
+
             return $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($catalog, $user, $guestId) {
                 $order = (new Order())
                     ->setStatus(OrderStatus::DRAFT)
@@ -88,6 +93,33 @@ class OrderService
             // Limpar o id guest
             $this->userContext->clearGuestId();
         });
+    }
+
+    /**
+     * Obtém um pedido (Order) que ainda está em progresso (não finalizado).
+     *
+     * @param Catalog $catalog O catálogo ao qual o pedido pertence.
+     * @return Order|null O pedido em progresso ou null se não houver nenhum.
+     */
+    private function getOrderInProgress(Catalog $catalog): ?Order
+    {
+        $user = $this->userContext->getUser();
+        $guestId = $this->userContext->getGuestId();
+
+        // Pedidos em progresso = ainda não finalizados
+        $statuses = [
+            OrderStatus::DRAFT,
+            OrderStatus::AWAITING_CONFIRMATION,
+            OrderStatus::AWAITING_PAYMENT,
+            //OrderStatus::PROCESSING,
+        ];
+
+        return $this->orderRepository->findOneByUserOrGuestIdentifierAndStatuses(
+            $statuses,
+            $catalog,
+            $user,
+            $guestId
+        );
     }
 
     /**

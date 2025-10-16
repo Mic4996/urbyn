@@ -25,6 +25,43 @@ class OrderRepository extends ServiceEntityRepository
     }
 
     /**
+     * Busca um pedido por catálogo, usuário ou guestIdentifier, filtrando por uma lista de status.
+     *
+     * @param OrderStatus[] $statuses Lista de status permitidos (enum).
+     * @param Catalog $catalog Catálogo relacionado ao pedido.
+     * @param User|null $user Usuário autenticado, se houver.
+     * @param string|null $guestId Identificador de convidado, se houver.
+     *
+     * @return Order|null O pedido encontrado ou null se não houver correspondência.
+     */
+    public function findOneByUserOrGuestIdentifierAndStatuses(
+        array $statuses,
+        Catalog $catalog,
+        ?User $user,
+        ?string $guestId
+    ): ?Order
+    {
+        $qb = $this->createQueryBuilder('o')
+            ->andWhere('o.catalog = :catalog')
+            ->setParameter('catalog', $catalog)
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('statuses', array_map(fn($s) => $s->value, $statuses))
+            ->setMaxResults(1);
+
+        if ($user) {
+            $qb->andWhere('o.user = :user')
+            ->setParameter('user', $user);
+        } elseif ($guestId) {
+            $qb->andWhere('o.guestIdentifier = :guestId')
+            ->setParameter('guestId', $guestId);
+        } else {
+            return null; // sem identificação
+        }
+
+        return $qb->getQuery()->getOneOrNullResult();
+    }
+
+    /**
      * Busca um pedido que corresponda aos critérios, priorizando a associação
      * com o USUÁRIO LOGADO e, como última opção, o identificador de VISITANTE.
      *

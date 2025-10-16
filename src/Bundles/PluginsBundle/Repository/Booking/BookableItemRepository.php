@@ -83,7 +83,7 @@ class BookableItemRepository extends ServiceEntityRepository
         // Parâmetros finais (Paginação)
         // ----------------------------------------------------
         $queryBuilder
-            ->orderBy('i.updatedAt', 'DESC')
+            ->orderBy('i.createdAt', 'DESC')
             ->setFirstResult(($currentPage - 1) * $limitRows)
             ->setMaxResults($limitRows);
 
