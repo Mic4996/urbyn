@@ -80,17 +80,17 @@
                                   </div>
                               </div>
                           </div>
-                          {% if app.user %}
+                          {# {% if app.user %} #}
                               <button type="submit"
                                   class="mt-6 cursor-pointer flex w-full items-center justify-center rounded-md border border-transparent bg-indigo-600 px-8 py-3 text-base font-medium text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden">
                                   Adicionar à lista
                               </button>
-                          {% else %}
+                          {# {% else %}
                               <a href="{{ path('app_login', { redirect: app.request.pathInfo }) }}"
                                 class="mt-6 cursor-pointer flex w-full items-center justify-center rounded-md border border-transparent bg-gray-200 dark:bg-gray-700 px-8 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition">
                                   Entrar para adicionar à lista
                               </a>
-                          {% endif %}
+                          {% endif %} #}
                       {{ form_end(orderForm) }}
                 </section>
               </div>

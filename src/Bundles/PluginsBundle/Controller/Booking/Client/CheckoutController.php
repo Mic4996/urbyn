@@ -5,12 +5,13 @@ namespace App\Bundles\PluginsBundle\Controller\Booking\Client;
 use App\Bundles\PluginsBundle\Entity\Booking\Order;
 use App\Bundles\PluginsBundle\Form\Booking\CheckoutFormType;
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
-use App\Bundles\PluginsBundle\Service\Booking\BookingOrderService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\PluginsBundle\Service\Booking\CheckoutService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderPricingManager;
+use App\Bundles\PluginsBundle\Service\Booking\OrderService;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Entity\User;
+use App\Enum\OrderStatus;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -25,7 +26,7 @@ class CheckoutController extends AbstractController
 {
     public function __construct(
         private readonly CatalogService $catalogService,
-        private readonly BookingOrderService $bookingOrderService,
+        private readonly OrderService $orderService,
         private readonly CheckoutService $checkoutService,
         private readonly LoggerInterface $logger
     ) {}
@@ -42,8 +43,8 @@ class CheckoutController extends AbstractController
         $catalog = $this->catalogService->getCatalog($commercialAccount);
 
         /** @var Order|null $order */
-        $order = $this->bookingOrderService->getDraftOrder($catalog);
-        if($order?->getItems()->isEmpty()){
+        $order = $this->orderService->getOrder($catalog, OrderStatus::DRAFT, false);
+        if($order?->getItems()->isEmpty() || $order?->isGuest()){
             return $this->redirectToRoute('booking_client.list.index', [
                 'commercial_handle_id' => $commercialAccount->getHandle()
             ]);

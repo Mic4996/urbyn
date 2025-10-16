@@ -3,18 +3,17 @@
 namespace App\Bundles\PluginsBundle\Security\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
-use App\Bundles\PluginsBundle\Service\Booking\BookingOrderService;
+use App\Bundles\PluginsBundle\Service\Booking\OrderService;
 use App\Context\AccessContext;
 use App\Exception\AccessDeniedRedirectableException;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 class BookableItemGuard
 {
     public function __construct(
         private readonly Security $security,
-        private readonly BookingOrderService $bookingOrderService
+        private readonly OrderService $orderService
     ) {}
 
     public function assertAccessible(BookableItem $item, string $context, ?string $redirectRoute = null, array $redirectParams = []): void
@@ -39,7 +38,7 @@ class BookableItemGuard
             
             // Se o item não estiver disponível, verifique se ele está no carrinho do usuário logado.
             if ($user) {
-                $isAccessible = $this->bookingOrderService->inDraftOrder($item, $item->getCatalog());
+                $isAccessible = $this->orderService->inDraftOrder($item, $item->getCatalog());
             }
 
             // Lança exceção APENAS se não estiver disponível E não estiver no rascunho do usuário.

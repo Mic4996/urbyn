@@ -70,4 +70,9 @@ enum OrderStatus: string
         };
     }
 
+    public function isDraft(): bool
+    {
+        return $this === self::DRAFT;
+    }
+
 }

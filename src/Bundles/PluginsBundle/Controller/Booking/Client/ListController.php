@@ -4,13 +4,14 @@ namespace App\Bundles\PluginsBundle\Controller\Booking\Client;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
-use App\Bundles\PluginsBundle\Service\Booking\BookingOrderService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\PluginsBundle\Service\Booking\CheckoutService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderFormFactory;
 use App\Bundles\PluginsBundle\Service\Booking\OrderPricingManager;
+use App\Bundles\PluginsBundle\Service\Booking\OrderService;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Context\AccessContext;
+use App\Enum\OrderStatus;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -25,7 +26,7 @@ class ListController extends AbstractController
 {
     public function __construct(
         private readonly CatalogService $catalogService,
-        private readonly BookingOrderService $bookingOrderService,
+        private readonly OrderService $orderService,
         private readonly CheckoutService $checkoutService,
         private readonly OrderFormFactory $orderFormFactory,
         private readonly LoggerInterface $logger
@@ -47,7 +48,7 @@ class ListController extends AbstractController
         $catalog = $this->catalogService->getCatalog($commercialAccount);
         
         // Obtém a Order em DRAFT ou cria uma nova se não existir
-        $order = $this->bookingOrderService->getDraftOrder($catalog);
+        $order = $this->orderService->getOrder($catalog, OrderStatus::DRAFT, false);
         $orderPricingManager = new OrderPricingManager($order);
         $validation = $this->checkoutService->validateListItems(
             $order,
@@ -100,7 +101,8 @@ class ListController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->bookingOrderService->addItem($form, $bookableItem, $catalog, $commercialAccount);
+                // Adiciona o item à lista de reserva
+                $this->orderService->addItem($form, $bookableItem, $catalog, $commercialAccount);
                 $this->addFlash(Toast::SUCCESS, 'Item adicionado com sucesso à lista.');
                 return $this->redirectToRoute('booking_client.catalog.index', [
                     'commercial_handle_id' => $commercialAccount->getHandle()
@@ -152,7 +154,7 @@ class ListController extends AbstractController
     ): Response {
         try {
             // A lógica de remoção (e devolução ao estoque) é delegada ao serviço.
-            $this->bookingOrderService->removeItemFromOrder($item);
+            $this->orderService->removeItemFromOrder($item);
             
             // Adiciona uma mensagem de sucesso
             $this->addFlash(Toast::SUCCESS, sprintf('Item "%s" removido da sua lista de reserva.', $item->getBookableItem()->getName()));

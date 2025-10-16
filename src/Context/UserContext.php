@@ -6,13 +6,31 @@ use Symfony\Bundle\SecurityBundle\Security;
 use App\Entity\User;
 use App\Entity\UserSubscription;
 use App\Repository\UserNotificationRepository;
+use App\Service\GuestIdentifier;
 
 class UserContext
 {
     public function __construct(
         private readonly Security $security,
+        private readonly GuestIdentifier $guestIdentifier,
         private readonly UserNotificationRepository $notificationRepository
     ) {}
+
+    /**
+     * Obtém o identificador do visitante (guest) da sessão atual.
+     */
+    public function getGuestId(): ?string
+    {
+        return $this->guestIdentifier->getOrCreateId();
+    }
+
+    /**
+     * Limpa o identificador do visitante (guest) da sessão atual.
+     */
+    public function clearGuestId(): void
+    {
+        $this->guestIdentifier->clear();
+    }
 
     public function getUser(): ?User
     {

@@ -84,6 +84,9 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     #[ORM\Column(type: 'integer', options: ['default' => 0])]
     protected int $itemsCount = 0;
 
+    #[ORM\Column(type: 'string', length: 36, nullable: true, unique: true)]
+    protected ?string $guestIdentifier = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -252,5 +255,26 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     {
         $this->deliveryTypeFee = $deliveryTypeFee;
         return $this;
+    }
+
+    public function getGuestIdentifier(): ?string
+    {
+        return $this->guestIdentifier;
+    }
+
+    public function setGuestIdentifier(?string $guestIdentifier): self
+    {
+        $this->guestIdentifier = $guestIdentifier;
+        return $this;
+    }
+
+    /**
+     * Verifica se o pedido foi feito por um visitante (guest) ou por um usuário autenticado.
+     *
+     * @return bool
+     */
+    public function isGuest(): bool
+    {
+        return $this->user === null && $this->guestIdentifier !== null;
     }
 }

@@ -15,17 +15,19 @@ use App\Helper\NumberHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Enum\DeliveryType;
 use App\Enum\PaymentMethod;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class CheckoutService
 {
     public function __construct(
         private readonly CatalogRepository $catalogRepository,
         private readonly BookableItemRepository $bookableItemRepository,
+        private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EntityManagerInterface $em
     ) {}
 
     public function validateListItems(
-        Order $order,
+        ?Order $order,
     ): CheckoutValidationResult {  
 
         $orderPricingManager = new OrderPricingManager($order);
@@ -52,6 +54,18 @@ class CheckoutService
                 'Adicione mais itens para atingir o valor necessário antes de finalizar sua reserva.',
                 NumberHelper::formatToBRL($orderPricingManager->getMinimumOrderValue())
             ));
+        }
+
+        if ($order?->isGuest()) {
+            $urlLogin = $this->urlGenerator->generate('app_login', [
+                "redirect" => $this->urlGenerator->generate('booking_client.list.index', [
+                    'commercial_handle_id' => $order->getCatalog()->getWorkspace()->getHandle()
+                ])
+            ], UrlGeneratorInterface::ABSOLUTE_URL);
+            return CheckoutValidationResult::deny(
+                'Para prosseguir com o checkout, por favor, faça login ou crie uma conta. ' . 
+                '<a href="' . $urlLogin . '" class="font-medium text-primary-600 hover:underline dark:text-primary-500">Entrar ou criar conta</a>'
+            );
         }
 
         return CheckoutValidationResult::allow();

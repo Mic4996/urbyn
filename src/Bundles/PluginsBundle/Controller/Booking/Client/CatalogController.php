@@ -2,10 +2,11 @@
 
 namespace App\Bundles\PluginsBundle\Controller\Booking\Client;
 
-use App\Bundles\PluginsBundle\Service\Booking\BookingOrderService;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderFormFactory;
+use App\Bundles\PluginsBundle\Service\Booking\OrderService;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Enum\OrderStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,7 +17,7 @@ class CatalogController extends AbstractController
 {
     public function __construct(
         private readonly CatalogService $catalogService,
-        private readonly BookingOrderService $bookingOrderService,
+        private readonly OrderService $orderService,
         private readonly OrderFormFactory $orderFormFactory
     ) {}
 
@@ -28,8 +29,8 @@ class CatalogController extends AbstractController
         // Obter o termo de busca da query string. Use um valor default null.
         $searchQuery = $request->query->get('q');
 
-        // O getDraftOrder agora retorna ?Order (Order ou null), como definimos.
-        $order = $this->bookingOrderService->getDraftOrder($catalog); 
+        // O getOrder retorna ?Order (Order ou null).
+        $order = $this->orderService->getOrder($catalog, OrderStatus::DRAFT, false); 
         
         // Passa o termo de busca para o Service
         $paginatedItems = $this->catalogService->getPaginatedItems(
@@ -50,7 +51,7 @@ class CatalogController extends AbstractController
         }
 
         // Contagem de itens no pedido rascunho (se houver)
-        $draftOrderItemsCount = $this->bookingOrderService->getDraftOrderItemsCount($catalog);
+        $draftOrderItemsCount = $this->orderService->getOrderItemsCount($catalog, OrderStatus::DRAFT);
 
         return $this->render('@Plugin/booking/client/index.html.twig', [
             'catalogItems' => $itemsWithForms,

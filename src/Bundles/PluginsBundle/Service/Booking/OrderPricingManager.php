@@ -14,14 +14,14 @@ use App\Enum\DeliveryType;
  */
 class OrderPricingManager
 {
-    private readonly Order $order;
+    private ?Order $order = null;
     
     /**
      * Construtor que recebe e armazena a instância da Order.
      *
-     * @param Order $order O pedido a ser gerenciado e calculado.
+     * @param Order|null $order O pedido a ser gerenciado e calculado.
      */
-    public function __construct(Order $order)
+    public function __construct(?Order $order = null)
     {
         $this->order = $order;
     }
@@ -94,6 +94,10 @@ class OrderPricingManager
     public function calculateItemsSubtotal(): float
     {
         $subtotal = 0.0;
+
+        if (!$this->order) {
+            return $subtotal;
+        }
         
         /** @var OrderItem $item */
         foreach ($this->order->getItems() as $item) { 
@@ -114,16 +118,12 @@ class OrderPricingManager
      */
     public function calculateDeliveryFee(): float
     {
-        /* if ($this->order->getDeliveryType() !== DeliveryType::DELIVERY) {
-            return 0.00;
-        } */
-
-        // 1. Verificar se a entrega é necessária, baseada nos itens
+        // Verificar se a entrega é necessária, baseada nos itens
         if (!$this->isDeliveryAvailable()) {
             return 0.00;
         }
 
-        // 2. Buscar o valor da taxa nas configurações do catálogo
+        // Buscar o valor da taxa nas configurações do catálogo
         $deliveryFee = $this->getDeliveryFeeFromCatalogSettings(); 
         
         // Retorna a taxa arredondada
@@ -147,6 +147,10 @@ class OrderPricingManager
      */
     public function getItemsCount(): int
     {
+        if (!$this->order) {
+            return 0;
+        }
+
         return $this->order->getItems()->count();
     }
     
@@ -170,7 +174,7 @@ class OrderPricingManager
      */
     public function isPickupAvailable(): bool
     {
-        if ($this->order->getItems()->isEmpty()) {
+        if ($this->order?->getItems()->isEmpty()) {
             return false;
         }
 
@@ -192,7 +196,7 @@ class OrderPricingManager
      */
     public function isDeliveryAvailable(): bool
     {
-        if ($this->order->getItems()->isEmpty()) {
+        if ($this->order?->getItems()->isEmpty()) {
             return false;
         }
 
@@ -216,7 +220,11 @@ class OrderPricingManager
      */
     public function hasShippingTypeConflict(): bool
     {
-        if ($this->order->getItems()->isEmpty()) {
+        if (!$this->order) {
+            return false;
+        }
+
+        if ($this->order?->getItems()->isEmpty()) {
             return false;
         }
         
@@ -298,22 +306,11 @@ class OrderPricingManager
     private function getDeliveryFeeFromCatalogSettings(): float
     {
         $settings = $this->getCatalogSettings();
-        
-        // Assumindo que o método getDeliveryFee() existe na entidade de Configuração do Catálogo
-        return (float) $settings->getDeliveryFee() ?? 0.00;
+        return (float) ($settings->getDeliveryFee() ?? 0.00);
     }
 
     private function getCatalogSettings(): BookingPluginSettings
     {
-        $catalog = $this->order->getCatalog(); 
-        
-        // Proteção caso o catálogo não exista ou não tenha configurações
-        if (!$catalog || !$catalog->getSettings()) {
-            return new BookingPluginSettings();
-        }
-        
-        // Obtém as configurações
-        $settings = $catalog->getSettings();
-        return $settings;
+        return $this->order?->getCatalog()?->getSettings() ?? new BookingPluginSettings();
     }
 }
