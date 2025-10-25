@@ -192,21 +192,24 @@ class BookableItemType extends AbstractType
             ->add('isAvailableForPickup', CheckboxType::class, [
                 'label' => 'Disponível para Retirada',
                 'required' => false,
+                'help' => 'Marque esta opção para permitir que os clientes solicitem a retirada deste item.',
             ])
             ->add('isAvailableForDelivery', CheckboxType::class, [
                 'label' => 'Disponível para Entrega',
                 'required' => false,
+                /* 'help' => 'Marque esta opção para permitir que os clientes solicitem a entrega deste item.', */
             ])
             ->add('isAvailable', CheckboxType::class, [
-                'label' => 'Disponível para Reserva',
+                'label' => 'Disponível',
                 'required' => false,
+                'help' => 'Desmarque para ocultar este item do catálogo sem excluí-lo.',
             ])
-            ->add('pickupDeliverySchedule', DateTimeType::class, [
+          /*   ->add('pickupDeliverySchedule', DateTimeType::class, [
                 'label' => 'Horário de Retirada/Entrega',
                 'widget' => 'single_text',
                 'required' => true,
                 'help' => 'Data e hora que o item estará disponível para retirada ou entrega.',
-            ])
+            ]) */
             // Botao de submit      
             ->add('submit', SubmitType::class, [
                 'label' => 'Salvar',

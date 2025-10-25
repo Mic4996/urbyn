@@ -2,14 +2,15 @@
 
 namespace App\Bundles\PluginsBundle\Entity\Booking;
 
-use App\Enum\UnitType;
+use App\Bundles\PaymentBundle\Contract\PayableItemInterface;
 use App\Bundles\PluginsBundle\Repository\Booking\OrderRepository;
+use App\Enum\UnitType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
 #[ORM\Table(name: 'plugins_booking__order_items')]
-class OrderItem
+class OrderItem implements PayableItemInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -17,12 +18,18 @@ class OrderItem
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: BookableItem::class)]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?BookableItem $bookableItem = null;
 
     #[ORM\ManyToOne(targetEntity: Order::class, inversedBy: 'items')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Order $order = null;
+
+    #[ORM\Column(type: Types::STRING, name: 'item_name', length: 255)]
+    private string $itemName;
+
+    #[ORM\Column(length: 255, enumType: UnitType::class)]
+    private UnitType $unitType;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 8, scale: 3, name: 'quantity', options: ["default" => '0.000'])]
     private string $quantity = '0.000';
@@ -51,10 +58,24 @@ class OrderItem
     public function setBookableItem(?BookableItem $bookableItem): self
     {
         $this->bookableItem = $bookableItem;
+        if ($bookableItem) {
+            $this->unitType = $bookableItem->getUnitType();
+            $this->itemName = $bookableItem->getName();
+        }
 
         return $this;
     }
 
+    public function getItemName(): string
+    {
+        return $this->itemName;
+    }
+
+    public function getUnitType(): UnitType
+    {
+        return $this->unitType;
+    }
+    
     public function getOrder(): ?Order
     {
         return $this->order;
@@ -134,5 +155,21 @@ class OrderItem
         $this->bookableItemSize = $bookableItemSize;
 
         return $this;
+    }
+
+    // --- Interface PayableItemInterface ---
+    public function getItemDescription(): ?string
+    {
+        $parts = [];
+
+        if ($this->bookableItemColor) {
+            $parts[] = 'Cor: ' . $this->bookableItemColor->getName();
+        }
+
+        if ($this->bookableItemSize) {
+            $parts[] = 'Tamanho: ' . $this->bookableItemSize->getAbbreviation();
+        }
+
+        return $parts ? implode(', ', $parts) : null;
     }
 }

@@ -1,5 +1,7 @@
 <?php
-
+/**
+ * @deprecated since payment-bundle 2.0, use WebhookHandlerInterface and specific handlers instead.
+ */
 namespace App\Service\Webhook;
 
 use App\Service\Webhook\Handler\EventHandlerInterface;
@@ -15,7 +17,15 @@ class WebhookRegistry {
     public function __construct(
         private iterable $handlers,
         private LoggerInterface $logger
-    ) {}
+    ) {
+        @trigger_error(
+            sprintf(
+                '%s is deprecated since payment-bundle 2.0. Use WebhookHandlerInterface instead.',
+                __CLASS__
+            ),
+            E_USER_DEPRECATED
+        );
+    }
 
     public function processEvent(Event $event): Response
     {

@@ -11,8 +11,6 @@ enum PaymentMethod: string
     case PIX_MANUAL = 'pix_manual';
     case CASH_ON_DELIVERY = 'cash_on_delivery'; // Pagamento na entrega/retirada
 
-
-
     /**
      * Retorna o label amigável para exibição na UI.
      */
@@ -24,6 +22,17 @@ enum PaymentMethod: string
             self::CASH_ON_DELIVERY => 'Pagamento na Entrega/Retirada',
         };
     }
+
+    // Icone lucide
+    public function getIcon(): string
+    {
+        return match($this) {
+            self::ONLINE => 'lucide:credit-card',
+            self::PIX_MANUAL => 'lucide:qr-code',
+            self::CASH_ON_DELIVERY => 'lucide:dollar-sign',
+        };
+    }
+
    
     /**
      * Retorna um texto de ajuda/descrição para o método de pagamento.
@@ -37,5 +46,20 @@ enum PaymentMethod: string
         };
     }
     
+
+    public function isOnline(): bool
+    {
+        return $this === self::ONLINE;
+    }
+
+    public function isPixManual(): bool
+    {
+        return $this === self::PIX_MANUAL;
+    }
+
+    public function isCashOnDelivery(): bool
+    {
+        return $this === self::CASH_ON_DELIVERY;
+    }
 
 }

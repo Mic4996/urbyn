@@ -125,7 +125,7 @@
     </div>
 
     <!-- Disponibilidade Delivery -->
-    <div>
+    <div class="col-span-2 lg:col-span-1">
         {{ switch.switch_field(form.isAvailableForDelivery) }}
         {# ---------------------------------------------------- #}
         {# Informação/Ajuda sobre a Taxa de Entrega #}
@@ -151,7 +151,7 @@
     </div>
 
     <!-- Agenda -->
-    <div class="col-span-2 lg:col-span-1">
+    {# <div class="col-span-2 lg:col-span-1">
         {{ form_label(form.pickupDeliverySchedule, null, {'label_attr': {'class': ui_label_classes() }}) }}
         {{ form_widget(form.pickupDeliverySchedule, { attr: { class: ui_input_classes() } }) }}
         <p>{{ form_help(form.pickupDeliverySchedule, { 'help_attr': { class: ui_help_text_classes() }}) }}</p>
@@ -159,7 +159,7 @@
             {{ form_errors(form.pickupDeliverySchedule) }}
         </div>
         
-    </div>
+    </div> #}
 
     <!-- Disponível geral -->
     <div class="col-span-2">

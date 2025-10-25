@@ -34,6 +34,15 @@ class BookingPluginSettings
     #[ORM\Column(type: Types::DECIMAL, name: 'minimum_order_value', precision: 8, scale: 2, options: ["default" => '0.00'])]
     private string $minimumOrderValue = '0.00';
 
+    #[ORM\Column(type: Types::INTEGER, name: 'delivery_preparation_time', options: ["default" => 30])]
+    private int $deliveryPreparationTime = 30;
+
+    #[ORM\Column(type: Types::INTEGER, name: 'delivery_travel_time', options: ["default" => 60])]
+    private int $deliveryTravelTime = 60;
+
+    #[ORM\Column(type: Types::TIME_MUTABLE, name: 'processing_start_time', nullable: true)]
+    private ?\DateTimeInterface $processingStartTime = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -110,5 +119,39 @@ class BookingPluginSettings
     public function hasMinimumOrderValue(): bool
     {
         return (float)$this->minimumOrderValue > 0.00;
+    }
+
+    public function getDeliveryPreparationTime(): int
+    {
+        return $this->deliveryPreparationTime;
+    }
+
+    public function setDeliveryPreparationTime(int $deliveryPreparationTime): self
+    {
+        $this->deliveryPreparationTime = $deliveryPreparationTime;
+        return $this;
+    }
+
+    public function getDeliveryTravelTime(): int
+    {
+        return $this->deliveryTravelTime;
+    }
+
+    public function setDeliveryTravelTime(int $deliveryTravelTime): self
+    {
+        $this->deliveryTravelTime = $deliveryTravelTime;
+        return $this;
+    }
+
+    public function getProcessingStartTime(): ?\DateTimeInterface
+    {
+        return $this->processingStartTime;
+    }
+
+    public function setProcessingStartTime(?\DateTimeInterface $processingStartTime): static
+    {
+        $this->processingStartTime = $processingStartTime;
+
+        return $this;
     }
 }

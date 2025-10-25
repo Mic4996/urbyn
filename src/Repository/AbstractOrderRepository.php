@@ -6,6 +6,8 @@ use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;
 use App\Enum\OrderStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -18,9 +20,44 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class AbstractOrderRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly EntityManagerInterface $em)
     {
         parent::__construct($registry, AbstractOrder::class);
+    }
+
+    /**
+     * Retorna uma lista paginada de compras de um usuário, excluindo pedidos com status DRAFT.
+     *
+     * @param User $user O usuário cujas compras serão buscadas.
+     * @param int $currentPage O número da página atual (começando em 1).
+     * @param int $limitRows O número máximo de resultados por página.
+     * @return array Um array contendo as compras, total de linhas, total de páginas e a página atual.
+     */
+    public function getPurchases(
+        User $user,
+        int $currentPage = 1, 
+        int $limitRows = 8
+    ): array {
+        $queryBuilder = $this->createQueryBuilder('p')
+            ->where('p.user = :user')
+            ->andWhere('p.status != :draftStatus')
+            ->setParameter('user', $user)
+            ->setParameter('draftStatus', OrderStatus::DRAFT)
+            ->orderBy('p.createdAt', 'DESC')
+            ->setFirstResult(($currentPage - 1) * $limitRows)
+            ->setMaxResults($limitRows);
+
+        $paginator = new Paginator($queryBuilder, true);
+
+        $totalRows = count($paginator);
+        $purchases = iterator_to_array($paginator);
+        $totalPages = (int) ceil($totalRows / $limitRows);
+
+        return [
+            'purchases' => $purchases,
+            'totalRows' => $totalRows,
+            'totalPages' => $totalPages
+        ];
     }
 
     /**
@@ -108,9 +145,9 @@ class AbstractOrderRepository extends ServiceEntityRepository
      */
     public function save(AbstractOrder $order, bool $flush = true): void
     {
-        $this->_em->persist($order);
+        $this->em->persist($order);
         if ($flush) {
-            $this->_em->flush();
+            $this->em->flush();
         }
     }
 
@@ -119,9 +156,9 @@ class AbstractOrderRepository extends ServiceEntityRepository
      */
     public function remove(AbstractOrder $order, bool $flush = true): void
     {
-        $this->_em->remove($order);
+        $this->em->remove($order);
         if ($flush) {
-            $this->_em->flush();
+            $this->em->flush();
         }
     }
 }

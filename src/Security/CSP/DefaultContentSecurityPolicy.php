@@ -48,6 +48,7 @@ class DefaultContentSecurityPolicy
                 "https://lh3.googleusercontent.com",
                 "https://maps.googleapis.com",
                 "https://maps.gstatic.com",
+                "https://placehold.co",
                 //"https://cdn.jsdelivr.net",
                 //"https://*.tawk.to",
                 "data:"
@@ -84,10 +85,11 @@ class DefaultContentSecurityPolicy
             'base-uri' => ["'self'"],
 
             // Protege ações de formulário
-            'form-action' => [
+           /*  'form-action' => [
                 "'self'",
                 $domain
-            ],
+            ], */
+            'form-action' => ["'self'", $domain, "https:", "*.urbyn.com.br"],
 
             // Evita carregamento automático de arquivos perigosos
             'media-src' => ["'self'"],

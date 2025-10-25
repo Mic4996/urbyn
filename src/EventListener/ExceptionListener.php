@@ -73,7 +73,7 @@ class ExceptionListener
                 Toast::ERROR
             ), */
             
-            $exception instanceof HttpExceptionInterface => $this->handleHttpExceptionResponse($exception),
+            //$exception instanceof HttpExceptionInterface => $this->handleHttpExceptionResponse($exception),
 
             default => null,
         };

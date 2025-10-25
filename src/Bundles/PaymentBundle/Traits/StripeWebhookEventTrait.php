@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Trait;
+namespace App\Bundles\PaymentBundle\Traits;
 
 use Symfony\Component\HttpFoundation\Request;
 use Stripe\Event;
@@ -26,8 +26,12 @@ trait StripeWebhookEventTrait
 
         try {
             return Webhook::constructEvent($payload, $sigHeader, $webhookSecret);
-        } catch (\UnexpectedValueException | SignatureVerificationException $e) {
-            throw new RuntimeException('Invalid Stripe payload or signature', 400, $e);
+        } catch (\UnexpectedValueException $e) {
+            // Payload inválido (não é JSON válido, por exemplo)
+            throw new RuntimeException('Invalid Stripe payload', 400, $e);
+        } catch (SignatureVerificationException $e) {
+            // Assinatura incorreta (possível spoofing)
+            throw new RuntimeException('Invalid Stripe signature', 400, $e);
         }
     }
 }

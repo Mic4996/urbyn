@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller\User;
+namespace App\Controller\_User;
 
 use App\Action\User\UpdateUserAvatarAction;
 use App\DTO\User\UserProfileDTO;

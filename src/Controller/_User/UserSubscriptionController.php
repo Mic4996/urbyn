@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller\User;
+namespace App\Controller\_User;
 
 use App\Builder\User\UserSubscriptionPageBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

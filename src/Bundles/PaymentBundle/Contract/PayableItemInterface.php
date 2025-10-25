@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Bundles\PaymentBundle\Contract;
+
+/**
+ * Interface para entidades que representam itens pagáveis.
+ * 
+ * Essa interface garante que diferentes módulos (como pedidos, assinaturas,
+ * ou upgrades) possam fornecer informações consistentes ao sistema de pagamento.
+ */
+interface PayableItemInterface
+{
+    /**
+     * Retorna o nome do item (usado no checkout).
+     */
+    public function getItemName(): string;
+
+    /**
+     * Retorna a quantidade (ex: 1 unidade, 2 horas, etc).
+     */
+    public function getQuantity(): float;
+
+    /**
+     * Retorna o preço unitário em BRL.
+     */
+    public function getUnitPrice(): float;
+
+    /**
+     * Retorna o subtotal (quantidade × preço unitário).
+     */
+    public function getSubtotal(): float;
+
+    /**
+     * Retorna uma breve descrição do item (opcional, usado em gateways que aceitam descrição).
+     */
+    public function getItemDescription(): ?string;
+}

@@ -5,6 +5,8 @@ namespace App\Bundles\PluginsBundle\Service\Booking;
 use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
 use App\Bundles\PluginsBundle\Entity\Booking\Order;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Enum\DeliveryType;
 
 /**
@@ -297,7 +299,7 @@ class OrderPricingManager
     {
         return (float) $this->getCatalogSettings()->getMinimumOrderValue();
     }
-    
+
     /**
      * Busca a Taxa de Entrega das Configurações do Catálogo
      *

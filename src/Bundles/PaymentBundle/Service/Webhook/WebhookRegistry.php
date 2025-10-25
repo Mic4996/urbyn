@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Bundles\PaymentBundle\Service\Webhook;
+
+use App\Bundles\PaymentBundle\Contract\EventHandlerInterface;
+use Psr\Log\LoggerInterface;
+use Stripe\Event;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
+use Symfony\Component\HttpFoundation\Response;
+
+class WebhookRegistry {
+
+    /**
+     * @param iterable<EventHandlerInterface> $handlers
+     */
+    public function __construct(
+        #[AutowireIterator(tag: 'webhooks.handler')]
+        private iterable $handlers,
+        private LoggerInterface $logger
+    ) {
+    }
+
+    public function processStripeEvent(Event $event): Response
+    {
+        try {
+            foreach ($this->handlers as $handler) {
+                if ($handler->supports($event->type)) {
+                    return $handler->handle($event);
+                }
+            }
+
+            $this->logger->warning('Evento desconhecido', [
+                'event_type' => $event->type,
+            ]);
+
+            return new Response('Evento não suportado.', Response::HTTP_NOT_IMPLEMENTED);
+        } catch (\Throwable $e) {
+            $this->logger->error('Erro no webhook Stripe', [
+                'error' => $e->getMessage(),
+                'event_type' => $event->type,
+                'event_id' => $event->id,
+            ]);
+
+            return new Response('Erro interno', Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+}

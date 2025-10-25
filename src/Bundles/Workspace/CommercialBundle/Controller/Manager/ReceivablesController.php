@@ -3,6 +3,7 @@
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Form\PixAccountType;
+use App\Bundles\PaymentBundle\PaymentBundleConfig;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PixAccountService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
@@ -21,6 +22,7 @@ class ReceivablesController extends AbstractController
     public function __construct(
         private readonly ConnectAccountService $connectService,
         private readonly PixAccountService $pixAccountService,
+        private readonly PaymentBundleConfig $paymentBundleConfig,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -60,7 +62,14 @@ class ReceivablesController extends AbstractController
         return $this->render('@WorkspaceCommercial/account_receivables/index.html.twig', [
             'stripe_account' => $stripeAccount,
             'pix_account' => $pixAccount,
-            'formPix' => $formPix->createView()
+            'formPix' => $formPix->createView(),
+            'fees' => [
+                'platform_fee_percent' => $this->paymentBundleConfig->getPlatformFeePercent(),
+                'platform_fee_fixed' => $this->paymentBundleConfig->getPlatformFeeFixed(),
+                'stripe_percentage' => $this->paymentBundleConfig->getStripeFeePercentage(),
+                'stripe_fixed_fee' => $this->paymentBundleConfig->getStripeFixedFee(),
+                'stripe_percentage_international' => $this->paymentBundleConfig->getStripeFeePercentageInternational(),
+            ]
         ]);
     }
     

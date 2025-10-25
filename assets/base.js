@@ -184,6 +184,23 @@ function theme() {
             return;
         }
 
+        const pickupLocationSelect = document.querySelector('.js-pickup-location-select');
+        if (pickupLocationSelect) {
+             pickupLocationSelect.addEventListener('change', (e) => {
+                // Checar o .js-shipping-option com valeu pickup
+                const pickupOption = document.querySelector('.js-shipping-option[value="pickup"]');
+                if (pickupOption) {
+                    // Atualiza o data-pickup-address-id do radio button "pickup"
+                    pickupOption.dataset.pickupAddressId = e.target.value;
+                    // Força a seleção do radio button de pickup se ele não estiver selecionado
+                    if (!pickupOption.checked) {
+                        pickupOption.checked = true;
+                    }
+                }
+                updateOrderSummary(pickupOption);
+            });
+        }
+
         shippingOptions.forEach(option => {
             option.addEventListener('change', (e) => {
                 updateOrderSummary(e.target);
@@ -251,14 +268,14 @@ function theme() {
             const numericCostValue = parseFloat(selectedOption.dataset.costValue) || 0.00;
             const numericTotalAfterCost = parseFloat(selectedOption.dataset.totalAfterCost) || parseFloat(selectedOption.dataset.totalBeforeCost) || 0.00;
             
-            // 1. Atualizar o Label e o Valor do Custo Logístico
+            // Atualizar o Label e o Valor do Custo Logístico
             costLabelEl.textContent = costLabel;
             costValueEl.textContent = updateCostDisplay(numericCostValue); // Passa o valor numérico
             
-            // 2. Atualizar o Total Final do Pedido (Formatando o total para exibição)
+            // Atualizar o Total Final do Pedido (Formatando o total para exibição)
             orderTotalEl.textContent = formatBRL(numericTotalAfterCost);
             
-            // 3. Destacar a opção selecionada (Ajuste a borda da label)
+            // Destacar a opção selecionada (Ajuste a borda da label)
             shippingOptions.forEach(radio => {
                 const label = radio.closest('label');
                 // As classes 'js-shipping-option-label' devem ser aplicadas no seu Twig!

@@ -100,7 +100,7 @@ class BookableItemService {
             $item->setIsAvailableForPickup($form->get('isAvailableForPickup')->getData());
             $item->setIsAvailableForDelivery($form->get('isAvailableForDelivery')->getData());
             $item->setIsAvailable($form->get('isAvailable')->getData());
-            $item->setPickupDeliverySchedule($form->get('pickupDeliverySchedule')->getData());
+            //$item->setPickupDeliverySchedule($form->get('pickupDeliverySchedule')->getData());
 
             $catalog = $item->getCatalog();
             $settings = $catalog->getSettings();

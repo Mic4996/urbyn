@@ -4,6 +4,14 @@ controllers:
         namespace: App\Controller
     type: attribute
 
+controllers_user:
+    resource:
+        path: ../src/Controller/User
+        namespace: App\Controller\User
+    type: attribute
+    prefix: /me
+    name_prefix: user.
+
 # Importa as rotas do bundle do painel do app
 app_panel:
     resource: ../src/Bundles/AppPanelBundle/Resources/config/routes.yaml

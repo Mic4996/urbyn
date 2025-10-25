@@ -2,7 +2,9 @@
 
 namespace App\Entity\Abstracts;
 
+use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PluginsBundle\Entity\Booking\Order as BookingOrder;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Enum\OrderStatus;
 use App\Contracts\CustomerDataInterface;
 use App\Contracts\OrderInterface;
@@ -39,6 +41,13 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     protected ?User $user = null;
 
+    #[ORM\ManyToOne(targetEntity: WorkspaceProfile::class, fetch: 'LAZY')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    protected ?WorkspaceProfile $seller = null;
+
+    #[ORM\Column(type: 'string', length: 180)]
+    protected string $sellerName;
+
     #[ORM\Column(type: 'string', length: 180, nullable: true)]
     protected ?string $customerName = null;
 
@@ -67,6 +76,18 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     protected ?string $deliveryAddressText = null;
 
     /**
+     * O endereço de retirada que o usuarios selecionou no checkout.
+     */
+    #[ORM\Column(type: 'text', nullable: true)]
+    protected ?string $pickupAddressText = null;
+
+    /**
+     * Data/Hora prevista para entrega ou retirada do pedido.
+     */
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    private ?\DateTimeInterface $scheduledAt = null;
+    
+    /**
      * Campo para armazenar observações adicionais feitas pelo cliente no checkout.
      */
     #[ORM\Column(type: 'text', nullable: true)]
@@ -86,6 +107,13 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
 
     #[ORM\Column(type: 'string', length: 36, nullable: true, unique: true)]
     protected ?string $guestIdentifier = null;
+
+    /**
+     * Pagamento associado ao pedido (Stripe, Mercado Pago, etc.)
+     */
+    #[ORM\OneToOne(targetEntity: Payment::class, cascade: ['persist', 'remove'])]
+    #[ORM\JoinColumn(name: 'payment_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    protected ?Payment $payment = null;
 
     public function getId(): ?int
     {
@@ -112,6 +140,29 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     public function setUser(?User $user): static
     {
         $this->user = $user;
+
+        return $this;
+    }
+
+    public function getSeller(): ?WorkspaceProfile
+    {
+        return $this->seller;
+    }
+
+    public function setSeller(?WorkspaceProfile $seller): self
+    {
+        $this->seller = $seller;
+        return $this;
+    }
+
+    public function getSellerName(): string
+    {
+        return $this->sellerName;
+    }
+
+    public function setSellerName(string $sellerName): static
+    {
+        $this->sellerName = $sellerName;
 
         return $this;
     }
@@ -153,6 +204,30 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     public function getDeliveryAddressText(): ?string
     {
         return $this->deliveryAddressText;
+    }
+
+    public function getPickupAddressText(): ?string
+    {
+        return $this->pickupAddressText;
+    }
+
+    public function setPickupAddressText(?string $pickupAddressText): static
+    {
+        $this->pickupAddressText = $pickupAddressText;
+
+        return $this;
+    }
+
+    public function getScheduledAt(): ?\DateTimeInterface
+    {
+        return $this->scheduledAt;
+    }
+
+    public function setScheduledAt(?\DateTimeInterface $scheduledAt): static
+    {
+        $this->scheduledAt = $scheduledAt;
+
+        return $this;
     }
 
     public function getNotes(): ?string
@@ -276,5 +351,16 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     public function isGuest(): bool
     {
         return $this->user === null && $this->guestIdentifier !== null;
+    }
+
+    public function getPayment(): ?Payment
+    {
+        return $this->payment;
+    }
+
+    public function setPayment(?Payment $payment): self
+    {
+        $this->payment = $payment;
+        return $this;
     }
 }

@@ -1,0 +1,15 @@
+{# 
+    Uso: {{ include('_dl_item.html.twig', { label: 'Etiqueta', value: 'Valor' }) }}
+    ou: {{ include('_dl_item.html.twig', { label: 'Etiqueta', value: 'Valor', icon: 'lucide:check-circle' }) }}
+#}
+{% set icon = icon ?? null %}
+
+<div class="flex flex-col space-y-1">
+    <dt class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
+        {% if icon %}
+            {{ ux_icon(icon, { class: 'w-3 h-3 text-indigo-500' }) }}
+        {% endif %}
+        {{ label }}
+    </dt>
+    <dd class="text-gray-900 dark:text-gray-100 font-medium mt-1">{{ value }}</dd>
+</div>

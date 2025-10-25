@@ -83,4 +83,12 @@ enum Weekday: string
             self::SAT => 'S'
         };
     }
+
+    /**
+     * Verifica se o dia informado (ex: 'mon', 'tue', etc.) corresponde a este dia da enum.
+     */
+    public function matchesDay(string $day): bool
+    {
+        return strtolower($this->value) === strtolower(substr($day, 0, 3));
+    }
 }

@@ -82,6 +82,7 @@ security:
 
     # Controle de acesso
     access_control:
+        - { path: ^/me, roles: ROLE_USER } # Rotas do usuário autenticado
         - { path: ^/business/create, roles: ROLE_USER }
         - { path: ^/business/\d+/manager, roles: ROLE_USER }
         - { path: ^/subscription, roles: ROLE_USER }

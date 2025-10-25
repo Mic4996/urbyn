@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller\User;
+namespace App\Controller\_User;
 
 use App\DTO\User\AddressDTO;
 use App\Entity\User;

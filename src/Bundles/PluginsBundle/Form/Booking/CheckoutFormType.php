@@ -2,10 +2,14 @@
 
 namespace App\Bundles\PluginsBundle\Form\Booking;
 
+use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
 use App\Enum\DeliveryType;
 use App\Enum\PaymentMethod;
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
+use App\Bundles\PluginsBundle\Service\Booking\DeliverySchedulerService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderPricingManager;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -13,21 +17,39 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use App\Helper\FormIdHelper;
 use App\Validator\Constraints\ValidOrderNote;
+use App\Validator\Constraints\ValidPickupSelection;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 
 class CheckoutFormType extends AbstractType
 {
+    public function __construct(
+        private readonly DeliverySchedulerService $deliverySchedulerService
+    ) {}
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        /** @var CommercialAccount $commercialAccount */
+        $commercialAccount = $options['commercial_account'];
+
+        /** @var BookingPluginSettings $bookingPluginSettings */
+        $bookingPluginSettings = $options['booking_plugin_settings'];
+        
         /** @var OrderPricingManager $orderPricingManager */
         $orderPricingManager = $options['order_pricing_manager'];
 
         /** @var array $paymentMethods */
-        $paymentMethods = $options['payment_methods'];
+        $paymentMethods = $commercialAccount->getPaymentMethodSetting()?->getEnabledMethods() ?? [];
+
+        /** @var Collection<int, CommercialAddress> $pickupAddresses */
+        $pickupAddresses = $commercialAccount->getAddresses();
         
-        //$disableForm = empty($user->getPhone()) || empty($paymentMethodSetting->getEnabledMethods());
 
         // Encontrar o valor padrão disponível
         $defaultDeliveryType = null;
@@ -37,6 +59,14 @@ class CheckoutFormType extends AbstractType
                 $defaultDeliveryType = $deliveryType;
                 break;
             }
+        }
+
+
+        $scheduledTimes = [];
+        foreach (DeliveryType::cases() as $enum) {
+            $scheduledTimes[$enum->value] = $this->deliverySchedulerService
+                ->calculateScheduledTime($commercialAccount, $enum, $bookingPluginSettings)
+                ?->format(\DateTimeInterface::ATOM);
         }
 
         // Adicionar o campo com o valor padrão
@@ -56,7 +86,25 @@ class CheckoutFormType extends AbstractType
                     'data-cost-value' => $orderPricingManager->getRawCostAmountByDeliveryType($enum),
                     'data-total-before-cost' => $orderPricingManager->getRawTotalBeforeCost(),
                     'data-total-after-cost' => $orderPricingManager->getRawTotalAfterCostByDeliveryType($enum),
+                    'data-estimated-delivery' => $scheduledTimes[$enum->value] ?? null,
                 ],
+            ])
+            ->add('pickupLocation', ChoiceType::class, [
+                'label' => 'Escolha o local de retirada',
+                'choices' => $pickupAddresses,
+                'choice_label' => fn(CommercialAddress $address) => sprintf(
+                    '%s — %s',
+                    $address->getName(),
+                    $address->getFormattedAddress()
+                ),
+                'choice_attr' => [
+                    'disabled' => !$orderPricingManager->isDeliveryTypeGloballyAvailable(
+                        DeliveryType::PICKUP
+                    ),
+                ],
+                'placeholder' => 'Selecione o local de retirada',
+                'required' => false,
+                'mapped' => false
             ]);
 
         // Métodos de Pagamento
@@ -89,7 +137,28 @@ class CheckoutFormType extends AbstractType
                 'disabled' => $options['disabled_submit'],
                 'label' => 'Confirmar Reserva',
             ]);
-            
+
+            // Após submit do formulário, preencher pickupAddressText
+            $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) {
+                /** @var CheckoutData $data */
+                $data = $event->getData();
+                $form = $event->getForm();
+
+                /** @var ?CommercialAddress $selected */
+                $selected = $form->get('pickupLocation')->getData();
+
+                if ($selected instanceof CommercialAddress) {
+                    // Monta o texto padronizado do endereço
+                    $text = sprintf(
+                        "%s\n%s",
+                        $selected->getName(),
+                        $selected->getFormattedAddress()
+                    );
+                    $data->pickupAddressText = $text;
+                } else {
+                    $data->pickupAddressText = null;
+                }
+            });
     }
 
     public function finishView(FormView $view, FormInterface $form, array $options): void
@@ -111,11 +180,25 @@ class CheckoutFormType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => CheckoutData::class,
+            'constraints' => [
+                new ValidPickupSelection(),
+            ],
             'disabled_submit' => false, 
-            'order_pricing_manager' => OrderPricingManager::class, 
-            'payment_methods' => [],
-            'attr' => ['novalidate' => 'novalidate'], // Boa prática em produção
+            'order_pricing_manager' => null, 
+            'commercial_account' => null,
+            'booking_plugin_settings' => null,
+            'attr' => [
+                'novalidate' => 'novalidate'
+            ]
         ]);
+
+        // Injeta a conta comercial
+        $resolver->setRequired('commercial_account');
+        $resolver->setAllowedTypes('commercial_account', CommercialAccount::class);
+
+        // Injeta as configurações do plugin de booking
+        $resolver->setRequired('booking_plugin_settings');
+        $resolver->setAllowedTypes('booking_plugin_settings', BookingPluginSettings::class);
 
         // Desabilita e habilita o formulário dinamicamente
         $resolver->setRequired('disabled_submit');
@@ -124,9 +207,5 @@ class CheckoutFormType extends AbstractType
         // Injeta o OrderPricingManager 
         $resolver->setRequired('order_pricing_manager');
         $resolver->setAllowedTypes('order_pricing_manager', OrderPricingManager::class);
-
-        // Injeta os methodos de pagamento
-        $resolver->setRequired('payment_methods');
-        $resolver->setAllowedTypes('payment_methods', 'array');
     }
 }

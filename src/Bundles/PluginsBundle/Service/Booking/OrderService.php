@@ -55,7 +55,11 @@ class OrderService
             return $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($catalog, $user, $guestId) {
                 $order = (new Order())
                     ->setStatus(OrderStatus::DRAFT)
-                    ->setCatalog($catalog);
+                    ->setCatalog($catalog)
+                    ->setSeller($catalog->getWorkspace())
+                    ->setSellerName(
+                        $catalog->getWorkspace()->getName()
+                    );
 
                 if ($user !== null) {
                     $order->setUser($user);

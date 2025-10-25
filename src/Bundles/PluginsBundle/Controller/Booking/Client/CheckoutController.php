@@ -7,10 +7,12 @@ use App\Bundles\PluginsBundle\Form\Booking\CheckoutFormType;
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\PluginsBundle\Service\Booking\CheckoutService;
+use App\Bundles\PluginsBundle\Service\Booking\DeliverySchedulerService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderPricingManager;
 use App\Bundles\PluginsBundle\Service\Booking\OrderService;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Entity\User;
+use App\Enum\DeliveryType;
 use App\Enum\OrderStatus;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
@@ -44,7 +46,7 @@ class CheckoutController extends AbstractController
 
         /** @var Order|null $order */
         $order = $this->orderService->getOrder($catalog, OrderStatus::DRAFT, false);
-        if($order?->getItems()->isEmpty() || $order?->isGuest()){
+        if($order === null || $order?->getItems()->isEmpty() || $order?->isGuest()){
             return $this->redirectToRoute('booking_client.list.index', [
                 'commercial_handle_id' => $commercialAccount->getHandle()
             ]);
@@ -60,10 +62,12 @@ class CheckoutController extends AbstractController
         $orderPricingManager = new OrderPricingManager($order);
 
         // Cria e manipula o formulário
+        $bookingPluginSettings = $catalog->getSettings();
         $form = $this->createForm(CheckoutFormType::class, new CheckoutData(), [
             'order_pricing_manager' => $orderPricingManager,
-            'payment_methods' => $commercialAccount->getPaymentMethodSetting()?->getEnabledMethods() ?? [],
             'disabled_submit' => !$validation->isAllowed(),
+            'commercial_account' => $commercialAccount,
+            'booking_plugin_settings' => $bookingPluginSettings
         ]);
         $form->handleRequest($request);
 
@@ -98,8 +102,9 @@ class CheckoutController extends AbstractController
             'orderPricingManager' => $orderPricingManager,
             'user' => $user,
             'form' => $form->createView(),
-            'userAddress' => $user->getAddress(), // Passa o endereço para exibição
-            'validation' => $validation
+            'userAddress' => $user->getAddress(),
+            'validation' => $validation,
+            'bookingPluginSettings' => $bookingPluginSettings
         ]);
     }
 

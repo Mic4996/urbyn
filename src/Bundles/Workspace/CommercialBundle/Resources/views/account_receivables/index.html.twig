@@ -1,5 +1,6 @@
 {% extends '@WorkspaceCommercial/base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
+{% import "components/dialog_macros.html.twig" as dialogs %}
 
 {% set pageTitle = 'Perfil Comercial - Recebimentos' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
@@ -25,7 +26,42 @@
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Conta de Pagamento</h2>
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-5">
                     Conecte uma conta para receber seus pagamentos de forma automática via gateway.
+                    <br>
+                    <button
+                        type="button"
+                        command="show-modal"
+                        commandfor="dialog-tarifas"
+                        class="inline-flex items-center text-sm text-indigo-600 hover:text-indigo-700 font-medium">
+                        {{ ux_icon('lucide:info', { class: 'w-4 h-4 mr-1' }) }}
+                        Ver detalhes das taxas
+                    </button>
                 </p>
+                {{ dialogs.note_dialog(
+                    'dialog-tarifas',
+                    'Detalhes das Taxas de Pagamento',
+                    'lucide:wallet',
+                    '
+                        <ul class="list-disc pl-5 space-y-2">
+                            <li>
+                                <strong>Stripe (cartões nacionais):</strong> 
+                                ' ~ fees.stripe_percentage|number_format(2, ",", ".") ~ '% + R$ ' ~ fees.stripe_fixed_fee|number_format(2, ",", ".") ~ ' por transação
+                            </li>
+                            <li>
+                                <strong>Cartões internacionais:</strong> 
+                                +' ~ fees.stripe_percentage_international|number_format(2, ",", ".") ~ '% adicional sobre o valor
+                            </li>
+                            <li>
+                                <strong>Taxa da plataforma:</strong> 
+                                ' ~ fees.platform_fee_percent|number_format(2, ",", ".") ~ '% + R$ ' ~ fees.platform_fee_fixed|number_format(2, ",", ".") ~ '
+                            </li>
+                        </ul>
+
+                        <p class="mt-4 text-gray-600 dark:text-gray-400 leading-relaxed">
+                            Essas taxas são automaticamente descontadas do valor total de cada pagamento processado. 
+                            Nenhuma ação manual é necessária.
+                        </p>
+                    '
+                ) }}
 
                 {# Se o usuário ainda não conectou uma conta Stripe #}
                 {% if stripe_account is null %}

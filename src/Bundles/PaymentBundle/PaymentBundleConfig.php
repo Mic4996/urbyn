@@ -34,9 +34,50 @@ class PaymentBundleConfig
         return $this->params->get('payment_bundle.gateways.stripe.mode');
     }
 
-    public function getStripeWebhookSecret(string $type): ?string
+    public function getStripeWebhookSecret(): string
     {
-        return $this->params->get("payment_bundle.gateways.stripe.webhook_secret_$type");
+        return $this->params->get("payment_bundle.gateways.stripe.webhook_secret");
+    }
+
+    // ----------------------
+    // Métodos de pagamento e taxas
+    // ----------------------
+    public function getStripePaymentMethodTypes(): array
+    {
+        return $this->params->get('payment_bundle.gateways.stripe.payment_method_types');
+    }
+
+    public function getPlatformFeePercent(): float
+    {
+        return (float) $this->params->get('payment_bundle.gateways.stripe.platform_fee_percent');
+    }
+
+    public function getPlatformFeeFixed(): float
+    {
+        return (float) $this->params->get('payment_bundle.gateways.stripe.platform_fee_fixed');
+    }
+
+    public function getStripeFeePercentage(): float
+    {
+        return (float) $this->params->get('payment_bundle.gateways.stripe.fees.stripe_percentage');
+    }
+
+    public function getStripeFixedFee(): float
+    {
+        return (float) $this->params->get('payment_bundle.gateways.stripe.fees.stripe_fixed_fee');
+    }
+
+    public function getStripeFeePercentageInternational(): float
+    {
+        return (float) $this->params->get('payment_bundle.gateways.stripe.fees.stripe_percentage_international');
+    }
+
+    // ----------------------
+    // Enviar recibos por e-mail automaticamente
+    // ----------------------
+    public function isStripeSendReceiptsEnabled(): bool
+    {
+        return (bool) $this->params->get('payment_bundle.gateways.stripe.send_receipts');
     }
 
     // ----------------------

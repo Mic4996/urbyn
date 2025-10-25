@@ -44,11 +44,22 @@ class PaymentBundleExtension extends Extension
             }
             $container->setParameter('payment_bundle.gateways.stripe.mode', $mode);
 
+            // Métodos de pagamento e taxas
+            $container->setParameter('payment_bundle.gateways.stripe.payment_method_types', $stripe['payment_method_types']);
+            $container->setParameter('payment_bundle.gateways.stripe.platform_fee_percent', $stripe['fees']['platform_fee_percent']);
+            $container->setParameter('payment_bundle.gateways.stripe.platform_fee_fixed', $stripe['fees']['platform_fee_fixed']);
+            $container->setParameter('payment_bundle.gateways.stripe.fees.stripe_percentage', $stripe['fees']['stripe_percentage']);
+            $container->setParameter('payment_bundle.gateways.stripe.fees.stripe_fixed_fee', $stripe['fees']['stripe_fixed_fee']);
+            $container->setParameter('payment_bundle.gateways.stripe.fees.stripe_percentage_international', $stripe['fees']['stripe_percentage_international']);
+            
+            // Eviar recibos por e-mail automaticamente
+            $container->setParameter('payment_bundle.gateways.stripe.send_receipts', $stripe['send_receipts']);
+
             // Webhooks específicos
-            $container->setParameter('payment_bundle.gateways.stripe.webhook_secret_catalog', $stripe['webhook_secret_catalog']);
-            $container->setParameter('payment_bundle.gateways.stripe.webhook_secret_customer', $stripe['webhook_secret_customer']);
-            $container->setParameter('payment_bundle.gateways.stripe.webhook_secret_subscription', $stripe['webhook_secret_subscription']);
-            $container->setParameter('payment_bundle.gateways.stripe.webhook_secret_payment_method', $stripe['webhook_secret_payment_method']);
+            $container->setParameter('payment_bundle.gateways.stripe.webhook_secret', $stripe['webhook_secret']);
+            //$container->setParameter('payment_bundle.gateways.stripe.webhook_secret_customer', $stripe['webhook_secret_customer']);
+            //$container->setParameter('payment_bundle.gateways.stripe.webhook_secret_subscription', $stripe['webhook_secret_subscription']);
+           // $container->setParameter('payment_bundle.gateways.stripe.webhook_secret_payment_method', $stripe['webhook_secret_payment_method']);
 
             // Stripe Connect
             $container->setParameter('payment_bundle.gateways.stripe.connect.enabled', $stripe['connect']['enabled']);

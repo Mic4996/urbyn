@@ -13,11 +13,27 @@ payment_bundle:
             # Modo de operação (sandbox ou live)
             mode: 'sandbox'
 
+            # Métodos de pagamento permitidos (padrão: apenas cartão)
+            payment_method_types: ['card']
+
+            # Taxas da plataforma
+            fees:
+                platform_fee_percent: 1.0    # 1%
+                platform_fee_fixed: 0.30     # R$ 0,30
+                # Taxa Stripe (em % + fixo)
+                stripe_percentage: 3.99 # 3,99%
+                stripe_fixed_fee: 0.39  # R$ 0,39
+                # Taxa adicional para cartões internacionais (em %)
+                stripe_percentage_international: 2.0 
+
+            # Enviar recibos por e-mail automaticamente
+            send_receipts: true
+
             # Webhooks de retorno de eventos Stripe
-            webhook_secret_catalog: '%env(STRIPE_WEBHOOK_SECRET_CATALOG)%'
-            webhook_secret_customer: '%env(STRIPE_WEBHOOK_SECRET_CUSTOMER)%'
-            webhook_secret_subscription: '%env(STRIPE_WEBHOOK_SECRET_SUBSCRIPTION)%'
-            webhook_secret_payment_method: '%env(STRIPE_WEBHOOK_SECRET_PAYMENT_METHOD)%'
+            # CLI Exemplo: 
+            # stripe listen --forward-to http://127.0.0.1:8000/payment-hub/webhook/stripe --events checkout.session.completed,payment_intent.succeeded
+            # em outro terminal: stripe trigger checkout.session.completed
+            webhook_secret: '%env(STRIPE_WEBHOOK_SECRET)%'
 
             # Configurações específicas do Connect
             connect:

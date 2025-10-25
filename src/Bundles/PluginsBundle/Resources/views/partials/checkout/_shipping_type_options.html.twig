@@ -15,6 +15,7 @@
     - orderPricingManager: Service para verificação de taxas e disponibilidade.
     - commercialAccount: Entidade da conta comercial para o endereço de retirada.
     - userAddress: Entidade do endereço do usuário logado (pode ser null).
+    - bookingPluginSettings: Configurações do plugin Booking (para horário de processamento).
 #}
 {# -----------------------------------------------------------#}
 <div class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
@@ -24,6 +25,28 @@
     </h2>
     
     <div class="space-y-4 js-checkout-shipping-options-container">
+
+        {% if bookingPluginSettings.processingStartTime is not null %}
+            {% set now = "now"|date("H:i") %}
+            {% set processingTime = bookingPluginSettings.processingStartTime|date("H:i") %}
+            {% set processingTimestamp = bookingPluginSettings.processingStartTime|date("Hi")|number_format(0, '', '') %}
+            {% set currentTimestamp = "now"|date("Hi")|number_format(0, '', '') %}
+
+            {% if currentTimestamp < processingTimestamp %}
+                {% set message = "Pedidos feitos antes das <strong>" ~ processingTime ~ "</strong> serão processados a partir desse horário <strong>hoje</strong>." %}
+            {% else %}
+                {% set message = "Pedidos feitos agora serão processados a partir das <strong>" ~ processingTime ~ "</strong> <strong>amanhã</strong>." %}
+            {% endif %}
+
+            <div class="mb-4 p-3 rounded-md border border-blue-200 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-800 text-blue-800 dark:text-blue-200 flex items-start space-x-2">
+                {{ ux_icon('lucide:info', { class: 'w-5 h-5 mt-0.5 text-blue-500 dark:text-blue-300 flex-shrink-0' }) }}
+                <p class="text-sm leading-relaxed">
+                    <strong>Informação importante:</strong><br>
+                    {{ message|raw }}
+                </p>
+            </div>
+        {% endif %}
+
         {% for choice in form.deliveryType %}
             {# Verifica se a opção está desabilitada para o pedido atual #}
             {% set isDisabled = choice.vars.attr.disabled is defined and choice.vars.attr.disabled %}
@@ -64,6 +87,7 @@
                                 </span>
                             {% endif %}
                         </span>
+
                         {# Informações Adicionais (Endereço ou Mensagem de Conflito) #}
                         {% if isDisabled %}
                             <span class="block text-sm text-red-600 dark:text-red-400 mt-0.5">
@@ -72,7 +96,7 @@
                         {% elseif choice.vars.value == 'delivery' %}
                             {# Subtítulo para Entrega #}
                             {% if userAddress %}
-                                <span class="block text-sm text-gray-600 dark:text-gray-400">
+                                <span class="block text-sm text-gray-600 dark:text-gray-400 mt-2">
                                     {{ userAddress.getFormattedAddress() }}
                                     <button
                                     type="button" 
@@ -109,19 +133,43 @@
                             <span class="block text-sm text-red-600 dark:text-red-400 mt-0.5">
                                 Não disponível devido a conflito de logística com itens na sua lista.
                             </span>
-                        {% elseif commercialAccount.getMainAddress() %}
-                            <span class="block text-sm text-gray-600 dark:text-gray-400">
-                                {{ commercialAccount.getMainAddress().getFormattedAddress() }}
-                            </span>
+                        {% elseif commercialAccount.getAddresses()|length > 0 %}
+                            <div class="col-span-2 mt-2">
+                                {{ form_label(form.pickupLocation, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                {{ form_widget(form.pickupLocation, { attr: { class: ui_select_classes('!text-sm js-pickup-location-select') } }) }}
+                                {{ form_help(form.pickupLocation, { help_attr: { class: ui_help_text_classes() }} ) }}
+                                <div id="{{ feedback_id(form.pickupLocation) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                    {{ form_errors(form.pickupLocation) }}
+                                </div>
+                            </div>
                         {% else %}
                             <span class="block text-sm text-red-600 dark:text-red-400">
                                 Endereço do comércio não encontrado
                             </span>
                         {% endif %}
                     {% endif %}
+
+{% if choice.vars.attr['data-estimated-delivery'] is defined and choice.vars.attr['data-estimated-delivery'] and not isDisabled %}
+    {% set estimatedDeliveryString = choice.vars.attr['data-estimated-delivery'] %}
+    {% set estimatedDelivery = estimatedDeliveryString is not empty 
+        ? estimatedDeliveryString|date('d/m') ~ ' a partir das ' ~ estimatedDeliveryString|date('H:i')
+        : 'Data indisponível'
+    %}
+    <div class="mt-2 flex items-center text-xs sm:text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+        {{ ux_icon('lucide:clock', { class: 'w-4 h-4 mr-1 text-indigo-500 dark:text-indigo-400 flex-shrink-0' }) }}
+        {% if choice.vars.value == 'pickup' %}
+            Retirada disponível <span class="ml-1 font-semibold text-gray-800 dark:text-gray-200">{{ estimatedDelivery }}</span>
+        {% else %}
+            Entrega prevista <span class="ml-1 font-semibold text-gray-800 dark:text-gray-200">{{ estimatedDelivery }}</span>
+        {% endif %}
+    </div>
+{% endif %}
+
                 </div>
             </label>
         {% endfor %}
+        {# Indica que o campo ja foi renderizado #}
+        {% do form.pickupLocation.setRendered %}
     </div>
 </div>
 

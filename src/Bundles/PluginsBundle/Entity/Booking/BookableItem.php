@@ -58,9 +58,9 @@ class BookableItem
     #[ORM\Column(type: Types::BOOLEAN, name: 'is_available_for_delivery', options: ["default" => true])]
     private $isAvailableForDelivery = true;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'pickup_delivery_schedule')]
+/*     #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'pickup_delivery_schedule')]
     private ?\DateTimeInterface $pickupDeliverySchedule = null;
-
+ */
     #[ORM\OneToMany(mappedBy: "item", targetEntity: BookableItemColor::class, cascade: ["persist", "remove"], orphanRemoval: true)]
     private iterable $colors;
 
@@ -238,7 +238,7 @@ class BookableItem
         return $this;
     }
 
-    public function getPickupDeliverySchedule(): ?\DateTimeInterface
+/*     public function getPickupDeliverySchedule(): ?\DateTimeInterface
     {
         return $this->pickupDeliverySchedule;
     }
@@ -247,7 +247,7 @@ class BookableItem
     {
         $this->pickupDeliverySchedule = $pickupDeliverySchedule;
         return $this;
-    }
+    } */
 
     public function getColors(): Collection
     {

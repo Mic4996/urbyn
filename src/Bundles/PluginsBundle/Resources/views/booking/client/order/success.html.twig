@@ -44,7 +44,7 @@
 
             <div class="mt-8 space-y-3">
                 {# Botão para acompanhar o pedido #}
-                <a href="{# {{ path('order.details', { workspaceSlug: workspace.slug, orderId: order.id }) }} #}"
+                <a href="{{ path('user.purchases.details', { id: order.id }) }}"
                    class="{{ ui_button_primary_classes() }}">
                     Acompanhar Pedido
                 </a>

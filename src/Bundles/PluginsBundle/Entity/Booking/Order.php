@@ -3,27 +3,29 @@
 namespace App\Bundles\PluginsBundle\Entity\Booking;
 
 use App\Bundles\PluginsBundle\Repository\Booking\OrderRepository;
+use App\Contracts\HasOrderItemsInterface;
 use App\Entity\Abstracts\AbstractOrder;
-use Doctrine\Common\Collections\ArrayCollection;
+use App\Traits\HasOrderItemsTrait;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
 #[ORM\Table(name: 'plugins_booking__orders')]
-class Order extends AbstractOrder
+class Order extends AbstractOrder implements HasOrderItemsInterface
 {
+    use HasOrderItemsTrait;
+
     // Catalog
     #[ORM\ManyToOne(inversedBy: 'orders')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Catalog $catalog = null;
 
-    // Items do pedido
     #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist', 'remove'])]
-    private Collection $items;
+    protected Collection $items;
 
     public function __construct()
     {
-        $this->items = new ArrayCollection();
+        $this->initializeItems();
     }
 
     public function getCatalog(): ?Catalog
@@ -38,15 +40,8 @@ class Order extends AbstractOrder
         return $this;
     }
 
-    /**
-     * @return Collection<int, OrderItem>
-     */
-    public function getItems(): Collection
-    {
-        return $this->items;
-    }
-
-    public function addItem(OrderItem $item): self
+    // AddItem e RemoveItem
+    public function addItem(OrderItem $item): static
     {
         if (!$this->items->contains($item)) {
             $this->items->add($item);
@@ -56,9 +51,10 @@ class Order extends AbstractOrder
         return $this;
     }
 
-    public function removeItem(OrderItem $item): self
+    public function removeItem(OrderItem $item): static
     {
         if ($this->items->removeElement($item)) {
+            // set the owning side to null (unless already changed)
             if ($item->getOrder() === $this) {
                 $item->setOrder(null);
             }
@@ -66,4 +62,5 @@ class Order extends AbstractOrder
 
         return $this;
     }
+    
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller\User;
+namespace App\Controller\_User;
 
 use App\Form\User\UserPreferenceType;
 use App\Service\User\PreferenceService;

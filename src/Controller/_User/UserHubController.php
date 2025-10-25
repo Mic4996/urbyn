@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller\User;
+namespace App\Controller\_User;
 
 use App\Builder\User\UserHubPageBuilder;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

@@ -63,6 +63,36 @@
                 </div>
             </div>
 
+            {# Tempo de preparo do pedido #}
+            <div class="col-span-2">
+                {{ form_label(form.deliveryPreparationTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.deliveryPreparationTime, { attr: { class: ui_select_classes() } }) }}
+                {{ form_help(form.deliveryPreparationTime, { help_attr: { class: ui_help_text_classes() }} ) }}
+                <div id="{{ feedback_id(form.deliveryPreparationTime) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                    {{ form_errors(form.deliveryPreparationTime) }}
+                </div>
+            </div>
+
+            {#  Tempo médio de entrega #}
+            <div class="col-span-2">
+                {{ form_label(form.deliveryTravelTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.deliveryTravelTime, { attr: { class: ui_select_classes() } }) }}
+                {{ form_help(form.deliveryTravelTime, { help_attr: { class: ui_help_text_classes() }} ) }}
+                <div id="{{ feedback_id(form.deliveryTravelTime) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                    {{ form_errors(form.deliveryTravelTime) }}
+                </div>
+            </div>
+
+            {# Horário de início do processamento de pedidos #}
+            <div class="col-span-2">
+                {{ form_label(form.processingStartTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(form.processingStartTime, { attr: { class: ui_input_classes() } }) }}
+                {{ form_help(form.processingStartTime, { help_attr: { class: ui_help_text_classes() }} ) }}
+                <div id="{{ feedback_id(form.processingStartTime) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                    {{ form_errors(form.processingStartTime) }}
+                </div>
+            </div>
+
             {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
 
         {{ form_end(form) }}

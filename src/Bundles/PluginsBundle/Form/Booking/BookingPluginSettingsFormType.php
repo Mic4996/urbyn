@@ -3,14 +3,16 @@
 namespace App\Bundles\PluginsBundle\Form\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
+use App\Enum\TimeOption;
 use App\Helper\NumberHelper;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
-use Symfony\Component\Form\Extension\Core\Type\HiddenType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Validator\Constraints\GreaterThan;
@@ -70,6 +72,31 @@ class BookingPluginSettingsFormType extends AbstractType
                     ),
                 ],
                 'help' => 'O subtotal do pedido (valor dos itens) deve atingir este valor para permitir o checkout. Deixe 0.00 para desativar.',
+            ])
+            ->add('deliveryPreparationTime', ChoiceType::class, [
+                'label' => 'Tempo de preparo do pedido',
+                'choices' => array_combine(
+                    array_map(fn($e) => $e->label(), TimeOption::cases()),
+                    array_map(fn($e) => $e->value, TimeOption::cases())
+                ),
+                'placeholder' => 'Selecione...',
+                'help' => 'Tempo médio para preparar um pedido antes da entrega ou retirada.',
+            ])
+            ->add('deliveryTravelTime', ChoiceType::class, [
+                'label' => 'Tempo médio de entrega',
+                'choices' => array_combine(
+                    array_map(fn($e) => $e->label(), TimeOption::cases()),
+                    array_map(fn($e) => $e->value, TimeOption::cases())
+                ),
+                'placeholder' => 'Selecione...',
+                'help' => 'Tempo estimado para que o pedido chegue ao cliente após sair para entrega.',
+            ])
+            ->add('processingStartTime', TimeType::class, [
+                'label' => 'Horário de início do processamento de pedidos',
+                'required' => false,
+                'input' => 'datetime',
+                'widget' => 'single_text',
+                'help' => 'Horário diário a partir do qual os pedidos começam a ser processados (ex: 15:00).',
             ])
             ->add('submit', SubmitType::class, [
                 'label' => 'Salvar Configurações',

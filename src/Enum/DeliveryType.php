@@ -15,4 +15,13 @@ enum DeliveryType: string
         };
     }
 
+    public function isPickup(): bool
+    {
+        return $this === self::PICKUP;
+    }
+
+    public function isDelivery(): bool
+    {
+        return $this === self::DELIVERY;
+    }
 }

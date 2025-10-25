@@ -23,6 +23,7 @@ class CheckoutService
         private readonly CatalogRepository $catalogRepository,
         private readonly BookableItemRepository $bookableItemRepository,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly DeliverySchedulerService $deliverySchedulerService,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -181,9 +182,15 @@ class CheckoutService
             ));
         }
 
-
         // taxa para o tipo de entrega
         $deliveryFee = $orderPricingManager->getRawCostAmountByDeliveryType($deliveryType);
+
+        // Data de entrega prevista
+        $scheduledTime = $this->deliverySchedulerService->calculateScheduledTime(
+            $workspaceProfile,
+            $deliveryType,
+            $order->getCatalog()->getSettings()
+        );
 
         // Montagem do pedido final
         $order
@@ -196,6 +203,8 @@ class CheckoutService
                     ? $user->getAddress()?->getFormattedAddress()
                     : null
             )
+            ->setPickupAddressText($data->pickupAddressText)
+            ->setScheduledAt($scheduledTime)
             ->setCustomerName($user->getFullName())
             ->setCustomerPhone($user->getPhone())
             ->setCustomerEmail($user->getEmail())
