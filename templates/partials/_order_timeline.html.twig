@@ -1,0 +1,83 @@
+<div class="space-y-4" id="activity-timeline">
+    <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+        {{ ux_icon('lucide:activity', { class: 'w-5 h-5 text-indigo-500 inline mr-2' }) }}
+        Atividade
+    </h3>
+
+    {% set logs = order.changeLogs|sort((a, b) => b.changedAt <=> a.changedAt) %}
+    {% set logCount = logs|length %}
+
+    <div class="border-l border-gray-200 dark:border-gray-700 pl-4 space-y-6">
+        {% for log in logs %}
+            <div class="relative {% if loop.index > 2 %} timeline-collapsible-item hidden {% endif %}">
+                <div class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-indigo-500 border-4 border-white dark:border-gray-900"></div>
+
+                <div class="ml-0">
+                    {# Campo afetado #}
+                    <p class="text-sm font-medium text-gray-800 dark:text-gray-100">
+                        {% if log.field.isStatus() %}
+                            {% set oldStatus = log.getOldStatus() %}
+                            {% set newStatus = log.getNewStatus() %}
+                            {% if oldStatus and newStatus %}
+                                {{ newStatus.label() }}
+                            {% else %}
+                                Status atualizado
+                            {% endif %}
+                        {% elseif log.field.isPaymentMethod() %}
+                            Método de pagamento alterado
+                        {% elseif log.field.isDeliveryType() %}
+                            Tipo de entrega alterado
+                        {% elseif log.field.isScheduledAtDelivery() %}
+                            Data de entrega alterada
+                        {% elseif log.field.isScheduledAtPickup() %}
+                            Data de retirada alterada
+                        {% elseif log.field.isPickupAddress() %}
+                            Endereço de retirada alterado
+                        {% elseif log.field.isDeliveryAddress() %}
+                            Endereço de entrega alterado
+                        {% else %}
+                            {{ log.field.name|replace({'_': ' '})|capitalize }} alterado
+                        {% endif %}
+                    </p>
+
+                    {# Data e autor #}
+                    <p class="text-xs text-gray-500 dark:text-gray-400">
+                        {{ log.changedAt|date('d/m/Y H:i') }}
+                        {% if log.changedBy %}
+                            — <span class="font-medium">{{ log.changedBy }}</span>
+                        {% endif %}
+                    </p>
+
+                    {# Nota opcional #}
+                    {% if log.note %}
+                        <p class="text-xs text-gray-500 italic mt-1">{{ log.note }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        {% else %}
+            <p class="text-sm text-gray-400 italic">Nenhuma atividade registrada.</p>
+        {% endfor %}
+    </div>
+
+    {% if logCount > 2 %}
+        <div class="pl-4">
+            <button type="button"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition focus:outline-none timeline-toggle-button">
+                
+                <div class="timeline-toggle-show"> 
+                    <span class="inline-flex items-center gap-1.5">
+                        {{ ux_icon('lucide:chevron-down', { class: 'size-4' }) }}
+                        Ver histórico anterior ({{ logCount - 2 }} mais)
+                    </span>
+                </div>
+                
+                <div class="timeline-toggle-hide hidden"> 
+                    <span class="inline-flex items-center gap-1.5">
+                        {{ ux_icon('lucide:chevron-up', { class: 'size-4' }) }}
+                        Ocultar histórico
+                    </span>
+                </div>
+            </button>
+        </div>
+    {% endif %}
+</div>

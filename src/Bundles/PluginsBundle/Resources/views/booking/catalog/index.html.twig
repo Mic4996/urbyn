@@ -16,75 +16,82 @@
         ]
     }) }}
 
-    <div class="py-6">
+<div class="py-6">
 {% if catalogItems|length > 0 %}
-    <ul class="divide-y divide-gray-200 dark:divide-slate-700">
+    <ul class="space-y-4">
         {% for item in catalogItems %}
-            <li class="flex gap-4 justify-between py-4">
-
-                {# Imagem + info principal #}
-                <div class="flex items-start gap-4">
-                    <img 
-                        src="{{ booking_item_image_path(item) }}" 
-                        alt="{{ item.name }}" 
-                        draggable="false"
-                        class="w-20 h-20 object-cover rounded-md shadow-sm flex-shrink-0"
-                    >
+            <li class="group relative flex items-center justify-between gap-6 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition-all duration-150 p-4">
+                
+                {# Imagem + informações #}
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <img 
+                            src="{{ booking_item_image_path(item) }}" 
+                            alt="{{ item.name }}" 
+                            class="w-20 h-20 object-cover rounded-lg border border-gray-200 dark:border-slate-700"
+                            draggable="false"
+                        >
+                        {% if not item.isAvailable %}
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center text-white text-xs font-medium rounded-lg">
+                                Inativo
+                            </div>
+                        {% endif %}
+                    </div>
 
                     <div>
-                        <a href="{{ path('booking_manager.catalog.edit_item', { item_id: item.id }) }}" class="text-slate-800 hover:text-gray-600 dark:hover:bg-gray-700 dark:text-gray-300">
-                            <h3 class="text-base font-semibold">
-                                {{ item.name }}
-                            </h3>
+                        <a href="{{ path('booking_manager.catalog.edit_item', { item_id: item.id }) }}" 
+                           class="text-lg font-semibold text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400">
+                            {{ item.name }}
                         </a>
-                        
-                        <p class="text-sm text-slate-500 dark:text-slate-400">
-                            R$ {{ item.unitAmount|brl }} / {{ item.unitType.getLabel() }}
-                        </p>
-                        
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
-                            Disponível: {{ item.quantityAvailable }} {{ item.unitType.getLabel()|lower }}
-                        </p>
 
-                        <span class="inline-block mt-1 text-xs px-2 py-1 rounded-full 
-                            {{ item.isAvailable ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' }}">
+                        <div class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                            <span class="font-medium text-slate-700 dark:text-slate-300">
+                                R$ {{ item.unitAmount|brl }}
+                            </span> 
+                            / {{ item.unitType.getLabel() }}
+                        </div>
+
+                        <div class="mt-1 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                            <span>Disponível:</span>
+                            <span class="font-medium">{{ item.quantityAvailable }}</span>
+                            <span>{{ item.unitType.getLabel()|lower }}</span>
+                        </div>
+
+                        <span class="inline-flex items-center mt-2 px-2 py-1 text-xs font-medium rounded-full
+                            {{ item.isAvailable 
+                                ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' 
+                                : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' }}">
                             {{ item.isAvailable ? 'Ativo' : 'Inativo' }}
                         </span>
                     </div>
                 </div>
 
-                {# Dropdown de ações #}
-                <div class="sm:ml-auto flex items-start">
-                    <el-dropdown class="inline-block relative">
-                        <button 
-                            type="button"
+                {# Ações #}
+                <div class="flex items-center">
+                    <el-dropdown>
+                        <button type="button" 
                             class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 transition"
-                            id="dropdown-actions-{{ item.id }}"
-                        >
+                            id="dropdown-actions-{{ item.id }}">
                             {{ ux_icon('lucide:more-vertical', { class: 'size-5 text-slate-600 dark:text-slate-300' }) }}
                         </button>
 
-                        <el-menu
-                            anchor="top end"
-                            popover
-                            class="w-48 origin-top-right rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
-                        >
-                            <div class="divide-y divide-gray-200 dark:divide-white/10">
-                                <a href="{{ path('booking_manager.catalog.edit_item', { item_id: item.id }) }}"
-                                   class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
-                                    {{ ux_icon('lucide:edit', { class: 'size-4' }) }}
-                                    <span class="ml-2">Editar</span>
-                                </a>
-                                <form action="{{ path('booking_manager.catalog.delete_item', { item_id: item.id }) }}" method="post"
-                                      onsubmit="return confirm('Tem certeza que deseja deletar este item?');">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ item.id) }}">
-                                    <button type="submit" data-loading="false" 
-                                            class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
-                                        {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
-                                        <span class="ml-2">Deletar</span>
-                                    </button>
-                                </form>
-                            </div>
+                        <el-menu anchor="top end" popover
+                            class="w-44 rounded-lg bg-white dark:bg-slate-700 shadow-lg border border-gray-100 dark:border-slate-600 p-1">
+                            <a href="{{ path('booking_manager.catalog.edit_item', { item_id: item.id }) }}"
+                               class="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-600 rounded-md">
+                                {{ ux_icon('lucide:edit', { class: 'size-4' }) }}
+                                Editar
+                            </a>
+                            <form action="{{ path('booking_manager.catalog.delete_item', { item_id: item.id }) }}" 
+                                  method="post"
+                                  onsubmit="return confirm('Tem certeza que deseja deletar este item?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ item.id) }}">
+                                <button type="submit" 
+                                        class="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-slate-600 rounded-md">
+                                    {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
+                                    Deletar
+                                </button>
+                            </form>
                         </el-menu>
                     </el-dropdown>
                 </div>
@@ -92,15 +99,14 @@
         {% endfor %}
     </ul>
 {% else %}
-    <div class="flex flex-col items-center justify-center p-8 bg-white dark:bg-slate-800 rounded-xl shadow-sm text-center">
-        {{ ux_icon('lucide:boxes', { class: 'size-16 mb-4 text-indigo-600 dark:text-indigo-400' }) }}
-        <p class="text-slate-600 dark:text-slate-400">
-            Ainda não há itens reserváveis. Clique em "Novo Item" para começar.
+    <div class="flex flex-col items-center justify-center p-10 bg-white dark:bg-slate-800 rounded-xl shadow-sm text-center border border-gray-100 dark:border-slate-700">
+        {{ ux_icon('lucide:boxes', { class: 'size-14 mb-3 text-indigo-600 dark:text-indigo-400' }) }}
+        <p class="text-slate-600 dark:text-slate-400 text-sm">
+            Nenhum item foi adicionado ainda. Clique em <strong>Novo Item</strong> para começar.
         </p>
     </div>
 {% endif %}
+</div>
 
-
-    </div>
 </div>
 {% endblock %}

@@ -2,11 +2,14 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
+use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
+use App\Bundles\PaymentBundle\Config\PaymentGatewayRegistry;
 use App\Bundles\PaymentBundle\Form\PixAccountType;
-use App\Bundles\PaymentBundle\PaymentBundleConfig;
+use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PixAccountService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Helper\SessionKeyStore;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,15 +24,20 @@ class ReceivablesController extends AbstractController
 {
     public function __construct(
         private readonly ConnectAccountService $connectService,
+        private readonly MercadoPagoConnectService $mercadoPagoConnectService,
         private readonly PixAccountService $pixAccountService,
-        private readonly PaymentBundleConfig $paymentBundleConfig,
-        private readonly LoggerInterface $logger
-    ) {}
+        private readonly PaymentBundleGlobalConfig $globalConfig,
+        private readonly LoggerInterface $logger,
+        //private readonly SessionKeyStore $sessionStore,
+    ) {
+       // echo $sessionStore->get('mp_pkce');
+    }
 
     #[Route(name: 'index', methods: ['GET', 'POST'])]
-    public function index(WorkspaceProfileInterface $profile, Request $request): Response
+    public function index(WorkspaceProfileInterface $profile, Request $request, PaymentGatewayRegistry $gatewayRegistry): Response
     {
         $stripeAccount = $this->connectService->getAccount($profile);
+        $mercadoPagoAccount = $this->mercadoPagoConnectService->getAccount($profile);
 
         $pixAccount = $profile->getPixAccount();
         $formPix = $this->createForm(PixAccountType::class, $pixAccount, [
@@ -59,17 +67,49 @@ class ReceivablesController extends AbstractController
             }
         }
 
+        $gateways = [];
+
+        foreach ($gatewayRegistry->getEnabledGateways() as $gateway) {
+            if (!$gateway->isEnabled()) {
+                continue;
+            }
+
+            $methods = [];
+
+            if ($gateway->isCreditCardEnabled()) {
+                $methods[] = [
+                    'name' => 'Cartão de Crédito',
+                    'percentage' => $gateway->getCreditCardPercentageFee(),
+                    'fixed' => $gateway->getCreditCardFixedFee(),
+                    'international_extra' => $gateway->getCreditCardInternationalExtra(),
+                ];
+            }
+
+            if ($gateway->isPixEnabled()) {
+                $methods[] = [
+                    'name' => 'Pix',
+                    'percentage' => $gateway->getPixPercentageFee(),
+                    'fixed' => $gateway->getPixFixedFee(),
+                    'international_extra' => null,
+                ];
+            }
+
+            $gateways[] = [
+                'display_name' => $gateway->getDisplayName(),
+                'methods' => $methods,
+            ];
+        }
+
         return $this->render('@WorkspaceCommercial/account_receivables/index.html.twig', [
             'stripe_account' => $stripeAccount,
+            'mercadopago_account' => $mercadoPagoAccount,
             'pix_account' => $pixAccount,
             'formPix' => $formPix->createView(),
-            'fees' => [
-                'platform_fee_percent' => $this->paymentBundleConfig->getPlatformFeePercent(),
-                'platform_fee_fixed' => $this->paymentBundleConfig->getPlatformFeeFixed(),
-                'stripe_percentage' => $this->paymentBundleConfig->getStripeFeePercentage(),
-                'stripe_fixed_fee' => $this->paymentBundleConfig->getStripeFixedFee(),
-                'stripe_percentage_international' => $this->paymentBundleConfig->getStripeFeePercentageInternational(),
-            ]
+            'gateways' => $gateways,
+            'platform_fees' => [
+                'percent' => $this->globalConfig->getPlatformFeePercent(),
+                'fixed'   => $this->globalConfig->getPlatformFeeFixed(),
+            ],
         ]);
     }
     

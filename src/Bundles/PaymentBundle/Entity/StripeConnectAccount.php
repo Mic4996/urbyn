@@ -2,6 +2,10 @@
 
 namespace App\Bundles\PaymentBundle\Entity;
 
+use App\Bundles\PaymentBundle\Contract\ConnectedAccountInterface;
+use App\Bundles\PaymentBundle\Contract\ConnectedAccountStatusInterface;
+use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
+use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\DBAL\Types\Types;
@@ -9,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: StripeConnectAccountRepository::class)]
 #[ORM\Table(name: 'payment_bundle__stripe_connect_account')]
-class StripeConnectAccount
+class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccountStatusInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -24,6 +28,9 @@ class StripeConnectAccount
     // ID da Conta Stripe (ex: acct_1Q1abc2DEFghi). Não pode ser nulo e é único.
     #[ORM\Column(type: Types::STRING, length: 64, unique: true, nullable: false)]
     private string $accountId;
+
+    #[ORM\Column(type: Types::STRING, enumType: ConnectedAccountStatus::class, length: 20, options: ['default' => 'pending'])]
+    private ConnectedAccountStatus $status = ConnectedAccountStatus::PENDING;
 
     // Código do País (ex: BR, US). Não pode ser nulo e é de 2 caracteres.
     #[ORM\Column(type: Types::STRING, length: 2, nullable: false)]
@@ -83,7 +90,7 @@ class StripeConnectAccount
         return $this->accountId;
     }
 
-    public function setAccountId(string $accountId): static
+    public function setAccountId(string $accountId): self
     {
         $this->accountId = $accountId;
 
@@ -95,7 +102,7 @@ class StripeConnectAccount
         return $this->country;
     }
 
-    public function setCountry(string $country): static
+    public function setCountry(string $country): self
     {
         $this->country = $country;
 
@@ -107,7 +114,7 @@ class StripeConnectAccount
         return $this->email;
     }
 
-    public function setEmail(string $email): static
+    public function setEmail(string $email): self
     {
         $this->email = $email;
 
@@ -119,7 +126,7 @@ class StripeConnectAccount
         return $this->businessType;
     }
 
-    public function setBusinessType(?string $businessType): static
+    public function setBusinessType(?string $businessType): self
     {
         $this->businessType = $businessType;
 
@@ -131,7 +138,7 @@ class StripeConnectAccount
         return $this->createdAt;
     }
 
-    public function setCreatedAt(?\DateTimeImmutable $createdAt): static
+    public function setCreatedAt(?\DateTimeImmutable $createdAt): self
     {
         $this->createdAt = $createdAt;
 
@@ -143,7 +150,7 @@ class StripeConnectAccount
         return $this->detailsSubmitted;
     }
 
-    public function setDetailsSubmitted(?bool $detailsSubmitted): static
+    public function setDetailsSubmitted(?bool $detailsSubmitted): self
     {
         $this->detailsSubmitted = $detailsSubmitted;
 
@@ -155,7 +162,7 @@ class StripeConnectAccount
         return $this->chargesEnabled;
     }
 
-    public function setChargesEnabled(?bool $chargesEnabled): static
+    public function setChargesEnabled(?bool $chargesEnabled): self
     {
         $this->chargesEnabled = $chargesEnabled;
 
@@ -167,7 +174,7 @@ class StripeConnectAccount
         return $this->payoutsEnabled;
     }
 
-    public function setPayoutsEnabled(?bool $payoutsEnabled): static
+    public function setPayoutsEnabled(?bool $payoutsEnabled): self
     {
         $this->payoutsEnabled = $payoutsEnabled;
 
@@ -180,5 +187,57 @@ class StripeConnectAccount
     public function isFullyEnabled(): bool
     {
         return $this->detailsSubmitted && $this->chargesEnabled && $this->payoutsEnabled;
+    }
+
+    // ---- Interface de status ----
+    public function getStatus(): ConnectedAccountStatus
+    {
+        if (!$this->detailsSubmitted) {
+            return ConnectedAccountStatus::PENDING;
+        }
+
+        if (!$this->chargesEnabled || !$this->payoutsEnabled) {
+            return ConnectedAccountStatus::DISABLED;
+        }
+
+        return $this->status;
+    }
+
+    public function isConnected(): bool
+    {
+        return $this->getStatus()->isConnected();
+    }
+
+    public function isPending(): bool
+    {
+        return $this->getStatus()->isPending();
+    }
+
+    public function isDisabled(): bool
+    {
+        return $this->getStatus()->isDisabled();
+    }
+
+    public function isNotConnected(): bool
+    {
+        return $this->getStatus()->isNotConnected();
+    }
+
+    public function toDTO(): ConnectedAccountDTO
+    {
+        return new ConnectedAccountDTO(
+            gateway: 'stripe',
+            status: $this->getStatus(),
+            accountId: $this->accountId,
+            displayName: 'Stripe',
+            lastSyncAt: $this->createdAt,
+            metadata: [
+                'email' => $this->email,
+                'country' => $this->country,
+                'business_type' => $this->businessType,
+                'charges_enabled' => $this->chargesEnabled,
+                'payouts_enabled' => $this->payoutsEnabled,
+            ]
+        );
     }
 }

@@ -4,14 +4,18 @@ namespace App\Entity\Abstracts;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PluginsBundle\Entity\Booking\Order as BookingOrder;
+use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Enum\OrderStatus;
 use App\Contracts\CustomerDataInterface;
 use App\Contracts\OrderInterface;
+use App\Entity\OrderChangeLog;
 use App\Entity\User;
 use App\Enum\DeliveryType;
 use App\Enum\PaymentMethod;
 use App\Repository\AbstractOrderRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
@@ -115,6 +119,15 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     #[ORM\JoinColumn(name: 'payment_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     protected ?Payment $payment = null;
 
+    #[ORM\OneToMany(mappedBy: 'order', targetEntity: OrderChangeLog::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OrderBy(['changedAt' => 'DESC'])]
+    private Collection $changeLogs;
+
+    public function __construct()
+    {
+        $this->changeLogs = new ArrayCollection();
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -193,10 +206,6 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
 
     public function setDeliveryAddressText(?string $address): self
     {
-        if ($this->status !== OrderStatus::DRAFT && $this->deliveryAddressText !== null) {
-            throw new \LogicException('O endereço de entrega não pode ser alterado após a finalização do pedido.');
-        }
-
         $this->deliveryAddressText = $address;
         return $this;
     }
@@ -211,9 +220,20 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return $this->pickupAddressText;
     }
 
-    public function setPickupAddressText(?string $pickupAddressText): static
+    public function setPickupAddressText(string|CommercialAddress|null $pickupAddress): static
     {
-        $this->pickupAddressText = $pickupAddressText;
+        $addressText = null;
+        if($pickupAddress instanceof CommercialAddress) {
+            $addressText = sprintf(
+                '%s — %s',
+                $pickupAddress->getName(),
+                $pickupAddress->getFormattedAddress()
+            );
+        }elseif(is_string($pickupAddress)) {
+            $addressText = $pickupAddress;
+        }
+
+        $this->pickupAddressText = $addressText;
 
         return $this;
     }
@@ -361,6 +381,24 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     public function setPayment(?Payment $payment): self
     {
         $this->payment = $payment;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, OrderChangeLog>
+     */
+    public function getChangeLogs(): Collection
+    {
+        return $this->changeLogs;
+    }
+
+    public function addChangeLog(OrderChangeLog $changeLog): static
+    {
+        if (!$this->changeLogs->contains($changeLog)) {
+            $this->changeLogs->add($changeLog);
+            $changeLog->setOrder($this);
+        }
+
         return $this;
     }
 }

@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Bundles\PaymentBundle\Config;
+
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+
+class PaymentBundleGlobalConfig
+{
+    public function __construct(private ParameterBagInterface $params) {}
+
+    public function getDefaultGateway(): string
+    {
+        return $this->params->get('payment_bundle.default_gateway');
+    }
+
+    public function getPlatformFeePercent(): float
+    {
+        return (float) $this->params->get('payment_bundle.fees.platform_fee_percent');
+    }
+
+    public function getPlatformFeeFixed(): float
+    {
+        return (float) $this->params->get('payment_bundle.fees.platform_fee_fixed');
+    }
+
+    public function getCurrency(): string
+    {
+        return $this->params->get('payment_bundle.fees.currency');
+    }
+}

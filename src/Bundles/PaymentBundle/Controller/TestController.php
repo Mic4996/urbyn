@@ -2,7 +2,6 @@
 
 namespace App\Bundles\PaymentBundle\Controller;
 
-use App\Bundles\PaymentBundle\PaymentBundleConfig;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Entity\User;
@@ -21,7 +20,6 @@ class TestController extends AbstractController
     private ?string $workspaceUrl = null;
 
     public function __construct(
-        private readonly PaymentBundleConfig $config,
         private readonly ConnectAccountService $connectAccountService,
         private readonly UserProvider $userProvider,
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,

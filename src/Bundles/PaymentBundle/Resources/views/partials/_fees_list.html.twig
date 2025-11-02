@@ -1,0 +1,34 @@
+{# @PaymentBundle/partials/_fees_list.html.twig #}
+{% for gateway in gateways %}
+    <li class="mb-3">
+        <strong>{{ gateway.display_name }}:</strong>
+
+        <ul class="list-disc pl-5 mt-2 space-y-1">
+            {% for method in gateway.methods %}
+                {% set icon = method.name == 'Pix' 
+                    ? ux_icon('lucide:scan-line', { class: 'size-4 text-green-500 inline mr-1' })
+                    : ux_icon('lucide:credit-card', { class: 'size-4 text-blue-500 inline mr-1' })
+                %}
+                <li>
+                    {{ icon|raw }}
+                    <span class="font-medium">{{ method.name }}</span>:
+                    {{ method.percentage|number_format(2, ',', '.') }}%
+                    {% if method.fixed > 0 %}
+                        + R$ {{ method.fixed|number_format(2, ',', '.') }}
+                    {% endif %}
+                    {% if method.international_extra and method.international_extra > 0 %}
+                        <span class="text-gray-500">
+                            (+{{ method.international_extra|number_format(2, ',', '.') }}% internacional)
+                        </span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </li>
+{% endfor %}
+
+<li class="mt-3">
+    <strong>Taxa da plataforma:</strong>
+    {{ platform_fees.percent|number_format(2, ',', '.') }}%
+    + R$ {{ platform_fees.fixed|number_format(2, ',', '.') }}
+</li>

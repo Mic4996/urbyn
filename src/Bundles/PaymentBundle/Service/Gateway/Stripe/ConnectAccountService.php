@@ -2,7 +2,9 @@
 
 namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
 
+use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
+use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
@@ -138,17 +140,23 @@ class ConnectAccountService
                 "Para configurar sua conta de pagamentos, precisamos do seu e-mail de contato para cobranças. Por favor, preencha-o nas configurações do seu perfil."
             );
         }
-
-        // Futuras validações
-        // if (!$profile->hasBankAccount()) { ... }
-        // if (!$profile->hasTaxId()) { ... }
     }
     
     /**
      * Retorna uma conta local existente
      */
-    public function getAccount(WorkspaceProfile $profile): ?StripeConnectAccount {
-        return $this->repository->findOneByWorkspaceProfile($profile);
+    public function getAccount(WorkspaceProfile $profile): ConnectedAccountDTO {
+        
+        $account = $this->repository->findOneByWorkspaceProfile($profile);
+        if (!$account) {
+            return new ConnectedAccountDTO(
+                gateway: 'stripe', 
+                status: ConnectedAccountStatus::NOT_CONNECTED,
+                displayName: 'Stripe',
+            );
+        }
+
+        return $account->toDTO();
     }
 
     /**

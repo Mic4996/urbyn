@@ -34,6 +34,178 @@ function theme() {
         initializeChatSafely(chatContainer);
     }
 
+    (function() {
+        const form = document.querySelector('.js-form-auto-submit');
+        if (!form) return;
+
+        let saveTimeout = null;
+        let countdownInterval = null;
+        let countdownSeconds = 10;
+        let toast = null;
+
+        // --- Helper Functions para Detecção de Mudança ---
+        
+        // Armazena o valor RAW (incluindo espaços) para comparação precisa com o estado inicial.
+        const getInitialValue = (el) => {
+            if (el.type === 'checkbox' || el.type === 'radio') return el.checked;
+            return el.value ?? ''; // Retorna o valor bruto, sem trim.
+        };
+
+        // Verifica se o valor atual é diferente do valor inicial (incluindo espaços).
+        const isChanged = (el) => getInitialValue(el) !== initial.get(el);
+
+        // Verifica se o campo está vazio (considerando o trim).
+        const isEmpty = (el) => (el.value ?? '').trim() === '';
+
+        // --- Inicialização do Estado ---
+        const initial = new Map();
+        const fields = form.querySelectorAll(
+            'select, input[type="text"], input[type="date"], input[type="time"], input[type="datetime-local"], textarea, input[type="checkbox"], input[type="radio"]'
+        );
+        fields.forEach((el) => initial.set(el, getInitialValue(el)));
+
+        // --- Lógica do Toast e Auto-Save ---
+
+        const AutoSaveToast = {
+            show: (message = `Os dados serão salvos em (<strong>${countdownSeconds}</strong>)`) => {
+                if (toast){
+                        toast.remove();
+                        toast = null;
+                }
+                toast = document.createElement('div');
+                toast.className = 'auto-save-toast';
+                toast.innerHTML = `
+                    <span class="message">${message}</span>
+                    <button class="cancel-btn" aria-label="Cancelar">✕</button>
+                `;
+                document.body.appendChild(toast);
+                toast.querySelector('.cancel-btn').addEventListener('click', AutoSaveToast.cancel);
+                AutoSaveToast.startCountdown();
+            },
+
+            updateCountdown: (seconds) => {
+                if (toast) {
+                    const strong = toast.querySelector('strong');
+                    if (strong) strong.textContent = seconds;
+                }
+            },
+
+            remove: () => {
+                if (toast) {
+                    toast.classList.add('fade-out');
+                /*  setTimeout(() => {
+                        toast.remove();
+                        toast = null;
+                    }, 300); */
+                }
+            },
+
+            startCountdown: () => {
+                let remaining = countdownSeconds;
+                AutoSaveToast.updateCountdown(remaining);
+                countdownInterval = setInterval(() => {
+                    remaining--;
+                    AutoSaveToast.updateCountdown(remaining);
+                    if (remaining <= 0) {
+                        clearInterval(countdownInterval);
+                        AutoSaveToast.remove();
+                        form.submit();
+                    }
+                }, 1000);
+            },
+
+            cancel: () => {
+                clearTimeout(saveTimeout);
+                clearInterval(countdownInterval);
+                AutoSaveToast.remove();
+            },
+
+            trigger: () => {
+                AutoSaveToast.cancel();
+                AutoSaveToast.show();
+            },
+
+            debounceChange: () => {
+                AutoSaveToast.cancel();
+                saveTimeout = setTimeout(AutoSaveToast.trigger, 1500);
+            },
+        };
+
+        // --- Novo Handler de Eventos Unificado e Simplificado ---
+        
+        const handleFieldChange = (e) => {
+            const el = e.currentTarget;
+
+            // Se o campo voltou ao estado inicial, cancele o auto-save pendente.
+            if (!isChanged(el)) {
+                AutoSaveToast.cancel();
+                return;
+            }
+
+            // Se o campo mudou E é requerido E está vazio (ou seja, é inválido), cancele. Não salva estado inválido.
+            if (el.required && isEmpty(el)) {
+                AutoSaveToast.cancel();
+                return;
+            }
+            
+            // Se mudou e é um estado válido para salvar, inicie o debounce.
+            // Usamos debounceChange para inputs de texto (tempo para digitação)
+            // e trigger (imediato) para selects (mudança instantânea)
+            if (el.tagName === 'SELECT') {
+                AutoSaveToast.trigger();
+            } else {
+                AutoSaveToast.debounceChange();
+            }
+        };
+        
+        // Listeners para campos de input (debounce)
+        form.querySelectorAll(
+            'input[type="text"], input[type="date"], input[type="time"], input[type="datetime-local"], textarea'
+        ).forEach((input) => {
+            input.addEventListener('input', handleFieldChange);
+        });
+
+        // Listeners para selects e outros campos que disparam 'change' (imediato)
+        form.querySelectorAll(
+            'select, input[type="checkbox"], input[type="radio"]'
+        ).forEach((input) => {
+            input.addEventListener('change', handleFieldChange);
+        });
+
+        // Disponibiliza globalmente (mantido)
+        window.AutoSaveToast = AutoSaveToast;
+    })();
+
+
+    (() => {
+        const container = document.getElementById("activity-timeline");
+        if (!container) return;
+
+        const button = container.querySelector('.timeline-toggle-button');
+        const items = container.querySelectorAll('.timeline-collapsible-item');
+        const showText = container.querySelector('.timeline-toggle-show');
+        const hideText = container.querySelector('.timeline-toggle-hide');
+
+        if (!button || items.length === 0) return;
+
+        // Garante o estado inicial correto
+        hideText.classList.add('hidden');
+        showText.classList.remove('hidden');
+        items.forEach(item => item.classList.add('hidden'));
+
+        button.addEventListener('click', function() {
+            const isHidden = showText.classList.contains('hidden') === false;
+
+            items.forEach(item => {
+                item.classList.toggle('hidden');
+            });
+
+            // Alterna textos de botão
+            showText.classList.toggle('hidden');
+            hideText.classList.toggle('hidden');
+        });
+    })();
+
     (() => {
         'use strict';
 

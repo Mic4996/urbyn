@@ -285,7 +285,7 @@
                     </div>
 
                     {# ENDEREÇO DE ENTREGA #}
-                    <div class="border-t pt-4 border-gray-100 dark:border-gray-700 space-y-3 {{ order.deliveryType.isPickup() or order.notes ? 'hidden' : ''}}">
+                    <div class="border-t pt-4 border-gray-100 dark:border-gray-700 space-y-3 {{ order.deliveryType.isPickup() and order.notes is null ? 'hidden' : ''}}">
                         {% if order.deliveryType.isDelivery() %}
                             <h4 class="dark:text-gray-400 flex gap-1 items-center mb-0 text-gray-500 text-sm">
                                 {{ ux_icon('lucide:map-pin', { class: 'w-4 h-4 text-indigo-500' }) }}

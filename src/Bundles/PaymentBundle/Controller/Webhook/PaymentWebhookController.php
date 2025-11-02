@@ -2,7 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\Controller\Webhook;
 
-use App\Bundles\PaymentBundle\PaymentBundleConfig;
+use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\Service\Webhook\WebhookRegistry;
 use App\Bundles\PaymentBundle\Traits\StripeWebhookEventTrait;
 use Psr\Log\LoggerInterface;
@@ -11,12 +11,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+#[Route(path: '/payment', name: 'payment.')]
 class PaymentWebhookController extends AbstractController
 {
     use StripeWebhookEventTrait;
 
     public function __construct(
-        private readonly PaymentBundleConfig $config,
+        private readonly StripeGatewayConfig $stripeConfig,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -41,7 +42,7 @@ class PaymentWebhookController extends AbstractController
 
     private function handleStripeWebhook(Request $request, WebhookRegistry $webhookRegistry): Response
     {
-        $event = $this->getStripeEvent($request, $this->config->getStripeWebhookSecret());
+        $event = $this->getStripeEvent($request, $this->stripeConfig->getWebhookSecret());
 
         $this->logger->info('[PaymentWebhookController] Webhook de pagamento do Stripe recebido', [
             'event_type' => $event->type,

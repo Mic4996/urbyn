@@ -1,6 +1,6 @@
 <?php
 
-namespace App\MessageHandler;
+namespace App\EventListener;
 
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
@@ -8,10 +8,9 @@ use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Service\AbstractOrderService;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
-#[AsMessageHandler]
-class OrderPaymentStatusHandler
+class OrderPaymentStatusListener
 {
     public function __construct(
         private PaymentRepository $paymentRepository,
@@ -20,6 +19,7 @@ class OrderPaymentStatusHandler
         )
     {}
 
+    #[AsEventListener(event: PaymentStatusChangedEvent::class)]
     public function __invoke(PaymentStatusChangedEvent $event): void
     {
         // Só trata eventos de pagamento de pedidos (Order)
@@ -53,17 +53,17 @@ class OrderPaymentStatusHandler
 
         switch ($event->newStatus) {
             case PaymentStatus::PAID:
-                $this->orderService->markAsPaid($order);
+                $this->orderService->markAsPaid($order, $event->gatwayName);
                 break;
 
-            case PaymentStatus::FAILED:
+            /* case PaymentStatus::FAILED:
             case PaymentStatus::CANCELED:
                 $this->orderService->markAsPaymentFailed($order);
                 break;
 
             case PaymentStatus::REFUNDED:
                 $this->orderService->markAsRefunded($order);
-                break;
+                break; */
         }
     }
 }

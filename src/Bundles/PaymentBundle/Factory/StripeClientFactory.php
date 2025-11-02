@@ -2,27 +2,24 @@
 
 namespace App\Bundles\PaymentBundle\Factory;
 
+use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use Stripe\StripeClient;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 class StripeClientFactory
 {
-    private string $secretKey;
     private ?StripeClient $client = null;
 
     public function __construct(
         private readonly LoggerInterface $logger,
-        ParameterBagInterface $parameterBag)
-    {
-        $this->secretKey = $parameterBag->get('payment_bundle.gateways.stripe.secret_key');
-    }
+        private readonly StripeGatewayConfig $config,
+    ){}
 
     public function create(): StripeClient
     {
         if ($this->client === null) {
             $this->logger->info('[PaymentBundle] Inicializando StripeClient.');
-            $this->client = new StripeClient($this->secretKey);
+            $this->client = new StripeClient($this->config->getSecretKey());
         }
 
         return $this->client;

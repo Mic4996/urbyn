@@ -72,4 +72,10 @@ enum PaymentStatus: string
             self::NO_PAYMENT_REQUIRED,
         ], true);
     }
+
+    // is Paid
+    public function isPaid(): bool
+    {
+        return $this === self::PAID;
+    }
 }

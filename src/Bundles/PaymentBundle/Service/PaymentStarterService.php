@@ -2,13 +2,13 @@
 
 namespace App\Bundles\PaymentBundle\Service;
 
+use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\Contract\PayableItemInterface;
 use App\Bundles\PaymentBundle\DTO\PaymentItem;
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
-use App\Bundles\PaymentBundle\PaymentBundleConfig;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use Stripe\StripeClient;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -21,7 +21,7 @@ class PaymentStarterService
 
     public function __construct(
         private readonly StripeClientFactory $stripeClientFactory,
-        private readonly PaymentBundleConfig $paymentBundleConfig,
+        private readonly StripeGatewayConfig $stripeGatewayConfig,
         private readonly EntityManagerInterface $em,
         private readonly PaymentRepository $paymentRepository,
         private readonly UrlGeneratorInterface $urlGenerator,
@@ -73,8 +73,8 @@ class PaymentStarterService
             ], $items);
 
             $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
-            $paymentMethodTypes = $this->paymentBundleConfig->getStripePaymentMethodTypes();
-            $sendReceipts = $this->paymentBundleConfig->isStripeSendReceiptsEnabled();
+            $paymentMethodTypes = $this->stripeGatewayConfig->getPaymentMethodTypes();
+            $sendReceipts = $this->stripeGatewayConfig->isSendReceiptsEnabled();
             $totalFees = $this->calculateTotalFees($amount);
 
             // --- Criação da sessão de checkout ---
@@ -128,12 +128,12 @@ class PaymentStarterService
         $platformFee = $this->calculatePlatformFee($totalAmount);
 
         // --- Taxas do Stripe ---
-        $stripePercentage = $this->paymentBundleConfig->getStripeFeePercentage();
-        $stripeFixedFee = $this->paymentBundleConfig->getStripeFixedFee();
+        $stripePercentage = $this->stripeGatewayConfig->getGatewayPercentageFee();
+        $stripeFixedFee = $this->stripeGatewayConfig->getGatewayFixedFee();
 
         // Acréscimo para cartões internacionais
         if ($isInternational) {
-            $stripePercentage += $this->paymentBundleConfig->getStripeFeePercentageInternational();
+            $stripePercentage += $this->stripeGatewayConfig->getInternationalExtraFee();
         }
 
         // Cálculo da taxa Stripe total (em centavos)
@@ -147,8 +147,8 @@ class PaymentStarterService
 
     private function calculatePlatformFee(int $amountCents): int
     {
-        $percent = $this->paymentBundleConfig->getPlatformFeePercent();
-        $fixed = $this->paymentBundleConfig->getPlatformFeeFixed();
+        $percent = $this->stripeGatewayConfig->getPlatformFeePercent();
+        $fixed = $this->stripeGatewayConfig->getPlatformFeeFixed();
 
         // Ex: 1% + 0.30 = (10000 * 0.01) + (0.30 * 100)
         return (int) round(($amountCents * ($percent / 100)) + ($fixed * 100));

@@ -1,0 +1,73 @@
+{% set display_name = account.displayName ?? gateway|capitalize %}
+{% if account.isNotConnected() %}
+    {# Conta não conectada #}
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 rounded-xl p-4 mt-4">
+        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+            {{ ux_icon('lucide:plug', { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
+            <div>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} não conectada</h3>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Conecte agora para começar a receber pagamentos automáticos.</p>
+            </div>
+        </div>
+        <a href="{{ connect_url }}"
+           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-200">
+            {{ ux_icon('lucide:link', { class: 'size-4 mr-1.5' }) }}
+            Conectar {{ display_name }}
+        </a>
+    </div>
+
+{% elseif account.isPending() %}
+    {# Conta pendente #}
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-800 rounded-xl p-4 mt-4">
+        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+            {{ ux_icon('lucide:alert-triangle', { class: 'size-5 text-orange-600 dark:text-orange-400' }) }}
+            <div>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Onboarding {{ display_name }} pendente</h3>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Complete o processo de conexão para ativar os recebimentos.</p>
+            </div>
+        </div>
+        <a href="{{ connect_url }}"
+           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-orange-600 text-white hover:bg-orange-700 transition-colors duration-200">
+            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+            Continuar Onboarding
+        </a>
+    </div>
+
+{% elseif account.isDisabled() %}
+    {# Conta desativada #}
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4 mt-4">
+        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+            {{ ux_icon('lucide:info', { class: 'size-5 text-yellow-600 dark:text-yellow-400' }) }}
+            <div>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} desativada</h3>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Conectada, mas os recebimentos estão desativados. Verifique sua conta no painel.</p>
+            </div>
+        </div>
+        {% if dashboard_url %}
+            <a href="{{ dashboard_url }}" target="_blank"
+               class="{{ ui_button_primary_classes() }}">
+                {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+                Painel
+            </a>
+        {% endif %}
+    </div>
+
+{% elseif account.isConnected() %}
+    {# Conta conectada #}
+    <div class="flex items-center justify-between bg-green-50 dark:bg-green-950/40 border border-green-100 dark:border-green-800 rounded-xl p-4 mt-4">
+        <div class="flex items-center space-x-3">
+            {{ ux_icon('lucide:check-circle', { class: 'size-5 text-green-600 dark:text-green-400' }) }}
+            <div>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} conectada</h3>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Recebimentos automáticos habilitados.</p>
+            </div>
+        </div>
+        {% if dashboard_url %}
+            <a href="{{ dashboard_url }}" target="_blank"
+               class="{{ ui_button_primary_classes() }}">
+                {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+                Painel
+            </a>
+        {% endif %}
+    </div>
+{% endif %}

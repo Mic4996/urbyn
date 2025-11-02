@@ -15,6 +15,7 @@ use App\Helper\NumberHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Enum\DeliveryType;
 use App\Enum\PaymentMethod;
+use App\Service\Order\OrderStatusTransitionManager;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class CheckoutService
@@ -24,6 +25,7 @@ class CheckoutService
         private readonly BookableItemRepository $bookableItemRepository,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly DeliverySchedulerService $deliverySchedulerService,
+        private readonly OrderStatusTransitionManager $orderStatusTransitionManager,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -227,14 +229,27 @@ class CheckoutService
     {
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order) {
             if ($order->getStatus() !== OrderStatus::DRAFT) {
-                // Lança uma exceção se a Order não estiver no estado DRAFT
                 throw new \LogicException('O pedido não está em estado de rascunho e não pode ser finalizado.');
             }
 
-            // Define o novo status: Aguardando confirmação do pedido por parte do estabelecimento.
-            $order->setStatus(OrderStatus::AWAITING_CONFIRMATION);
+            // Novo status
+            $newStatus = OrderStatus::AWAITING_CONFIRMATION;
+
+            // Registra transição e histórico (sem flush interno)
+            $this->orderStatusTransitionManager->transition(
+                $order,
+                $newStatus,
+                $order->getCustomerName(),
+                'Pedido finalizado e aguardando confirmação do estabelecimento.'
+            );
+
+            // Define o novo status no pedido
+            $order->setStatus($newStatus);
             $em->persist($order);
+
+            // flush global no final
             $em->flush();
         });
     }
+
 }

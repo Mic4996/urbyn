@@ -7,13 +7,11 @@ enum OrderStatus: string
     // Fluxo inicial do cliente
     case DRAFT = 'draft';                        // Pedido ainda sendo montado pelo cliente
     case AWAITING_CONFIRMATION = 'awaiting_confirmation'; // Aguardando aceitação do estabelecimento
-
+    case CONFIRMED = 'confirmed'; // Pedido confirmado pelo estabelecimento
+    
     // Pagamento
     case AWAITING_PAYMENT = 'awaiting_payment';  // Aguardando pagamento do cliente
-    case PAYMENT_PROCESSING = 'payment_processing'; // Pagamento em análise ou aguardando retorno do gateway
-    case PAYMENT_FAILED = 'payment_failed';      // Falha no pagamento
-    case PAYMENT_REFUNDED = 'payment_refunded';  // Pagamento reembolsado
-    case PAID = 'paid';                          // Pagamento confirmado
+    case PAID = 'paid';                          // Pedido pago pelo cliente
 
     // Execução do pedido
     case PROCESSING = 'processing';              // Pedido em preparo, produção ou envio
@@ -22,9 +20,9 @@ enum OrderStatus: string
     case COMPLETED = 'completed';                // Concluído / entregue
 
     // Cancelamentos
-    case REJECTED = 'rejected';                  // Recusado antes do pagamento
+    case REJECTED_NO_STOCK = 'rejected_no_stock'; // Recusado por falta de estoque
+    case REJECTED_END_ESPEDIENT = 'rejected_end_espedient'; // Recusado por fim do expediente
     case CANCELED = 'canceled';                  // Cancelado após aceitação
-    case EXPIRED = 'expired';                    // Pedido expirou (sem pagamento no prazo)
 
     // Métodos auxiliares
     public function label(): string
@@ -32,18 +30,37 @@ enum OrderStatus: string
         return match ($this) {
             self::DRAFT => 'Rascunho',
             self::AWAITING_CONFIRMATION => 'Aguardando confirmação',
+            self::CONFIRMED => 'Pedido confirmado',
             self::AWAITING_PAYMENT => 'Aguardando pagamento',
-            self::PAYMENT_PROCESSING => 'Processando pagamento',
-            self::PAYMENT_FAILED => 'Falha no pagamento',
-            self::PAYMENT_REFUNDED => 'Reembolsado',
             self::PAID => 'Pago',
             self::PROCESSING => 'Em processamento',
-            self::READY => 'Pronto para retirada/envio',
+            self::READY => 'Pronto para retirada',
             self::DELIVERING => 'Em entrega',
             self::COMPLETED => 'Concluído',
-            self::REJECTED => 'Recusado',
             self::CANCELED => 'Cancelado',
-            self::EXPIRED => 'Expirado',
+            self::REJECTED_NO_STOCK => 'Recusado (sem estoque)',
+            self::REJECTED_END_ESPEDIENT => 'Recusado (fim do expediente)',
+        };
+    }
+
+    /**
+     * Label alternativo para visão do gestor (dashboard/admin).
+     */
+    public function managerLabel(): string
+    {
+        return match ($this) {
+            self::DRAFT => 'Rascunho',
+            self::AWAITING_CONFIRMATION => 'Confirmar pedido',
+            self::CONFIRMED => 'Confirmar pedido',
+            self::AWAITING_PAYMENT => 'Solicitar pagamento',
+            self::PAID => 'Pago',
+            self::PROCESSING => 'Iniciar processamento',
+            self::READY => 'Marcar como pronto para retirada',
+            self::DELIVERING => 'Em rota de entrega',
+            self::COMPLETED => 'Concluir pedido',
+            self::REJECTED_NO_STOCK => 'Recusar (sem estoque)',
+            self::REJECTED_END_ESPEDIENT => 'Recusar (fim do expediente)',
+            self::CANCELED => 'Cancelar pedido',
         };
     }
 
@@ -52,12 +69,12 @@ enum OrderStatus: string
         return match ($this) {
             self::DRAFT => 'text-gray-500',
             self::AWAITING_CONFIRMATION => 'text-yellow-500',
+            self::CONFIRMED => 'text-green-500',
             self::AWAITING_PAYMENT => 'text-blue-500',
-            self::PAYMENT_PROCESSING => 'text-blue-400',
             self::PAID => 'text-green-500',
             self::PROCESSING, self::READY, self::DELIVERING => 'text-indigo-500',
             self::COMPLETED => 'text-green-600',
-            self::PAYMENT_FAILED, self::PAYMENT_REFUNDED, self::REJECTED, self::CANCELED, self::EXPIRED => 'text-red-600',
+            self::REJECTED_NO_STOCK, self::REJECTED_END_ESPEDIENT, self::CANCELED => 'text-red-600',
         };
     }
 
@@ -66,12 +83,12 @@ enum OrderStatus: string
         return match ($this) {
             self::DRAFT => 'bg-gray-100 text-gray-800',
             self::AWAITING_CONFIRMATION => 'bg-yellow-100 text-yellow-800',
+            self::CONFIRMED => 'bg-green-100 text-green-800',
             self::AWAITING_PAYMENT => 'bg-blue-100 text-blue-800',
-            self::PAYMENT_PROCESSING => 'bg-blue-100 text-blue-800',
             self::PAID => 'bg-green-100 text-green-800',
             self::PROCESSING, self::READY, self::DELIVERING => 'bg-indigo-100 text-indigo-800',
             self::COMPLETED => 'bg-green-100 text-green-800',
-            self::PAYMENT_FAILED, self::PAYMENT_REFUNDED, self::REJECTED, self::CANCELED, self::EXPIRED => 'bg-red-100 text-red-800',
+            self::REJECTED_NO_STOCK, self::REJECTED_END_ESPEDIENT, self::CANCELED => 'bg-red-100 text-red-800',
         };
     }
 
@@ -85,9 +102,8 @@ enum OrderStatus: string
         return match ($this) {
             self::COMPLETED,
             self::CANCELED,
-            self::REJECTED,
-            self::PAYMENT_REFUNDED,
-            self::EXPIRED => true,
+            self::REJECTED_NO_STOCK,
+            self::REJECTED_END_ESPEDIENT => true,
             default => false,
         };
     }
@@ -97,8 +113,8 @@ enum OrderStatus: string
         return match ($this) {
             self::AWAITING_CONFIRMATION,
             self::AWAITING_PAYMENT,
-            self::PAYMENT_PROCESSING,
             self::PAID,
+            self::CONFIRMED,
             self::PROCESSING,
             self::READY,
             self::DELIVERING => true,
@@ -110,24 +126,41 @@ enum OrderStatus: string
     {
         return $this === self::AWAITING_PAYMENT;
     }
-/*     public function isAwaitingConfirmation(): bool
+
+    public static function forManager(): array
     {
-        return $this === self::AWAITING_CONFIRMATION;
+        return [
+            self::AWAITING_CONFIRMATION,
+            self::CONFIRMED,
+            self::AWAITING_PAYMENT,
+            self::PAID,
+            self::PROCESSING,
+            self::READY,
+            self::DELIVERING,
+            self::COMPLETED,
+            self::CANCELED,
+            self::REJECTED_NO_STOCK,
+            self::REJECTED_END_ESPEDIENT,
+        ];
     }
-    public function isProcessing(): bool
+
+    /**
+     * Retorna opções formatadas para o FormType (label => value),
+     * filtrando o status atual e garantindo uma ordem lógica.
+     */
+    public static function optionsForForm(?self $current = null, bool $forManager = false): array
     {
-        return $this === self::PAYMENT_PROCESSING;
+        $options = [];
+        foreach (self::forManager() as $status) {
+            if ($current && $current === $status) {
+                continue;
+            }
+
+            $label = $forManager ? $status->managerLabel() : $status->label();
+            $options[$label] = $status;
+        }
+
+        return $options;
     }
-    public function isPaid(): bool
-    {
-        return $this === self::PAID;
-    }
-    public function isPaymentFailed(): bool
-    {
-        return $this === self::PAYMENT_FAILED;
-    }
-    public function isPaymentRefunded(): bool
-    {
-        return $this === self::PAYMENT_REFUNDED;
-    } */
+
 }

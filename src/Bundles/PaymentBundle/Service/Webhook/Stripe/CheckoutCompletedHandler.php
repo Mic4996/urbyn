@@ -36,7 +36,7 @@ class CheckoutCompletedHandler implements EventHandlerInterface
 
         try {
             // Localiza o pagamento criado via checkout
-            $payment = $this->paymentService->findByGatewayPaymentId('cs_test_b1BRTALC6JUzaLWLuSnrYHDJhRPuGVMNblWQCgdbsLIzjpCP7P46gilVzf'/* $session->id */);
+            $payment = $this->paymentService->findByGatewayPaymentId('cs_test_b1pRVbxABCZV5ODroH6eAZsZ3HlLEXA1tZmNy4BydYNwBahGYMOBUO4jPm'/* $session->id */);
 
             if (!$payment) {
                 $this->logger->warning('[CheckoutCompletedHandler] Pagamento não encontrado para sessão Stripe', [

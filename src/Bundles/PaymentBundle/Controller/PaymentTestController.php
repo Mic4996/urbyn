@@ -3,17 +3,15 @@
 namespace App\Bundles\PaymentBundle\Controller;
 
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
-use App\Bundles\PaymentBundle\PaymentBundleConfig;
 use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Provider\WorkspaceProfileProvider;
 use Stripe\StripeClient;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\RedirectResponse; // Importar RedirectResponse
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface; // Importar UrlGeneratorInterface
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[Route('/payment/test', name: 'payment_test.')]
 class PaymentTestController extends AbstractController
@@ -24,7 +22,6 @@ class PaymentTestController extends AbstractController
     // Adicione UrlGeneratorInterface para gerar URLs absolutas (necessárias para o Stripe)
     public function __construct(
         private readonly StripeClientFactory $stripeClientFactory,
-        private readonly PaymentBundleConfig $config,
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly StripeConnectAccountRepository $connectRepo,
         private readonly UrlGeneratorInterface $urlGenerator // Adicionado para gerar URLs

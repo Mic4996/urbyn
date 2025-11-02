@@ -21,7 +21,8 @@
         
         {# --- Coluna principal --- #}
         <div class="md:col-span-2 space-y-6">
-
+        
+            {% if gateways|length > 0 %}
             <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                 <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Conta de Pagamento</h2>
                 <p class="text-sm text-gray-600 dark:text-gray-400 mb-5">
@@ -36,106 +37,55 @@
                         Ver detalhes das taxas
                     </button>
                 </p>
+
                 {{ dialogs.note_dialog(
                     'dialog-tarifas',
                     'Detalhes das Taxas de Pagamento',
                     'lucide:wallet',
                     '
                         <ul class="list-disc pl-5 space-y-2">
-                            <li>
-                                <strong>Stripe (cartões nacionais):</strong> 
-                                ' ~ fees.stripe_percentage|number_format(2, ",", ".") ~ '% + R$ ' ~ fees.stripe_fixed_fee|number_format(2, ",", ".") ~ ' por transação
-                            </li>
-                            <li>
-                                <strong>Cartões internacionais:</strong> 
-                                +' ~ fees.stripe_percentage_international|number_format(2, ",", ".") ~ '% adicional sobre o valor
-                            </li>
-                            <li>
-                                <strong>Taxa da plataforma:</strong> 
-                                ' ~ fees.platform_fee_percent|number_format(2, ",", ".") ~ '% + R$ ' ~ fees.platform_fee_fixed|number_format(2, ",", ".") ~ '
-                            </li>
+                            ' ~ include('@PaymentBundle/partials/_fees_list.html.twig', {
+                                gateways: gateways,
+                                platform_fees: platform_fees
+                            }) ~ '
                         </ul>
-
                         <p class="mt-4 text-gray-600 dark:text-gray-400 leading-relaxed">
                             Essas taxas são automaticamente descontadas do valor total de cada pagamento processado. 
                             Nenhuma ação manual é necessária.
                         </p>
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                            Consulte as tarifas oficiais diretamente nas páginas dos provedores:
+                            <br>
+                            • <a href="https://stripe.com/br/pricing" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">
+                                Tabela de taxas do Stripe
+                            </a><br>
+                            • <a href="https://www.mercadopago.com.br/ajuda/33399" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline">
+                                Tabela de taxas do Mercado Pago
+                            </a>
+                        </p>
                     '
                 ) }}
 
-                {# Se o usuário ainda não conectou uma conta Stripe #}
-                {% if stripe_account is null %}
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 rounded-xl p-4">
-                        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
-                            {{ ux_icon('lucide:plug', { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
-                            <div>
-                                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta Stripe não conectada</h3>
-                                <p class="text-xs text-gray-600 dark:text-gray-400">Conecte agora para começar a receber pagamentos automáticos.</p>
-                            </div>
-                        </div>
-                        {% set refresh_url = path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id }) %}
-                        {% set return_url = path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id }) %}
-                        <a href="{{ path('payment_bundle.stripe_connect.onboarding', { 
-                              refresh_url: url_encode(refresh_url),
-                              return_url: url_encode(return_url),
-                         }) }}"
-                           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-200">
-                            {{ ux_icon('lucide:link', { class: 'size-4 mr-1.5' }) }}
-                            Conectar Stripe
-                        </a>
-                    </div>
-                {% elseif not stripe_account.detailsSubmitted %}
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-800 rounded-xl p-4">
-                        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
-                            {{ ux_icon('lucide:alert-triangle', { class: 'size-5 text-orange-600 dark:text-orange-400' }) }}
-                            <div>
-                                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Onboarding Stripe pendente</h3>
-                                <p class="text-xs text-gray-600 dark:text-gray-400">Complete o processo de onboarding para ativar os recebimentos.</p>
-                            </div>
-                        </div>
-                        {% set refresh_url = path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id }) %}
-                        {% set return_url = path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id }) %}
-                        <a href="{{ path('payment_bundle.stripe_connect.onboarding', { 
-                              refresh_url: url_encode(refresh_url),
-                              return_url: url_encode(return_url),
-                         }) }}"
-                           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-orange-600 text-white hover:bg-orange-700 transition-colors duration-200">
-                            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
-                            Continuar Onboarding
-                        </a>
-                    </div>
-                {% elseif not stripe_account.chargesEnabled or not stripe_account.payoutsEnabled %}
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4">
-                        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
-                            {{ ux_icon('lucide:info', { class: 'size-5 text-yellow-600 dark:text-yellow-400' }) }}
-                            <div>
-                                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta Stripe desativada</h3>
-                                <p class="text-xs text-gray-600 dark:text-gray-400">Sua conta está conectada, mas os recebimentos automáticos estão desativados. Verifique os detalhes da conta.</p>
-                            </div>
-                        </div>
-                        <a href="{{ path('payment_bundle.stripe_connect.login_link') }}"
-                           class="{{ ui_button_primary_classes() }}">
-                            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
-                            Painel
-                        </a>
-                    </div>
-                {% else %}
-                    <div class="flex items-center justify-between bg-green-50 dark:bg-green-950/40 border border-green-100 dark:border-green-800 rounded-xl p-4">
-                        <div class="flex items-center space-x-3">
-                            {{ ux_icon('lucide:check-circle', { class: 'size-5 text-green-600 dark:text-green-400' }) }}
-                            <div>
-                                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta Stripe conectada</h3>
-                                <p class="text-xs text-gray-600 dark:text-gray-400">Recebimentos automáticos habilitados.</p>
-                            </div>
-                        </div>
-                        <a href="{{ path('payment_bundle.stripe_connect.login_link') }}"
-                           class="{{ ui_button_primary_classes() }}">
-                            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
-                            Painel
-                        </a>
-                    </div>
-                {% endif %}
+                {# Gateway Stripe #}
+                {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
+                    gateway: 'stripe',
+                    account: stripe_account,
+                    connect_url: path('payment_bundle.stripe_connect.onboarding', {
+                        refresh_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id })),
+                        return_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id })),
+                    }),
+                    dashboard_url: path('payment_bundle.stripe_connect.login_link')
+                } only %}
+
+                {# Gateway Mercado Pago #}
+                {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
+                    gateway: 'mercadopago',
+                    account: mercadopago_account,
+                    connect_url: path('payment_bundle.mercadopago_connect.authorize'),
+                    dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile'
+                } only %}
             </div>
+            {% endif %}
 
             <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
                 <div class="flex items-center justify-between mb-4">

@@ -13,7 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
-use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 class PaymentService
 {
@@ -23,7 +23,8 @@ class PaymentService
         private readonly StripeClientFactory $stripeClientFactory,
         private readonly PaymentRepository $paymentRepository,
         private readonly EntityManagerInterface $em,
-        private readonly MessageBusInterface $bus,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        //private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $logger
     ) {
         $this->stripeClient = $this->stripeClientFactory->create();
@@ -161,22 +162,78 @@ class PaymentService
         $this->em->flush();
 
         // Despacha evento assíncrono
-        $this->bus->dispatch(new PaymentStatusChangedEvent(
+        $this->eventDispatcher->dispatch(new PaymentStatusChangedEvent(
             $payment->getId(),
             $paymentContextType,
             previousStatus: $payment->getStatus(),
-            newStatus: PaymentStatus::PAID
+            newStatus: PaymentStatus::PAID,
+            gatwayName: $payment->getGatewayName()
         ));
 
-        $this->logger->info('Status do pagamento atualizado e evento enfileirado', [
+        $this->logger->info('[PaymentService::updateStatus] Status do pagamento atualizado e evento disparado', [
             'payment_id' => $payment->getId(),
             'from' => $previous?->value,
             'to' => $status->value,
             'context' => $context,
+            'event' => 'PaymentStatusChangedEvent'
         ]);
 
         return $payment;
     }
+
+    public function canChangePaymentMethod(?Payment $payment = null): bool
+    {
+        if (!$payment) {
+            // Nenhum pagamento ainda associado
+            return true;
+        }
+
+        // Se já está em estado final, permitir nova escolha
+        if ($payment->getStatus()->isFinal()) {
+            return true;
+        }
+
+        // Se está em estado inicial, verificar no gateway se realmente não foi pago
+        $gatewayName = $payment->getGatewayName();
+        $gatewayPaymentId = $payment->getGatewayPaymentId();
+
+        if (!$gatewayName || !$gatewayPaymentId) {
+            // Não há referência externa ainda — pode trocar
+            return true;
+        }
+
+        // Verificar status real no gateway (exemplo: Stripe)
+        $realStatus = null;
+
+        if ($gatewayName === 'stripe') {
+            $realStatus = $this->fetchStripePaymentStatus($gatewayPaymentId);
+        } elseif ($gatewayName === 'mercadopago') {
+            //$realStatus = $this->fetchMercadoPagoPaymentStatus($gatewayPaymentId);
+            // log
+            $this->logger->warning('Mercado Pago não implementado para verificação de status real.', [
+                'gateway' => $gatewayName,
+            ]);
+            
+            return false;
+        }
+
+        if ($realStatus === null) {
+            // Erro ao consultar, por segurança, bloquear alteração
+            $this->logger->warning('Não foi possível verificar o status real do pagamento.', [
+                'gateway' => $gatewayName,
+            ]);
+            return false;
+        }
+
+        // Status de pagamento do gateway
+        $realStatus = strtolower($realStatus);
+
+        // Bloquear se o gateway indicar pagamento efetivado ou em andamento
+        $blockedStatuses = ['paid', 'succeeded', 'processing', 'pending', 'requires_action'];
+
+        return !in_array($realStatus, $blockedStatuses, true);
+    }
+
 
     // ------------------------
     // Métodos helpers de estado

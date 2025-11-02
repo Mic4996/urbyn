@@ -2,6 +2,7 @@
 
 namespace App\Bundles\Workspace\Entity;
 
+use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Entity\PixAccount;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
@@ -34,6 +35,9 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
 
     #[ORM\OneToOne(mappedBy: 'profile', targetEntity: StripeConnectAccount::class, cascade: ['persist', 'remove'])]
     protected ?StripeConnectAccount $stripeConnectAccount = null;
+
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: MercadoPagoConnectAccount::class, cascade: ['persist', 'remove'])]
+    protected ?MercadoPagoConnectAccount $mercadoPagoConnectAccount = null;
 
     #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PaymentMethodSetting::class, cascade: ['persist', 'remove'])]
     protected ?PaymentMethodSetting $paymentMethodSetting = null;
@@ -102,6 +106,23 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         return $this;
     }
 
+    public function getMercadoPagoConnectAccount(): ?MercadoPagoConnectAccount
+    {
+        return $this->mercadoPagoConnectAccount;
+    }
+
+    public function setMercadoPagoConnectAccount(?MercadoPagoConnectAccount $mercadoPagoConnectAccount): static
+    {
+        // set the owning side of the relation if necessary
+        if ($mercadoPagoConnectAccount !== null && $mercadoPagoConnectAccount->getProfile() !== $this) {
+            $mercadoPagoConnectAccount->setProfile($this);
+        }
+
+        $this->mercadoPagoConnectAccount = $mercadoPagoConnectAccount;
+
+        return $this;
+    }
+    
     public function getPaymentMethodSetting(): ?PaymentMethodSetting
     {
         return $this->paymentMethodSetting;

@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;
 use App\Enum\OrderStatus;
@@ -59,6 +60,42 @@ class AbstractOrderRepository extends ServiceEntityRepository
             'totalPages' => $totalPages
         ];
     }
+
+    /**
+     * Retorna uma lista paginada de pedidos de um vendedor, excluindo pedidos com status DRAFT.
+     *
+     * @param WorkspaceProfile $seller O perfil do vendedor cujos pedidos serão buscados.
+     * @param int $currentPage O número da página atual (começando em 1).
+     * @param int $limitRows O número máximo de resultados por página.
+     * @return array Um array contendo os pedidos, total de linhas e total de páginas.
+     */
+    public function getOrdersBySeller(
+        WorkspaceProfile $seller,
+        int $currentPage = 1, 
+        int $limitRows = 8
+    ): array {
+        $queryBuilder = $this->createQueryBuilder('o')
+            ->where('o.seller = :seller')
+            ->andWhere('o.status != :draftStatus')
+            ->setParameter('seller', $seller)
+            ->setParameter('draftStatus', OrderStatus::DRAFT)
+            ->orderBy('o.createdAt', 'DESC')
+            ->setFirstResult(($currentPage - 1) * $limitRows)
+            ->setMaxResults($limitRows);
+
+        $paginator = new Paginator($queryBuilder, true);
+
+        $totalRows = count($paginator);
+        $orders = iterator_to_array($paginator);
+        $totalPages = (int) ceil($totalRows / $limitRows);
+
+        return [
+            'orders' => $orders,
+            'totalRows' => $totalRows,
+            'totalPages' => $totalPages
+        ];
+    }
+    
 
     /**
      * Retorna todos os pedidos de um usuário.

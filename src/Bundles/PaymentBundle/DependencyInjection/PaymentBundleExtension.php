@@ -4,12 +4,8 @@ namespace App\Bundles\PaymentBundle\DependencyInjection;
 
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\DependencyInjection\Extension\Extension;
-use Symfony\Component\DependencyInjection\Reference;
-use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
-use Symfony\Component\Config\Definition\Processor;
-use App\Bundles\PaymentBundle\DependencyInjection\Configuration;
+use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 
 /**
  * Responsável por carregar a configuração do PaymentBundle e
@@ -24,67 +20,129 @@ class PaymentBundleExtension extends Extension
 
     public function load(array $configs, ContainerBuilder $container): void
     {
-        // Processa e normaliza a configuração vinda do YAML
+        // Processa e normaliza a configuração
         $configuration = new Configuration();
         $config = $this->processConfiguration($configuration, $configs);
 
-        // Define parâmetros globais
+        /*
+         * ================================
+         * Configurações Globais
+         * ================================
+         */
         $container->setParameter('payment_bundle.default_gateway', $config['default_gateway']);
 
-        // ---- Stripe ----
+        // Taxas globais da plataforma
+        if (isset($config['fees'])) {
+            $container->setParameter('payment_bundle.fees.platform_fee_percent', $config['fees']['platform_fee_percent']);
+            $container->setParameter('payment_bundle.fees.platform_fee_fixed', $config['fees']['platform_fee_fixed']);
+            $container->setParameter('payment_bundle.fees.currency', $config['fees']['currency']);
+        }
+
+        /*
+         * ================================
+         * STRIPE
+         * ================================
+         */
         if (isset($config['gateways']['stripe'])) {
             $stripe = $config['gateways']['stripe'];
 
+            $container->setParameter('payment_bundle.gateways.stripe.enabled', $stripe['enabled']);
             $container->setParameter('payment_bundle.gateways.stripe.secret_key', $stripe['secret_key']);
             $container->setParameter('payment_bundle.gateways.stripe.publishable_key', $stripe['publishable_key']);
 
             $mode = $stripe['mode'];
-            if (!in_array($mode, ['live','sandbox'])) {
+            if (!in_array($mode, ['live', 'sandbox'])) {
                 throw new \RuntimeException('Stripe mode must be "live" or "sandbox".');
             }
             $container->setParameter('payment_bundle.gateways.stripe.mode', $mode);
 
-            // Métodos de pagamento e taxas
-            $container->setParameter('payment_bundle.gateways.stripe.payment_method_types', $stripe['payment_method_types']);
-            $container->setParameter('payment_bundle.gateways.stripe.platform_fee_percent', $stripe['fees']['platform_fee_percent']);
-            $container->setParameter('payment_bundle.gateways.stripe.platform_fee_fixed', $stripe['fees']['platform_fee_fixed']);
-            $container->setParameter('payment_bundle.gateways.stripe.fees.stripe_percentage', $stripe['fees']['stripe_percentage']);
-            $container->setParameter('payment_bundle.gateways.stripe.fees.stripe_fixed_fee', $stripe['fees']['stripe_fixed_fee']);
-            $container->setParameter('payment_bundle.gateways.stripe.fees.stripe_percentage_international', $stripe['fees']['stripe_percentage_international']);
-            
-            // Eviar recibos por e-mail automaticamente
-            $container->setParameter('payment_bundle.gateways.stripe.send_receipts', $stripe['send_receipts']);
+            // Métodos de pagamento (Atualizado)
+            if (isset($stripe['payment_methods'])) {
+                $container->setParameter('payment_bundle.gateways.stripe.payment_methods.credit_card.enabled', $stripe['payment_methods']['credit_card']['enabled']);
+                $container->setParameter('payment_bundle.gateways.stripe.payment_methods.pix.enabled', $stripe['payment_methods']['pix']['enabled']);
+            }
 
-            // Webhooks específicos
+            // Taxas específicas do Stripe
+            if (isset($stripe['gateway_fees'])) {
+                if (isset($stripe['gateway_fees']['credit_card'])) {
+                    $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.credit_card.percentage', $stripe['gateway_fees']['credit_card']['percentage']);
+                    $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.credit_card.fixed_fee', $stripe['gateway_fees']['credit_card']['fixed_fee']);
+                    $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.credit_card.international_extra', $stripe['gateway_fees']['credit_card']['international_extra']);
+                }
+                if (isset($stripe['gateway_fees']['pix'])) {
+                    $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.pix.percentage', $stripe['gateway_fees']['pix']['percentage']);
+                    $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.pix.fixed_fee', $stripe['gateway_fees']['pix']['fixed_fee']);
+                }
+            }
+
+            // Configurações adicionais
+            $container->setParameter('payment_bundle.gateways.stripe.send_receipts', $stripe['send_receipts']);
             $container->setParameter('payment_bundle.gateways.stripe.webhook_secret', $stripe['webhook_secret']);
-            //$container->setParameter('payment_bundle.gateways.stripe.webhook_secret_customer', $stripe['webhook_secret_customer']);
-            //$container->setParameter('payment_bundle.gateways.stripe.webhook_secret_subscription', $stripe['webhook_secret_subscription']);
-           // $container->setParameter('payment_bundle.gateways.stripe.webhook_secret_payment_method', $stripe['webhook_secret_payment_method']);
 
             // Stripe Connect
-            $container->setParameter('payment_bundle.gateways.stripe.connect.enabled', $stripe['connect']['enabled']);
-            $container->setParameter('payment_bundle.gateways.stripe.connect.return_url', $stripe['connect']['return_url']);
-            $container->setParameter('payment_bundle.gateways.stripe.connect.refresh_url', $stripe['connect']['refresh_url']);
-
+            if (isset($stripe['connect'])) {
+                $container->setParameter('payment_bundle.gateways.stripe.connect.enabled', $stripe['connect']['enabled']);
+                $container->setParameter('payment_bundle.gateways.stripe.connect.return_url', $stripe['connect']['return_url']);
+                $container->setParameter('payment_bundle.gateways.stripe.connect.refresh_url', $stripe['connect']['refresh_url']);
+            }
         }
 
-        // ---- Mercado Pago ----
+        /*
+         * ================================
+         * MERCADO PAGO
+         * ================================
+         */
         if (isset($config['gateways']['mercadopago'])) {
             $mp = $config['gateways']['mercadopago'];
 
             $container->setParameter('payment_bundle.gateways.mercadopago.enabled', $mp['enabled']);
+            $container->setParameter('payment_bundle.gateways.mercadopago.client_id', $mp['client_id']);
+            $container->setParameter('payment_bundle.gateways.mercadopago.client_secret', $mp['client_secret']);
             $container->setParameter('payment_bundle.gateways.mercadopago.access_token', $mp['access_token']);
             $container->setParameter('payment_bundle.gateways.mercadopago.test_mode', $mp['test_mode']);
+
+            // Métodos de pagamento (Adicionado)
+            if (isset($mp['payment_methods'])) {
+                $container->setParameter('payment_bundle.gateways.mercadopago.payment_methods.credit_card.enabled', $mp['payment_methods']['credit_card']['enabled']);
+                $container->setParameter('payment_bundle.gateways.mercadopago.payment_methods.pix.enabled', $mp['payment_methods']['pix']['enabled']);
+            }
+
+            // Taxas específicas do Mercado Pago
+            if (isset($mp['gateway_fees'])) {
+                if (isset($mp['gateway_fees']['credit_card'])) {
+                    $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.credit_card.percentage', $mp['gateway_fees']['credit_card']['percentage']);
+                    $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.credit_card.fixed_fee', $mp['gateway_fees']['credit_card']['fixed_fee']);
+                    $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.credit_card.international_extra', $mp['gateway_fees']['credit_card']['international_extra']);
+                }
+                if (isset($mp['gateway_fees']['pix'])) {
+                    $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.pix.percentage', $mp['gateway_fees']['pix']['percentage']);
+                    $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.pix.fixed_fee', $mp['gateway_fees']['pix']['fixed_fee']);
+                }
+            }
+
+            // Configurações de conexão (OAuth)
+            if (isset($mp['connect'])) {
+                $container->setParameter('payment_bundle.gateways.mercadopago.connect.enabled', $mp['connect']['enabled']);
+                $container->setParameter('payment_bundle.gateways.mercadopago.connect.authorization_url', $mp['connect']['authorization_url']);
+                $container->setParameter('payment_bundle.gateways.mercadopago.connect.token_url', $mp['connect']['token_url']);
+                $container->setParameter('payment_bundle.gateways.mercadopago.connect.redirect_uri', $mp['connect']['redirect_uri']);
+            }
+
+            // Webhook
+            $container->setParameter('payment_bundle.gateways.mercadopago.webhook_url', $mp['webhook_url']);
         }
 
-        // Carrega os serviços definidos no bundle
+        /*
+         * ================================
+         * Carrega serviços do bundle
+         * ================================
+         */
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('services.yaml');
     }
 
     public function getAlias(): string
     {
-        // Mantém o prefixo usado no YAML (payment_bundle)
         return 'payment_bundle';
     }
 }
