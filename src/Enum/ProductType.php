@@ -2,6 +2,9 @@
 
 namespace App\Enum;
 
+/**
+ * @deprecated Use PlanProfileType instead.
+ */
 enum ProductType: string
 {
     case COMMERCIAL = 'commercial';

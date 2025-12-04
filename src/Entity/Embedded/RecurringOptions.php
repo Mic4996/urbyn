@@ -6,6 +6,10 @@ use App\Enum\RecurringIntervalType;
 use App\Enum\UsageType;
 use Doctrine\ORM\Mapping as ORM;
 
+/**
+ * @deprecated Use App\Bundles\PaymentBundle\Entity\Embedded\RecurringOptions instead
+ */
+
 #[ORM\Embeddable]
 class RecurringOptions
 {

@@ -5,6 +5,9 @@ namespace App\Factory;
 use Stripe\StripeClient;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
+/**
+ * @deprecated Use App\Bundles\PaymentBundle\Factory\StripeClientFactory instead.
+ */
 class StripeClientFactory
 {
     private string $secretKey;

@@ -2,6 +2,10 @@
 
 namespace App\Enum;
 
+/**
+ * @deprecated Esta classe será substituída por App\Bundles\PaymentBundle\Enum\RecurringInterval.
+ *             Use App\Bundles\PaymentBundle\Enum\RecurringInterval em vez desta.
+ */
 enum RecurringIntervalType: string
 {
     case DAY = 'day';
