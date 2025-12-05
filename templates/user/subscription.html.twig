@@ -22,22 +22,22 @@
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 space-y-4 sm:space-y-0 sm:space-x-4">
                 <div class="flex-grow">
                     <p class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-1">
-                        {{ subscription.getName() }}
+                        {{ subscription.getProduct().getName() }}
                         {% set badge = currentStatus.getStatusBadge() %}
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ badge.getBgClass() }} {{ badge.getTextClass() }} ml-2">
                             {{ badge.getLabel() }}
                         </span>
                     </p>
                     <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-                        {{ subscription.getPrice(true) }} por mês
+                        {{ (subscription.getDefaultPrice().getUnitAmount() / 100)|brl }} por mês
                     </h2>
-                    {% if subscription.getCurrentPeriodEnd() and subscription.isActive() %}
+                    {% if subscription.getCurrentPeriodEnd() and subscription.getSubscriptionStatus().isActive() %}
                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-0">
                             Sua assinatura será renovada em
-                            <strong>{{ subscription.getCurrentPeriodEnd(true) }}</strong>.
+                            <strong>{{ subscription.getCurrentPeriodEnd()|format_brazilian_date }}</strong>.
                         </p>
                     {% endif %}
-                    {% if not subscription.isActive() %}
+                    {% if not subscription.getSubscriptionStatus().isActive() %}
                         {% set alert = currentStatus.getAlert() %}
                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-0">
                             {{ alert.getMessage() }}
@@ -57,11 +57,11 @@
                 {# Perfil do Plano #}
                 <div>
                     <div class="text-sm text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Perfil do Plano</div>
-                    <div class="text-lg text-gray-800 dark:text-gray-200 mb-2">{{ subscription.getProfileTypeName() }}</div>
+                    <div class="text-lg text-gray-800 dark:text-gray-200 mb-2">{# {{ subscription.getProfileTypeName() }} #}</div>
                 </div>
 
                 {# Recursos do Plano #}
-                {% if subscription.getFeatures() is not empty %}
+                {# {% if subscription.getFeatures() is not empty %}
                     <div>
                         <div class="text-sm text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Recursos Incluídos</div>
                         <ul class="list-none p-0 space-y-1">
@@ -73,7 +73,7 @@
                             {% endfor %}
                         </ul>
                     </div>
-                {% endif %}
+                {% endif %} #}
             </div>
 
             {# Botão Área de Trabalho #}
