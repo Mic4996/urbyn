@@ -41,7 +41,7 @@ class WebhookRegistry {
                 'event_id' => $event->id,
             ]);
 
-            return new Response('Erro interno', Response::HTTP_INTERNAL_SERVER_ERROR);
+            return new Response('Erro interno, Message: ' . $e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
 }
