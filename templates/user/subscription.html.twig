@@ -29,7 +29,7 @@
                         </span>
                     </p>
                     <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
-                        {{ (subscription.getDefaultPrice().getUnitAmount() / 100)|brl }} por mês
+                        {{ (subscription.getProduct().getDefaultPrice().getUnitAmount() / 100)|brl }} por mês
                     </h2>
                     {% if subscription.getCurrentPeriodEnd() and subscription.getSubscriptionStatus().isActive() %}
                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-0">
