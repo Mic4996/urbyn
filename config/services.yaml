@@ -132,16 +132,6 @@ services:
         arguments:
             $securitySenderEmail: '%app.security_sender_email%'
 
-    App\Service\Webhook\Handler\:
-        resource: '../src/Service/Webhook/Handler'
-        tags: [ 'app.stripe_webhook_handler' ]
-        autowire: true
-        autoconfigure: true
-
-    App\Service\Webhook\WebhookRegistry:
-        arguments:
-            $handlers: !tagged_iterator app.stripe_webhook_handler
-
     App\Service\Subscription\Behavior\:
         resource: '../src/Service/Subscription/Behavior'
         tags: [ 'app.subscription_status_behavior' ]
