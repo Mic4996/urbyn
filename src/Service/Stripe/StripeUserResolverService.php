@@ -7,6 +7,9 @@ use App\Repository\UserRepository;
 use App\Security\Exception\UserNotFoundException;
 use Stripe\Customer as StripeCustomer;
 
+/**
+ * @deprecated
+ */
 class StripeUserResolverService
 {
     public function __construct(

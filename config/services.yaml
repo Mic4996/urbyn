@@ -155,7 +155,7 @@ services:
     App\Service\Subscription\StatusBehaviorRegistry:
         arguments:
             $behaviors: !tagged_iterator app.subscription_status_behavior
-            $userContext: '@App\Context\UserContext'
+            $userProvider: '@App\Provider\UserProvider'
 
     App\Bundles\Workspace\CommercialBundle\Service\LogoConfiguration:
         arguments:

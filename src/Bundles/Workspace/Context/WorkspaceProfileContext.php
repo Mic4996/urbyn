@@ -17,7 +17,6 @@ class WorkspaceProfileContext
      */
     public function getContext(): array
     {
-        $subscription = $this->subscriptionProvider->get();
         $profile = $this->workspaceProfileProvider->getProfile();
 
         return [
@@ -25,8 +24,8 @@ class WorkspaceProfileContext
                 'url' => $this->workspaceProfileProvider->getWorkspaceUrl(),
                 'profile' => $profile,
                 'subscription' => [
-                    'product_type' => $subscription?->getProductType()?->value,
-                    'is_active' => $subscription !== null && $this->subscriptionProvider->allowsUsage(),
+                    'product_type' => $this->subscriptionProvider->getProfileType()?->value,
+                    'is_active' =>  $this->subscriptionProvider->allowsUsage(),
                     'is_blocked' => $this->subscriptionProvider->isConfigurationBlocked(),
                 ],
             ],

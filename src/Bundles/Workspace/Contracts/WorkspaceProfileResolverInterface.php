@@ -2,8 +2,8 @@
 
 namespace App\Bundles\Workspace\Contracts;
 
+use App\Bundles\PaymentBundle\Enum\PlanProfileType;
 use App\Entity\User;
-use App\Enum\ProductType;
 
 /**
  * Interface para serviços que resolvem qual perfil de workspace (ex: comercial, afiliado)
@@ -14,7 +14,7 @@ interface WorkspaceProfileResolverInterface
     /**
      * Verifica se este resolver suporta um determinado tipo de perfil de produto.
      */
-    public function supportsType(ProductType $type): bool;
+    public function supportsType(PlanProfileType $type): bool;
 
     /**
      * Resolve e retorna o perfil de workspace para o usuário fornecido.

@@ -2,8 +2,8 @@
 
 namespace App\Service\Subscription\Behavior;
 
-use App\Entity\Product;
-use App\Entity\UserSubscription;
+use App\Bundles\PaymentBundle\Entity\Product;
+use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
@@ -15,8 +15,8 @@ class StatusCanceled implements StatusBehaviorInterface
 {
     public function __construct(private RouterInterface $router) {}
 
-    private ?UserSubscription $subscription = null;
-    public function setSubscription(UserSubscription $subscription): void
+    private ?Subscription $subscription = null;
+    public function setSubscription(Subscription $subscription): void
     {
         $this->subscription = $subscription;
     }
@@ -43,7 +43,7 @@ class StatusCanceled implements StatusBehaviorInterface
 
     public function getStatusBadge(): Badge
     {
-        if ($this->subscription && $this->subscription->isTrial()) {
+        if ($this->subscription && $this->subscription->getSubscriptionStatus()->isTrial()) {
             return new Badge(
                 TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
                 TailwindColors::TEXT_WHITE, // Usar TailwindColors

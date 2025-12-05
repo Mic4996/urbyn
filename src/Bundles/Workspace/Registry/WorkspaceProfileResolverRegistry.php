@@ -2,10 +2,9 @@
 
 namespace App\Bundles\Workspace\Registry;
 
+use App\Bundles\PaymentBundle\Enum\PlanProfileType;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileResolverInterface;
-use App\Context\UserContext;
-use App\Enum\ProductType;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -27,18 +26,17 @@ class WorkspaceProfileResolverRegistry
     public function __construct(
         #[AutowireIterator(tag: 'app.workspace_profile_resolver')]
         private iterable $resolvers,
-        private readonly UserContext $userContext,
         private readonly LoggerInterface $logger
     ) {
         $this->buildResolversMap();
     }
 
-    public function supportsType(ProductType $type): bool
+    public function supportsType(PlanProfileType $type): bool
     {
         return isset($this->resolversMap[$type->value]);
     }
 
-    public function resolve(UserInterface $user, ProductType $type): ?WorkspaceProfileInterface
+    public function resolve(UserInterface $user, PlanProfileType $type): ?WorkspaceProfileInterface
     {
         if (!isset($this->resolversMap[$type->value])) {
             $this->logger->warning(sprintf('Nenhum resolver de perfil de workspace registrado para o tipo de produto: %s.', $type->value));
@@ -50,27 +48,27 @@ class WorkspaceProfileResolverRegistry
         return $resolver->resolve($user);
     }
 
-    public function getCreationRouteName(ProductType $type): ?string
+    public function getCreationRouteName(PlanProfileType $type): ?string
     {
         return $this->getResolverForType($type)->getCreationRouteName();
     }
 
-    public function getManagerRouteName(ProductType $type): ?string
+    public function getManagerRouteName(PlanProfileType $type): ?string
     {
         return $this->getResolverForType($type)->getManagerRouteName();
     }
 
-    public function getManagerRouteParams(ProductType $type, WorkspaceProfileInterface $profile): array
+    public function getManagerRouteParams(PlanProfileType $type, WorkspaceProfileInterface $profile): array
     {
         return $this->getResolverForType($type)->getManagerRouteParams($profile);
     }
     
     /**
-     * Retorna um resolver específico para um ProductType.
+     * Retorna um resolver específico para um PlanProfileType.
      *
      * @throws \InvalidArgumentException Se o tipo não for suportado.
      */
-    public function getResolverForType(ProductType $type): WorkspaceProfileResolverInterface
+    public function getResolverForType(PlanProfileType $type): WorkspaceProfileResolverInterface
     {
         if (!isset($this->resolversMap[$type->value])) {
             throw new \InvalidArgumentException(sprintf('Nenhum resolver de perfil de workspace registrado para o tipo: %s.', $type->value));
@@ -88,7 +86,7 @@ class WorkspaceProfileResolverRegistry
                 $this->logger->warning(sprintf('Serviço com a tag "app.workspace_profile_resolver" não implementa a interface correta: %s.', get_class($resolver)));
                 continue;
             }
-            foreach (ProductType::cases() as $type) {
+            foreach (PlanProfileType::cases() as $type) {
                 if ($resolver->supportsType($type)) {
                     $this->resolversMap[$type->value] = $resolver;
                 }

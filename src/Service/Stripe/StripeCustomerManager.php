@@ -9,6 +9,9 @@ use App\Repository\ExternalIdRepository;
 use App\Security\Exception\CustomerAlreadyAssociatedException;
 use App\Security\Exception\CustomerIdAlreadyInUseException;
 
+/**
+ * @deprecated
+ */
 class StripeCustomerManager
 {
     // Constante para o nome do provedor Stripe Customer ID

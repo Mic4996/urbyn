@@ -175,7 +175,7 @@ class EntitlementSyncService implements StripeSyncHandlerInterface
         $startingAfter = null;
 
         do {
-            $params = ['limit' => 100];
+            $params = ['limit' => 100, 'active' => true];
             if ($startingAfter !== null) {
                 $params['starting_after'] = $startingAfter;
             }

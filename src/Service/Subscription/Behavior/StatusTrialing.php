@@ -2,8 +2,8 @@
 
 namespace App\Service\Subscription\Behavior;
 
-use App\Entity\Product;
-use App\Entity\UserSubscription;
+use App\Bundles\PaymentBundle\Entity\Product;
+use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
@@ -15,8 +15,8 @@ class StatusTrialing implements StatusBehaviorInterface
 {
     public function __construct(private RouterInterface $router) {}
 
-    private ?UserSubscription $subscription = null;
-    public function setSubscription(UserSubscription $subscription): void
+    private ?Subscription $subscription = null;
+    public function setSubscription(Subscription $subscription): void
     {
         $this->subscription = $subscription;
     }
@@ -50,11 +50,26 @@ class StatusTrialing implements StatusBehaviorInterface
         );
     }
 
+    /**
+     * Retorna o número de dias restantes do período de teste.
+     * @return int Número de dias restantes.
+     */
+    private function getTrialDaysLeft(): int
+    {
+        if ($this->subscription === null || $this->subscription->getTrialEndsAt() === null) {
+            return 0;
+        }
+
+        $now = new \DateTime();
+        $interval = $now->diff($this->subscription->getTrialEndsAt());
+        return (int)$interval->format('%a');
+    }
+
     public function getAlert(): Alert
     {
         $product = $this->subscription->getProduct(); // Assumindo que subscription e product não são null aqui
         $productName = $product ? $product->getName() : 'seu plano'; // Fallback
-        $trialDaysLeft = $this->subscription->getTrialDaysLeft();
+        $trialDaysLeft = $this->getTrialDaysLeft();
 
         return new Alert(
             $productName, // Título do alerta com o nome do produto

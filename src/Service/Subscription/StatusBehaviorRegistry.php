@@ -1,11 +1,10 @@
 <?php
-// src/Service/Subscription/StatusBehaviorRegistry.php
+
 namespace App\Service\Subscription;
 
-use App\Context\UserContext;
-use App\DTO\Subscription\SubscriptionDTO;
-use App\Enum\ProductType;
+use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
+use App\Provider\UserProvider;
 use App\Service\Subscription\Behavior\StatusBehaviorInterface;
 
 class StatusBehaviorRegistry
@@ -17,8 +16,8 @@ class StatusBehaviorRegistry
 
     public function __construct(
         iterable $behaviors,
-        private SubscriptionFeatureChecker $subscriptionFeatureChecker,
-        private UserContext $userContext)
+        private UserProvider $userProvider,
+    )
     {
         foreach ($behaviors as $behavior) {
             if (!$behavior instanceof StatusBehaviorInterface) {
@@ -33,13 +32,14 @@ class StatusBehaviorRegistry
     }
 
     /**
-     * Retorna o comportamento atual com base no status da assinatura.
+     * Retorna o status behavior baseado na assinatura do usuário.
      *
      * @return StatusBehaviorInterface|null
      */
-    public function getCurrent(): ?StatusBehaviorInterface
+    public function getStatusBehavior(): ?StatusBehaviorInterface
     {
-        $subscription = $this->userContext->getSubscription();
+        /** @var Subscription|null $subscription */
+        $subscription = $this->userProvider->getSubscription();
     
         $status = $subscription?->getSubscriptionStatus() ?? SubscriptionStatus::NONE;
         $behavior = $this->behaviors[$status->value] ?? null;
@@ -49,46 +49,5 @@ class StatusBehaviorRegistry
         }
     
         return $behavior;
-    }
-
-    public function getSubscription(): ?SubscriptionDTO
-    {
-        $subscription = $this->userContext->getSubscription();
-        if (!$subscription) {
-            return null;
-        }
-
-        return new SubscriptionDTO($subscription, $this->subscriptionFeatureChecker);
-    }
-
-    public function allowsUsage(): bool {
-        $subscription = $this->userContext->getSubscription();
-        return $subscription !== null && in_array(
-            $subscription->getSubscriptionStatus(),
-            [
-                SubscriptionStatus::ACTIVE,
-                SubscriptionStatus::TRIALING,
-                SubscriptionStatus::PAST_DUE,
-            ],
-            true
-        );
-    }
-
-    public function getProductType(): ?ProductType
-    {
-        return $this->userContext->getSubscription()?->getProduct()?->getProductType();
-    }
-    
-    public function isConfigurationBlocked(): bool
-    {
-        return !$this->allowsUsage();
-    }
-    
-    /**
-     * @return StatusBehaviorInterface[]
-     */
-    public function getAll(): array
-    {
-        return array_values($this->behaviors);
     }
 }

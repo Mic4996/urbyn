@@ -63,8 +63,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime')]
     private ?\DateTimeInterface $modifiedAt = null;
 
-    #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserSubscription::class, cascade: ['persist', 'remove'])]
-    private ?UserSubscription $subscription = null;
+    #[ORM\OneToOne(mappedBy: 'user', targetEntity: Subscription::class, cascade: ['persist', 'remove'])]
+    private ?Subscription $subscription = null;
 
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserPreference::class, cascade: ['persist', 'remove'])]
     private ?UserPreference $preference = null;
@@ -511,9 +511,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * Obtem a assinatura do usuário.
      * 
-     * @return UserSubscription|null
+     * @return Subscription|null
      */
-    public function getSubscription(): ?UserSubscription
+    public function getSubscription(): ?Subscription
     {
         return $this->subscription;
     }
@@ -521,18 +521,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * Define a assinatura do usuário.
      * 
-     * @param UserSubscription $userSubscription Assinatura do usuário.
+     * @param Subscription $subscription Assinatura do usuário.
      * @return self
      */
-    public function setSubscription(UserSubscription $userSubscription): self
+    public function setSubscription(Subscription $subscription): self
     {
         // Definir o lado inverso da relação
-        if ($userSubscription && $userSubscription->getUser() !== $this) {
-            $userSubscription->setUser($this);
+        if ($subscription && $subscription->getUser() !== $this) {
+            $subscription->setUser($this);
         }
 
-        $this->subscription = $userSubscription;
-
+        $this->subscription = $subscription;
         return $this;
     }
 

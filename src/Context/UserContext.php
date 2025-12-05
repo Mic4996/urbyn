@@ -2,9 +2,9 @@
 
 namespace App\Context;
 
+use App\Entity\Subscription;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\Entity\User;
-use App\Entity\UserSubscription;
 use App\Repository\UserNotificationRepository;
 use App\Service\GuestIdentifier;
 
@@ -41,9 +41,9 @@ class UserContext
     /**
      * Obtem a assinatura do usuário autenticado.
      * 
-     * @return UserSubscription|null 
+     * @return Subscription|null 
      */
-    public function getSubscription(): ?UserSubscription
+    public function getSubscription(): ?Subscription
     {
         return $this->getUser()?->getSubscription();
     }

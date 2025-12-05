@@ -10,6 +10,10 @@ use App\Repository\UserSubscriptionRepository;
 #[ORM\Entity(repositoryClass: UserSubscriptionRepository::class)]
 #[ORM\Table(name: 'user_subscriptions')]
 #[ORM\HasLifecycleCallbacks]
+
+/**
+ * @deprecated Esta entidade está obsoleta e será removida em futuras versões. Use App\Entity\Subscription no lugar.
+ */
 class UserSubscription
 {
     // Usando o ID da Stripe como ID primário local

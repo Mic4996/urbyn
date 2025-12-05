@@ -2,82 +2,115 @@
 
 namespace App\Provider;
 
-use App\DTO\Subscription\SubscriptionDTO;
-use App\Service\Subscription\StatusBehaviorRegistry;
-use App\Service\Subscription\SubscriptionFeatureChecker;
-use App\Entity\Feature;
-use App\Enum\FeatureTypes;
-use App\Enum\ProductType;
+use App\Bundles\PaymentBundle\Entity\Entitlement;
+use App\Bundles\PaymentBundle\Enum\PlanProfileType;
+use App\Entity\Subscription;
+use App\Enum\SubscriptionStatus;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Symfony\Bundle\SecurityBundle\Security;
 
 class SubscriptionProvider
 {
-    private ?SubscriptionDTO $subscription = null;
+    private ?Subscription $subscription = null;
 
     public function __construct(
-        private readonly StatusBehaviorRegistry $statusBehaviorRegistry,
-        private readonly SubscriptionFeatureChecker $featureChecker,
-        private readonly Security $security,
+        private readonly UserProvider $userProvider
     ) {}
 
-    public function get(): ?SubscriptionDTO
+    /**
+     * Retorna a assinatura do usuário atual.
+     *
+     * @return Subscription|null
+     */
+    public function getSubscription(): ?Subscription
     {
         if ($this->subscription !== null) {
             return $this->subscription;
         }
 
-        $user = $this->security->getUser();
-        if (!$user) {
-            return null;
-        }
-
-        $this->subscription = $this->statusBehaviorRegistry->getSubscription();
+        $this->subscription = $this->userProvider->getSubscription();
         return $this->subscription;
     }
 
-    public function hasFeatures(): bool
-    {
-        return $this->get() !== null && count($this->get()->getFeatures()) > 0;
-    }
-
-    public function getFeatures(): Collection
-    {
-        return $this->get()?->getFeatures() ?? new ArrayCollection();
-    }
-
-    public function isConfigurationBlocked(): bool
-    {
-        return $this->get() !== null && $this->statusBehaviorRegistry->isConfigurationBlocked();
-    }
-
-    public function allowsUsage(): bool
-    {
-        return $this->get() !== null && $this->statusBehaviorRegistry->allowsUsage();
-    }
-
-    public function getProductType(): ?ProductType
-    {
-       return $this->statusBehaviorRegistry->getProductType();
+    /**
+     * Verifica se a assinatura permite o uso do serviço.
+     *
+     * @return bool
+     */
+    public function allowsUsage(): bool {
+        $subscription = $this->getSubscription();
+        return $subscription !== null && in_array(
+            $subscription->getSubscriptionStatus(),
+            [
+                SubscriptionStatus::ACTIVE,
+                SubscriptionStatus::TRIALING,
+                SubscriptionStatus::PAST_DUE,
+            ],
+            true
+        );
     }
     
-    public function getFeature(FeatureTypes|string $featureLookupKey): ?Feature
+    /**
+     * Verifica se a configuração está bloqueada com base na assinatura.
+     *
+     * @return bool
+     */
+    public function isConfigurationBlocked(): bool
     {
-        $lookup = is_string($featureLookupKey) ? $featureLookupKey : $featureLookupKey->value;
-        $subscription = $this->get();
-        if (!$subscription) {
-            return null;
-        }
-        return $this->featureChecker->getFeature($subscription->getProduct(), $lookup);
+        return !$this->allowsUsage();
     }
 
-    public function getAdditionalAddressLimit(): int
+    /**
+     * Retorna o tipo de perfil associado à assinatura.
+     *
+     * @return PlanProfileType|null
+     */
+    public function getProfileType(): ?PlanProfileType
     {
-        $feature = $this->getFeatures()->findFirst(fn ($k, $pf) =>
-            str_starts_with($pf->getFeature()?->getLookupKey() ?? '', 'additional_address_')
-        )?->getFeature();
+        $profileTypeValue = $this->getSubscription()?->getProduct()?->getMetadataValue('profile_type');
+        if ($profileTypeValue === null) {
+            return null;
+        }
+        return PlanProfileType::from($profileTypeValue);
+    }
 
-        return $feature?->getAttribute('limit') ?? 0;
+    /**
+     * Verifica se a assinatura possui recursos.
+     * @return bool Verdadeiro se a assinatura possui recursos, falso caso contrário.
+     */
+    public function hasFeatures(): bool
+    {
+        $subscription = $this->getSubscription();
+        return $subscription !== null && $subscription->getProduct()->getEntitlements()->count() > 0;
+    }   
+
+    /**
+     * Retorna os recursos associados à assinatura.
+     * @return Collection Coleção de recursos.
+     */
+    public function getFeatures(): Collection
+    {
+        $subscription = $this->getSubscription();
+        return $subscription !== null ? $subscription->getProduct()->getEntitlements() : new ArrayCollection();
+    }
+
+    /**
+     * Retorna um recurso específico associado à assinatura.
+     * @param string $featureLookupKey Chave de pesquisa do recurso.
+     */
+    public function getFeature(string $featureLookupKey): ?Entitlement
+    {
+        $subscription = $this->getSubscription();
+        if ($subscription === null) {
+            return null;
+        }
+
+        foreach ($subscription->getProduct()->getEntitlements() as $entitlement) {
+            if ($entitlement->getLookupKey() === $featureLookupKey) {
+                return $entitlement;
+            }
+        }
+
+        return null;
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Bundles\PaymentBundle\Enum;
 
+use App\Enum\UserRole;
+
 enum PlanProfileType: string
 {
     case COMMERCIAL = 'commercial';
@@ -30,11 +32,11 @@ enum PlanProfileType: string
      *
      * @return UserRole
      */
-  /*   public function getRole(): UserRole
+    public function getRole(): UserRole
     {
         return match($this) {
             self::AFFILIATE => UserRole::AFFILIATE,
             self::COMMERCIAL => UserRole::COMMERCIAL_MANAGER
         };
-    } */
+    }
 }

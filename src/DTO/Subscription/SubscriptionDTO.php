@@ -9,6 +9,9 @@ use App\Entity\UserSubscription;
 use App\Enum\ProductType;
 use Doctrine\Common\Collections\Collection;
 
+/** 
+ * @deprecated Esta classe está obsoleta e será removida em futuras versões. 
+ */
 class SubscriptionDTO
 {
     public function __construct(

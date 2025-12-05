@@ -11,6 +11,9 @@ use App\Security\Exception\UserNotFoundException;
 use Stripe\Customer as StripeCustomer;
 use Psr\Log\LoggerInterface;
 
+/**
+ * @deprecated
+ */
 class UserService
 {
     public function __construct(

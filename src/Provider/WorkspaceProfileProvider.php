@@ -5,8 +5,6 @@ namespace App\Provider;
 use App\Bundles\Workspace\CommercialBundle\Exception\CommercialAccountNotFoundException;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use  App\Bundles\Workspace\Registry\WorkspaceProfileResolverRegistry;
-use App\Context\AccessContext;
-use App\Enum\ProductType;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\RouterInterface;
 
@@ -27,8 +25,8 @@ class WorkspaceProfileProvider
             return $this->profile;
         }
 
-        $productType = $this->subscriptionProvider->getProductType();
-        if (!$productType || !$this->profileResolver->supportsType($productType)) {
+        $profileType = $this->subscriptionProvider->getProfileType();
+        if (!$profileType || !$this->profileResolver->supportsType($profileType)) {
             return null;
         }
 
@@ -38,7 +36,7 @@ class WorkspaceProfileProvider
         }
 
         try {
-            $this->profile = $this->profileResolver->resolve($user, $productType);
+            $this->profile = $this->profileResolver->resolve($user, $profileType);
             return $this->profile;
         } catch (CommercialAccountNotFoundException) {
             return null;
@@ -47,20 +45,20 @@ class WorkspaceProfileProvider
 
     public function getWorkspaceUrl(): ?string
     {
-        $productType = $this->subscriptionProvider->getProductType();
-        if (!$productType) {
+        $profileType = $this->subscriptionProvider->getProfileType();
+        if (!$profileType) {
             return null;
         }
 
         $profile = $this->getProfile();
 
         if ($profile === null) {
-            $creationRoute = $this->profileResolver->getCreationRouteName($productType);
+            $creationRoute = $this->profileResolver->getCreationRouteName($profileType);
             return $this->router->generate($creationRoute);
         }
 
-        $managerRoute = $this->profileResolver->getManagerRouteName($productType);
-        $managerParams = $this->profileResolver->getManagerRouteParams($productType, $profile);
+        $managerRoute = $this->profileResolver->getManagerRouteName($profileType);
+        $managerParams = $this->profileResolver->getManagerRouteParams($profileType, $profile);
 
         return $this->router->generate($managerRoute, $managerParams);
     }

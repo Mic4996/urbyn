@@ -2,14 +2,13 @@
 
 namespace App\Bundles\Workspace\Resolver;
 
+use App\Bundles\PaymentBundle\Enum\PlanProfileType;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileResolverInterface;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
 use App\Bundles\Workspace\CommercialBundle\Exception\CommercialAccountNotFoundException;
 use App\Entity\User;
-use App\Enum\ProductType;
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -21,13 +20,12 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
 {
     public function __construct(
         private readonly CommercialAccountRepository $commercialAccountRepository,
-        private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
     ) {}
 
-    public function supportsType(ProductType $type): bool
+    public function supportsType(PlanProfileType $type): bool
     {
-        return $type === ProductType::COMMERCIAL;
+        return $type === PlanProfileType::COMMERCIAL;
     }
 
     public function resolve(User $user): ?WorkspaceProfileInterface

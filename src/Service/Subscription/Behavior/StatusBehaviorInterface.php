@@ -2,7 +2,7 @@
 
 namespace App\Service\Subscription\Behavior;
 
-use App\Entity\UserSubscription;
+use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
@@ -12,9 +12,9 @@ interface StatusBehaviorInterface
 {
     /**
      * Define a assinatura que este comportamento manipula.
-     * @param UserSubscription $subscription
+     * @param Subscription $subscription
      */
-    public function setSubscription(UserSubscription $subscription): void;
+    public function setSubscription(Subscription $subscription): void;
 
     /**
      * Retorna o status da assinatura que este comportamento manipula.

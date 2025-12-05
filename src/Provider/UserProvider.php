@@ -3,9 +3,12 @@
 namespace App\Provider;
 
 use App\Entity\ExternalId;
+use App\Entity\Subscription;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\Entity\User;
 use App\Repository\ExternalIdRepository;
+use App\Repository\UserRepository;
+use App\Security\Exception\UserNotFoundException;
 use Psr\Log\LoggerInterface;
 
 class UserProvider
@@ -13,6 +16,7 @@ class UserProvider
     public function __construct(
         private readonly Security $security,
         private readonly ExternalIdRepository $externalIdRepository,
+        private readonly UserRepository $userRepository,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -20,6 +24,17 @@ class UserProvider
     {
         $user = $this->security->getUser();
         return $user instanceof User ? $user : null;
+    }
+
+    /**
+     * Obtem a assinatura do usuário.
+     * 
+     * @return Subscription|null
+     */
+    public function getSubscription(): ?Subscription
+    {
+        $user = $this->getUser();
+        return $user?->getSubscription() ?? null;
     }
 
     /**
@@ -51,6 +66,42 @@ class UserProvider
         }
 
         return $externalId->getIdentifier();
+    }
+
+    /**
+     * Resolve o usuário a partir dos dados fornecidos.
+     *
+     * Ordem de busca:
+     * 1. Pelo user_id (metadata)
+     * 2. Pelo email
+     * 3. Pelo customer_id
+     *
+     * @throws UserNotFoundException
+     */
+    public function resolve(?string $userId, ?string $email, ?string $customerId): User
+    {
+        if ($userId !== null) {
+            $user = $this->userRepository->find($userId);
+            if ($user !== null) {
+                return $user;
+            }
+        }
+
+        if ($email !== null) {
+            $user = $this->userRepository->findOneBy(['email' => $email]);
+            if ($user !== null) {
+                return $user;
+            }
+        }
+
+        if ($customerId !== null) {
+            $user = $this->userRepository->findOneBy(['customerId' => $customerId]);
+            if ($user !== null) {
+                return $user;
+            }
+        }
+
+        throw new UserNotFoundException("Usuário não encontrado para dados Stripe fornecidos.");
     }
 
 }

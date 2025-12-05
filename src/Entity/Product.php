@@ -13,6 +13,10 @@ use Doctrine\DBAL\Types\Types;
 #[ORM\Table(name: 'products')]
 #[ORM\UniqueConstraint(name: 'productId_unique', columns: ['productId'])]
 #[ORM\HasLifecycleCallbacks]
+
+/**
+ * @deprecated
+ */
 class Product
 {
     #[ORM\Id]

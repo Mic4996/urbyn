@@ -14,6 +14,9 @@ use Psr\Log\LoggerInterface;
 use Stripe\StripeClient;
 use Stripe\Subscription as StripeSubscription;
 
+/**
+ * @deprecated
+ */
 class StripeSubscriptionService
 {
 

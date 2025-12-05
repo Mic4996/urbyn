@@ -83,7 +83,7 @@ class StripeEntitlementModule implements StripeSetupModuleInterface
      */
     private function pullAll(SymfonyStyle $io): void
     {
-        $io->section('⬇️  Importando todos os entitlements do Stripe...');
+        $io->section('⬇️  Importando todos os entitlements ativos do Stripe...');
         try {
             $results = $this->stripeEntitySyncService->pullAll(Entitlement::class);
             

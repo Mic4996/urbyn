@@ -343,8 +343,27 @@ final class SearchProductTask
             $io->note('Nenhum recurso de marketing configurado.');
         }
 
+        // Pega os Entitlements técnicos associados ao Produto (assumindo o método getEntitlements)
+        $associatedEntitlements = $product->getEntitlements();
+        $entitlementNames = [];
+        
+        foreach ($associatedEntitlements as $entitlement) {
+            // Verifica se o Entitlement já está na lista de Marketing Features para evitar duplicidade
+            $isAlreadyMarketingFeature = false;
+            foreach ($currentFeatures as $feature) {
+                if ($feature['name'] === $entitlement->getName()) {
+                    $isAlreadyMarketingFeature = true;
+                    break;
+                }
+            }
+            if (!$isAlreadyMarketingFeature) {
+                $entitlementNames[$entitlement->getName()] = $entitlement->getName();
+            }
+        }
+
         $options = [
-            '1' => 'Adicionar novo recurso',
+            '1' => 'Adicionar novo recurso (manual)',
+            '1.5' => 'Adicionar recurso técnico (Entitlement)',
             '2' => 'Remover recurso existente',
             '3' => 'Limpar todos os recursos',
             '4' => 'Voltar',
@@ -363,6 +382,20 @@ final class SearchProductTask
                     $io->success(sprintf('Recurso "%s" pronto para ser salvo.', $name));
                 } else {
                     $io->warning('Nome do recurso não pode ser vazio.');
+                }
+                break;
+            case $options['1.5']: // Adicionar recurso técnico (Entitlement)
+                if (empty($entitlementNames)) {
+                    $io->note('Todos os Entitlements associados já estão na lista de Marketing Features.');
+                    break;
+                }
+                
+                $featureToSelect = $helper->ask($input, $output, new ChoiceQuestion('Qual Entitlement técnico adicionar como recurso de marketing?', array_values($entitlementNames)));
+                
+                if (!empty($featureToSelect)) {
+                    $currentFeatures[] = ['name' => $featureToSelect];
+                    $newFeaturesPayload = $currentFeatures;
+                    $io->success(sprintf('Entitlement "%s" adicionado como recurso de marketing.', $featureToSelect));
                 }
                 break;
 
