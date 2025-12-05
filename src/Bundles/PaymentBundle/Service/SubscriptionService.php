@@ -154,7 +154,10 @@ class SubscriptionService
     private function findProductByStripeData(StripeSubscription $stripeSubscription): Product
     {
         $productId = $stripeSubscription->items->data[0]->price->product;
-        $product = $this->productRepository->findOneBy(['productId' => $productId]);
+        if ($productId instanceof \Stripe\Product){
+            $productId = $productId->id;
+        }
+        $product = $this->productRepository->findOneBy(['stripeId' => $productId]);
 
         if ($product === null) {
             throw new \RuntimeException("Produto do Stripe ('$productId') não encontrado no banco de dados.");
