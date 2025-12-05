@@ -55,25 +55,24 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
                 {# Perfil do Plano #}
-                <div>
+                {# <div>
                     <div class="text-sm text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Perfil do Plano</div>
-                    <div class="text-lg text-gray-800 dark:text-gray-200 mb-2">{# {{ subscription.getProfileTypeName() }} #}</div>
-                </div>
+                    <div class="text-lg text-gray-800 dark:text-gray-200 mb-2">{{ subscription.getProfileTypeName() }}</div>
+                </div> #}
 
                 {# Recursos do Plano #}
-                {# {% if subscription.getFeatures() is not empty %}
+                {% if subscription.getProduct().getEntitlements() is not empty %}
                     <div>
                         <div class="text-sm text-gray-500 dark:text-gray-400 uppercase font-semibold mb-1">Recursos Incluídos</div>
                         <ul class="list-none p-0 space-y-1">
-                            {% for productFeature in subscription.getFeatures() %}
-                                {% set feature = productFeature.getFeature() %}
+                            {% for entitlement in subscription.getProduct().getEntitlements() %}
                                 <li class="text-gray-800 dark:text-gray-200">
-                                    <span class="text-green-500 mr-2">✔️</span> {{ feature.getName() }}
+                                    <span class="text-green-500 mr-2">✔️</span> {{ entitlement.getName() }}
                                 </li>
                             {% endfor %}
                         </ul>
                     </div>
-                {% endif %} #}
+                {% endif %}
             </div>
 
             {# Botão Área de Trabalho #}
