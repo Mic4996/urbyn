@@ -11,6 +11,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\HasLifecycleCallbacks]
 class ExternalId
 {
+    public const PROVIDER_STRIPE_CUSTOMER_ID = 'stripe_customer_id';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

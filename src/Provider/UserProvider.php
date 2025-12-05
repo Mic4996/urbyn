@@ -95,9 +95,12 @@ class UserProvider
         }
 
         if ($customerId !== null) {
-            $user = $this->userRepository->findOneBy(['customerId' => $customerId]);
-            if ($user !== null) {
-                return $user;
+            $externalId = $this->externalIdRepository->findOneBy([
+                'provider' => ExternalId::PROVIDER_STRIPE_CUSTOMER_ID,
+                'identifier' => $customerId
+            ]);
+            if ($externalId !== null && $externalId->getUser() !== null) {
+                return $externalId->getUser();
             }
         }
 

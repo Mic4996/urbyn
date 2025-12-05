@@ -72,7 +72,7 @@ class CustomerService
         /** @var ExternalId|null $externalId */
         $externalId = $this->externalIdRepository->findOneBy([
             'user' => $user,
-            'provider' => 'stripe_customer_id'
+            'provider' => ExternalId::PROVIDER_STRIPE_CUSTOMER_ID
         ]);
 
         if ($externalId) {
@@ -147,12 +147,12 @@ class CustomerService
         // Tenta encontrar um ExternalId existente para este usuário e provedor
         $externalId = $this->externalIdRepository->findOneBy([
             'user' => $user,
-            'provider' => 'stripe_customer_id'
+            'provider' => ExternalId::PROVIDER_STRIPE_CUSTOMER_ID
         ]);
 
         if (!$externalId) {
             // Se não existir, cria um novo
-            $externalId = new ExternalId('stripe_customer_id', $stripeCustomerId);
+            $externalId = new ExternalId(ExternalId::PROVIDER_STRIPE_CUSTOMER_ID, $stripeCustomerId);
             $externalId->setUser($user); // Associa ao usuário
             $this->em->persist($externalId);
         } else {
@@ -177,7 +177,7 @@ class CustomerService
         // Busca um ExternalId para este usuário e provedor Stripe Customer ID
         $existingExternalIdForUser = $this->externalIdRepository->findOneBy([
             'user' => $user,
-            'provider' => 'stripe_customer_id'
+            'provider' => ExternalId::PROVIDER_STRIPE_CUSTOMER_ID
         ]);
 
         // Se já existe um ExternalId para este usuário e provedor, e o identificador é diferente do novo
@@ -193,7 +193,7 @@ class CustomerService
         // Busca um ExternalId com o novo customer ID para o provedor Stripe Customer
         $existingExternalIdWithNewCustomerId = $this->externalIdRepository->findOneBy([
             'identifier' => $newCustomerId,
-            'provider' => 'stripe_customer_id'
+            'provider' => ExternalId::PROVIDER_STRIPE_CUSTOMER_ID
         ]);
 
         // Se encontrou um ExternalId com o novo customer ID,
