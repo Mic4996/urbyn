@@ -90,14 +90,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private Collection $emailChanges;
 
     /**
-     * Cartões do usuário.
-     * 
-     * @var Collection<Card>
-     */
-    #[ORM\OneToMany(mappedBy: 'user', targetEntity: Card::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    private Collection $cards;
-
-    /**
      * @var Collection<int, UserNotification>
      */
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: UserNotification::class, cascade: ['remove'])]
@@ -106,7 +98,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function __construct()
     {
-        $this->cards = new ArrayCollection();
         $this->externalIds = new ArrayCollection();
         $this->authenticationMethods = new ArrayCollection();
         $this->emailChanges = new ArrayCollection();
@@ -463,49 +454,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         }
 
         return null;
-    }
-
-    /**
-     * Obtem os cartões do usuário.
-     * 
-     * @return Collection<Card>
-     */
-    public function getCards(): Collection
-    {
-        return $this->cards;
-    }
-
-    /**
-     * Obtem o cartão padrão do usuário.
-     * 
-     * @return Card|null
-     */
-    public function getDefaultCard(): ?Card
-    {
-        /** @var Card $card */
-        foreach ($this->cards as $card) {
-            if ($card->isDefaultCard()) {
-                return $card;
-            }
-        }
-    
-        return null;
-    }
-
-    /**
-     * Adiciona um cartão ao usuário.
-     * 
-     * @param Card $card Cartão a ser adicionado.
-     * @return self
-     */
-    public function addCard(Card $card): self
-    {
-        if (!$this->cards->contains($card)) {
-            $this->cards[] = $card;
-            $card->setUser($this);
-        }
-
-        return $this;
     }
 
     /**

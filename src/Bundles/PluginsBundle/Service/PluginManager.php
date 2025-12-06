@@ -2,11 +2,11 @@
 
 namespace App\Bundles\PluginsBundle\Service;
 
+use App\Bundles\PaymentBundle\Service\Gateway\Stripe\InvoiceService;
 use App\Bundles\PluginsBundle\Contracts\PluginDataInterface;
 use App\Bundles\PluginsBundle\Entity\Plugin;
 use App\Bundles\PluginsBundle\Entity\PluginInstallation;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Service\Stripe\InvoiceService;
 use Doctrine\ORM\EntityManagerInterface;
 
 class PluginManager

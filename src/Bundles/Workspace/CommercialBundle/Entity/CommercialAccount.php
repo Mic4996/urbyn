@@ -1,12 +1,12 @@
 <?php
 namespace App\Bundles\Workspace\CommercialBundle\Entity;
 
+use App\Bundles\PaymentBundle\Enum\PlanProfileType;
 use App\Bundles\Workspace\CommercialBundle\Enum\LogoType;
 use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
 use App\Bundles\Workspace\Enum\CategoryType;
-use App\Enum\ProductType;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -429,7 +429,7 @@ class CommercialAccount extends WorkspaceProfile
     // --- interface WorkspaceProfileInterface ---
     public function getType(): string
     {
-        return ProductType::COMMERCIAL->value;
+        return PlanProfileType::COMMERCIAL->value;
     }
 
     public function getBillingContactEmail(): ?string {

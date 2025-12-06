@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Service\Stripe;
+namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
 
-use App\Factory\StripeClientFactory;
+use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use Psr\Log\LoggerInterface;
 use Stripe\StripeClient;
 
