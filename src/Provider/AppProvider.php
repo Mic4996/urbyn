@@ -18,5 +18,8 @@ class AppProvider
     public function getAppDomain(): string {
         return $this->param->get('app.domain');
     }
-    
+
+    public function getAppHash(): string {
+        return $this->param->get('app.hash');
+    }
 }

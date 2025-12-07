@@ -12,6 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 class ExternalId
 {
     public const PROVIDER_STRIPE_CUSTOMER_ID = 'stripe_customer_id';
+    public const PROVIDER_TELEGRAM_CHAT = 'telegram_chat';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
