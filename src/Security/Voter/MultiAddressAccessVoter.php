@@ -2,14 +2,13 @@
 
 namespace App\Security\Voter;
 
-use App\Enum\FeatureTypes;
 use App\Provider\SubscriptionProvider;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
-class PluginStoreVoter extends Voter
+class MultiAddressAccessVoter extends Voter
 {
-    public const ACCESS = 'PLUGIN_STORE_ACCESS';
+    public const ACCESS = 'MULTI_ADDRESS_ACCESS';
 
     public function __construct(
         private readonly SubscriptionProvider $subscriptionProvider,
@@ -22,6 +21,7 @@ class PluginStoreVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
-        return $this->subscriptionProvider->getFeature(FeatureTypes::PLUGIN_STORE) !== null;
+        // Verifica se a feature 'multi_address_access' está presente na assinatura.
+        return $this->subscriptionProvider->getFeature('multi_address_access') !== null;
     }
 }

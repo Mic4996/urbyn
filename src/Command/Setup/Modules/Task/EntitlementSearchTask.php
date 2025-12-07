@@ -2,7 +2,7 @@
 
 namespace App\Command\Setup\Modules\Task;
 
-use App\Bundles\PaymentBundle\Command\StripeSetupCommand;
+use App\Command\Setup\SetupCommand;
 use App\Bundles\PaymentBundle\Entity\Entitlement;
 use App\Bundles\PaymentBundle\Enum\EntitlementType;
 use App\Bundles\PaymentBundle\Enum\SyncDirection;
@@ -192,14 +192,14 @@ class EntitlementSearchTask
             : '📝 Editar valor (Array)';
 
         // Sincronização
-        $actions[StripeSetupCommand::PULL] = '⬇️  Importar (pull) do Stripe';
+        $actions[SetupCommand::PULL] = '⬇️  Importar (pull) do Stripe';
         
-        $actions[StripeSetupCommand::PUSH] = $isArchived 
+        $actions[SetupCommand::PUSH] = $isArchived 
             ? sprintf($archivedWarningFormat, '⬆️  Exportar (push)') 
             : '⬆️  Exportar (push) para Stripe';
 
         // Voltar
-        $actions[StripeSetupCommand::BACK] = '⬅️  Voltar';
+        $actions[SetupCommand::BACK] = '⬅️  Voltar';
 
         return $actions;
     }
@@ -219,7 +219,7 @@ class EntitlementSearchTask
             return true;
         }
 
-        if ($choice === StripeSetupCommand::PUSH) {
+        if ($choice === SetupCommand::PUSH) {
             $io->warning('Este entitlement está arquivado e não pode ser exportado.');
             return true;
         }
@@ -362,12 +362,12 @@ class EntitlementSearchTask
                 self::TOGGLE_ACTIVE
             );
 
-            if ($choice === StripeSetupCommand::BACK) {
+            if ($choice === SetupCommand::BACK) {
                 return; 
             }
             
             // Verifica e bloqueia ações se o Entitlement estiver Arquivado (exceto Pull)
-            if ($ent->isArchived() && $choice !== StripeSetupCommand::PULL && $this->blockIfArchived($ent, $io, $choice)) {
+            if ($ent->isArchived() && $choice !== SetupCommand::PULL && $this->blockIfArchived($ent, $io, $choice)) {
                 continue;
             }
 
@@ -376,8 +376,8 @@ class EntitlementSearchTask
                 self::EDIT_NAME => $this->handleEditName($ent, $io),
                 self::EDIT_METADATA_TYPE => $this->handleEditType($ent, $io),
                 self::EDIT_METADATA_VALUE => $this->handleEditValue($ent, $io),
-                StripeSetupCommand::PULL => $this->handlePull($ent, $io),
-                StripeSetupCommand::PUSH => $this->handlePush($ent, $io, $remoteEnt),
+                SetupCommand::PULL => $this->handlePull($ent, $io),
+                SetupCommand::PUSH => $this->handlePush($ent, $io, $remoteEnt),
                 default => throw new \InvalidArgumentException('Opção inválida.'),
             };
         }

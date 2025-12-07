@@ -2,7 +2,6 @@
 
 namespace App\Command\Setup\Modules\Task;
 
-use App\Bundles\PaymentBundle\Command\StripeSetupCommand;
 use App\Bundles\PaymentBundle\Entity\Entitlement;
 use App\Bundles\PaymentBundle\Repository\ProductRepository;
 use App\Console\Navigation\ConsoleBackSignal;
@@ -17,6 +16,7 @@ use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ProductSyncService;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\StripeProductService;
 use App\Command\Setup\Modules\Support\PriceTableRenderer;
 use App\Command\Setup\Modules\Support\ProductTableRenderer;
+use App\Command\Setup\SetupCommand;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Helper\HelperInterface;
@@ -129,12 +129,12 @@ final class SearchProductTask
                         '6' => '🗑️  Excluir',
                         '7' => '📋 Listar Entitlements Associados (Local)',
                         '8' => '➕ Adicionar Entitlement a este Produto',
-                        StripeSetupCommand::BACK => '⬅️  Voltar para a Busca', // Nome alterado para clareza
+                        SetupCommand::BACK => '⬅️  Voltar para a Busca', // Nome alterado para clareza
                     ],
-                    StripeSetupCommand::BACK
+                    SetupCommand::BACK
                 );
 
-                if ($askKey === StripeSetupCommand::BACK) {
+                if ($askKey === SetupCommand::BACK) {
                     $io->note('<< Voltou para a Busca.');
                     return; // Sai deste loop interno, voltando para o loop de busca no run()
                 }

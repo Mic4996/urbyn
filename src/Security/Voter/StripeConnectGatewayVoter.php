@@ -2,14 +2,13 @@
 
 namespace App\Security\Voter;
 
-use App\Enum\FeatureTypes;
 use App\Provider\SubscriptionProvider;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
-class AdditionalAddress2Voter extends Voter
+class StripeConnectGatewayVoter extends Voter
 {
-    public const ACCESS = 'ADDITIONAL_ADDRESS_2_ACCESS';
+    public const ACCESS = 'STRIPE_CONNECT_GATEWAY_ACCESS';
 
     public function __construct(
         private readonly SubscriptionProvider $subscriptionProvider,
@@ -22,6 +21,7 @@ class AdditionalAddress2Voter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
-        return $this->subscriptionProvider->getFeature(FeatureTypes::ADDITIONAL_ADDRESS_2) !== null;
+        // Verifica se a feature 'stripe_connect_gateway' está presente na assinatura.
+        return $this->subscriptionProvider->getFeature('stripe_connect_gateway') !== null;
     }
 }

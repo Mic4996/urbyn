@@ -2,7 +2,6 @@
 
 namespace App\Security\Voter;
 
-use App\Enum\FeatureTypes;
 use App\Provider\SubscriptionProvider;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -22,6 +21,6 @@ class PremiumSupportVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
-        return $this->subscriptionProvider->getFeature(FeatureTypes::PREMIUM_SUPPORT) !== null;
+        return $this->subscriptionProvider->getFeature('premium_support') !== null;
     }
 }

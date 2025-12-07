@@ -2,7 +2,7 @@
 
 namespace App\Command\Setup\Modules\Task;
 
-use App\Bundles\PaymentBundle\Command\StripeSetupCommand;
+use App\Command\Setup\SetupCommand;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\StripePriceService;
 use App\Helper\Console\ChoiceStringHelper;
 use App\Bundles\PaymentBundle\Entity\Price as LocalPrice;
@@ -64,21 +64,21 @@ final class SearchPriceTask
                 'O que deseja fazer com o preço',
                 [
                     'toggle_active' => $price->isActive() ? '❌ Desativar preço' : '✅ Ativar preço',
-                    StripeSetupCommand::PULL => '⬇️  Importar (pull) do Stripe',
-                    StripeSetupCommand::PUSH => '⬆️  Enviar (push) para o Stripe',
-                    StripeSetupCommand::BACK => '⬅️  Voltar',
+                    SetupCommand::PULL => '⬇️  Importar (pull) do Stripe',
+                    SetupCommand::PUSH => '⬆️  Enviar (push) para o Stripe',
+                    SetupCommand::BACK => '⬅️  Voltar',
                 ],
-                StripeSetupCommand::BACK
+                SetupCommand::BACK
             );
 
-            if ($key === StripeSetupCommand::BACK) {
+            if ($key === SetupCommand::BACK) {
                 $io->note('<< Voltou.');
                 return;
             }
 
             match ($key) {
-                StripeSetupCommand::PULL => $this->handlePull($price, $io),
-                StripeSetupCommand::PUSH => $this->handlePush($price, $io),
+                SetupCommand::PULL => $this->handlePull($price, $io),
+                SetupCommand::PUSH => $this->handlePush($price, $io),
                 'toggle_active' => function() use ($io, &$price) {
                     $updated = $this->toggleActive($io, $price);
                     if (!$updated) {
@@ -91,7 +91,7 @@ final class SearchPriceTask
                 default => $io->warning('Opção inválida.'),
             };
 
-          /*   if ($key === StripeSetupCommand::BACK) {
+          /*   if ($key === SetupCommand::BACK) {
                 $io->note('<< Voltou.');
                 return;
             }
