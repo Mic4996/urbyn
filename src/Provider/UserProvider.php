@@ -51,6 +51,11 @@ class UserProvider
             return null;
         }
 
+        return $this->getUserExternalId($user, $provider);
+    }
+
+    public function getUserExternalId(User $user, string $provider): ?string
+    {
         /** @var ExternalId|null $externalId */
         $externalId = $user->getExternalIds()
             ->filter(fn (ExternalId $id) => $id->getProvider() === $provider)

@@ -9,9 +9,7 @@ use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
-use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use Stripe\StripeClient;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -23,8 +21,6 @@ class PaymentStarterService
         private readonly StripeClientFactory $stripeClientFactory,
         private readonly StripeGatewayConfig $stripeGatewayConfig,
         private readonly EntityManagerInterface $em,
-        private readonly PaymentRepository $paymentRepository,
-        private readonly UrlGeneratorInterface $urlGenerator,
         private readonly LoggerInterface $logger,
     ) {
         $this->stripeClient = $this->stripeClientFactory->create();
