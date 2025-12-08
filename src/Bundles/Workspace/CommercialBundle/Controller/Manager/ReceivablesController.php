@@ -4,14 +4,10 @@ namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
 use App\Bundles\PaymentBundle\Config\PaymentGatewayRegistry;
-use App\Bundles\PaymentBundle\Form\PixAccountType;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
-use App\Bundles\PaymentBundle\Service\PixAccountService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Helper\SessionKeyStore;
 use App\Support\UI\Toast;
-use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,12 +21,8 @@ class ReceivablesController extends AbstractController
     public function __construct(
         private readonly ConnectAccountService $connectService,
         private readonly MercadoPagoConnectService $mercadoPagoConnectService,
-        private readonly PixAccountService $pixAccountService,
         private readonly PaymentBundleGlobalConfig $globalConfig,
-        private readonly LoggerInterface $logger,
-        //private readonly SessionKeyStore $sessionStore,
     ) {
-       // echo $sessionStore->get('mp_pkce');
     }
 
     #[Route(name: 'index', methods: ['GET', 'POST'])]
@@ -38,34 +30,6 @@ class ReceivablesController extends AbstractController
     {
         $stripeAccount = $this->connectService->getAccount($profile);
         $mercadoPagoAccount = $this->mercadoPagoConnectService->getAccount($profile);
-
-        $pixAccount = $profile->getPixAccount();
-        $formPix = $this->createForm(PixAccountType::class, $pixAccount, [
-            'disabled_form' => false,
-        ]);
-        $formPix->handleRequest($request);
-
-        if ($formPix->isSubmitted()) {
-            if($formPix->isValid()) {
-                try {
-                    $this->pixAccountService->savePixAccount($formPix->getData(), $profile);
-                    $this->addFlash(Toast::SUCCESS, 'Configurações Pix salvas com sucesso!');
-                    return $this->redirectToRoute('commercial_manager.receivables.index', [
-                        'workspace_profile_id' => $profile->getId()
-                    ]);
-                } catch (\Exception $e) {
-                    $this->addFlash(Toast::ERROR, 'Ocorreu um erro ao salvar as configurações Pix. Por favor, tente novamente.');
-                    // Log the exception for debugging purposes
-                    $this->logger->error('Erro ao salvar conta Pix: ' . $e->getMessage());
-                }
-            }else{
-                // Obter o primeiro erro do formulário e exibe como Toast
-                $errors = $formPix->getErrors(true);
-                $firstError = $errors->current();
-                $errorMessage = $firstError ? $firstError->getMessage() : 'Por favor, corrija os erros no formulário de conta Pix.';
-                $this->addFlash(Toast::ERROR, $errorMessage);
-            }
-        }
 
         $gateways = [];
 
@@ -103,8 +67,6 @@ class ReceivablesController extends AbstractController
         return $this->render('@WorkspaceCommercial/account_receivables/index.html.twig', [
             'stripe_account' => $stripeAccount,
             'mercadopago_account' => $mercadoPagoAccount,
-            'pix_account' => $pixAccount,
-            'formPix' => $formPix->createView(),
             'gateways' => $gateways,
             'platform_fees' => [
                 'percent' => $this->globalConfig->getPlatformFeePercent(),

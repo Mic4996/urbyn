@@ -4,7 +4,6 @@ namespace App\Bundles\Workspace\Entity;
 
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
-use App\Bundles\PaymentBundle\Entity\PixAccount;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
@@ -29,9 +28,6 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'workspaceProfiles', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     protected User $user;
-
-    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PixAccount::class, cascade: ['persist', 'remove'])]
-    protected ?PixAccount $pixAccount = null;
 
     #[ORM\OneToOne(mappedBy: 'profile', targetEntity: StripeConnectAccount::class, cascade: ['persist', 'remove'])]
     protected ?StripeConnectAccount $stripeConnectAccount = null;
@@ -69,23 +65,6 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     public function setName(string $name): self
     {
         $this->name = $name;
-        return $this;
-    }
-
-    public function getPixAccount(): ?PixAccount
-    {
-        return $this->pixAccount;
-    }
-
-    public function setPixAccount(PixAccount $pixAccount): static
-    {
-        // Seta o relacionamento inverso
-        if ($pixAccount->getProfile() !== $this) {
-            $pixAccount->setProfile($this);
-        }
-
-        $this->pixAccount = $pixAccount;
-
         return $this;
     }
 

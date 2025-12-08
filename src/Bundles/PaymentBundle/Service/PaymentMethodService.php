@@ -3,7 +3,6 @@
 namespace App\Bundles\PaymentBundle\Service;
 
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
-use App\Bundles\PaymentBundle\Repository\PixAccountRepository;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -12,7 +11,6 @@ class PaymentMethodService
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
-        private readonly PixAccountRepository $pixAccountRepository,
         private readonly LoggerInterface $logger
     ) {
     }
