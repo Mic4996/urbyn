@@ -19,7 +19,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/weekday-hours', name: 'weekday_hours.')]
-#[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
+#[IsGranted('WORKSPACE_ACCESS')]
 class WeekdayHoursController extends AbstractController
 {
     /**

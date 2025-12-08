@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/contact', name: 'contact.')]
-#[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
+#[IsGranted('WORKSPACE_ACCESS')]
 class ContactController extends AbstractController
 {
     public function __construct(

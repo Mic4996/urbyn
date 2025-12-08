@@ -18,7 +18,7 @@ use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 
 #[Route(path: '/catalog', name: 'catalog.')]
-#[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
+#[IsGranted('WORKSPACE_ACCESS')]
 class CatalogController extends AbstractController
 {
     private ?WorkspaceProfileInterface $workspaceProfile = null;

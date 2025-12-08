@@ -16,7 +16,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/settings', name: 'settings.')]
-#[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
+#[IsGranted('WORKSPACE_ACCESS')]
 class SettingsController extends AbstractController
 {
     private ?WorkspaceProfileInterface $workspaceProfile = null;

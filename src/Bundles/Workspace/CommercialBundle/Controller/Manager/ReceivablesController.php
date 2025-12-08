@@ -19,7 +19,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/account-receivables', name: 'receivables.')]
-#[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
+#[IsGranted('WORKSPACE_ACCESS')]
 class ReceivablesController extends AbstractController
 {
     public function __construct(

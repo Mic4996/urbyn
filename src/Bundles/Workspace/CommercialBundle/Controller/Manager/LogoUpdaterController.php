@@ -11,7 +11,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\HttpFoundation\Request;
 
 #[Route(path: '/logo', name: 'logo.')]
-#[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
+#[IsGranted('WORKSPACE_ACCESS')]
 class LogoUpdaterController extends AbstractController
 {
     #[Route('/update', name: 'update', methods: ['POST'])]

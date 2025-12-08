@@ -15,7 +15,7 @@ use App\Provider\WorkspaceProfileProvider;
 use App\Service\AbstractOrderService;
 
 #[Route(path: '/orders', name: 'orders.')]
-#[IsGranted('COMMERCIAL_ACCOUNT_ACCESS')]
+#[IsGranted('WORKSPACE_ACCESS')]
 class OrdersController extends AbstractController
 {
     private ?WorkspaceProfileInterface $workspaceProfile = null;
