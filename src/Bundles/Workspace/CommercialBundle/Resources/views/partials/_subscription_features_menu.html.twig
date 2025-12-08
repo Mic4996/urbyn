@@ -16,8 +16,9 @@
         {# 1. Verifica acesso à Loja de Plugins #}
         {% if is_granted('PLUGIN_STORE_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
-                    🧩 Loja de Plugins
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('subscription_feature.plugin_store.index') }}">
+                    {{ ux_icon('lucide:plug-2', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone para Plugin/Conexão #}
+                    Loja de Plugins
                 </a>
             </li>
         {% endif %}
@@ -25,8 +26,9 @@
         {# 2. Verifica acesso ao Suporte Premium #}
         {% if is_granted('PREMIUM_SUPPORT_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
-                    ⭐ Suporte Premium
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('support.premium_index') }}">
+                    {{ ux_icon('lucide:star', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone de Estrela para Premium #}
+                    Suporte Premium
                 </a>
             </li>
         {% endif %}
@@ -34,8 +36,9 @@
         {# 3. Verifica acesso a Multi-Endereços (multi_address_access) #}
         {% if is_granted('MULTI_ADDRESS_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
-                    🏠 Multi-Endereços
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.address.index', { workspace_profile_id: workspace.profile.id }) }}">
+                    {{ ux_icon('lucide:map-pin', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone de Pino/Localização #}
+                    Multi-Endereços
                 </a>
             </li>
         {% endif %}
@@ -43,8 +46,9 @@
         {# 4. Verifica acesso ao Gateway Stripe Connect #}
         {% if is_granted('STRIPE_CONNECT_GATEWAY_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
-                    💳 Stripe Connect Gateway
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }) }}">
+                    {{ ux_icon('lucide:credit-card', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone de Cartão de Crédito #}
+                    Stripe Connect Gateway
                 </a>
             </li>
         {% endif %}
@@ -52,8 +56,9 @@
         {# 5. Verifica acesso ao Gateway Mercado Pago #}
         {% if is_granted('MERCADOPAGO_GATEWAY_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="#">
-                    💲 Mercado Pago Gateway
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }) }}">
+                    {{ ux_icon('lucide:wallet', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone de Carteira para Pagamento/Mercado Pago #}
+                    Mercado Pago Gateway
                 </a>
             </li>
         {% endif %}

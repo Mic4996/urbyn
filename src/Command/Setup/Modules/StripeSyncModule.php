@@ -52,7 +52,7 @@ class StripeSyncModule extends AbstractSetupModule
 
     public function getLabel(): string
     {
-        return 'Sincronizar Customer/Assinatura Stripe';
+        return 'Sincronizar Customer/Assinatura Stripe - [Funcional Incompleto:[?Remover Customer ID, ?Remover Assinstura]]';
     }
 
     public function execute(Command $command, SymfonyStyle $io, InputInterface $input, OutputInterface $output, UserConsole $userConsole): void

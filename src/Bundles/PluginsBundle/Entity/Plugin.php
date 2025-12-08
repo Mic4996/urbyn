@@ -36,6 +36,9 @@ class Plugin
     #[ORM\Column(type: 'boolean', name: 'active', options: ['default' => true])]
     private bool $active = true;
 
+    #[ORM\Column(type: 'boolean', name: 'archived', options: ['default' => false])]
+    private bool $archived = false;
+
     #[ORM\Column(type: 'json', name: 'features')]
     private array $features = [];
 
@@ -154,7 +157,8 @@ class Plugin
      */
     public function isActive(): bool
     {
-        return $this->active;
+        // Um plugin só pode estar ativo se não estiver arquivado.
+        return $this->active && !$this->archived; 
     }
 
     /**
@@ -164,6 +168,24 @@ class Plugin
     public function setActive(bool $active): self
     {
         $this->active = $active;
+        return $this;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isArchived(): bool
+    {
+        return $this->archived;
+    }
+
+    /**
+     * @param bool $archived
+     * @return self
+     */
+    public function setArchived(bool $archived): self
+    {
+        $this->archived = $archived;
         return $this;
     }
 

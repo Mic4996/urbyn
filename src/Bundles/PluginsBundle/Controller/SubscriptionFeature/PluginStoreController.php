@@ -7,7 +7,7 @@ use App\Bundles\PluginsBundle\Repository\PluginRepository;
 use App\Bundles\PluginsBundle\Service\PluginManager;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\WorkspaceProfileProvider;
-use App\Security\Voter\PluginStoreVoter;
+use App\Security\Voter\PluginStoreAccessVoter;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/plugin-store', name: 'plugin_store.')]
-#[IsGranted(PluginStoreVoter::ACCESS)]
+#[IsGranted(PluginStoreAccessVoter::ACCESS)]
 class PluginStoreController extends AbstractController
 {
     private ?WorkspaceProfileInterface $workspaceProfile = null;
