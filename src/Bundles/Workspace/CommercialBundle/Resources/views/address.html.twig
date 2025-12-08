@@ -28,7 +28,7 @@
 
     {% set addresses = workspace.profile.getAddresses() %}
     {% set usedAddresses = addresses|length %}
-    {% set totalAllowed = additionalAddessLimit + 1 %}
+    {% set totalAllowed = multiAddressAccess.isEnabled() ? multiAddressAccess.getLimit() + 1 : 1 %}
 
     <div class="space-y-8">
         <div class="flex justify-between items-center mb-6">
@@ -42,7 +42,7 @@
             {% endif %}
         </div>
 
-        {% if additionalAddessLimit > 0 %}
+        {% if multiAddressAccess.isEnabled() and multiAddressAccess.getLimit() > 0 %}
             <div class="mt-4 p-4 text-sm text-indigo-700 bg-indigo-100 rounded-lg dark:bg-indigo-900 dark:text-indigo-200" role="alert">
                 <div class="flex flex-col sm:flex-row sm:items-center">
                     <span class="font-medium flex items-center mb-2 sm:mb-0">

@@ -47,13 +47,13 @@ class AddressController extends AbstractController
         }
 
         $statesAndCitiesJson = json_encode($this->geographicService->options());
-        $additionalAddressLimit = $this->subscriptionProvider->getAdditionalAddressLimit();
+        $multiAddressAccess = $this->subscriptionProvider->getFeatureAccess('multi_address_access');
 
         return $this->render('@WorkspaceCommercial/address.html.twig', [
             'addForm' => $addForm->createView(),
             'editForms' => $editForms,
             'statesAndCitiesJson' => $statesAndCitiesJson,
-            'additionalAddessLimit' => $additionalAddressLimit,
+            'multiAddressAccess' => $multiAddressAccess,
         ]);
     }
 
@@ -81,6 +81,14 @@ class AddressController extends AbstractController
     #[Route("/add", name: "add", methods: ["POST"])]
     public function add(WorkspaceProfileInterface $profile, Request $request, AddressSaveAction $saveAction): Response
     {
+        $multiAddressAccess = $this->subscriptionProvider->getFeatureAccess('multi_address_access');
+        if($profile->getAddresses()->count() === $multiAddressAccess->getLimit() + 1){
+            $this->addFlash(Toast::INFO, 'Limite de cadastro de endereços atingido.');
+            return $this->redirectToRoute('commercial_manager.address.index', [
+                'workspace_profile_id' => $profile->getId()
+            ]);
+        }
+
         $form = $this->createForm(ProfileAddressFormType::class);
         $form->handleRequest($request);
 

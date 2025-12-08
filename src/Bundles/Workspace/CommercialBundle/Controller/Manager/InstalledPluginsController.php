@@ -5,7 +5,7 @@ namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 use App\Bundles\PluginsBundle\Repository\PluginInstallationRepository;
 use App\Bundles\PluginsBundle\Service\PluginRegistry;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Security\Voter\PluginStoreVoter;
+use App\Security\Voter\PluginStoreAccessVoter;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,7 +30,7 @@ class InstalledPluginsController extends AbstractController
     public function index(WorkspaceProfileInterface $profile): Response
     {
         // Verifica se o usuário tem permissão para a loja de plugins
-        if (!$this->isGranted(PluginStoreVoter::ACCESS)) {
+        if (!$this->isGranted(PluginStoreAccessVoter::ACCESS)) {
             $this->addFlash(Toast::INFO, 'Recurso de plugins não disponível em sua assinatura.');
             return $this->redirectToRoute('commercial_manager.profile.index', [
                 'workspace_profile_id' => $profile->getId()

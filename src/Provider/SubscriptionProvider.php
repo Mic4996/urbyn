@@ -4,6 +4,7 @@ namespace App\Provider;
 
 use App\Bundles\PaymentBundle\Entity\Entitlement;
 use App\Bundles\PaymentBundle\Enum\PlanProfileType;
+use App\Bundles\PaymentBundle\Service\FeatureAccess;
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -112,5 +113,23 @@ class SubscriptionProvider
         }
 
         return null;
+    }
+
+    /**
+     * Retorna um recurso específico encapsulado em um objeto de acesso, 
+     * permitindo o uso de métodos como isEnabled() e getLimit().
+     *
+     * @param string $featureLookupKey Chave de pesquisa do recurso.
+     */
+    public function getFeatureAccess(string $featureLookupKey): ?FeatureAccess
+    {
+        $entitlement = $this->getFeature($featureLookupKey);
+        
+        if ($entitlement === null) {
+            return null;
+        }
+
+        // Cria e retorna o Adapter
+        return new FeatureAccess($entitlement);
     }
 }
