@@ -67,23 +67,27 @@
                 ) }}
 
                 {# Gateway Stripe #}
-                {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
-                    gateway: 'stripe',
-                    account: stripe_account,
-                    connect_url: path('payment_bundle.stripe_connect.onboarding', {
-                        refresh_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id })),
-                        return_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id })),
-                    }),
-                    dashboard_url: path('payment_bundle.stripe_connect.login_link')
-                } only %}
+                {% if stripeConnectGatewayAccess.isEnabled() %}
+                    {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
+                        gateway: 'stripe',
+                        account: stripe_account,
+                        connect_url: path('payment_bundle.stripe_connect.onboarding', {
+                            refresh_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id })),
+                            return_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id })),
+                        }),
+                        dashboard_url: path('payment_bundle.stripe_connect.login_link')
+                    } only %}
+                {% endif %}
 
                 {# Gateway Mercado Pago #}
-                {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
-                    gateway: 'mercadopago',
-                    account: mercadopago_account,
-                    connect_url: path('payment_bundle.mercadopago_connect.authorize'),
-                    dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile'
-                } only %}
+                {% if mercadopagoGatewayAccess.isEnabled() %}
+                    {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
+                        gateway: 'mercadopago',
+                        account: mercadopago_account,
+                        connect_url: path('payment_bundle.mercadopago_connect.authorize'),
+                        dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile'
+                    } only %}
+                {% endif %}
             </div>
             {% endif %}
         </div>

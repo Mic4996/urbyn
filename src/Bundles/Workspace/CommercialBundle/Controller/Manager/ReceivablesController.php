@@ -7,9 +7,9 @@ use App\Bundles\PaymentBundle\Config\PaymentGatewayRegistry;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Provider\SubscriptionProvider;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -22,12 +22,23 @@ class ReceivablesController extends AbstractController
         private readonly ConnectAccountService $connectService,
         private readonly MercadoPagoConnectService $mercadoPagoConnectService,
         private readonly PaymentBundleGlobalConfig $globalConfig,
+        private readonly SubscriptionProvider $subscriptionProvider,
     ) {
     }
 
     #[Route(name: 'index', methods: ['GET', 'POST'])]
-    public function index(WorkspaceProfileInterface $profile, Request $request, PaymentGatewayRegistry $gatewayRegistry): Response
+    public function index(WorkspaceProfileInterface $profile, PaymentGatewayRegistry $gatewayRegistry): Response
     {
+        $stripeConnectGatewayAccess = $this->subscriptionProvider->getFeatureAccess('stripe_connect_gateway');
+        $mercadopagoGatewayAccess = $this->subscriptionProvider->getFeatureAccess('mercadopago_gateway');
+
+        if(!$stripeConnectGatewayAccess->isEnabled() && !$mercadopagoGatewayAccess->isEnabled()){
+            $this->addFlash(Toast::INFO, 'Recurso de recebimentos por gateway não disponível em sua assinatura.');
+            return $this->redirectToRoute('commercial_manager.profile.index', [
+                'workspace_profile_id' => $profile->getId()
+            ]);
+        }
+
         $stripeAccount = $this->connectService->getAccount($profile);
         $mercadoPagoAccount = $this->mercadoPagoConnectService->getAccount($profile);
 
@@ -35,6 +46,12 @@ class ReceivablesController extends AbstractController
 
         foreach ($gatewayRegistry->getEnabledGateways() as $gateway) {
             if (!$gateway->isEnabled()) {
+                continue;
+            }
+
+            if ($gateway->getGatewayName() === 'mercadopago' && !$mercadopagoGatewayAccess->isEnabled()) {
+                continue;
+            }else if ($gateway->getGatewayName() === 'stripe' && !$stripeConnectGatewayAccess->isEnabled()) {
                 continue;
             }
 
@@ -67,6 +84,8 @@ class ReceivablesController extends AbstractController
         return $this->render('@WorkspaceCommercial/account_receivables/index.html.twig', [
             'stripe_account' => $stripeAccount,
             'mercadopago_account' => $mercadoPagoAccount,
+            'stripeConnectGatewayAccess' => $stripeConnectGatewayAccess,
+            'mercadopagoGatewayAccess' => $mercadopagoGatewayAccess,
             'gateways' => $gateways,
             'platform_fees' => [
                 'percent' => $this->globalConfig->getPlatformFeePercent(),
