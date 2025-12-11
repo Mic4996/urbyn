@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Form;
+namespace App\Bundles\Workspace\Form;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialContact;
+use App\Bundles\Workspace\Entity\Contact;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -12,7 +12,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\Regex;
 
-class ProfileContactFormType extends AbstractType
+class ContactFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -61,7 +61,7 @@ class ProfileContactFormType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => CommercialContact::class,
+            'data_class' => Contact::class,
         ]);
     }
 }

@@ -38,6 +38,9 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PaymentMethodSetting::class, cascade: ['persist', 'remove'])]
     protected ?PaymentMethodSetting $paymentMethodSetting = null;
 
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: Contact::class, cascade: ['persist', 'remove'])]
+    protected ?Contact $contact = null;
+
     #[ORM\Column(type: 'string', name: 'name', length: 120)]
     protected string $name;
 
@@ -119,5 +122,28 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         return $this;
     }
     
+    /**
+     * Obtém o contato do perfil.
+     * @return Contact|null
+     */
+    public function getContact(): ?Contact
+    {
+        return $this->contact;
+    }
+
+    /**
+     * Define o contato do perfil.
+     * @param Contact|null $contact
+     * @return self
+     */
+    public function setContact(?Contact $contact): self
+    {
+        // Garante a relação bidirecional
+        if ($contact && $contact->getProfile() !== $this) {
+            $contact->setProfile($this);
+        }
+        $this->contact = $contact;
+        return $this;
+    }
     
 }

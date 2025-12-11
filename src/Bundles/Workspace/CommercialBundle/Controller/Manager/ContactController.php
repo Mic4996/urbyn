@@ -2,9 +2,9 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
-use App\Bundles\Workspace\CommercialBundle\Form\ProfileContactFormType;
-use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialContactService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Workspace\Form\ContactFormType;
+use App\Bundles\Workspace\Service\ContactService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -41,11 +41,11 @@ class ContactController extends AbstractController
      * Atualiza os dados de contato do perfil comercial.
      *
      * @param Request $request
-     * @param CommercialContactService $contactService
+     * @param ContactService $contactService
      * @return Response
      */
     #[Route('/update', name: 'update', methods: ['POST'])]
-    public function update(WorkspaceProfileInterface $profile, Request $request, CommercialContactService $contactService): Response
+    public function update(WorkspaceProfileInterface $profile, Request $request, ContactService $contactService): Response
     {
 
         $form = $this->getForm($profile);
@@ -83,6 +83,6 @@ class ContactController extends AbstractController
      */
     private function getForm(WorkspaceProfileInterface $profile): FormInterface
     {
-        return $this->createForm(ProfileContactFormType::class, $profile->getContact());
+        return $this->createForm(ContactFormType::class, $profile->getContact());
     }
 }

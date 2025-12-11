@@ -181,6 +181,13 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
         return $this;
     }
 
+    public function setStatus(ConnectedAccountStatus $status): self
+    {
+        $this->status = $status;
+
+        return $this;
+    }
+
     /**
      * Verifica se a conta está totalmente operacional (detalhes enviados, cobranças e repasses habilitados).
      */

@@ -70,10 +70,6 @@ class CommercialAccount extends WorkspaceProfile
     #[ORM\Column(type: 'datetime', name: 'modifiedAt')]
     private \DateTimeInterface $modifiedAt;
 
-    // Relacionar com a entidade de Contato
-    #[ORM\OneToOne(targetEntity: CommercialContact::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
-    private ?CommercialContact $contact = null;
-
     #[ORM\OneToOne(targetEntity: CommercialWeekdayHour::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
     private ?CommercialWeekdayHour $weekdayHour = null;
 
@@ -273,30 +269,6 @@ class CommercialAccount extends WorkspaceProfile
     {
         return $this->logoPath ? '/uploads/' . $this->logoPath : $this->logoPath;
     }
-    
-    /**
-     * Obtém o contato do perfil.
-     * @return CommercialContact|null
-     */
-    public function getContact(): ?CommercialContact
-    {
-        return $this->contact;
-    }
-
-    /**
-     * Define o contato do perfil.
-     * @param CommercialContact|null $contact
-     * @return self
-     */
-    public function setContact(?CommercialContact $contact): self
-    {
-        // Garante a relação bidirecional
-        if ($contact && $contact->getCommercialAccount() !== $this) {
-            $contact->setCommercialAccount($this);
-        }
-        $this->contact = $contact;
-        return $this;
-    }
 
     /**
      * Obtém o horário de funcionamento do perfil.
@@ -430,12 +402,5 @@ class CommercialAccount extends WorkspaceProfile
     public function getType(): string
     {
         return PlanProfileType::COMMERCIAL->value;
-    }
-
-    public function getBillingContactEmail(): ?string {
-        if ($this->contact) {
-            return $this->contact->getEmail();
-        }
-        return null;
     }
 }

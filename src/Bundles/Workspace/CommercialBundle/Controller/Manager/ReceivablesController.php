@@ -9,6 +9,7 @@ use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
 use App\Support\UI\Toast;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -23,6 +24,7 @@ class ReceivablesController extends AbstractController
         private readonly MercadoPagoConnectService $mercadoPagoConnectService,
         private readonly PaymentBundleGlobalConfig $globalConfig,
         private readonly SubscriptionProvider $subscriptionProvider,
+        private readonly LoggerInterface $logger
     ) {
     }
 
@@ -81,17 +83,48 @@ class ReceivablesController extends AbstractController
             ];
         }
 
+        // Verifica se o perfil tem email de contato cadastrado.
+        $isDefinedEmail = $profile->getContact()?->getEmail() !== null;
+
         return $this->render('@WorkspaceCommercial/account_receivables/index.html.twig', [
             'stripe_account' => $stripeAccount,
             'mercadopago_account' => $mercadoPagoAccount,
             'stripeConnectGatewayAccess' => $stripeConnectGatewayAccess,
             'mercadopagoGatewayAccess' => $mercadopagoGatewayAccess,
             'gateways' => $gateways,
+            'isDefinedEmail' => $isDefinedEmail,
             'platform_fees' => [
                 'percent' => $this->globalConfig->getPlatformFeePercent(),
                 'fixed'   => $this->globalConfig->getPlatformFeeFixed(),
             ],
         ]);
+    }
+
+    #[Route(path: '/account-stripe/refresh', name: 'account_stripe_refresh', methods: ['GET'])]
+    public function accountStripeRefresh(WorkspaceProfileInterface $profile): Response {
+        $redirectParams = ['workspace_profile_id' => $profile->getId()];
+
+        $localAccount = $profile->getStripeConnectAccount();
+        if (!$localAccount) {
+            $this->addFlash(Toast::WARNING, 'Você precisa primeiro iniciar a conexão com sua conta Stripe.');
+            return $this->redirectToRoute('commercial_manager.receivables.index', $redirectParams);
+        }
+
+        try {
+            $wasUpdated = $this->connectService->syncAccountStatus($localAccount);
+            
+            if ($wasUpdated) {
+                $this->addFlash(Toast::SUCCESS, 'Conta Stripe atualizada com sucesso! Verifique seu novo status.');
+            } else {
+                $this->addFlash(Toast::INFO, 'Sua conta Stripe já está atualizada!');
+            }
+        } catch (\Throwable $e) {
+            $this->logger->error('[StripeRefresh] Falha ao sincronizar conta', ['error' => $e->getMessage()]);
+            // Mensagem de erro mais apropriada
+            $this->addFlash(Toast::ERROR, 'Não foi possível comunicar com o Stripe. Tente novamente.');
+        }
+
+        return $this->redirectToRoute('commercial_manager.receivables.index', $redirectParams);
     }
     
     /**
@@ -100,11 +133,12 @@ class ReceivablesController extends AbstractController
     #[Route(path: '/onboarding-stripe/return', name: 'onboarding_stripe.return_url', methods: ['GET'])]
     public function onboardingReturn(WorkspaceProfileInterface $profile): Response
     {
-        if($this->isStripeAccountDetailsSubmitted($profile, true)){
+        if ($this->isStripeAccountDetailsSubmitted($profile, true)) {
             $this->addFlash(Toast::SUCCESS, 'Conta Stripe Connect configurada com sucesso!');
-        }else {
-            $this->addFlash(Toast::INFO, 'Sua conta Stripe está em processo de verificação. Por favor, aguarde alguns minutos.');
+        } else {
+            $this->addFlash(Toast::WARNING, 'Sua conta Stripe está em processo de verificação ou requer informações adicionais. Verifique a seção Recebíveis.');
         }
+        
         return $this->redirectToRoute('commercial_manager.receivables.index', [
             'workspace_profile_id' => $profile->getId(),
         ]);
@@ -135,26 +169,28 @@ class ReceivablesController extends AbstractController
     private function isStripeAccountDetailsSubmitted(WorkspaceProfileInterface $profile, bool $refresh = false): bool
     {
         // Tenta obter a conta localmente.
-        $stripeAccount = $this->connectService->getAccount($profile);
-        
+        $stripeAccount = $profile->getStripeConnectAccount();
         if (!$stripeAccount) {
             return false;
         }
 
-        $accountToUse = $stripeAccount;
-
-        // Verifica se o refresh é solicitado.
+        // Se o refresh for solicitado, sincroniza o status no Service.
         if ($refresh) {
-            // Atualiza o status da conta a partir do Stripe e usa a versão atualizada.
-            // O método 'refreshAccount' deve retornar a conta atualizada.
-            $accountToUse = $this->connectService->refreshAccount($stripeAccount);
+            try {
+                // Usa o novo método de sincronização que atualiza a entidade local no DB.
+                $this->connectService->syncAccountStatus($stripeAccount);
+            } catch (\Throwable $e) {
+                $this->logger->error('[OnboardingReturn] Falha ao sincronizar conta Stripe no return_url', [
+                    'error' => $e->getMessage(),
+                    'profile_id' => $profile->getId()
+                ]);
+                // Em caso de falha na comunicação, assume o status anterior
+                return $stripeAccount->isDetailsSubmitted();
+            }
         }
         
-        // NOTA: Se $refresh for FALSE, usamos $stripeAccount (que é $accountToUse) com os dados locais.
-        // Se $refresh for TRUE, usamos $refreshedAccount (que é $accountToUse).
-
         // Verifica a propriedade principal que indica a submissão dos detalhes.
-        return $accountToUse->isDetailsSubmitted(); 
+        return $stripeAccount->isDetailsSubmitted(); 
     }
     
 }

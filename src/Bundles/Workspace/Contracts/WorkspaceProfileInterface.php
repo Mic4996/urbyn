@@ -26,6 +26,4 @@ interface WorkspaceProfileInterface
     public function getName(): string;
 
     public function getType(): string;
-
-    public function getBillingContactEmail(): ?string;
 }

@@ -1,20 +1,18 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile;
+namespace App\Bundles\Workspace\Service;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialContact;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialContactRepository;
+use App\Bundles\Workspace\Entity\Contact;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormInterface;
 use App\Exception\UserFacingException;
 
-class CommercialContactService
+class ContactService
 {
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly CommercialContactRepository $contactRepository,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -22,15 +20,15 @@ class CommercialContactService
      * Salva os dados de contato do perfil comercial.
      *
      * @param FormInterface $form O formulário com os dados.
-     * @param CommercialAccount $commercialAccount O perfil comercial a ser atualizado.
+     * @param WorkspaceProfile $profile o perfil a ser atualizado.
      * @throws UserFacingException
      * @throws \Throwable
      */
-    public function saveContact(FormInterface $form, CommercialAccount $commercialAccount): void
+    public function saveContact(FormInterface $form, WorkspaceProfile $profile): void
     {
         try {
             // Cria um novo contato ou usa o existente
-            $contact = $commercialAccount->getContact() ?? (new CommercialContact())->setCommercialAccount($commercialAccount);
+            $contact = $profile->getContact() ?? (new Contact())->setProfile($profile);
 
             $email = $form->get('email')->getData();
             $phone = $form->get('phone')->getData();
@@ -40,10 +38,10 @@ class CommercialContactService
                  ->setEmail($email)
                  ->setPhoneIsWhatsapp($phoneIsWhatsapp);
             
-            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($commercialAccount, $contact) {
+            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($profile, $contact) {
                 // Sincroniza a relação no lado do perfil
-                $commercialAccount->setContact($contact);
-                $em->persist($commercialAccount);
+                $profile->setContact($contact);
+                $em->persist($profile);
                 $em->persist($contact);
             });
 

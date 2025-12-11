@@ -1,4 +1,28 @@
 {% set display_name = account.displayName ?? gateway|capitalize %}
+{% set account_id_display = account.getAccountId() ? '(<span class="text-xs text-gray-500 dark:text-gray-500 font-mono">' ~ account.getAccountId() ~ '</span>)' : '' %}
+
+{# --- Elemento Reutilizável: Botão Refresh --- #}
+{% set refresh_button %}
+    {% if refresh_url is not null %}
+        <a href="{{ refresh_url }}" 
+            class="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition duration-150 ease-in-out rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+            aria-label="Atualizar Status da Conta">
+            {{ ux_icon('lucide:rotate-cw', { class: 'size-5' }) }}
+        </a>
+    {% endif %}
+{% endset %}
+
+{# --- Elemento Reutilizável: Botão Painel --- #}
+{% set dashboard_button %}
+    {% if dashboard_url %}
+        <a href="{{ dashboard_url }}" target="_blank"
+            class="{{ ui_button_primary_classes() }}">
+            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+            Painel
+        </a>
+    {% endif %}
+{% endset %}
+
 {% if account.isNotConnected() %}
     {# Conta não conectada #}
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 rounded-xl p-4 mt-4">
@@ -34,40 +58,69 @@
     </div>
 
 {% elseif account.isDisabled() %}
-    {# Conta desativada #}
+    {# Conta desativada / Com Restrições #}
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4 mt-4">
         <div class="flex items-center space-x-3 mb-3 sm:mb-0">
             {{ ux_icon('lucide:info', { class: 'size-5 text-yellow-600 dark:text-yellow-400' }) }}
-            <div>
-                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} desativada</h3>
-                <p class="text-xs text-gray-600 dark:text-gray-400">Conectada, mas os recebimentos estão desativados. Verifique sua conta no painel.</p>
-            </div>
-        </div>
-        {% if dashboard_url %}
-            <a href="{{ dashboard_url }}" target="_blank"
-               class="{{ ui_button_primary_classes() }}">
-                {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
-                Painel
-            </a>
-        {% endif %}
-    </div>
+            
+            {% if account.gateway == 'stripe' %}
+                
+                {# Acessando valores do Metadata (Convertendo para booleanos no Twig se necessário, ou assumindo que o DTO já formatou como bool) #}
+                {% set charges_enabled = account.getMetadata()['charges_enabled']|default(false) %}
+                {% set payouts_enabled = account.getMetadata()['payouts_enabled']|default(false) %}
 
-{% elseif account.isConnected() %}
-    {# Conta conectada #}
-    <div class="flex items-center justify-between bg-green-50 dark:bg-green-950/40 border border-green-100 dark:border-green-800 rounded-xl p-4 mt-4">
+                <div>
+                    <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} com Restrições</h3>
+                    
+                    {# Lógica específica para Stripe: Verifica charges e payouts usando variáveis do metadata #}
+                    {% if not charges_enabled and not payouts_enabled %}
+                        <p class="text-xs text-gray-600 dark:text-gray-400">{{ ("**Recebimentos e Repasses suspensos.**")|boldify }} Sua conta exige atenção imediata. Verifique o Painel do Stripe para resolver as pendências.</p>
+                    {% elseif not charges_enabled %}
+                        <p class="text-xs text-gray-600 dark:text-gray-400">{{ ("**Pagamentos suspensos.**")|boldify }} Você não pode receber novos pagamentos. Verifique o Painel do Stripe para resolver as pendências.</p>
+                    {% elseif not payouts_enabled %}
+                        <p class="text-xs text-gray-600 dark:text-gray-400">{{ ("**Repasses suspensos.**")|boldify }} Você pode receber, mas o dinheiro não pode ser enviado para sua conta bancária. Verifique o Painel do Stripe.</p>
+                    {% else %}
+                        {# Fallback: isDisabled() é TRUE, mas os principais flags são TRUE (pode ser outra restrição) #}
+                        <p class="text-xs text-gray-600 dark:text-gray-400">Conectada, mas com restrições de uso. Verifique sua conta no Painel para mais detalhes.</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                {# Lógica genérica para outros Gateways (MercadoPago, etc.) #}
+                <div>
+                    <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} desativada</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Conectada, mas os recebimentos estão desativados. Verifique sua conta no painel.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        {# Ações: Painel e Refresh #}
         <div class="flex items-center space-x-3">
+            {{ refresh_button }}
+            {{ dashboard_button }}
+        </div>
+    </div>
+{% elseif account.isConnected() %}
+    {# Conta conectada - Fundo e Borda VERDE #}
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-green-50 dark:bg-green-950/40 border border-green-100 dark:border-green-800 rounded-xl p-4 mt-4">
+        
+        {# Conteúdo principal: Ícone, Título e Descrição #}
+        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
             {{ ux_icon('lucide:check-circle', { class: 'size-5 text-green-600 dark:text-green-400' }) }}
             <div>
-                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} conectada</h3>
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">
+                    Conta {{ display_name }} conectada 
+                    
+                    {# ID da Conta: Cor cinza sutil para Dark/Light Mode #}
+                    (<span class="text-xs text-gray-500 dark:text-gray-500 font-mono">{{ account.getAccountId() }}</span>)
+                </h3>
                 <p class="text-xs text-gray-600 dark:text-gray-400">Recebimentos automáticos habilitados.</p>
             </div>
         </div>
-        {% if dashboard_url %}
-            <a href="{{ dashboard_url }}" target="_blank"
-               class="{{ ui_button_primary_classes() }}">
-                {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
-                Painel
-            </a>
-        {% endif %}
+
+        {# Ações: Painel e Refresh #}
+        <div class="flex items-center space-x-3">
+            {{ refresh_button }}
+            {{ dashboard_button }}
+        </div>
     </div>
 {% endif %}

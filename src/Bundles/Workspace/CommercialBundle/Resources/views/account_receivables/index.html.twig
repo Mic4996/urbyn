@@ -68,6 +68,30 @@
 
                 {# Gateway Stripe #}
                 {% if stripeConnectGatewayAccess.isEnabled() %}
+                    {% if not isDefinedEmail %}
+                        <div class="p-4 mt-4 mb-4 text-sm bg-amber-50 border-l-4 border-amber-500 text-amber-800 rounded-lg shadow-sm dark:bg-amber-950 dark:border-amber-700 dark:text-amber-300" role="alert">
+                            <div class="flex items-start">
+                                {# Ícone de Alerta #}
+                                <div class="flex-shrink-0 pt-0.5">
+                                    {{ ux_icon('lucide:alert-triangle', { class: 'size-5 mr-3 text-amber-600 dark:text-amber-400' }) }}
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <p class="font-bold mb-1">Ação Necessária: Conexão Stripe</p>
+                                    <p>
+                                        {{("Para ativar a conexão com o **Stripe** e configurar seu gateway de pagamento, é **obrigatório** que você adicione e confirme um **email de contato** na sua conta.")|boldify}}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex justify-start">
+                                <a href="{{ path('commercial_manager.contact.index', { 'workspace_profile_id': workspace.profile.id }) }}" 
+                                class="inline-flex items-center px-4 py-1.5 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-amber-600 hover:bg-amber-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 transition duration-150 ease-in-out dark:bg-amber-500 dark:hover:bg-amber-600">
+                                    {{ ux_icon('lucide:mail', { class: 'size-4 mr-2' }) }}
+                                    Configurar Email Agora
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
                     {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
                         gateway: 'stripe',
                         account: stripe_account,
@@ -75,7 +99,8 @@
                             refresh_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id })),
                             return_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id })),
                         }),
-                        dashboard_url: path('payment_bundle.stripe_connect.login_link')
+                        dashboard_url: path('payment_bundle.stripe_connect.login_link'),
+                        refresh_url: path('commercial_manager.receivables.account_stripe_refresh', { workspace_profile_id: workspace.profile.id })
                     } only %}
                 {% endif %}
 
@@ -85,7 +110,8 @@
                         gateway: 'mercadopago',
                         account: mercadopago_account,
                         connect_url: path('payment_bundle.mercadopago_connect.authorize'),
-                        dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile'
+                        dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile',
+                        refresh_url: null
                     } only %}
                 {% endif %}
             </div>

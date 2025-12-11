@@ -5,8 +5,6 @@ namespace App\Bundles\PaymentBundle\Controller;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
-use App\Provider\AppProvider;
-use App\Provider\UserProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -25,9 +23,7 @@ class StripeConnectController extends AbstractController
     private ?string $workspaceUrl = null;
 
     public function __construct(
-        private readonly AppProvider $appProvider,
         private readonly ConnectAccountService $connectService,
-        private readonly UserProvider $userProvider,
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly LoggerInterface $logger,
     ) {

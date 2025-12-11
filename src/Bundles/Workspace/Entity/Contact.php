@@ -1,23 +1,23 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Entity;
+namespace App\Bundles\Workspace\Entity;
 
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialContactRepository;
+use App\Bundles\Workspace\Repository\ContactRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: CommercialContactRepository::class)]
-#[ORM\Table(name: 'commercial__contacts')]
+#[ORM\Entity(repositoryClass: ContactRepository::class)]
+#[ORM\Table(name: 'workspace_profile__contacts')]
 #[ORM\HasLifecycleCallbacks]
-class CommercialContact
+class Contact
 {
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     #[ORM\Column(type: 'integer')]
     private ?int $id = null;
 
-    #[ORM\OneToOne(targetEntity: CommercialAccount::class, inversedBy: 'contact')]
+    #[ORM\OneToOne(inversedBy: 'contact', targetEntity: WorkspaceProfile::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private CommercialAccount $commercialAccount;
+    private WorkspaceProfile $profile;
 
     #[ORM\Column(type: 'string', name: 'phone', length: 20)]
     private string $phone;
@@ -40,14 +40,14 @@ class CommercialContact
         return $this->id;
     }
 
-    public function getCommercialAccount(): CommercialAccount
+    public function getProfile(): WorkspaceProfile
     {
-        return $this->commercialAccount;
+        return $this->profile;
     }
 
-    public function setCommercialAccount(CommercialAccount $commercialAccount): self
+    public function setProfile(WorkspaceProfile $profile): self
     {
-        $this->commercialAccount = $commercialAccount;
+        $this->profile = $profile;
         return $this;
     }
 
