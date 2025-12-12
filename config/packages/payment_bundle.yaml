@@ -97,8 +97,7 @@ payment_bundle:
                 enabled: true
                 authorization_url: 'https://auth.mercadopago.com/authorization'
                 token_url: 'https://api.mercadopago.com/oauth/token'
-                redirect_uri: 'https://urbyn.localtest/redirect' 
-                #'%env(APP_DOMAIN)%/payment/connect/mercadopago/callback'
+                redirect_uri: 'https://hml-9fa7.urbyn.com.br/payment-hub/mercadopago/connect/callback'
 
             # Webhook para notificações de pagamento/assinaturas
             webhook_url: '%env(APP_DOMAIN)%/payment/webhook/mercadopago'

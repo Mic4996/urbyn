@@ -41,7 +41,7 @@ class MercadoPagoConnectController extends AbstractController
      * Redireciona o vendedor para o processo de autorização do Mercado Pago.
      */
     #[Route(path: '/authorize', name: 'authorize', methods: ['GET'])]
-    public function authorize(Request $request): Response
+    public function authorize(): Response
     {
         try {
             $authorizationUrl = $this->connectService->getAuthorizationUrl($this->profile);
