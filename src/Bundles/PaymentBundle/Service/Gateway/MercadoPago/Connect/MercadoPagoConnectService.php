@@ -157,6 +157,7 @@ class MercadoPagoConnectService
             $account->setExpiresAt(new \DateTimeImmutable('+' . $expiresIn . ' seconds'));
             $account->setCountry('BR');
             $account->setEmail($this->fetchUserEmail($accessToken) ?? $account->getEmail());
+            $account->setStatus(ConnectedAccountStatus::ENABLED);
 
             $this->em->flush();
 
