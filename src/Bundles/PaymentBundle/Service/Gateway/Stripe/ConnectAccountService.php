@@ -348,6 +348,11 @@ class ConnectAccountService
         $account->setChargesEnabled($remote->charges_enabled);
         $account->setPayoutsEnabled($remote->payouts_enabled);
         $account->setDetailsSubmitted($remote->details_submitted);
+        $account->setStatus(
+            $remote->charges_enabled && $remote->payouts_enabled && $remote->details_submitted
+            ? ConnectedAccountStatus::ENABLED
+            : ConnectedAccountStatus::DISABLED
+        );
         
         $this->em->flush();
         
