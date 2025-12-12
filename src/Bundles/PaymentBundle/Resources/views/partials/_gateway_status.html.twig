@@ -50,11 +50,17 @@
                 <p class="text-xs text-gray-600 dark:text-gray-400">Complete o processo de conexão para ativar os recebimentos.</p>
             </div>
         </div>
-        <a href="{{ connect_url }}"
-           class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-orange-600 text-white hover:bg-orange-700 transition-colors duration-200">
-            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
-            Continuar Onboarding
-        </a>
+
+
+        {# Ações #}
+        <div class="flex items-center space-x-3">
+            {{ refresh_button }}
+            <a href="{{ connect_url }}"
+            class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-orange-600 text-white hover:bg-orange-700 transition-colors duration-200">
+                {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+                Continuar{#  Onboarding #}
+            </a>
+        </div>
     </div>
 
 {% elseif account.isDisabled() %}
