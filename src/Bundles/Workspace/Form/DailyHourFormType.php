@@ -1,15 +1,15 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Form;
+namespace App\Bundles\Workspace\Form;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialDailyHour;
+use App\Bundles\Workspace\Entity\DailyHour;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class CommercialDailyHourFormType extends AbstractType
+class DailyHourFormType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -70,7 +70,7 @@ class CommercialDailyHourFormType extends AbstractType
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
-            'data_class' => CommercialDailyHour::class,
+            'data_class' => DailyHour::class,
         ]);
 
         // Define a opção 'hours' como opcional

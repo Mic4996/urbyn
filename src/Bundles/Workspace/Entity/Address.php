@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Entity;
+namespace App\Bundles\Workspace\Entity;
 
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
+use App\Bundles\Workspace\Repository\AddressRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: CommercialAccountRepository::class)]
-#[ORM\Table(name: 'commercial__addresses')]
+#[ORM\Entity(repositoryClass: AddressRepository::class)]
+#[ORM\Table(name: 'workspace_profile__addresses')]
 #[ORM\HasLifecycleCallbacks]
-class CommercialAddress
+class Address
 {
     public const MAX_ADDRESSES = 2;
     
@@ -17,9 +17,9 @@ class CommercialAddress
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: CommercialAccount::class, inversedBy: 'addresses', cascade: ['persist'])]
+    #[ORM\ManyToOne(inversedBy: 'addresses', targetEntity: WorkspaceProfile::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private CommercialAccount $commercialAccount;
+    private WorkspaceProfile $profile;
 
     /**
      * Nome do Enderço por exemplo: Sede da empresa, Filial 1, Filial 2, etc.
@@ -119,17 +119,17 @@ class CommercialAddress
 
     public function getId(): ?int { return $this->id; }
 
-    /**
-     * @param CommercialAccount $commercialAccount O perfil associado ao endereço.
-     * @return self
-     */
-    public function setCommercialAccount(CommercialAccount $commercialAccount): self
+    public function getProfile(): WorkspaceProfile
     {
-        $this->commercialAccount = $commercialAccount;
+        return $this->profile;
+    }
+
+    public function setProfile(WorkspaceProfile $profile): self
+    {
+        $this->profile = $profile;
         return $this;
     }
 
-    public function getCommercialAccount(): CommercialAccount { return $this->commercialAccount; }
     public function setStreet(string $street): self { $this->street = $street; return $this; }
     public function getStreet(): string { return $this->street; }
     public function setNumber(?string $number): self { $this->number = $number; return $this; }

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Enum;
+namespace App\Bundles\Workspace\Enum;
 
 enum Weekday: string
 {

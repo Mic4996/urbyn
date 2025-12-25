@@ -4,7 +4,7 @@ namespace App\Validator\Constraints;
 
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
 use App\Enum\DeliveryType;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
+use App\Bundles\Workspace\Entity\Address;
 use App\DTO\OrderManagementData;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -29,7 +29,7 @@ class ValidPickupSelectionValidator extends ConstraintValidator
         // Verifica se foi escolhido "retirada"
         if ($deliveryType === DeliveryType::PICKUP) {
             // Nenhum endereço selecionado
-            if (!$pickupLocation instanceof CommercialAddress) {
+            if (!$pickupLocation instanceof Address) {
                 $this->context->buildViolation($constraint->missingAddressMessage)
                     ->atPath('pickupLocation')
                     ->addViolation();

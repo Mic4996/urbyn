@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Entity;
+namespace App\Bundles\Workspace\Entity;
 
-use App\Bundles\Workspace\CommercialBundle\Enum\Weekday;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialDailyHourRepository;
+use App\Bundles\Workspace\Enum\Weekday;
+use App\Bundles\Workspace\Repository\DailyHourRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: CommercialDailyHourRepository::class)]
-#[ORM\Table(name: 'commercial__daily_hours')]
-class CommercialDailyHour
+#[ORM\Entity(repositoryClass: DailyHourRepository::class)]
+#[ORM\Table(name: 'workspace_profile__daily_hours')]
+class DailyHour
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer', name: 'id')]
@@ -16,11 +16,11 @@ class CommercialDailyHour
     private ?int $id = null;
 
     /**
-     * @var CommercialWeekdayHour
+     * @var WeekdayHour
      */
-    #[ORM\ManyToOne(targetEntity: CommercialWeekdayHour::class, inversedBy: 'commercialWeekdayHour')]
+    #[ORM\ManyToOne(targetEntity: WeekdayHour::class, inversedBy: 'dailyHours')]
     #[ORM\JoinColumn(onDelete: 'CASCADE')]
-    private CommercialWeekdayHour $commercialWeekdayHour;
+    private WeekdayHour $weekdayHour;
 
     /**
      * @var Weekday
@@ -72,21 +72,21 @@ class CommercialDailyHour
 
     /**
      * Retorna o horario associado.
-     * @return CommercialWeekdayHour
+     * @return WeekdayHour
      */
-    public function getCommercialWeekdayHour(): CommercialWeekdayHour
+    public function getWeekdayHour(): WeekdayHour
     {
-        return $this->commercialWeekdayHour;
+        return $this->weekdayHour;
     }
 
     /**
      * Define o horario associado.
-     * @param CommercialWeekdayHour $commercialWeekdayHour
+     * @param WeekdayHour $weekdayHour
      * @return self
      */
-    public function setWeekdayHour(CommercialWeekdayHour $commercialWeekdayHour): self
+    public function setWeekdayHour(WeekdayHour $weekdayHour): self
     {
-        $this->commercialWeekdayHour = $commercialWeekdayHour;
+        $this->weekdayHour = $weekdayHour;
         return $this;
     }
 

@@ -4,10 +4,9 @@ namespace App\Bundles\PluginsBundle\Service\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialDailyHour;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialWeekdayHour;
+use App\Bundles\Workspace\Entity\DailyHour;
+use App\Bundles\Workspace\Entity\WeekdayHour;
 use App\Enum\DeliveryType;
-use App\Exception\UserFacingException;
 use DateInterval;
 use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
@@ -132,7 +131,7 @@ class DeliverySchedulerService
     /**
      * Busca o horário do dia atual.
      */
-    private function findDailyHourByDay(CommercialWeekdayHour $weekdayHour, string $today): ?CommercialDailyHour
+    private function findDailyHourByDay(WeekdayHour $weekdayHour, string $today): ?DailyHour
     {
         foreach ($weekdayHour->getDailyHours() as $dailyHour) {
             if ($dailyHour->getWeekday()->matchesDay($today)) {
@@ -145,7 +144,7 @@ class DeliverySchedulerService
     /**
      * Encontra o próximo dia aberto a partir de uma data.
      */
-    private function findNextOpenDay(CommercialWeekdayHour $weekdayHour, \DateTimeInterface $from): ?CommercialDailyHour
+    private function findNextOpenDay(WeekdayHour $weekdayHour, \DateTimeInterface $from): ?DailyHour
     {
         $maxDaysAhead = 7;
         $current = clone $from;

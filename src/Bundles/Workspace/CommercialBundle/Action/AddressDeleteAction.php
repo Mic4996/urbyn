@@ -3,8 +3,8 @@
 namespace App\Bundles\Workspace\CommercialBundle\Action;
 
 use App\Builder\Contracts\ActionInterface;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
-use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialAddressService;
+use App\Bundles\Workspace\Entity\Address;
+use App\Bundles\Workspace\Service\AddressService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -22,7 +22,7 @@ class AddressDeleteAction implements ActionInterface
         private readonly FlashBagInterface $flashBag,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly LoggerInterface $logger,
-        private readonly CommercialAddressService $addressService,
+        private readonly AddressService $addressService,
         private readonly CsrfTokenManagerInterface $csrfTokenManager
     ) {}
 
@@ -64,14 +64,14 @@ class AddressDeleteAction implements ActionInterface
         return (int) $addressId;
     }
 
-    private function findAndValidateAddress($commercialAccount, int $addressId): CommercialAddress
+    private function findAndValidateAddress($commercialAccount, int $addressId): Address
     {
         if (!$commercialAccount) {
             throw new UserFacingException("Perfil comercial não encontrado.");
         }
 
         $address = $commercialAccount->getAddresses()->filter(
-            fn(CommercialAddress $a) => $a->getId() === $addressId
+            fn(Address $a) => $a->getId() === $addressId
         )->first();
 
         if (!$address) {
@@ -80,7 +80,7 @@ class AddressDeleteAction implements ActionInterface
         return $address;
     }
 
-    private function validateCsrfToken(Request $request, CommercialAddress $address): void
+    private function validateCsrfToken(Request $request, Address $address): void
     {
         $submittedToken = $request->request->get('_token');
         $expectedTokenId = 'delete' . $address->getId();

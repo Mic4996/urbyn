@@ -1,29 +1,29 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Repository;
+namespace App\Bundles\Workspace\Repository;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Entity\Address;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<CommercialAddress>
+ * @extends ServiceEntityRepository<Address>
  */
-class CommercialAddressRepository extends ServiceEntityRepository
+class AddressRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, CommercialAddress::class);
+        parent::__construct($registry, Address::class);
     }
 
     /**
      * Obtém um endereço pelo id e perfil.
      * @param int $id O id do endereço.
      * @param CommercialAccount $profile O perfil associado ao endereço.
-     * @return CommercialAddress|null O endereço ou null caso não exista.
+     * @return Address|null O endereço ou null caso não exista.
      */
-    public function getAddressByIdAndProfile(int $id, CommercialAccount $profile): ?CommercialAddress
+    public function getAddressByIdAndProfile(int $id, CommercialAccount $profile): ?Address
     {
         return $this->createQueryBuilder('a')
             ->where('a.id = :id')
@@ -37,9 +37,9 @@ class CommercialAddressRepository extends ServiceEntityRepository
     /**
      * Obtém o endereço principal de um perfil.
      * @param CommercialAccount $profile O perfil.
-     * @return CommercialAddress|null O endereço principal ou null caso não exista.
+     * @return Address|null O endereço principal ou null caso não exista.
      */
-    public function getMainAddressByProfile(CommercialAccount $profile): ?CommercialAddress
+    public function getMainAddressByProfile(CommercialAccount $profile): ?Address
     {
         return $this->createQueryBuilder('a')
             ->where('a.profile = :profile')

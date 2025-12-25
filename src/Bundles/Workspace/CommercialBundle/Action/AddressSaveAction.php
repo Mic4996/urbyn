@@ -3,10 +3,10 @@
 namespace App\Bundles\Workspace\CommercialBundle\Action;
 
 use App\Builder\Contracts\ActionInterface;
-use App\Bundles\Workspace\CommercialBundle\DTO\AddressDTO;
+use App\Bundles\Workspace\DTO\AddressDTO;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
-use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialAddressService;
+use App\Bundles\Workspace\Entity\Address;
+use App\Bundles\Workspace\Service\AddressService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class AddressSaveAction implements ActionInterface
 {
     public function __construct(
-        private readonly CommercialAddressService $addressService,
+        private readonly AddressService $addressService,
         private readonly FlashBagInterface $flashBag,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly LoggerInterface $logger
@@ -32,7 +32,7 @@ class AddressSaveAction implements ActionInterface
         $form = $options['form'];
         /** @var CommercialAccount $account */
         $account = $options['commercial_account'];
-        /** @var CommercialAddress|null $address */
+        /** @var Address|null $address */
         $address = $options['address'] ?? null;
         
         $actionType = $address ? 'edit' : 'add';

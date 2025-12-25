@@ -2,12 +2,12 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialDailyHour;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialWeekdayHour;
-use App\Bundles\Workspace\CommercialBundle\Enum\Weekday;
-use App\Bundles\Workspace\CommercialBundle\Form\CommercialWeekdayHoursFormType;
-use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialWeekdayHoursService;
+use App\Bundles\Workspace\Entity\DailyHour;
+use App\Bundles\Workspace\Entity\WeekdayHour;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Workspace\Enum\Weekday;
+use App\Bundles\Workspace\Form\WeekdayHoursFormType;
+use App\Bundles\Workspace\Service\WeekdayHoursService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -31,11 +31,11 @@ class WeekdayHoursController extends AbstractController
         $weekdayHour = $profile->getWeekdayHour();
         if ($weekdayHour === null) {
             $defaultDailyHours = $this->createWeekdayHoursDefault();
-            $weekdayHour = (new CommercialWeekdayHour())
-                ->setCommercialAccount($profile)
+            $weekdayHour = (new WeekdayHour())
+                ->setProfile($profile)
                 ->setDailyHours($defaultDailyHours);
         }
-        $form = $this->createForm(CommercialWeekdayHoursFormType::class, $weekdayHour);
+        $form = $this->createForm(WeekdayHoursFormType::class, $weekdayHour);
 
         return $this->render('@WorkspaceCommercial/weekday_hours.html.twig', [
             'form' => $form->createView()
@@ -48,19 +48,19 @@ class WeekdayHoursController extends AbstractController
     #[Route(path: '/save', name: 'save', methods: ['POST'])]
     public function save(
         WorkspaceProfileInterface $profile,
-        CommercialWeekdayHoursService $service,
+        WeekdayHoursService $service,
         Request $request,
     ): Response
     {
         $weekdayHour = $profile->getWeekdayHour();
         if ($weekdayHour === null) {
             $defaultDailyHours = $this->createWeekdayHoursDefault();
-            $weekdayHour = (new CommercialWeekdayHour())
-                ->setCommercialAccount($profile)
+            $weekdayHour = (new WeekdayHour())
+                ->setProfile($profile)
                 ->setDailyHours($defaultDailyHours);
         }
 
-        $form = $this->createForm(CommercialWeekdayHoursFormType::class, $weekdayHour);
+        $form = $this->createForm(WeekdayHoursFormType::class, $weekdayHour);
         $form->handleRequest($request);
 
         if($form->isSubmitted() && $form->isValid()) {
@@ -86,7 +86,7 @@ class WeekdayHoursController extends AbstractController
     {
         $dailyHours = new ArrayCollection();
         foreach (Weekday::cases() as $weekday) {
-            $dailyHour = (new CommercialDailyHour())
+            $dailyHour = (new DailyHour())
                 ->setWeekday($weekday)
                 ->setIsBusinessOpen(false)
                 ->setOpeningTime(new \DateTime('00:00'))

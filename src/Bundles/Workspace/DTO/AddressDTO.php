@@ -1,7 +1,7 @@
 <?php
-namespace App\Bundles\Workspace\CommercialBundle\DTO;
+namespace App\Bundles\Workspace\DTO;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
+use App\Bundles\Workspace\Entity\Address;
 use App\Validator\Constraints as AppAssert;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -99,9 +99,9 @@ class AddressDTO
 
 
     /**
-     * Cria um AddressDTO a partir de uma entidade CommercialAddress.
+     * Cria um AddressDTO a partir de uma entidade Address.
      */
-    public static function fromEntity(CommercialAddress $address): self
+    public static function fromEntity(Address $address): self
     {
         $dto = new self();
         $dto->name = $address->getName();

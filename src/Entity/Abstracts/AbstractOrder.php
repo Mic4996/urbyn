@@ -4,7 +4,7 @@ namespace App\Entity\Abstracts;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PluginsBundle\Entity\Booking\Order as BookingOrder;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
+use App\Bundles\Workspace\Entity\Address;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Enum\OrderStatus;
 use App\Contracts\CustomerDataInterface;
@@ -220,10 +220,10 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return $this->pickupAddressText;
     }
 
-    public function setPickupAddressText(string|CommercialAddress|null $pickupAddress): static
+    public function setPickupAddressText(string|Address|null $pickupAddress): static
     {
         $addressText = null;
-        if($pickupAddress instanceof CommercialAddress) {
+        if($pickupAddress instanceof Address) {
             $addressText = sprintf(
                 '%s — %s',
                 $pickupAddress->getName(),

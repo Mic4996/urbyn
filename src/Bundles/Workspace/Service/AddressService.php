@@ -1,42 +1,39 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile;
+namespace App\Bundles\Workspace\Service;
 
-use App\Bundles\Workspace\CommercialBundle\DTO\AddressDTO;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAddressRepository;
+use App\Bundles\Workspace\DTO\AddressDTO;
+use App\Bundles\Workspace\Entity\Address;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
-class CommercialAddressService
+class AddressService
 {
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly CommercialAddressRepository $addressRepository,
         private readonly EntityManagerInterface $em
     ) {}
 
-    public function save(AddressDTO $addressDTO, CommercialAccount $account, ?CommercialAddress $address = null): void {
+    public function save(AddressDTO $addressDTO, WorkspaceProfile $profile, ?Address $address = null): void {
 
         if ($address === null) {
-            $this->create($addressDTO, $account);
+            $this->create($addressDTO, $profile);
         } else {
-            $this->update($addressDTO, $account, $address);
+            $this->update($addressDTO, $profile, $address);
         }
     }
 
-    public function create(AddressDTO $addressDTO, CommercialAccount $commercialAccount): void
+    public function create(AddressDTO $addressDTO, WorkspaceProfile $profile): void
     {
         try {
 
             // Cria um novo endereço e associa ao perfil
-            $commerciaAddress = new CommercialAddress();
-
-            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($commerciaAddress, $commercialAccount, $addressDTO) {
-                $commerciaAddress->setCommercialAccount($commercialAccount);
-                $this->saveAddressFromForm($em, $commerciaAddress, $commercialAccount, $addressDTO);
+            $address = new Address();
+            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($address, $profile, $addressDTO) {
+                $address->setProfile($profile);
+                $this->saveAddressFromForm($em, $address, $profile, $addressDTO);
             });
 
         } catch (\Throwable $e) {
@@ -48,29 +45,29 @@ class CommercialAddressService
         }
     }
 
-    private function saveAddressFromForm(EntityManagerInterface $entityManager, CommercialAddress $commercialAddress, CommercialAccount $commercialAccount, AddressDTO$addressDTO): CommercialAddress
+    private function saveAddressFromForm(EntityManagerInterface $entityManager, Address $address, WorkspaceProfile $profile, AddressDTO $addressDTO): Address
     {
         // Extrai os dados do formulário para o objeto Address
-        $this->hydrateAddressFromForm($commercialAddress, $addressDTO);
+        $this->hydrateAddressFromForm($address, $addressDTO);
 
         // Adiciona o endereço ao perfil se for uma nova associação
-        if (!$commercialAccount->getAddresses()->contains($commercialAddress)) {
-            $commercialAccount->addAddress($commercialAddress);
+        if (!$profile->getAddresses()->contains($address)) {
+            $profile->addAddress($address);
         }
 
         // Aplica a lógica para definir qual endereço é o principal
         $wantsToBeMain = $addressDTO->isMainAddress;
-        $this->manageMainAddress($entityManager, $commercialAddress, $commercialAccount, $wantsToBeMain);
+        $this->manageMainAddress($entityManager, $address, $profile, $wantsToBeMain);
 
         // Persiste o objeto Address no banco de dados
-        $entityManager->persist($commercialAddress);
+        $entityManager->persist($address);
 
-        return $commercialAddress;
+        return $address;
     }
 
-    private function hydrateAddressFromForm(CommercialAddress $commercialAddress, AddressDTO $addressDTO): void
+    private function hydrateAddressFromForm(Address $address, AddressDTO $addressDTO): void
     {
-        $commercialAddress
+        $address
             ->setName($addressDTO->name)
             ->setStreet($addressDTO->street)
             ->setNumber($addressDTO->number)
@@ -83,9 +80,9 @@ class CommercialAddressService
             ->setCoordsLng($addressDTO->coordsLng);
     }
 
-    private function manageMainAddress(EntityManagerInterface $entityManager, CommercialAddress $addressToSave, CommercialAccount $commercialAccount, bool $wantsToBeMain): void
+    private function manageMainAddress(EntityManagerInterface $entityManager, Address $addressToSave, WorkspaceProfile $profile, bool $wantsToBeMain): void
     {
-        $addresses = $commercialAccount->getAddresses();
+        $addresses = $profile->getAddresses();
 
         // Se este é o único endereço, ele OBRIGATORIAMENTE é o principal.
         if ($addresses->count() === 1) {
@@ -106,33 +103,14 @@ class CommercialAddressService
                 }
             }
         }
-
-        /* // (Garantia de Integridade): Após as operações, verifica se ainda existe um principal.
-        // Isso só é necessário se o usuário tentou desmarcar o único endereço principal.
-        $hasMainAddress = $addresses->exists(fn($_, CommercialAddress $addr) => $addr->isMainAddress());
-
-        if (!$hasMainAddress) {
-            // Se NENHUM endereço for principal, promove o primeiro candidato válido.
-            $newMain = $addresses->filter(fn($_, CommercialAddress $addr) => $addr !== $addressToSave)->first();
-            
-            // Se encontrarmos um candidato (o que sempre deve acontecer se count > 1), o promovemos.
-            if ($newMain) {
-                $newMain->setIsMainAddress(true);
-                $entityManager->persist($newMain);
-            } else {
-                // Este 'else' é uma segurança extra. Na prática, se count > 1, ele nunca deve ser
-                // atingido, mas caso aconteça, o endereço que estamos salvando se torna o principal.
-                $addressToSave->setIsMainAddress(true);
-            }
-        } */
     }
 
-    public function update(AddressDTO $addressDTO, CommercialAccount $commercialAccount, CommercialAddress $commercialAddress): void 
+    public function update(AddressDTO $addressDTO, WorkspaceProfile $profile, Address $address): void 
     {
         try {
 
-            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($commercialAddress, $addressDTO, $commercialAccount) {
-                $this->saveAddressFromForm($em, $commercialAddress, $commercialAccount, $addressDTO);
+            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($address, $profile, $addressDTO) {
+                $this->saveAddressFromForm($em, $address, $profile, $addressDTO);
             });
 
         } catch (\Throwable $e) {
@@ -148,12 +126,12 @@ class CommercialAddressService
      * Remove um endereço e garante a integridade da conta.
      * @throws UserFacingException Se for o único endereço principal.
      */
-    public function delete(CommercialAddress $commercialAddress): void
+    public function delete(Address $address): void
     {
         try {
-            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($commercialAddress) {
-                $account = $commercialAddress->getCommercialAccount();
-                $isMain = $commercialAddress->isMainAddress();
+            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($address) {
+                $account = $address->getProfile();
+                $isMain = $address->isMainAddress();
                 $totalAddresses = $account->getAddresses()->count();
 
                 // Verifica se é o único endereço
@@ -162,7 +140,7 @@ class CommercialAddressService
                 }
                 
                 // Remove o endereço
-                $em->remove($commercialAddress);
+                $em->remove($address);
                 $em->flush();
 
                 // Se o endereço principal foi removido, promove um novo
@@ -170,7 +148,7 @@ class CommercialAddressService
                     // Após a remoção (no flush), a contagem de endereços será $totalAddresses - 1
                     // Encontra o primeiro endereço restante para promovê-lo
                     $addresses = $account->getAddresses()->filter(
-                        fn(CommercialAddress $addr) => $addr->getId() !== $commercialAddress->getId()
+                        fn(Address $addr) => $addr->getId() !== $address->getId()
                     );
 
                     $newMain = $addresses->first();

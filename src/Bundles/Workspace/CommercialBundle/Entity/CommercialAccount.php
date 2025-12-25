@@ -7,8 +7,6 @@ use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepositor
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
 use App\Bundles\Workspace\Enum\CategoryType;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -70,22 +68,15 @@ class CommercialAccount extends WorkspaceProfile
     #[ORM\Column(type: 'datetime', name: 'modifiedAt')]
     private \DateTimeInterface $modifiedAt;
 
-    #[ORM\OneToOne(targetEntity: CommercialWeekdayHour::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
-    private ?CommercialWeekdayHour $weekdayHour = null;
-
     /**
      * Obter as configurações do perfil.
      */
     #[ORM\OneToOne(targetEntity: CommercialSettings::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
     private ?CommercialSettings $settings = null;
 
-    #[ORM\OneToMany(targetEntity: CommercialAddress::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
-    private Collection $addresses;
-
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->addresses = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
         $this->modifiedAt = new \DateTimeImmutable();
     }
@@ -271,30 +262,6 @@ class CommercialAccount extends WorkspaceProfile
     }
 
     /**
-     * Obtém o horário de funcionamento do perfil.
-     * @return CommercialWeekdayHour|null
-     */
-    public function getWeekdayHour(): ?CommercialWeekdayHour
-    {
-        return $this->weekdayHour;
-    }
-
-    /**
-     * Define o horário de funcionamento do perfil.
-     * @param CommercialWeekdayHour|null $weekdayHour
-     * @return self
-     */
-    public function setWeekdayHour(?CommercialWeekdayHour $weekdayHour): self
-    {
-        // Garante a relação bidirecional
-        if ($weekdayHour && $weekdayHour->getCommercialAccount() !== $this) {
-            $weekdayHour->setCommercialAccount($this);
-        }
-        $this->weekdayHour = $weekdayHour;
-        return $this;
-    }
-
-    /**
      * Recupera as configurações do perfil.
      * @return CommercialSettings|null
      */
@@ -316,86 +283,6 @@ class CommercialAccount extends WorkspaceProfile
         }
         $this->settings = $settings;
         return $this;
-    }
-
-    /**
-     * Obtém os endereços do perfil, ordenados pelo endereço principal primeiro.
-     * @return Collection
-     */
-    public function getAddresses(): Collection
-    {
-        // Converte a coleção para um array
-        $addressesArray = $this->addresses->toArray();
-
-        // Ordena o array pelo campo isMainAddress (endereço principal primeiro)
-        uasort($addressesArray, function (CommercialAddress $a, CommercialAddress $b) {
-            // Se $a for o endereço principal, ele vem antes de $b
-            if ($a->isMainAddress() && !$b->isMainAddress()) {
-                return -1;
-            }
-            // Se $b for o endereço principal, ele vem antes de $a
-            if (!$a->isMainAddress() && $b->isMainAddress()) {
-                return 1;
-            }
-            // Se ambos forem principais ou não principais, mantém a ordem original
-            return 0;
-        });
-
-        // Retorna uma nova coleção com os endereços ordenados
-        return new ArrayCollection($addressesArray);
-    }
-
-    /**
-     * Obtém o endereço principal do perfil.
-     * @return CommercialAddress|null
-     */
-    public function getMainAddress(): ?CommercialAddress
-    {
-        if ($this->addresses->isEmpty()) {
-            return null;
-        }
-        
-        foreach ($this->addresses as $address) {
-            if ($address->isMainAddress()) {
-                return $address;
-            }
-        }
-        return null;
-    }
-
-
-    /**
-     * Adiciona um endereço ao perfil.
-     * @param CommercialAddress $address
-     * @return self
-     */
-    public function addAddress(CommercialAddress $address): self
-    {
-        if (!$this->addresses->contains($address)) {
-            $this->addresses->add($address);
-            $address->setCommercialAccount($this);
-        }
-        return $this;
-    }
-
-    /**
-     * Conta os endereços do perfil.
-     * 
-     * @return int
-     */
-    public function countAddresses(): int
-    {
-        return $this->addresses->count();
-    }
-
-    /**
-     * Verifica se é possível adicionar mais endereços.
-     * 
-     * @return bool
-     */
-    public function canAddMoreAddresses(): bool
-    {
-        return $this->countAddresses() < CommercialAddress::MAX_ADDRESSES;
     }
 
     // --- interface WorkspaceProfileInterface ---

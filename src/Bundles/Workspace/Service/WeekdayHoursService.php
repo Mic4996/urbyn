@@ -1,35 +1,31 @@
 <?php 
 
-namespace App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile;
+namespace App\Bundles\Workspace\Service;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialDailyHour;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialWeekdayHour;
-use App\Bundles\Workspace\CommercialBundle\Enum\HourType;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialWeekdayHourRepository;
+use App\Bundles\Workspace\Entity\DailyHour;
+use App\Bundles\Workspace\Entity\WeekdayHour;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Workspace\Enum\HourType;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\Routing\RouterInterface;
 
-class CommercialWeekdayHoursService
+class WeekdayHoursService
 {
     public function __construct(
-        private readonly RouterInterface $router,
         private readonly LoggerInterface $logger,
-        private readonly CommercialWeekdayHourRepository $weekdayHourRepository,
-        private readonly EntityManagerInterface $em,
+        private readonly EntityManagerInterface $em
     ) {}
 
-    public function updateWeekdayHours(CommercialAccount $commercialAccount, FormInterface $form): void 
+    public function updateWeekdayHours(WorkspaceProfile $profile, FormInterface $form): void 
     {
         try {
 
-            $weekdayHour = $commercialAccount->getWeekdayHour();
+            $weekdayHour = $profile->getWeekdayHour();
             if ($weekdayHour === null) {
-                $weekdayHour = new CommercialWeekdayHour();
-                $weekdayHour->setCommercialAccount($commercialAccount);
+                $weekdayHour = new WeekdayHour();
+                $weekdayHour->setProfile($profile);
             }
 
             /**
@@ -59,7 +55,7 @@ class CommercialWeekdayHoursService
 
     private function processWeekdayHours(
         FormInterface $form, 
-        CommercialWeekdayHour $weekdayHour, 
+        WeekdayHour $weekdayHour, 
         HourType $hourType
         ): void {
         
@@ -77,7 +73,7 @@ class CommercialWeekdayHoursService
                 }
             }
 
-            $dailyHour = (new CommercialDailyHour())
+            $dailyHour = (new DailyHour())
                 ->setWeekdayHour($weekdayHour)
                 ->setWeekday($dailyHourData->getWeekday())
                 ->setIsBusinessOpen($dailyHourData->isBusinessOpen())
@@ -96,10 +92,10 @@ class CommercialWeekdayHoursService
     /**
      * Valida o horário diário.
      *
-     * @param CommercialDailyHour $dailyHour O horário diário.
+     * @param DailyHour $dailyHour O horário diário.
      * @return string|null A mensagem de erro ou null se não houver erro.
      */
-    private function validateDailyHour(CommercialDailyHour $dailyHour): ?string {
+    private function validateDailyHour(DailyHour $dailyHour): ?string {
 
         if ($dailyHour->isBusinessOpen()) {
 

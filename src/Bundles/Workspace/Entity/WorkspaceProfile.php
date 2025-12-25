@@ -9,6 +9,8 @@ use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Repository\WorkspaceProfileRepository;
 use App\Entity\User;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: WorkspaceProfileRepository::class)]
@@ -42,8 +44,19 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\OneToOne(mappedBy: 'profile', targetEntity: Contact::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?Contact $contact = null;
 
+    #[ORM\OneToMany(mappedBy: 'profile', targetEntity: Address::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    protected Collection $addresses;
+
+    #[ORM\OneToOne(targetEntity: WeekdayHour::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
+    protected ?WeekdayHour $weekdayHour = null;
+
     #[ORM\Column(type: 'string', name: 'name', length: 120)]
     protected string $name;
+
+    public function __construct()
+    {
+        $this->addresses = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -147,4 +160,86 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         return $this;
     }
     
+    /**
+     * Obtém os endereços do perfil, ordenados pelo endereço principal primeiro.
+     * @return Collection
+     */
+    public function getAddresses(): Collection
+    {
+        // Converte a coleção para um array
+        $addressesArray = $this->addresses->toArray();
+
+        // Ordena o array pelo campo isMainAddress (endereço principal primeiro)
+        uasort($addressesArray, function (Address $a, Address $b) {
+            // Se $a for o endereço principal, ele vem antes de $b
+            if ($a->isMainAddress() && !$b->isMainAddress()) {
+                return -1;
+            }
+            // Se $b for o endereço principal, ele vem antes de $a
+            if (!$a->isMainAddress() && $b->isMainAddress()) {
+                return 1;
+            }
+            // Se ambos forem principais ou não principais, mantém a ordem original
+            return 0;
+        });
+
+        // Retorna uma nova coleção com os endereços ordenados
+        return new ArrayCollection($addressesArray);
+    }
+
+    /**
+     * Obtém o endereço principal do perfil.
+     * @return Address|null
+     */
+    public function getMainAddress(): ?Address
+    {
+        if ($this->addresses->isEmpty()) {
+            return null;
+        }
+        
+        foreach ($this->addresses as $address) {
+            if ($address->isMainAddress()) {
+                return $address;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Adiciona um endereço ao perfil.
+     * @param Address $address
+     * @return self
+     */
+    public function addAddress(Address $address): self
+    {
+        if (!$this->addresses->contains($address)) {
+            $this->addresses->add($address);
+            $address->setProfile($this);
+        }
+        return $this;
+    }
+
+    /**
+     * Obtém o horário de funcionamento do perfil.
+     * @return WeekdayHour|null
+     */
+    public function getWeekdayHour(): ?WeekdayHour
+    {
+        return $this->weekdayHour;
+    }
+
+    /**
+     * Define o horário de funcionamento do perfil.
+     * @param WeekdayHour|null $weekdayHour
+     * @return self
+     */
+    public function setWeekdayHour(?WeekdayHour $weekdayHour): self
+    {
+        // Garante a relação bidirecional
+        if ($weekdayHour && $weekdayHour->getProfile() !== $this) {
+            $weekdayHour->setProfile($this);
+        }
+        $this->weekdayHour = $weekdayHour;
+        return $this;
+    }
 }

@@ -1,27 +1,27 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Entity;
+namespace App\Bundles\Workspace\Entity;
 
-use App\Bundles\Workspace\CommercialBundle\Enum\HourType;
-use App\Bundles\Workspace\CommercialBundle\Enum\Weekday;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialWeekdayHourRepository;
+use App\Bundles\Workspace\Enum\HourType;
+use App\Bundles\Workspace\Enum\Weekday;
+use App\Bundles\Workspace\Repository\WeekdayHourRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: CommercialWeekdayHourRepository::class)]
-#[ORM\Table(name: 'commercial__weekday_hours')]
+#[ORM\Entity(repositoryClass: WeekdayHourRepository::class)]
+#[ORM\Table(name: 'workspace_profile__weekday_hours')]
 #[ORM\HasLifecycleCallbacks]
-class CommercialWeekdayHour
+class WeekdayHour
 {
     #[ORM\Id]
     #[ORM\Column(type: 'integer', name: 'id')]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private ?int $id = null;
 
-    #[ORM\OneToOne(targetEntity: CommercialAccount::class, inversedBy: 'weekdayHour')]
+    #[ORM\OneToOne(inversedBy: 'weekdayHour', targetEntity: WorkspaceProfile::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private CommercialAccount $commercialAccount;
+    private WorkspaceProfile $profile;
 
     /**
      * @var HourType
@@ -35,7 +35,7 @@ class CommercialWeekdayHour
     #[ORM\Column(type: 'datetime', name: 'modifiedAt')]
     private \DateTimeInterface $modifiedAt;
 
-    #[ORM\OneToMany(mappedBy: "commercialWeekdayHour", targetEntity: CommercialDailyHour::class, cascade: ["persist"])]
+    #[ORM\OneToMany(mappedBy: "weekdayHour", targetEntity: DailyHour::class, cascade: ["persist"])]
     private Collection $dailyHours;
 
     public function __construct()
@@ -62,14 +62,14 @@ class CommercialWeekdayHour
         return $this->id;
     }
 
-    public function getCommercialAccount(): CommercialAccount
+    public function getProfile(): WorkspaceProfile
     {
-        return $this->commercialAccount;
+        return $this->profile;
     }
 
-    public function setCommercialAccount(CommercialAccount $commercialAccount): self
+    public function setProfile(WorkspaceProfile $profile): self
     {
-        $this->commercialAccount = $commercialAccount;
+        $this->profile = $profile;
         return $this;
     }
 
@@ -187,7 +187,7 @@ class CommercialWeekdayHour
      */
     public function isOpenAllDays(): bool
     {
-        $days = $this->dailyHours->map(fn(CommercialDailyHour $dailyHour) => $dailyHour->isBusinessOpen());
+        $days = $this->dailyHours->map(fn(DailyHour $dailyHour) => $dailyHour->isBusinessOpen());
         return $days->contains(false) === false;
     }
 
@@ -203,7 +203,7 @@ class CommercialWeekdayHour
     public function getClosedDays(): array
     {
         $closedDaysData = [];
-        $days = $this->dailyHours->filter(fn(CommercialDailyHour $dailyHour) => !$dailyHour->isBusinessOpen());
+        $days = $this->dailyHours->filter(fn(DailyHour $dailyHour) => !$dailyHour->isBusinessOpen());
 
         foreach ($days as $dailyHour) {
             $dayName = $dailyHour->getWeekday()->getDayName();
@@ -225,8 +225,8 @@ class CommercialWeekdayHour
         }
 
         return $this->dailyHours
-            ->filter(fn(CommercialDailyHour $dailyHour) => $dailyHour->isBusinessOpen())
-            ->map(fn(CommercialDailyHour $dailyHour) => $dailyHour);
+            ->filter(fn(DailyHour $dailyHour) => $dailyHour->isBusinessOpen())
+            ->map(fn(DailyHour $dailyHour) => $dailyHour);
     }
 
     /**

@@ -9,7 +9,7 @@ use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
 use App\Bundles\PluginsBundle\Service\Booking\DeliverySchedulerService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderPricingManager;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
+use App\Bundles\Workspace\Entity\Address;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -47,7 +47,7 @@ class CheckoutFormType extends AbstractType
         /** @var array $paymentMethods */
         $paymentMethods = $commercialAccount->getPaymentMethodSetting()?->getEnabledMethods() ?? [];
 
-        /** @var Collection<int, CommercialAddress> $pickupAddresses */
+        /** @var Collection<int, Address> $pickupAddresses */
         $pickupAddresses = $commercialAccount->getAddresses();
         
 
@@ -92,7 +92,7 @@ class CheckoutFormType extends AbstractType
             ->add('pickupLocation', ChoiceType::class, [
                 'label' => 'Escolha o local de retirada',
                 'choices' => $pickupAddresses,
-                'choice_label' => fn(CommercialAddress $address) => sprintf(
+                'choice_label' => fn(Address $address) => sprintf(
                     '%s — %s',
                     $address->getName(),
                     $address->getFormattedAddress()
@@ -144,10 +144,10 @@ class CheckoutFormType extends AbstractType
                 $data = $event->getData();
                 $form = $event->getForm();
 
-                /** @var ?CommercialAddress $selected */
+                /** @var ?Address $selected */
                 $selected = $form->get('pickupLocation')->getData();
 
-                if ($selected instanceof CommercialAddress) {
+                if ($selected instanceof Address) {
                     // Monta o texto padronizado do endereço
                     $text = sprintf(
                         "%s\n%s",

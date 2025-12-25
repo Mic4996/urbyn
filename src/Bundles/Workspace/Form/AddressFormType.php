@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Form;
+namespace App\Bundles\Workspace\Form;
 
-use App\Bundles\Workspace\CommercialBundle\DTO\AddressDTO;
+use App\Bundles\Workspace\DTO\AddressDTO;
 use App\Service\GeographicService;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -14,7 +14,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class ProfileAddressFormType extends AbstractType
+class AddressFormType extends AbstractType
 {
     private ?string $prefix = null;
 

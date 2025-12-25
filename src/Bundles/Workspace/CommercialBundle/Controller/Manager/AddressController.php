@@ -4,10 +4,10 @@ namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
 use App\Bundles\Workspace\CommercialBundle\Action\AddressDeleteAction;
 use App\Bundles\Workspace\CommercialBundle\Action\AddressSaveAction;
-use App\Bundles\Workspace\CommercialBundle\DTO\AddressDTO;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
-use App\Bundles\Workspace\CommercialBundle\Form\ProfileAddressFormType;
+use App\Bundles\Workspace\DTO\AddressDTO;
+use App\Bundles\Workspace\Entity\Address;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Workspace\Form\AddressFormType;
 use App\Provider\SubscriptionProvider;
 use App\Service\GeographicService;
 use App\Support\UI\Toast;
@@ -35,7 +35,7 @@ class AddressController extends AbstractController
     #[Route(name: "index", methods: ["GET"])]
     public function index(WorkspaceProfileInterface $profile): Response
     {
-        $addForm = $this->createForm(ProfileAddressFormType::class);
+        $addForm = $this->createForm(AddressFormType::class);
         $editForms = [];
 
         // Cria um formulário de edição para cada endereço existente
@@ -89,7 +89,7 @@ class AddressController extends AbstractController
             ]);
         }
 
-        $form = $this->createForm(ProfileAddressFormType::class);
+        $form = $this->createForm(AddressFormType::class);
         $form->handleRequest($request);
 
         return $saveAction->execute($request, ['form' => $form, 'commercial_account' => $profile]);
@@ -103,7 +103,7 @@ class AddressController extends AbstractController
     {
         $addressId = (int)$addressId;
         $address = $profile->getAddresses()->filter(
-            fn(CommercialAddress $a) => $a->getId() === $addressId
+            fn(Address $a) => $a->getId() === $addressId
         )->first();
 
         if (!$address) {
@@ -122,7 +122,7 @@ class AddressController extends AbstractController
 
     private function getNamedFormEdit(string $addressId, AddressDTO $addressDTO, int $businessId): FormInterface
     {
-        return $this->formFactory->createNamed('address_form_edit_' . $addressId, ProfileAddressFormType::class, $addressDTO, [
+        return $this->formFactory->createNamed('address_form_edit_' . $addressId, AddressFormType::class, $addressDTO, [
             'action' => $this->generateUrl('commercial_manager.address.edit', [
                 'workspace_profile_id' => $businessId,
                 'addressId' => $addressId

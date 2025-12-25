@@ -4,7 +4,7 @@ namespace App\Form;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Service\PaymentService;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAddress;
+use App\Bundles\Workspace\Entity\Address;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
@@ -61,7 +61,7 @@ class OrderManagementType extends AbstractType
             /** @var array $paymentMethods */
             $paymentMethods = $seller->getPaymentMethodSetting()?->getEnabledMethods() ?? [];
 
-            /** @var Collection<int, CommercialAddress> $pickupAddresses */
+            /** @var Collection<int, Address> $pickupAddresses */
             $pickupAddresses = $seller->getAddresses();
             // tenta localizar o endereço que tem texto correspondente ao salvo
             $currentPickupAddressText = $options['data']->pickupAddressText;
@@ -106,7 +106,7 @@ class OrderManagementType extends AbstractType
             ->add('pickupLocation', ChoiceType::class, [
                 'label' => 'Escolha o novo local de retirada',
                 'choices' => $pickupAddresses,
-                'choice_label' => fn(CommercialAddress $address) => sprintf(
+                'choice_label' => fn(Address $address) => sprintf(
                     '%s — %s',
                     $address->getName(),
                     $address->getFormattedAddress()
@@ -114,7 +114,7 @@ class OrderManagementType extends AbstractType
                 'placeholder' => 'Selecione o novo local de retirada',
                 'required' => false,
                 'disabled' => !$hasTransitions,
-                'choice_attr' => function (CommercialAddress $address, string $key, string $value) use ($currentPickupAddressText) {
+                'choice_attr' => function (Address $address, string $key, string $value) use ($currentPickupAddressText) {
                     $formatted = sprintf("%s\n%s", $address->getName(), $address->getFormattedAddress());
 
                     // Normaliza quebras de linha e espaços para comparação segura
@@ -158,9 +158,9 @@ class OrderManagementType extends AbstractType
                 $data = $event->getData();
                 $form = $event->getForm();
 
-                /** @var ?CommercialAddress $selected */
+                /** @var ?Address $selected */
                 $selected = $form->get('pickupLocation')->getData();
-                if ($selected instanceof CommercialAddress) {
+                if ($selected instanceof Address) {
                     // Monta o texto padronizado do endereço
                     $text = sprintf(
                         "%s\n%s",
