@@ -33,17 +33,17 @@ class SmartSlugGenerator
         callable $isUniqueCallback,
         int $maxLength = 20
     ): string {
-        // 1. Normaliza e quebra o texto base em palavras
+        // Normaliza e quebra o texto base em palavras
         $words = preg_split('/\s+/', strtolower(trim($base)));
         $normalizedWords = array_map(fn($w) => $this->slugify->slugify($w), $words);
 
-        // 2. Otimização: Junta a última palavra com a penúltima se for muito curta (ex: "e", "de")
+        // Otimização: Junta a última palavra com a penúltima se for muito curta (ex: "e", "de")
         $count = count($normalizedWords);
         if ($count >= 2 && strlen(end($normalizedWords)) <= 2) {
             $normalizedWords[$count - 2] .= array_pop($normalizedWords);
         }
 
-        // 3. Monta o slug base, respeitando o tamanho máximo
+        // Monta o slug base
         $handle = '';
         foreach ($normalizedWords as $i => $word) {
             $part = $i === 0 ? $word : '.' . $word;
@@ -54,7 +54,44 @@ class SmartSlugGenerator
         }
         $baseHandle = trim($handle, '.');
 
-        // 4. Garante a unicidade, adicionando um sufixo numérico se necessário
+        // REGRA URBYN: Se for uma única palavra (sem ponto), força um sufixo aleatório
+        // Isso garante que passe na regex ^[a-z0-9]+(?:\.[a-z0-9]+)+$
+        if (!str_contains($baseHandle, '.')) {
+            $randomSuffix = substr(str_shuffle('abcdefghijklmnopqrstuvwxyz0123456789'), 0, 4);
+            
+            // Verifica se cabe o ".xxxx". Se não couber, corta a base.
+            $neededSpace = strlen($randomSuffix) + 1; // +1 do ponto
+            if (strlen($baseHandle) + $neededSpace > $maxLength) {
+                $baseHandle = substr($baseHandle, 0, $maxLength - $neededSpace);
+            }
+            
+            $baseHandle .= '.' . $randomSuffix;
+        }
+
+        // Garante a unicidade
+        $finalHandle = $baseHandle;
+        $i = 1;
+        while (!$isUniqueCallback($finalHandle)) {
+            $suffix = (string)$i;
+            $trimmedHandle = substr($baseHandle, 0, $maxLength - strlen($suffix));
+            $finalHandle = $trimmedHandle . $suffix;
+            $i++;
+        }
+
+        return $finalHandle;
+
+/*         // Monta o slug base, respeitando o tamanho máximo
+        $handle = '';
+        foreach ($normalizedWords as $i => $word) {
+            $part = $i === 0 ? $word : '.' . $word;
+            if (strlen($handle . $part) > $maxLength) {
+                break;
+            }
+            $handle .= $part;
+        }
+        $baseHandle = trim($handle, '.');
+
+        // Garante a unicidade, adicionando um sufixo numérico se necessário
         $finalHandle = $baseHandle;
         $i = 1;
         while (!$isUniqueCallback($finalHandle)) {
@@ -65,7 +102,7 @@ class SmartSlugGenerator
             $i++;
         }
 
-        return $finalHandle;
+        return $finalHandle; */
     }
 
     /**
@@ -83,12 +120,12 @@ class SmartSlugGenerator
         callable $isUniqueCallback,
         int $maxLength = 20
     ): bool {
-        // 1. Valida o tamanho máximo
+        // Valida o tamanho máximo
         if (strlen($slug) > $maxLength) {
             return false;
         }
 
-        // 2. Valida o formato com Regex.
+        // Valida o formato com Regex.
         // O padrão exige que o slug comece com um caractere alfanumérico e
         // seja seguido por zero ou mais grupos de ".palavra".
         // Isso impede slugs como ".invalido", "invalido.", "invalido" ou "duplo..ponto".
@@ -97,18 +134,18 @@ class SmartSlugGenerator
             return false;
         }
 
-        // 3. Se o formato e tamanho são válidos, verifica a unicidade
+        // Se o formato e tamanho são válidos, verifica a unicidade
         return $isUniqueCallback($slug);
     }
 
     public static function isValidHandleCommercial(string $handle): bool
     {
-        // 1. Valida o tamanho máximo
+        // Valida o tamanho máximo
         if (strlen($handle) > self::MAX_LENGTH_COMMERCIAL_HANDLE) {
             return false;
         }
 
-        // 2. Valida o formato com Regex.
+        // Valida o formato com Regex.
         // O padrão exige que o slug comece com um caractere alfanumérico e
         // seja seguido por zero ou mais grupos de ".palavra".
         // Isso impede slugs como ".invalido", "invalido.", "invalido" ou "duplo..ponto".

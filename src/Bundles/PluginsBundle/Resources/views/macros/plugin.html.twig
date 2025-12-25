@@ -1,4 +1,4 @@
-{# templates/macros/plugin.html.twig #}
+{# @Plugin/macros/plugin.html.twig #}
 {% macro modal_details(modal_id, data) %}
 {% set plugin = data.plugin %}
 {% set installed = data.installed %}
@@ -52,6 +52,8 @@
 
         <!-- Body -->
         <div class="px-4 py-3 sm:px-6">
+
+          {# Detalhes do plugin #}
           <h4 class="text-lg font-semibold mb-2 text-gray-700 dark:text-gray-200">Recursos:</h4>
           <ul class="list-disc list-inside space-y-2 text-gray-600 dark:text-gray-400 mb-6 break-words max-w-full">
             {% for feature in plugin.features %}

@@ -7,6 +7,7 @@ use App\Bundles\PluginsBundle\Contracts\PluginDataInterface;
 use App\Bundles\PluginsBundle\Entity\Plugin;
 use App\Bundles\PluginsBundle\Entity\PluginInstallation;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Entity\ExternalId;
 use Doctrine\ORM\EntityManagerInterface;
 
 class PluginManager
@@ -111,7 +112,7 @@ class PluginManager
     private function getStripeCustomerId(WorkspaceProfileInterface $workspaceProfile): ?string
     {
         foreach ($workspaceProfile->getUser()->getExternalIds() as $externalId) {
-            if ($externalId->getProvider() === 'stripe_customer_id') {
+            if ($externalId->getProvider() === ExternalId::PROVIDER_STRIPE_CUSTOMER_ID) {
                 return $externalId->getIdentifier();
             }
         }

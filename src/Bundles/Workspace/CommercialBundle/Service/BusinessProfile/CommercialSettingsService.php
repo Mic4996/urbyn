@@ -2,21 +2,17 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile;
 
-use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialSettings;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
+use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\Routing\RouterInterface;
 
 class CommercialSettingsService {
 
     public function __construct(
-        private RouterInterface $router,
         private LoggerInterface $logger,
-        private CommercialAccountRepository $commercialAccountRepository,
         private EntityManagerInterface $entityManager,
     ) {}
 
@@ -37,16 +33,43 @@ class CommercialSettingsService {
                 $settings->setCommercialAccount($commercialAccount);
             }
 
-            // Define se o perfil está ativo
+            // Verificação rigorosa de endereço
+            $hasAddress = !$commercialAccount->getAddresses()->isEmpty();
+
             if ($this->shouldShowField($options, 'isActive')) {
-                $settings->setIsActive($form->get('isActive')->getData());
+                $requestedStatus = (bool) $form->get('isActive')->getData();
+
+                // Se ele quer ATIVAR mas não tem endereço
+                if ($requestedStatus === true && !$hasAddress) {
+                    // Garantimos que permaneça ou torne-se desativado
+                    $settings->setIsActive(false);
+                    
+                    // Persistimos a desativação antes de lançar o erro para garantir integridade
+                    $this->entityManager->persist($settings);
+                    $this->entityManager->flush();
+
+                    throw new UserFacingException("Não é possível ativar o perfil comercial sem ao menos um endereço cadastrado. O perfil foi mantido como desativado.");
+                }
+
+                // Se passar na validação, define o status vindo do form
+                $settings->setIsActive($requestedStatus);
+            }
+
+            // Segurança Extra: Se por algum motivo o código chegar aqui e não houver endereço, 
+            // forçamos a desativação independente do que veio no formulário.
+            if (!$hasAddress && $settings->getIsActive()) {
+                $settings->setIsActive(false);
+                $this->entityManager->persist($settings);
+                $this->entityManager->flush();
+                
+                throw new UserFacingException("O perfil comercial foi desativado automaticamente pois não possui endereços cadastrados.");
             }
 
             // Define a mensagem de ausência
             if ($this->shouldShowField($options, 'absenceMessage')) {
                 $settings->setAbsenceMessage($form->get('absenceMessage')->getData());
-            }    
-
+            }
+            // Persiste as configurações
             $this->entityManager->wrapInTransaction(function (EntityManagerInterface $em) use ($settings) {
                 $em->persist($settings);
             });

@@ -7,6 +7,8 @@ use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\Workspace\CommercialBundle\Form\ProfileSettingsFormType;
 use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialSettingsService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Entity\User;
+use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -68,6 +70,8 @@ class SettingsController extends AbstractController
                         'workspace_profile_id' => $profile->getId()
                     ]);
                 
+                } catch (UserFacingException $ufe) {
+                    $this->addFlash(Toast::WARNING, $ufe->getMessage());
                 } catch (\Throwable $th) {
                     $this->addFlash(Toast::ERROR, 'Algo deu errado, não foi possível atualizar as configurações do perfil.');
                     $this->logger->error('Não foi possivel atualizar as configurações de um perfil.',[
