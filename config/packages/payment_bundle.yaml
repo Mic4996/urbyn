@@ -55,6 +55,7 @@ payment_bundle:
             # Configurações do Stripe Connect (vendedores)
             connect:
                 enabled: true
+                pin_secret: '%env(STRIPE_PIN_SECRET)%'
                 return_url: '%env(APP_DOMAIN)%/payment/connect/return'
                 refresh_url: '%env(APP_DOMAIN)%/payment/connect/refresh'
 

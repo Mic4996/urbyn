@@ -7,10 +7,11 @@ use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Workspace\Repository\WorkspaceProfileRepository;
 use App\Entity\User;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: WorkspaceProfileRepository::class)]
 #[ORM\Table(name: 'workspace_profiles')]
 #[ORM\InheritanceType('JOINED')]
 #[ORM\DiscriminatorColumn(name: 'profile_type', type: 'string')]
@@ -29,16 +30,16 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     protected User $user;
 
-    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: StripeConnectAccount::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: StripeConnectAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?StripeConnectAccount $stripeConnectAccount = null;
 
-    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: MercadoPagoConnectAccount::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: MercadoPagoConnectAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?MercadoPagoConnectAccount $mercadoPagoConnectAccount = null;
 
-    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PaymentMethodSetting::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PaymentMethodSetting::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?PaymentMethodSetting $paymentMethodSetting = null;
 
-    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: Contact::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: Contact::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?Contact $contact = null;
 
     #[ORM\Column(type: 'string', name: 'name', length: 120)]

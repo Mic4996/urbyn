@@ -1,0 +1,22 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/_gateway_stripe.html.twig #}
+{% set display_name = account.displayName ?? 'Stripe' %}
+
+{# URLs e Metadados #}
+{% set refresh_url = path('payment_bundle.stripe_connect.account_stripe_refresh', { redirect_url: url_encode(manager_url) }) %}
+{% set charges_enabled = account.getMetadata()['charges_enabled']|default(false) %}
+{% set payouts_enabled = account.getMetadata()['payouts_enabled']|default(false) %}
+
+<div class="space-y-4">
+    {# --- BLOCOS DE STATUS --- #}
+    {% if account.isNotConnected() %}
+        {% include '@PaymentBundle/partials/stripe/_status_not_connected.html.twig' %}
+    {% elseif account.isPending() %}
+        {% include '@PaymentBundle/partials/stripe/_status_pending.html.twig' %}
+    {% elseif account.isDisabled() %}
+        {% include '@PaymentBundle/partials/stripe/_status_disabled.html.twig' %}
+    {% elseif account.isRequiresPin() %}
+        {% include '@PaymentBundle/partials/stripe/_status_requires_pin.html.twig' %}
+    {% elseif account.isConnected() %}
+        {% include '@PaymentBundle/partials/stripe/_status_connected.html.twig' %}
+    {% endif %}
+</div>

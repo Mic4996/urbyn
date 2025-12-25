@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
+use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
@@ -26,6 +27,7 @@ class PaymentMethodsController extends AbstractController
         private readonly SubscriptionProvider $subscriptionProvider,
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly PaymentMethodSettingsBuilder $paymentMethodSettingsBuilder,
+        private readonly GatewayConfigurationProvider $gatewayConfigProvider,
         private readonly LoggerInterface $logger
     ) {
         $this->workspaceProfile = $workspaceProfileProvider->getProfile();
@@ -62,10 +64,30 @@ class PaymentMethodsController extends AbstractController
 
     private function createFormPaymentMethods(WorkspaceProfileInterface $profile): FormInterface
     {
+        $activeGateways = $this->gatewayConfigProvider->getActiveGatewaysData(['stripe', 'mercadopago']);
+        $choices = [];
+        $disabledChoices = [];
+
+        // Verificação de saúde das contas
+        $stripeReady = $profile->getStripeConnectAccount()?->isFullyEnabled() ?? false;
+        $mercadopagoReady = $profile->getMercadoPagoConnectAccount()?->isFullyEnabled() ?? false;
+
+        foreach ($activeGateways as $g) {
+            $technicalName = strtolower($g['gateway']);
+            $choices[$g['display_name']] = $technicalName;
+
+            // Se o gateway for stripe e não estiver pronto, ou mercadopago e não pronto...
+            if ($technicalName === 'stripe' && !$stripeReady) {
+                $disabledChoices[] = $technicalName;
+            } elseif ($technicalName === 'mercadopago' && !$mercadopagoReady) {
+                $disabledChoices[] = $technicalName;
+            }
+        }
         // Criação do formulário
         $formOptions = $this->paymentMethodSettingsBuilder->buildOptions(
-            $profile,
-            $this->subscriptionProvider->isConfigurationBlocked()
+            $this->subscriptionProvider->isConfigurationBlocked(),
+            $choices,
+            $disabledChoices,
         );
         $form = $this->paymentMethodSettingsBuilder->buildForm($profile, $formOptions);
         return $form;

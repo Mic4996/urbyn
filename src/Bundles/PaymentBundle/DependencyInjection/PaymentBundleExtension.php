@@ -82,6 +82,7 @@ class PaymentBundleExtension extends Extension
             // Stripe Connect
             if (isset($stripe['connect'])) {
                 $container->setParameter('payment_bundle.gateways.stripe.connect.enabled', $stripe['connect']['enabled']);
+                $container->setParameter('payment_bundle.gateways.stripe.connect.pin_secret', $stripe['connect']['pin_secret']);
                 $container->setParameter('payment_bundle.gateways.stripe.connect.return_url', $stripe['connect']['return_url']);
                 $container->setParameter('payment_bundle.gateways.stripe.connect.refresh_url', $stripe['connect']['refresh_url']);
             }

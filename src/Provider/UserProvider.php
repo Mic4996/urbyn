@@ -2,6 +2,9 @@
 
 namespace App\Provider;
 
+use App\Bundles\CoreBundle\Entity\Notification;
+use App\Bundles\CoreBundle\Repository\NotificationRepository;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Entity\ExternalId;
 use App\Entity\Subscription;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -17,8 +20,19 @@ class UserProvider
         private readonly Security $security,
         private readonly ExternalIdRepository $externalIdRepository,
         private readonly UserRepository $userRepository,
+        private readonly NotificationRepository $notificationRepository,
+        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly LoggerInterface $logger
-    ) {}
+    ) {
+    }
+
+    /**
+     * Helper para obter o profile de forma segura e apenas uma vez.
+     */
+    public function getWorkspaceProfile(): ?WorkspaceProfileInterface
+    {
+        return $this->workspaceProfileProvider->getProfile();
+    }
 
     public function getUser(): ?User
     {
@@ -112,4 +126,49 @@ class UserProvider
         throw new UserNotFoundException("Usuário não encontrado para dados Stripe fornecidos.");
     }
 
+    /**
+     * Obtém o número total de notificações não lidas para o usuário atual,
+     * incluindo notificações diretas e notificações do workspace ativo.
+     */
+    public function getUnreadNotificationCount(): int
+    {
+        $user = $this->getUser();
+        if (!$user) return 0;
+
+        // Contagem de notificações do Usuário
+        $count = $this->notificationRepository->countUnread($user->getId(), Notification::OWNER_USER);
+
+        // Notificações do Workspace (Carregamento sob demanda)
+        $profile = $this->getWorkspaceProfile();
+        // Contagem de notificações do Workspace (se ele tiver um perfil ativo)
+        if ($profile !== null) {
+            $count += $this->notificationRepository->countUnread(
+                $profile->getId(), 
+                Notification::OWNER_WORKSPACE
+            );
+        }
+
+        return $count;
+    }
+
+    /**
+     * Retorna as últimas notificações para preencher o dropdown.
+     * @return Notification[]
+     */
+    public function getRecentNotifications(int $limit = 9): array
+    {
+        $user = $this->getUser();
+        if (!$user) return [];
+
+        $owners = [
+            ['type' => Notification::OWNER_USER, 'id' => $user->getId()]
+        ];
+
+        $profile = $this->getWorkspaceProfile();
+        if ($profile !== null) {
+            $owners[] = ['type' => Notification::OWNER_WORKSPACE, 'id' => $profile->getId()];
+        }
+
+        return $this->notificationRepository->findRecentForOwners($owners, false, $limit);
+    }
 }

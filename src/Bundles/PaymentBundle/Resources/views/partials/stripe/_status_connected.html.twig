@@ -1,0 +1,59 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/stripe/_status_connected.html.twig #}
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-green-50 dark:bg-green-950/40 border border-green-100 dark:border-green-800 rounded-xl p-4 mt-4">
+    
+    {# Conteúdo principal: Ícone, Título e Descrição #}
+    <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+        {{ ux_icon('lucide:check-circle', { class: 'size-5 text-green-600 dark:text-green-400' }) }}
+        <div>
+            <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">
+                Conta {{ display_name }} conectada 
+                
+                {# ID da Conta: Cor cinza sutil para Dark/Light Mode #}
+                (<span class="text-xs text-gray-500 dark:text-gray-500 font-mono">{{ account.getAccountId() }}</span>)
+            </h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Recebimentos automáticos habilitados.</p>
+        </div>
+    </div>
+
+    {# Ações: Painel e Refresh #}
+    <div class="flex items-center space-x-3">
+        <el-dropdown class="inline-block">
+            <button 
+                type="button"
+                class="bg-white cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 hover:bg-gray-50 p-2 ring-gray-300 ring-inset rounded-full shadow">
+                {{ ux_icon('lucide:menu', { class: 'size-4' }) }}
+            </button>
+            <el-menu
+                anchor="top start"
+                popover
+                class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+            >
+                <div class="divide-y divide-gray-200 dark:divide-white/10">
+                    {% if dashboard_url %}
+                        <a href="{{ dashboard_url }}" target="_blank" 
+                            class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                            aria-label="Acessar Painel da Conta">
+                            {{ ux_icon('lucide:monitor', { class: 'size-4' }) }}
+                            <span class="mx-2">Acessar Painel</span>
+                        </a>
+                    {% endif %}
+                    <a href="{{ refresh_url }}" type="button" 
+                        class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                        aria-label="Atualizar Status">
+                        {{ ux_icon('lucide:refresh-cw', { class: 'size-4 mr-1.5' }) }}
+                        Atualizar Status
+                    </a>
+                    <button command="show-modal" commandfor="confirm-disconnect-stripe-modal" type="button" 
+                        class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                        aria-label="Desconectar Conta">
+                        {{ ux_icon('lucide:unlink', { class: 'size-4 mr-1.5' }) }}
+                        Desconectar {{ display_name }}
+                    </button>
+                </div>
+            </el-menu>
+        </el>
+    </div>
+</div>
+
+{# Modal para desconectar a conta #}
+{% include '@PaymentBundle/partials/stripe/_modal_disconnect.html.twig' %}

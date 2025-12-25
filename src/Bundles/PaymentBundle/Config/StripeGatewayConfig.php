@@ -120,6 +120,11 @@ class StripeGatewayConfig implements GatewayConfigInterface
         return (bool) $this->params->get('payment_bundle.gateways.stripe.connect.enabled');
     }
 
+    public function getConnectPinSecret(): string
+    {
+        return $this->params->get('payment_bundle.gateways.stripe.connect.pin_secret');
+    }
+
     public function getConnectReturnUrl(): ?string
     {
         return $this->params->get('payment_bundle.gateways.stripe.connect.return_url');

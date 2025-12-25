@@ -1,0 +1,25 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/_gateway_mercadopago.html.twig #}
+{% set display_name = account.displayName ?? 'Mercado Pago' %}
+
+{# URLs de Ação #}
+{# Ajuste a rota de refresh conforme sua implementação de sync do MP path('payment_bundle.mercadopago_connect.sync', { redirect_url: url_encode(manager_url) }) #}
+{% set refresh_url = null %}
+
+<div class="space-y-4">
+    {# --- BLOCOS DE STATUS --- #}
+    {% if account.isNotConnected() %}
+        {% include '@PaymentBundle/partials/mercadopago/_status_not_connected.html.twig' %}
+        
+    {% elseif account.isPending() %}
+        {# No Mercado Pago, isso pode ser um 'Authorized' mas ainda sem tokens finais #}
+        {% include '@PaymentBundle/partials/mercadopago/_status_pending.html.twig' %}
+        
+    {% elseif account.isDisabled() %}
+        {# Conta vinculada, mas o usuário revogou acesso ou está com restrição na plataforma #}
+        {% include '@PaymentBundle/partials/mercadopago/_status_disabled.html.twig' %}
+        
+    {% elseif account.isConnected() %}
+        {# Tudo OK #}
+        {% include '@PaymentBundle/partials/mercadopago/_status_connected.html.twig' %}
+    {% endif %}
+</div>

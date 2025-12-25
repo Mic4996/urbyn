@@ -3,11 +3,11 @@
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
+use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\Workspace\CommercialBundle\Form\ProfileSettingsFormType;
 use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialSettingsService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
-use App\Security\Voter\CommercialAccountVoter;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,7 +19,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/settings', name: 'settings.')]
-#[IsGranted(CommercialAccountVoter::ACCESS)]
+#[IsGranted('WORKSPACE_ACCESS')]
 class SettingsController extends AbstractController
 {
     public function __construct(
@@ -27,6 +27,7 @@ class SettingsController extends AbstractController
         private readonly PaymentMethodSettingsBuilder $paymentMethodSettingsBuilder,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly CommercialSettingsService $settingsService,
+        private readonly GatewayConfigurationProvider $gatewayConfigProvider,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -112,15 +113,31 @@ class SettingsController extends AbstractController
             'commercial_manager.receivables.index',
             ['workspace_profile_id' => $profile->getId()]
         );
-        $urlConfigurePix = $this->urlGenerator->generate(
-            'commercial_manager.receivables.index',
-            ['workspace_profile_id' => $profile->getId()]
-        );
+        $activeGateways = $this->gatewayConfigProvider->getActiveGatewaysData(['stripe', 'mercadopago']);
+        $choices = [];
+        $disabledChoices = [];
+
+        // Verificação de saúde das contas
+        $stripeReady = $profile->getStripeConnectAccount()?->isFullyEnabled() ?? false;
+        $mercadopagoReady = $profile->getMercadoPagoConnectAccount()?->isFullyEnabled() ?? false;
+
+        foreach ($activeGateways as $g) {
+            $technicalName = strtolower($g['gateway']);
+            $choices[$g['display_name']] = $technicalName;
+
+            // Se o gateway for stripe e não estiver pronto, ou mercadopago e não pronto...
+            if ($technicalName === 'stripe' && !$stripeReady) {
+                $disabledChoices[] = $technicalName;
+            } elseif ($technicalName === 'mercadopago' && !$mercadopagoReady) {
+                $disabledChoices[] = $technicalName;
+            }
+        }
+        
         $formOptions = $this->paymentMethodSettingsBuilder->buildOptions(
-            $profile,
             $this->subscriptionProvider->isConfigurationBlocked(),
-            $urlConfigureGateway,
-            $urlConfigurePix
+            $choices,
+            $disabledChoices,
+            $urlConfigureGateway
         );
         $form = $this->paymentMethodSettingsBuilder->buildForm($profile, $formOptions);
         return $form;

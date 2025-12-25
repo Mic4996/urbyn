@@ -1,0 +1,7 @@
+# Resources/config/routes.yaml
+core_bundle:
+    resource:
+        path: ../../Controller
+        namespace: App\Bundles\CoreBundle\Controller
+    type: attribute
+    name_prefix: core_bundle.

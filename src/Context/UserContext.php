@@ -8,6 +8,9 @@ use App\Entity\User;
 use App\Repository\UserNotificationRepository;
 use App\Service\GuestIdentifier;
 
+/**
+ * @deprecated Use UserProvider instead.
+ */
 class UserContext
 {
     public function __construct(

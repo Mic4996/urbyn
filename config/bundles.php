@@ -24,4 +24,5 @@ return [
     WebPush\Bundle\WebPushBundle::class => ['all' => true],
     Stof\DoctrineExtensionsBundle\StofDoctrineExtensionsBundle::class => ['all' => true],
     App\Bundles\PaymentBundle\PaymentBundle::class => ['all' => true],
+    App\Bundles\CoreBundle\CoreBundle::class => ['all' => true],
 ];

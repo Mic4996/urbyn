@@ -2,11 +2,14 @@
 
 namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
 
+use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
+use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -23,6 +26,7 @@ class ConnectAccountService
     public function __construct(
         private readonly StripeClientFactory $stripeClientFactory,
         private readonly StripeConnectAccountRepository $repository,
+        private readonly StripeGatewayConfig $gatewayConfig,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
     ) {
@@ -180,8 +184,8 @@ class ConnectAccountService
                 'email' => $email,
                 'controller' => [
                     'fees' => ['payer' => 'application'],
-                    'losses' => ['payments' => 'application'], // Define explicitamente a responsabilidade por perdas (fixa o erro)
-                    'stripe_dashboard' => ['type' => 'express'], // Habilita a funcionalidade de dashboard do Express (permite account_update)
+                    'losses' => ['payments' => 'application'],
+                    'stripe_dashboard' => ['type' => 'express'],
                     'requirement_collection' => 'stripe'
                 ],
                 'capabilities' => [
@@ -231,35 +235,6 @@ class ConnectAccountService
     }
 
     /**
-     * Atualiza os dados da conta local a partir da Stripe
-     */
-/*     public function refreshAccount(WorkspaceProfile $profile): ?StripeConnectAccount
-    {
-
-        $account = $this->repository->findOneByWorkspaceProfile($profile);
-        if ($account) {
-            return $this->em->wrapInTransaction(function ($em) use ($account) {
-                $remote = $this->getRemoteStripeAccount($account->getAccountId());
-
-                $account->setChargesEnabled($remote->charges_enabled);
-                $account->setPayoutsEnabled($remote->payouts_enabled);
-                $account->setDetailsSubmitted($remote->details_submitted);
-                $account->setStatus(
-                    $remote->charges_enabled && $remote->payouts_enabled && $remote->details_submitted
-                    ? ConnectedAccountStatus::ENABLED
-                    : ConnectedAccountStatus::DISABLED
-                );
-
-                $em->persist($account);
-                $em->flush();
-                return $account;
-            });
-        }
-
-        return null;
-    } */
-
-    /**
      * Atualiza os dados da conta local a partir da Stripe E retorna o objeto remoto.
      */
     public function refreshAccount(StripeConnectAccount $account): ?Account
@@ -269,27 +244,35 @@ class ConnectAccountService
         if (!$remote) {
             return null;
         }
+        
+        // Lógica de Determinação do NOVO Status (Idêntica ao syncAccountStatus)
+        $newStatus = ConnectedAccountStatus::DISABLED; // Fallback
+        
+        if (!$remote->details_submitted) {
+            $newStatus = ConnectedAccountStatus::PENDING;
+
+        } elseif (!$remote->charges_enabled || !$remote->payouts_enabled) {
+             $newStatus = ConnectedAccountStatus::DISABLED;
+            
+        } else {
+            // Verifica se o PIN de segurança está definido
+            $pinIsSet = isset($remote->metadata['urbyn_pin']) && !empty($remote->metadata['urbyn_pin']);
+
+            if (!$pinIsSet) {
+                $newStatus = ConnectedAccountStatus::REQUIRES_PIN;
+            } else {
+                $newStatus = ConnectedAccountStatus::ENABLED;
+            }
+        }
 
         try {
-            $this->em->wrapInTransaction(function ($em) use ($account, $remote) {
+            $this->em->wrapInTransaction(function ($em) use ($account, $remote, $newStatus) {
                 
                 // Atualiza os dados booleanos
                 $account->setChargesEnabled($remote->charges_enabled);
                 $account->setPayoutsEnabled($remote->payouts_enabled);
                 $account->setDetailsSubmitted($remote->details_submitted);
-
-                // 2. Atualiza o status (usa a lógica da Entidade)
-                // O getStatus() na entidade já trata se está ENABLED/DISABLED/PENDING
-                // baseando-se nos booleanos acima. Podemos deixar o setStatus simples
-                // ou remover a chamada se a lógica de getStatus() for baseada nos bools.
-                // Se a lógica do getStatus na Entity já for robusta, esta chamada pode ser opcional:
-                /*
-                $account->setStatus(
-                    $account->isFullyEnabled() ? ConnectedAccountStatus::ENABLED : ConnectedAccountStatus::DISABLED
-                ); 
-                */
-                
-                // Persistir é tecnicamente desnecessário se a Entity já estava no EM, mas é seguro.
+                $account->setStatus($newStatus); // Aplica o novo status
                 $em->flush();
             });
             
@@ -299,35 +282,6 @@ class ConnectAccountService
             return $remote; 
         }
     }
-
-    /**
-     * Sincroniza a conta local com o Stripe, compara os status críticos e retorna o resultado da atualização.
-     *
-     * @param StripeConnectAccount $localAccount A conta local existente.
-     * @return array<string, bool|StripeConnectAccount|Account> Retorna ['updated' => bool, 'remote' => Account]
-     * @throws ApiErrorException
-     */
-/*     public function syncAndCompareAccount(StripeConnectAccount $localAccount): array
-    {
-        // 1. Obter a conta remota e atualizar localmente em UMA ÚNICA chamada ao Stripe
-        $remoteAccount = $this->refreshAccount($localAccount);
-
-        if (!$remoteAccount) {
-            // Se falhar ao obter remoto, lança uma exceção para o Controller tratar
-            throw new UserFacingException('Falha ao comunicar com o Stripe. Tente novamente.');
-        }
-
-        // 2. Comparar os status críticos (APÓS a atualização local)
-        // Se a atualização do refreshAccount não alterou nada, o status local é igual ao remoto.
-        $isUpdated = $localAccount->isChargesEnabled() !== $remoteAccount->charges_enabled
-                || $localAccount->isPayoutsEnabled() !== $remoteAccount->payouts_enabled
-                || $localAccount->isDetailsSubmitted() !== $remoteAccount->details_submitted;
-
-        return [
-            'updated' => true, // Simplificando para a Controller: Assumimos que a chamada do refreshAccount é a "atualização"
-            'remote' => $remoteAccount
-        ];
-    } */
 
     /**
      * Atualiza os dados da conta local a partir do Stripe e retorna TRUE se houve alteração crítica.
@@ -340,27 +294,238 @@ class ConnectAccountService
         }
         
         // Salva os valores ANTES da atualização
-        $chargesBefore = $account->isChargesEnabled();
-        $payoutsBefore = $account->isPayoutsEnabled();
-        $detailsBefore = $account->isDetailsSubmitted();
+        $statusBefore = $account->getStatus();
         
-        // Atualiza os dados booleanos
+        // Lógica de Determinação do NOVO Status
+        $newStatus = ConnectedAccountStatus::DISABLED; // Fallback
+        
+        // Onboarding Incompleto (details_submitted = false)
+        if (!$remote->details_submitted) {
+            $newStatus = ConnectedAccountStatus::PENDING;
+
+        // Conta Completa, mas Desativada/Requer Ação
+        } elseif (!$remote->charges_enabled || !$remote->payouts_enabled) {
+             $newStatus = ConnectedAccountStatus::DISABLED;
+            
+        // Conta Completa E Ativa (Verificar PIN)
+        } else {
+            // Verifica se o PIN de segurança (hasheado) está definido no metadata do Stripe
+            $pinIsSet = isset($remote->metadata['urbyn_pin']) && !empty($remote->metadata['urbyn_pin']);
+
+            if (!$pinIsSet) {
+                $newStatus = ConnectedAccountStatus::REQUIRES_PIN;
+            } else {
+                // Conta Totalmente Ativa (Completa, Ativada e PIN Definido)
+                $newStatus = ConnectedAccountStatus::ENABLED;
+            }
+        }
+        
+        // Atualiza os dados booleanos e o Status
         $account->setChargesEnabled($remote->charges_enabled);
         $account->setPayoutsEnabled($remote->payouts_enabled);
         $account->setDetailsSubmitted($remote->details_submitted);
-        $account->setStatus(
-            $remote->charges_enabled && $remote->payouts_enabled && $remote->details_submitted
+        $account->setStatus($newStatus);
+
+        $this->em->flush();
+        
+        // Verifica se houve alteração de status (critério principal para isUpdated)
+        return $statusBefore !== $newStatus;
+    }
+
+    public function disconnectAccount(StripeConnectAccount $localAccount, bool $wasDefault = false, ?PaymentMethodSetting $paymentMethodSetting = null): void
+    {
+        try {
+            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($localAccount, $wasDefault, $paymentMethodSetting) {
+
+                // Quebrar o vínculo com o Profile
+                $profile = $localAccount->getProfile();
+                if ($profile) {
+                    // Se você tiver um método setStripeConnectAccount no Profile, use-o:
+                    $profile->setStripeConnectAccount(null);
+                    $em->persist($profile);
+                }
+
+                // Se a conta desconectada era a padrão, notificar o usuário para configurar outra
+                if ($wasDefault && $paymentMethodSetting !== null) {
+                    $paymentMethodSetting->setDefaultOnlinePaymentGateway(null)
+                        ->setEnableOnlinePayment(false);
+
+                    $em->persist($paymentMethodSetting);
+                }
+
+                // Remover entidade local
+                $em->remove($localAccount);
+                $em->flush();
+            });
+
+            $this->logger->info('[PaymentBundle] Conta Stripe removida localmente com sucesso.', [
+                'account_id' => $localAccount->getAccountId(),
+            ]);
+        } catch (ApiErrorException $e) {
+            $this->logger->error('[PaymentBundle] Erro ao desconectar conta Stripe.', [
+                'account_id' => $localAccount->getAccountId(),
+                'error' => $e->getMessage(),
+            ]);
+            throw new UserFacingException('Não foi possível desconectar a conta Stripe. Tente novamente.');
+        }
+    }
+
+    /**
+     * Remove a conta Stripe localmente. Esta operação deve ser usada apenas
+     * quando o status da conta está 'Pendente' (isPending()), indicando
+     * que o usuário não completou o Onboarding.
+     * * @param StripeConnectAccount $localAccount A entidade local a ser removida.
+     * @throws UserFacingException Se a remoção falhar.
+     */
+    public function cancelOnboarding(StripeConnectAccount $localAccount): void
+    {
+        $account = $this->refreshAccount($localAccount);
+        if (!$account) {
+            throw new UserFacingException('Falha ao comunicar com o Stripe. Tente novamente.');
+        }
+
+        // Verificação de Segurança (Redundante, mas útil)
+        // Garante que a conta está em um estado que permite a exclusão simples.
+        if ($account->details_submitted) {
+            $this->logger->error('[StripeConnectService] Tentativa de cancelar Onboarding em conta não pendente.', [
+                'account_id' => $account->id,
+                'status_local' => $localAccount->getStatus(),
+            ]);
+            throw new UserFacingException('Não é possível cancelar. A conta não está no estado de Onboarding Pendente.');
+        }
+
+        try {
+            // Remoção da Entidade Local
+            // Não interagimos com o Stripe, pois a conta está incompleta/pendente
+            $this->em->remove($localAccount);
+            $this->em->flush();
+
+            $this->logger->info('[PaymentBundle] Onboarding pendente cancelado e conta Stripe removida localmente.', [
+                'account_id' => $account->id,
+                'workspace_profile_id' => $localAccount->getProfile()->getId(),
+            ]);
+
+        } catch (\Throwable $e) {
+            $this->logger->error('[PaymentBundle] Erro fatal ao remover conta Stripe pendente.', [
+                'account_id' => $account->id,
+                'error' => $e->getMessage(),
+            ]);
+            // Lança uma exceção amigável para o usuário, que o Controller irá capturar.
+            throw new UserFacingException('Não foi possível cancelar o processo de conexão. Tente novamente.');
+        }
+    }
+
+    /**
+     * Lida com a conexão/reconexão manual de uma conta Stripe usando o Account ID e o PIN.
+     * * @param WorkspaceProfileInterface $profile O perfil do workspace.
+     * @param string $accountId O ID da conta Stripe fornecido pelo usuário.
+     * @param string $securityPin O PIN de 4 dígitos fornecido pelo usuário.
+     * @throws UserFacingException Se a conexão falhar ou o PIN estiver incorreto.
+     */
+    public function handleManualConnect(
+        WorkspaceProfileInterface $profile, 
+        string $accountId, 
+        string $securityPin
+    ): void
+    {
+        $localAccount = $profile->getStripeConnectAccount();
+        if ($localAccount) {
+            $this->logger->info('[StripeConnectService] Conta local StripeConnectAccount encontrada para o perfil.', [
+                'profile_id' => $profile->getId(),
+                'account_id' => $localAccount->getAccountId()
+            ]);
+            throw new UserFacingException('Este perfil já possui uma conta Stripe conectada.');
+        }
+
+        // Verificar se a conta Stripe existe e se o PIN é válido
+        try {
+            /** @var Account $stripeAccount */
+            $stripeAccount = $this->stripeClient->accounts->retrieve($accountId);
+
+        } catch (\Throwable $e) {
+            $this->logger->error('[StripeConnectService] Falha ao buscar Account ID.', [
+                'account_id' => $accountId, 
+                'error' => $e->getMessage()
+            ]);
+            throw new UserFacingException('O ID da conta Stripe fornecido é inválido ou não existe. Verifique o formato.');
+        }
+
+        // Validação do PIN: Compara o hash do PIN fornecido com o hash salvo no Stripe.
+        $expectedHashedPin = $stripeAccount->metadata['urbyn_pin'] ?? null;
+        $providedPinHash = $this->hashPin($securityPin);
+        
+        // Usamos hash_equals para comparação segura de strings (timing attack protection).
+        if ($expectedHashedPin === null || !hash_equals($expectedHashedPin, $providedPinHash)) {
+            throw new UserFacingException('PIN de segurança incorreto para esta conta.');
+        }
+
+        // Criar entidade local StripeConnectAccount
+        $localAccount = $this->createLocalAccountFromStripeAccount($profile, $stripeAccount);
+        // A conta Stripe pode já estar ativa, mas o status local é definido por syncAccountStatus().
+        $this->syncAccountStatus($localAccount);
+    }
+
+    /**
+     * Gera um hash seguro para o PIN, garantindo que o valor salvo não seja o PIN original.
+     */
+    private function hashPin(string $pin): string
+    {
+        return hash_hmac('sha256', $pin, $this->gatewayConfig->getConnectPinSecret());
+    }
+
+    private function createLocalAccountFromStripeAccount(
+        WorkspaceProfileInterface $profile, 
+        Account $stripeAccount
+    ): StripeConnectAccount
+    {
+        $entity = new StripeConnectAccount(
+            profile: $profile,
+            accountId: $stripeAccount->id,
+            email: $stripeAccount->email,
+            country: $stripeAccount->country,
+        );
+
+        $entity->setChargesEnabled($stripeAccount->charges_enabled);
+        $entity->setPayoutsEnabled($stripeAccount->payouts_enabled);
+        $entity->setDetailsSubmitted($stripeAccount->details_submitted);
+        $entity->setStatus(
+            $stripeAccount->charges_enabled && $stripeAccount->payouts_enabled && $stripeAccount->details_submitted
             ? ConnectedAccountStatus::ENABLED
             : ConnectedAccountStatus::DISABLED
         );
-        
+
+        $this->em->persist($entity);
         $this->em->flush();
-        
-        // Compara os valores
-        $isUpdated = $chargesBefore !== $remote->charges_enabled
-                || $payoutsBefore !== $remote->payouts_enabled
-                || $detailsBefore !== $remote->details_submitted;
-        
-        return $isUpdated;
+
+        return $entity;
     }
+
+    public function setSecurityPin(StripeConnectAccount $localAccount, string $securityPin): void
+    {
+        $hashedPin = $this->hashPin($securityPin);
+
+        try {
+            // Atualiza o metadata da conta Stripe com o PIN hasheado
+            $this->stripeClient->accounts->update($localAccount->getAccountId(), [
+                'metadata' => [
+                    'urbyn_pin' => $hashedPin,
+                ],
+            ]);
+
+            // Após definir o PIN, atualiza o status local
+            $this->syncAccountStatus($localAccount);
+
+            $this->logger->info('[StripeConnectService] PIN de segurança definido com sucesso.', [
+                'account_id' => $localAccount->getAccountId(),
+            ]);
+
+        } catch (\Throwable $e) {
+            $this->logger->error('[StripeConnectService] Falha ao definir PIN no metadata do Stripe.', [
+                'account_id' => $localAccount->getAccountId(),
+                'error' => $e->getMessage()
+            ]);
+            throw new UserFacingException('Não foi possível definir o PIN de segurança. Tente novamente.');
+        }
+    }
+
 }

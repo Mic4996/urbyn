@@ -1,19 +1,53 @@
 {# @PaymentBundle/macros/configure_payment_settings.html.twig #}
 {% macro payment_methods_form(form, after_action_url = '', method = 'post') %}
-
-    {# Importar macros de formulários #}
     {% import 'macros/form_macros.html.twig' as macros %}
 
     {{ form_start(form, {
         'attr': {
             'action': path('payment_bundle.manager.payment_methods.update', { after_action_url: after_action_url }),
-            'class': 'space-y-6'
+            'class': 'space-y-6',
+            'id': 'payment-methods-form'
         },
         'method': method
     }) }}
 
-        {{ macros.switch_field(form.enableOnlinePayment) }}
-        {{ macros.switch_field(form.enableManualPix) }}
+        {# Switch Principal - Adicionamos uma classe de controle para o JS #}
+        <div class="js-online-payment-toggle-container">
+            {{ macros.switch_field(form.enableOnlinePayment, 'js-online-payment-switch') }}
+        </div>
+
+        {# Área de Gateway Padrão com Recuo e Borda Indigo #}
+        <div 
+            id="gateway-selection-container"
+            class="ml-12 p-4 border-l-2 border-indigo-100 dark:border-indigo-900 bg-gray-50/50 dark:bg-slate-800/50 rounded-r-lg transition-all duration-300 {% if not form.enableOnlinePayment.vars.data %}hidden{% endif %}"
+        >
+            <p class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                Selecione o Gateway Padrão
+            </p>
+            
+            <div class="space-y-3">
+            {% for child in form.defaultOnlinePaymentGateway %}
+                <div class="flex items-start mb-2">
+                    <div class="flex items-center h-5">
+                        {{ form_widget(child, { 'attr': {'class': 'w-4 h-4 text-indigo-600 border-gray-300'} }) }}
+                    </div>
+                    <div class="ml-3 text-sm">
+                        <label for="{{ child.vars.id }}" class="font-medium {% if child.vars.attr.disabled %}text-gray-400 cursor-not-allowed{% else %}text-gray-700 dark:text-gray-300 cursor-pointer{% endif %}">
+                            {{ child.vars.label }}
+                            {% if child.vars.attr.disabled %}
+                                <span class="text-xs block text-amber-500 font-normal italic">
+                                    (Requer configuração)
+                                </span>
+                            {% endif %}
+                        </label>
+                    </div>
+                </div>
+            {% endfor %}
+            </div>
+        </div>
+
+        <hr class="border-gray-100 dark:border-gray-800 my-6">
+
         {{ macros.switch_field(form.enableCashOnDelivery) }}
 
         <div class="mt-10">

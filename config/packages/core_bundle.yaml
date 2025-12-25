@@ -1,0 +1,5 @@
+# config/packages/core_bundle.yaml
+core_bundle:
+    notifications:
+        max_per_page: 5
+        delete_after_read: false

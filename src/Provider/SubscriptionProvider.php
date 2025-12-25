@@ -6,17 +6,25 @@ use App\Bundles\PaymentBundle\Entity\Entitlement;
 use App\Bundles\PaymentBundle\Enum\PlanProfileType;
 use App\Bundles\PaymentBundle\Service\FeatureAccess;
 use App\Entity\Subscription;
+use App\Entity\User;
 use App\Enum\SubscriptionStatus;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Symfony\Bundle\SecurityBundle\Security;
 
 class SubscriptionProvider
 {
     private ?Subscription $subscription = null;
 
     public function __construct(
-        private readonly UserProvider $userProvider
+        private readonly Security $security
     ) {}
+
+    public function getUser(): ?User
+    {
+        $user = $this->security->getUser();
+        return $user instanceof User ? $user : null;
+    }
 
     /**
      * Retorna a assinatura do usuário atual.
@@ -28,8 +36,8 @@ class SubscriptionProvider
         if ($this->subscription !== null) {
             return $this->subscription;
         }
-
-        $this->subscription = $this->userProvider->getSubscription();
+        $user = $this->getUser();
+        $this->subscription = $user?->getSubscription() ?? null;
         return $this->subscription;
     }
 

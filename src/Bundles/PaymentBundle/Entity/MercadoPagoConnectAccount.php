@@ -60,6 +60,9 @@ class MercadoPagoConnectAccount implements ConnectedAccountInterface, ConnectedA
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $isDefault = false;
+
     public function __construct(WorkspaceProfile $profile, string $accountId, string $email, string $accessToken)
     {
         $this->profile = $profile;
@@ -228,6 +231,17 @@ class MercadoPagoConnectAccount implements ConnectedAccountInterface, ConnectedA
     public function isNotConnected(): bool
     {
         return $this->getStatus()->isNotConnected();
+    }
+
+    public function isDefault(): bool
+    {
+        return $this->isDefault;
+    }
+
+    public function setIsDefault(bool $isDefault): self
+    {
+        $this->isDefault = $isDefault;
+        return $this;
     }
 
     public function toDTO(): ConnectedAccountDTO

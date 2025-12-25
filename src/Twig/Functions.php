@@ -2,9 +2,9 @@
 
 namespace App\Twig;
 
-use App\Context\UserContext;
 use App\Helper\FormIdHelper;
 use App\Bundles\PluginsBundle\Plugin\Runtime\BookingPluginRuntime;
+use App\Provider\UserProvider;
 use App\Twig\Runtime\AssetExtensionRuntime;
 use App\Security\CSPNonceProvider;
 use Symfony\Component\Form\FormView;
@@ -14,7 +14,7 @@ use Twig\TwigFunction;
 class Functions extends AbstractExtension
 {
     public function __construct(
-        private readonly UserContext $userContext,
+        private readonly UserProvider $userProvider,
         private readonly CSPNonceProvider $nonceProvider
     ) {
     }
@@ -25,6 +25,7 @@ class Functions extends AbstractExtension
             new TwigFunction('field_id', [$this, 'fieldId']),
             new TwigFunction('feedback_id', [$this, 'feedbackId']),
             new TwigFunction('getUnreadNotificationCount', [$this, 'getUnreadNotificationCount']),
+            new TwigFunction('getRecentNotifications', [$this, 'getRecentNotifications']),
             new TwigFunction('_csp_nonce', [$this->nonceProvider, 'getNonce']),
             new TwigFunction('url_encode', [$this, 'urlEncode']),
 
@@ -59,7 +60,11 @@ class Functions extends AbstractExtension
 
     public function getUnreadNotificationCount(): int
     {
-        // Chama a lógica de contagem do UserContext
-        return $this->userContext->getUnreadNotificationCount();
+        return $this->userProvider->getUnreadNotificationCount();
+    }
+
+    public function getRecentNotifications(int $limit = 9): array
+    {
+        return $this->userProvider->getRecentNotifications($limit);
     }
 }

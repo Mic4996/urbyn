@@ -5,9 +5,11 @@ namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect;
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
+use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\PaymentBundle\Repository\MercadoPagoConnectAccountRepository;
+use App\Exception\UserFacingException;
 use App\Helper\PkceHelperTrait;
 use App\Helper\SessionKeyStore;
 use Doctrine\ORM\EntityManagerInterface;
@@ -192,6 +194,43 @@ class MercadoPagoConnectService
                 'error' => $e->getMessage(),
             ]);
             return null;
+        }
+    }
+
+    public function disconnectAccount(MercadoPagoConnectAccount $localAccount, bool $wasDefault, ?PaymentMethodSetting $paymentMethodSetting): void
+    {
+        try {
+            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($localAccount, $wasDefault, $paymentMethodSetting) {
+
+                // Quebrar o vínculo com o Profile
+                $profile = $localAccount->getProfile();
+                if ($profile) {
+                    // Se você tiver um método setMercadoPagoConnectAccount no Profile, use-o:
+                    $profile->setMercadoPagoConnectAccount(null);
+                    $em->persist($profile);
+                }
+
+                // Se a conta desconectada era a padrão, notificar o usuário para configurar outra
+                if ($wasDefault && $paymentMethodSetting !== null) {
+                    $paymentMethodSetting->setDefaultOnlinePaymentGateway(null)
+                        ->setEnableOnlinePayment(false);
+
+                    $em->persist($paymentMethodSetting);
+                }
+                // Remover entidade local primeiro
+                $em->remove($localAccount);
+                $em->flush();
+            });
+
+            $this->logger->info('[PaymentBundle] Conta MercadoPago removida localmente com sucesso.', [
+                'account_id' => $localAccount->getAccountId(),
+            ]);
+        } catch (\Exception $e) {
+            $this->logger->error('[PaymentBundle] Erro ao desconectar conta MercadoPago.', [
+                'account_id' => $localAccount->getAccountId(),
+                'error' => $e->getMessage(),
+            ]);
+            throw new UserFacingException('Não foi possível desconectar a conta MercadoPago. Tente novamente.');
         }
     }
 }

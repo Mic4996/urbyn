@@ -29,22 +29,14 @@ class PaymentMethodSettingsBuilder
 
     /** 
      * Monta as opções para o form de configurações de pagamento.
-     * 
-     * @param WorkspaceProfile $profile O perfil comercial.
-     * @param bool $isBlocked Indica se o formulário deve estar desabilitado.
-     * @param string|null $urlConfigureGateway URL para configurar o gateway de pagamento (Stripe).
-     * @param string|null $urlConfigurePix URL para configurar a conta Pix.
-     * 
-     * @return array As opções para o formulário.
      */
-    public function buildOptions(WorkspaceProfile $profile, bool $isBlocked, ?string $urlConfigureGateway = null, ?string $urlConfigurePix = null): array
+    public function buildOptions(bool $isBlocked, array $gatewayChoices, array $disabledChoices, ?string $urlConfigureGateway = null): array
     {
         return [
             'disabled_form' => $isBlocked,
-            'stripe_gateway_enabled' => $profile->getStripeConnectAccount()?->isFullyEnabled() ?? false,
-            'pix_manual_enabled' => $profile->getPixAccount()?->isFullyEnabled() ?? false,
             'url_configure_gateway' => $urlConfigureGateway,
-            'url_configure_pix' => $urlConfigurePix
+            'gateway_choices' => $gatewayChoices,
+            'disabled_gateways' => $disabledChoices
         ];
     }
 

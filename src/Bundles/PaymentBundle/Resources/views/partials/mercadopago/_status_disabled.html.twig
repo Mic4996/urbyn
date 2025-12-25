@@ -1,0 +1,28 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/mercadopago/_status_disabled.html.twig #}
+{# Conta desativada / Com Restrições #}
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4 mt-4">
+    <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+        {{ ux_icon('lucide:info', { class: 'size-5 text-yellow-600 dark:text-yellow-400' }) }} 
+        <div>
+            <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} desativada</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Conectada, mas os recebimentos estão desativados. Verifique sua conta no painel.</p>
+        </div>
+    </div>
+    
+    {# Ações: Painel e Refresh #}
+    <div class="flex items-center space-x-3">
+        {% if refresh_url is not null %}
+            <a href="{{ refresh_url }}" 
+                class="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition duration-150 ease-in-out rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+                aria-label="Atualizar Status da Conta">
+                {{ ux_icon('lucide:rotate-cw', { class: 'size-5' }) }}
+            </a>
+        {% endif %}
+        <a href="{{ dashboard_url }}" target="_blank" 
+            class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+            aria-label="Acessar Painel da Conta">
+            {{ ux_icon('lucide:monitor', { class: 'size-4' }) }}
+            <span class="mx-2">Acessar Painel</span>
+        </a>
+    </div>
+</div>

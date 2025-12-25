@@ -2,6 +2,10 @@
 
 namespace App\Bundles\PaymentBundle\Controller;
 
+use App\Bundles\CoreBundle\Entity\Notification;
+use App\Bundles\CoreBundle\Service\NotificationService;
+use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
+use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
@@ -25,6 +29,7 @@ class MercadoPagoConnectController extends AbstractController
     public function __construct(
         private readonly MercadoPagoConnectService $connectService,
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
+        private readonly NotificationService $notificationService,
         private readonly LoggerInterface $logger,
     ) {
         $this->profile = $this->workspaceProfileProvider->getProfile();
@@ -107,5 +112,60 @@ class MercadoPagoConnectController extends AbstractController
             $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar conectar sua conta Mercado Pago.');
             return $this->redirect($this->workspaceUrl);
         }
+    }
+
+    #[Route(path: '/disconnect', name: 'disconnect', methods: ['POST'])]
+    public function disconnectAccount(Request $request): Response {
+
+        $localAccount = $this->profile->getMercadoPagoConnectAccount();
+        if (!$localAccount) {
+            $this->addFlash(Toast::WARNING, 'Nenhuma conta Mercado Pago conectada para desconectar.');
+            return $this->redirect($this->workspaceUrl);
+        }
+
+        /** @var PaymentMethodSetting|null $paymentMethodSetting */
+        $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
+
+        // Verificamos se era a conta padrão ANTES de desconectar
+        $wasDefault = $paymentMethodSetting !== null && $paymentMethodSetting->getDefaultOnlinePaymentGateway() === 'mercadopago'
+        && $localAccount->isDefault();
+
+        $form = $this->createForm(MercadoPagoDisconnectType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $this->connectService->disconnectAccount($localAccount, $wasDefault, $paymentMethodSetting);
+
+                // Se a conta desconectada era a padrão, notificar o usuário para configurar outra
+                if ($wasDefault) {
+                    $this->notificationService->notifyWorkspace(
+                        (int) $this->profile->getId(),
+                        'Conta Mercado Pago desconectada',
+                        'A conta Mercado Pago padrão foi desconectada. Por favor, conecte uma nova conta para continuar recebendo pagamentos.',
+                        Notification::TYPE_WARNING,
+                        $this->generateUrl('commercial_manager.receivables.index', ['workspace_profile_id' => $this->profile->getId()])
+                    );
+                }
+
+                $this->addFlash(Toast::SUCCESS, 'Conta Mercado Pago desconectada com sucesso.');
+            } catch (UserFacingException $e) {
+                $this->logger->warning('[PaymentBundle] Erro ao desconectar conta do Mercado Pago.', [
+                    'exception' => $e,
+                    'workspace_profile' => $this->profile->getId(),
+                ]);
+                $this->addFlash(Toast::ERROR, $e->getMessage());
+            } catch (\Throwable $e) {
+                $this->logger->error('[PaymentBundle] Erro fatal ao desconectar conta do Mercado Pago.', [
+                    'exception' => $e,
+                    'workspace_profile' => $this->profile->getId(),
+                ]);
+                $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar desconectar sua conta Mercado Pago.');
+            }
+        } else {
+            $this->addFlash(Toast::ERROR, 'Formulário inválido ao tentar desconectar a conta Mercado Pago.');
+        }
+
+        return $this->redirect($this->workspaceUrl);
     }
 }

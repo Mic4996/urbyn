@@ -1,5 +1,4 @@
 {% extends '@WorkspaceCommercial/base.html.twig' %}
-{% import 'macros/drawer.html.twig' as drawer %}
 {% import "components/dialog_macros.html.twig" as dialogs %}
 
 {% set pageTitle = 'Perfil Comercial - Recebimentos' %}
@@ -92,26 +91,29 @@
                             </div>
                         </div>
                     {% endif %}
-                    {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
-                        gateway: 'stripe',
+                    {% include '@PaymentBundle/partials/_gateway_stripe.html.twig' with {
                         account: stripe_account,
+                        connectManualForm: connectForm,
+                        disconnectForm: disconnectForm,
+                        cancelOnboardingForm: cancelOnboardingForm,
+                        savePinForm: savePinForm,
+                        manager_url: url('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }),
                         connect_url: path('payment_bundle.stripe_connect.onboarding', {
-                            refresh_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id })),
-                            return_url: url_encode(path('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id })),
+                            refresh_url: url_encode(url('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id })),
+                            return_url: url_encode(url('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id })),
                         }),
-                        dashboard_url: path('payment_bundle.stripe_connect.login_link'),
-                        refresh_url: path('commercial_manager.receivables.account_stripe_refresh', { workspace_profile_id: workspace.profile.id })
+                        dashboard_url: path('payment_bundle.stripe_connect.login_link')
                     } only %}
                 {% endif %}
 
                 {# Gateway Mercado Pago #}
                 {% if mercadopagoGatewayAccess.isEnabled() %}
-                    {% include '@PaymentBundle/partials/_gateway_status.html.twig' with {
-                        gateway: 'mercadopago',
+                    {% include '@PaymentBundle/partials/_gateway_mercadopago.html.twig' with {
                         account: mercadopago_account,
+                        mpDisconnectForm: mpDisconnectForm,
+                        manager_url: url('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }),
                         connect_url: path('payment_bundle.mercadopago_connect.authorize'),
                         dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile',
-                        refresh_url: null
                     } only %}
                 {% endif %}
             </div>

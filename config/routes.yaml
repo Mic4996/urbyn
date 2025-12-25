@@ -34,3 +34,7 @@ payment_bundle:
     resource: ../src/Bundles/PaymentBundle/Resources/config/routes.yaml
     type: yaml
 
+core_bundle:
+    resource: ../src/Bundles/CoreBundle/Resources/config/routes.yaml
+    type: yaml
+

@@ -27,4 +27,7 @@ interface ConnectedAccountInterface
      * Verifica se a conta está pronta para processar pagamentos.
      */
     public function isFullyEnabled(): bool;
+
+    // diz se e o gateway padrao
+    public function isDefault(): bool;
 }

@@ -1,0 +1,26 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/mercadopago/_status_pending.html.twig #}
+{# Conta pendente #}
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-800 rounded-xl p-4 mt-4">
+    <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+        {{ ux_icon('lucide:alert-triangle', { class: 'size-5 text-orange-600 dark:text-orange-400' }) }}
+        <div>
+            <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Onboarding {{ display_name }} pendente</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Complete o processo de conexão para ativar os recebimentos.</p>
+        </div>
+    </div>
+    {# Ações #}
+    <div class="flex items-center space-x-3">
+        {% if refresh_url is not null %}
+            <a href="{{ refresh_url }}" 
+                class="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition duration-150 ease-in-out rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
+                aria-label="Atualizar Status da Conta">
+                {{ ux_icon('lucide:rotate-cw', { class: 'size-5' }) }}
+            </a>
+        {% endif %}
+        <a href="{{ connect_url }}"
+        class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-orange-600 text-white hover:bg-orange-700 transition-colors duration-200">
+            {{ ux_icon('lucide:external-link', { class: 'size-4 mr-1.5' }) }}
+            Continuar{#  Onboarding #}
+        </a>
+    </div>
+</div>

@@ -23,16 +23,21 @@ class PaymentMethodSetting
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $enableOnlinePayment = false; // Stripe / MercadoPago
 
-    #[ORM\Column(type: 'boolean', options: ['default' => false])]
-    private bool $enableManualPix = false; // Chave Pix ou QR manual
+    // Default gateway payment method
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $defaultOnlinePaymentGateway = null; // Nome tecnico do gateway padrão
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $enableCashOnDelivery = false; // Pagamento na entrega/retirada
 
     public function getEnableOnlinePayment(): bool { return $this->enableOnlinePayment; }
-    public function getEnableManualPix(): bool { return $this->enableManualPix; }
     public function getEnableCashOnDelivery(): bool { return $this->enableCashOnDelivery; }
-
+    public function getDefaultOnlinePaymentGateway(): ?string { return $this->defaultOnlinePaymentGateway; }
+    public function setDefaultOnlinePaymentGateway(?string $defaultOnlinePaymentGateway): self
+    {
+        $this->defaultOnlinePaymentGateway = $defaultOnlinePaymentGateway;
+        return $this;
+    }
     public function getId(): ?int
     {
         return $this->id;
@@ -55,12 +60,6 @@ class PaymentMethodSetting
         return $this;
     }
 
-    public function setEnableManualPix(bool $enableManualPix): self
-    {
-        $this->enableManualPix = $enableManualPix;
-        return $this;
-    }
-
     public function setEnableCashOnDelivery(bool $enableCashOnDelivery): self
     {
         $this->enableCashOnDelivery = $enableCashOnDelivery;
@@ -73,9 +72,6 @@ class PaymentMethodSetting
 
         if ($this->enableOnlinePayment) {
             $methods[] = PaymentMethod::ONLINE;
-        }
-        if ($this->enableManualPix) {
-            $methods[] = PaymentMethod::PIX_MANUAL;
         }
         if ($this->enableCashOnDelivery) {
             $methods[] = PaymentMethod::CASH_ON_DELIVERY;

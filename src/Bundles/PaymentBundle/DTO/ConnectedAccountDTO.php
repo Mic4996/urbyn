@@ -61,6 +61,11 @@ class ConnectedAccountDTO
         return $this->status->isDisabled();
     }
 
+    public function isRequiresPin(): bool
+    {
+        return $this->status->isRequiresPin();
+    }
+
     public function isNotConnected(): bool
     {
         return $this->status->isNotConnected();

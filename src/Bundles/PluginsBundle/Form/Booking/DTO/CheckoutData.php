@@ -8,7 +8,7 @@ use App\Enum\PaymentMethod;
 class CheckoutData
 {
     public DeliveryType $deliveryType = DeliveryType::DELIVERY;
-    public PaymentMethod $paymentMethod = PaymentMethod::PIX_MANUAL;
+    public PaymentMethod $paymentMethod = PaymentMethod::ONLINE;
     
     public ?string $notes = null; // Observações para o pedido
 

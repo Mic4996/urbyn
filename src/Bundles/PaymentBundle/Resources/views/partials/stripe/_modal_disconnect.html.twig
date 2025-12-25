@@ -1,0 +1,83 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/stripe/_modal_disconnect.html.twig #}
+<el-dialog>
+    <dialog
+        id="confirm-disconnect-stripe-modal"
+        role="dialog"
+        aria-labelledby="dialog-title"
+        class="fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent"
+    >
+        <el-dialog-backdrop
+            class="fixed inset-0 bg-gray-900/80 dark:bg-gray-900/90 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"
+        ></el-dialog-backdrop>
+
+        <div tabindex="0" class="flex min-h-full items-end justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
+            <el-dialog-panel
+                class="bg-white dark:bg-gray-800 rounded-lg text-left shadow-xl transition-all z-20 data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg data-closed:sm:translate-y-0 data-closed:sm:scale-95"
+            >
+                <!-- Header e ícone de segurança -->
+                <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4 rounded-t-md">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 sm:mx-0 sm:h-10 sm:w-10 dark:bg-indigo-900/20">
+                            {{ ux_icon('lucide:triangle-alert', { class: 'size-6 text-indigo-600 dark:text-indigo-400' }) }}
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                            <h3 class="text-base font-semibold leading-6 text-gray-900 dark:text-white" id="modal-title">
+                                Atenção: Desconectar {{ display_name }}
+                            </h3>
+                            <div class="mt-2">
+                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-3">
+                                    <p>
+                                        Ao desconectar sua conta Stripe, você {{("**interromperá imediatamente o recebimento de pagamentos**")|boldify}} através desta plataforma. Seus clientes não conseguirão pagar.
+                                    </p>
+
+                                    <p>
+                                        Para garantir uma {{("**reconexão futura rápida**")|boldify}} e evitar um processo de suporte demorado, é {{("**fundamental que você salve o ID da sua Conta Conectada**")|boldify}} do Stripe:
+                                    </p>
+                                    
+                                    {# ID da Conta em destaque e com botão de copiar (melhoria de UX) #}
+                                    <div class="flex items-center justify-between p-3 bg-gray-100 dark:bg-gray-700 rounded-lg font-mono text-sm text-gray-900 dark:text-gray-200">
+                                        <span>Conta ID: <strong>{{ account.getAccountId() }}</strong></span>
+                                        <button 
+                                            type="button"
+                                            data-copy="{{ account.getAccountId() }}" 
+                                            class="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200 p-1 rounded-full"
+                                        >
+                                            {# O UX Icon precisa estar dentro ou ser o elemento [data-copy] #}
+                                            {{ ux_icon('lucide:copy', { 
+                                                class: 'size-4',
+                                                'data-lucide': 'lucide:copy' 
+                                            }) }}
+                                        </button>
+                                    </div>
+                                    
+                                    <p>
+                                        Caso você {{("**perca este ID**")|boldify}}, a recuperação e reconexão exigirão contato com o nosso suporte técnico para verificação manual, o que levará mais tempo.
+                                    </p> 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rodapé e botões de ação -->
+                <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 rounded-b-md">
+                    {{ form_start(disconnectForm) }}
+                        <button type="submit"
+                            class="{{ ui_button_primary_classes('sm:ml-3 sm:mt-0') }}"
+                        >
+                            Disconectar
+                        </button>
+                    {{ form_end(disconnectForm) }}
+                    <button
+                        type="button"
+                        command="close"
+                        commandfor="confirm-disconnect-stripe-modal"
+                        class="{{ ui_button_secondary_classes() }}"
+                    >
+                        Cancelar
+                    </button>
+                </div>
+            </el-dialog-panel>
+        </div>
+    </dialog>
+</el-dialog>

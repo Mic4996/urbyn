@@ -1,0 +1,60 @@
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4 mt-4">
+        <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+            {{ ux_icon('lucide:info', { class: 'size-5 text-yellow-600 dark:text-yellow-400' }) }}
+            <div class="mr-2">
+                <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} com Restrições</h3>
+                
+                {# Lógica específica para Stripe: Verifica charges e payouts usando variáveis do metadata #}
+                {% if not charges_enabled and not payouts_enabled %}
+                    <p class="text-xs text-gray-600 dark:text-gray-400">{{ ("**Recebimentos e Repasses suspensos.**")|boldify }} Sua conta exige atenção imediata. Verifique o Painel do Stripe para resolver as pendências.</p>
+                {% elseif not charges_enabled %}
+                    <p class="text-xs text-gray-600 dark:text-gray-400">{{ ("**Pagamentos suspensos.**")|boldify }} Você não pode receber novos pagamentos. Verifique o Painel do Stripe para resolver as pendências.</p>
+                {% elseif not payouts_enabled %}
+                    <p class="text-xs text-gray-600 dark:text-gray-400">{{ ("**Repasses suspensos.**")|boldify }} Você pode receber, mas o dinheiro não pode ser enviado para sua conta bancária. Verifique o Painel do Stripe.</p>
+                {% else %}
+                    {# Fallback: isDisabled() é TRUE, mas os principais flags são TRUE (pode ser outra restrição) #}
+                    <p class="text-xs text-gray-600 dark:text-gray-400">Conectada, mas com restrições de uso. Verifique sua conta no Painel para mais detalhes.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="flex items-center space-x-3">
+            <el-dropdown class="inline-block">
+                <button 
+                    type="button"
+                    class="bg-white cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 hover:bg-gray-50 p-2 ring-gray-300 ring-inset rounded-full shadow">
+                    {{ ux_icon('lucide:menu', { class: 'size-4' }) }}
+                </button>
+                <el-menu
+                    anchor="top start"
+                    popover
+                    class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+                >
+                    <div class="divide-y divide-gray-200 dark:divide-white/10">
+                        {% if dashboard_url %}
+                            <a href="{{ dashboard_url }}" target="_blank" 
+                                class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                                aria-label="Acessar Painel da Conta">
+                                {{ ux_icon('lucide:monitor', { class: 'size-4' }) }}
+                                <span class="mx-2">Acessar Painel</span>
+                            </a>
+                        {% endif %}
+                        <a href="{{ refresh_url }}" type="button" 
+                            class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                            aria-label="Atualizar Status">
+                            {{ ux_icon('lucide:refresh-cw', { class: 'size-4 mr-1.5' }) }}
+                            Atualizar Status
+                        </a>
+                        <button command="show-modal" commandfor="confirm-disconnect-stripe-modal" type="button" 
+                            class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                            aria-label="Desconectar Conta">
+                            {{ ux_icon('lucide:unlink', { class: 'size-4 mr-1.5' }) }}
+                            Desconectar {{ display_name }}
+                        </button>
+                    </div>
+                </el-menu>
+            </el>
+        </div>
+    </div>
+
+    {% include '@PaymentBundle/partials/stripe/_modal_disconnect.html.twig' %}

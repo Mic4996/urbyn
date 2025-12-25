@@ -1,0 +1,52 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/stripe/_status_pending.html.twig #}
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-800 rounded-xl p-4 mt-4">
+    <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+        {{ ux_icon('lucide:alert-triangle', { class: 'size-5 text-orange-600 dark:text-orange-400' }) }}
+        <div>
+            <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Onboarding {{ display_name }} pendente</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Complete o processo de conexão para ativar os recebimentos.</p>
+        </div>
+    </div>
+
+    <div class="flex items-center space-x-3">
+        <el-dropdown class="inline-block">
+            <button 
+                type="button"
+                class="bg-white cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 hover:bg-gray-50 p-2 ring-gray-300 ring-inset rounded-full shadow">
+                {{ ux_icon('lucide:menu', { class: 'size-4' }) }}
+            </button>
+            <el-menu
+                anchor="top start"
+                popover
+                class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+            >
+                <div class="divide-y divide-gray-200 dark:divide-white/10">
+                    <a href="{{ connect_url }}" type="button" 
+                        class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                        aria-label="Continuar Onboarding">
+                        {{ ux_icon('lucide:link', { class: 'size-4 mr-1.5' }) }}
+                        Continuar Onboarding
+                    </a>
+
+                    {{ form_start(cancelOnboardingForm) }}
+                    <button type="submit" 
+                        class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                        aria-label="Cancelar Onboarding">
+                        {{ ux_icon('lucide:trash-2', { class: 'size-4 mr-1.5' }) }}
+                        Cancelar Onboarding
+                    </button>
+                    {{ form_end(cancelOnboardingForm) }}
+
+                    <a href="{{ refresh_url }}" type="button" 
+                        class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                        aria-label="Atualizar Status">
+                        {{ ux_icon('lucide:refresh-cw', { class: 'size-4 mr-1.5' }) }}
+                        Atualizar Status
+                    </a>
+                    
+                </div>
+            </el-menu>
+        </el>
+    </div>
+
+</div>

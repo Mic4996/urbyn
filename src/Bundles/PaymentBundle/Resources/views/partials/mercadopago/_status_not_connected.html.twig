@@ -1,0 +1,16 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/mercadopago/_status_not_connected.html.twig #}
+{# Conta não conectada #}
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 rounded-xl p-4 mt-4">
+    <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+        {{ ux_icon('lucide:plug', { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
+        <div>
+            <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} não conectada</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Conecte agora para começar a receber pagamentos automáticos.</p>
+        </div>
+    </div>
+    <a href="{{ connect_url }}"
+        class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-200">
+        {{ ux_icon('lucide:link', { class: 'size-4 mr-1.5' }) }}
+        Conectar {{ display_name }}
+    </a>
+</div>

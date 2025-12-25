@@ -131,6 +131,7 @@ class Configuration implements ConfigurationInterface
                                     ->addDefaultsIfNotSet()
                                     ->children()
                                         ->booleanNode('enabled')->defaultTrue()->end()
+                                        ->scalarNode('pin_secret')->defaultNull()->end()
                                         ->scalarNode('return_url')->defaultNull()->end()
                                         ->scalarNode('refresh_url')->defaultNull()->end()
                                     ->end()

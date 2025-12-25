@@ -1,0 +1,43 @@
+{# src/Bundles/PaymentBundle/Resources/views/partials/stripe/_status_not_connected.html.twig #}
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 rounded-xl p-4 mt-4">
+    <div class="flex items-center space-x-3 mb-3 sm:mb-0">
+        {{ ux_icon('lucide:plug', { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
+        <div>
+            <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} não conectada</h3>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Conecte agora para começar a receber pagamentos automáticos.</p>
+        </div>
+    </div>
+    <div class="flex items-center space-x-3">
+        <el-dropdown class="inline-block">
+            <button 
+                type="button"
+                class="bg-white cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 hover:bg-gray-50 p-2 ring-gray-300 ring-inset rounded-full shadow">
+                {{ ux_icon('lucide:menu', { class: 'size-4' }) }}
+            </button>
+            <el-menu
+                anchor="top start"
+                popover
+                class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+            >
+                <div class="divide-y divide-gray-200 dark:divide-white/10">
+                
+                    <a href="{{ connect_url }}" type="button" 
+                        class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                        aria-label="Conectar Conta">
+                        {{ ux_icon('lucide:link', { class: 'size-4 mr-1.5' }) }}
+                        Conectar {{ display_name }}
+                    </a>
+
+                    <button command="show-modal" commandfor="connect-stripe-id-modal" type="button" 
+                        class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
+                        aria-label="Conectar Manualmente com ID">
+                        {{ ux_icon('lucide:edit-3', { class: 'size-4 mr-1.5' }) }}
+                        Conectar manual com ID
+                    </button>
+                </div>
+            </el-menu>
+        </el>
+    </div>
+</div>
+
+{% include '@PaymentBundle/partials/stripe/_modal_connect_manual.html.twig' %}

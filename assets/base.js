@@ -35,6 +35,67 @@ function theme() {
     }
 
     (function() {
+        document.querySelectorAll('.js-notification-content').forEach(container => {
+            const btn = container.querySelector('.js-expand-btn');
+            const text = container.querySelector('.js-text-container');
+
+            if (btn && text) {
+                btn.addEventListener('click', () => {
+                    const isExpanded = container.getAttribute('data-expanded') === 'true';
+                    
+                    if (isExpanded) {
+                        text.style.maxHeight = '2.5rem'; // Equivale a max-h-10
+                        btn.textContent = '...Ler mais';
+                    } else {
+                        text.style.maxHeight = text.scrollHeight + 'px';
+                        btn.textContent = 'Ver menos';
+                    }
+                    
+                    container.setAttribute('data-expanded', !isExpanded);
+                });
+            }
+        });
+    })();
+
+    (function() {
+        const btn = document.getElementById('notification-button');
+        const panel = document.getElementById('notification-panel');
+
+        if (btn && panel) {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                panel.classList.toggle('hidden');
+                // Aqui você poderia disparar o fetch para carregar a lista de notificações
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!panel.contains(e.target)) panel.classList.add('hidden');
+            });
+        }
+    })();
+
+    (function() {
+        const form = document.getElementById('payment-methods-form');
+        if (!form) return;
+
+        const toggle = form.querySelector('.js-online-payment-switch');
+        const container = document.getElementById('gateway-selection-container');
+
+        if (toggle && container) {
+            toggle.addEventListener('change', function() {
+                if (this.checked) {
+                    container.classList.remove('hidden');
+                    // Pequeno delay para animação de fade se desejar usar opacidade
+                    container.style.opacity = '0';
+                    setTimeout(() => { container.style.opacity = '1'; }, 10);
+                } else {
+                    container.classList.add('hidden');
+                }
+            });
+        }
+    })();
+
+    (function() {
         const form = document.querySelector('.js-form-auto-submit');
         if (!form) return;
 
@@ -1384,53 +1445,106 @@ function theme() {
         }
     })();
     
-    /**
-     * @file Copy to Clipboard
-     * @description Este script permite copiar texto para a área de transferência quando um elemento específico é clicado. 
-     * Os elementos devem ter o atributo `data-copy` com o texto a ser copiado.
-     *
-     * Quando o usuário clica em um elemento com o atributo `data-copy`, o texto especificado é copiado para a área de transferência,
-     * e a classe do elemento é temporariamente alterada para indicar que a cópia foi bem-sucedida.
-     *
-     * @example
-     * HTML:
-     * <button data-copy="Texto a ser copiado">Copiar</button>
-     *
-     * @version 1.0.0
-     * @date 2024-06-16
-     */
+/**
+ * Módulo para copiar texto via Clipboard API e trocar ícone Lucide (Symfony UX Icon).
+ */
+var dataCopy = (function () {
+  'use strict';
 
-    var dataCopy = (function() {
-        // Função para copiar texto para a área de transferência
-        function copy(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-        }
+  async function copyTextToClipboard(text) {
+    // Requer HTTPS (ou localhost)
+    if (!navigator.clipboard || !window.isSecureContext) {
+      console.error('Clipboard API indisponível (precisa de HTTPS ou localhost).');
+      return false;
+    }
 
-        // Função para lidar com o clique no elemento de cópia
-        function handleCopyClick(event) {
-            const copyText = event.target.getAttribute('data-copy');
-            if (copyText) {
-                copy(copyText);
-                const originalClass = event.target.className;
-                event.target.className = 'fi fi-tr-check-circle fs-6';
-                setTimeout(() => {
-                    event.target.className = originalClass;
-                }, 2000);
-            }
-        }
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (err) {
+      console.error('Erro ao copiar:', err);
+      return false;
+    }
+  }
 
-        // Adicionar evento de clique a todos os elementos com data-copy
-        const copyElements = document.querySelectorAll('[data-copy]');
-        copyElements.forEach(element => {
-            element.addEventListener('click', handleCopyClick);
-        });
+  function rerenderLucide(container) {
+    // Se Lucide estiver global (muito comum), ele re-renderiza os SVGs
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons({ root: container });
+    }
+  }
 
-    })();
+  function setFeedback(button, isSuccess) {
+    const svg = button.querySelector('svg');
+
+    if (!svg) {
+      console.error('SVG do ícone não encontrado dentro do botão [data-copy].');
+      return;
+    }
+
+    // Lucide costuma usar nomes SEM "lucide:"
+    const current = svg.getAttribute('data-lucide') || 'copy';
+
+    if (!button.dataset.originalIcon) {
+      button.dataset.originalIcon = current;
+    }
+
+    const originalIcon = button.dataset.originalIcon;
+    const successIcon = 'check-circle';
+
+    if (isSuccess) {
+      svg.setAttribute('data-lucide', successIcon);
+      rerenderLucide(button);
+
+      button.classList.add('text-green-600', 'dark:text-green-400');
+      button.classList.remove('text-gray-400', 'hover:text-indigo-600', 'dark:hover:text-indigo-400');
+
+      button.disabled = true;              // ✅ bloqueia clique do jeito certo
+      button.dataset.copyLocked = '1';     // ✅ trava lógica também
+    } else {
+      svg.setAttribute('data-lucide', originalIcon);
+      rerenderLucide(button);
+
+      button.classList.remove('text-green-600', 'dark:text-green-400');
+      button.classList.add('text-gray-400', 'hover:text-indigo-600', 'dark:hover:text-indigo-400');
+
+      button.disabled = false;
+      delete button.dataset.copyLocked;
+    }
+  }
+
+  async function handleCopyClick(event) {
+    const button = event.currentTarget;
+
+    if (button.dataset.copyLocked === '1') return;
+
+    const text = button.getAttribute('data-copy');
+    if (!text) return;
+
+    const success = await copyTextToClipboard(text);
+
+    if (success) {
+      setFeedback(button, true);
+      setTimeout(() => setFeedback(button, false), 2000);
+    } else {
+      // opcional: feedback de erro
+      console.warn('Cópia falhou.');
+    }
+  }
+
+  function initialize() {
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', handleCopyClick);
+      button.style.cursor = 'pointer';
+    });
+  }
+
+  initialize();
+
+  return { copy: copyTextToClipboard };
+})();
+
+
 
     // Função para rolar suavemente até o elemento e ajustar a posição
     function smoothScrollTo(element, offset, timeDuration = 1200) {

@@ -16,35 +16,75 @@ class PaymentMethodService
     }
 
     /**
-    * Atualiza as configurações de métodos de pagamento.
-    */   
+     * Atualiza as configurações de métodos de pagamento.
+     */   
     public function configurePaymentMethods(
         PaymentMethodSetting $formData,
         WorkspaceProfile $profile,
     ): void {
         try {
-
-            // Obtém as configurações de métodos de pagamento do perfil
             $settings = $profile->getPaymentMethodSetting();
 
-            // Se não existir configurações, cria uma nova
             if ($settings === null) {
                 $settings = new PaymentMethodSetting();
                 $settings->setProfile($profile);
             }
 
-            $settings->setEnableOnlinePayment($formData->getEnableOnlinePayment());
-            $settings->setEnableManualPix($formData->getEnableManualPix());
+            $requestedGateway = $formData->getDefaultOnlinePaymentGateway();
+            $enableOnline = $formData->getEnableOnlinePayment();
+
+            // Referências das contas
+            $stripeAccount = $profile->getStripeConnectAccount();
+            $mercadopagoAccount = $profile->getMercadoPagoConnectAccount();
+
+            // Validação de segurança e prontidão
+            if ($enableOnline && $requestedGateway !== null) {
+                $isReady = false;
+
+                if ($requestedGateway === 'stripe') {
+                    $isReady = $stripeAccount?->isFullyEnabled() ?? false;
+                } elseif ($requestedGateway === 'mercadopago') {
+                    $isReady = $mercadopagoAccount?->isFullyEnabled() ?? false;
+                }
+
+                if (!$isReady) {
+                    $enableOnline = false;
+                    $requestedGateway = null;
+                }
+            }
+
+            // Sincroniza o bit "isDefault" nas entidades de conta
+            // Se o pagamento online estiver desligado, ambos devem ser false.
+            if ($stripeAccount) {
+                $stripeAccount->setIsDefault($enableOnline && $requestedGateway === 'stripe');
+            }
+
+            if ($mercadopagoAccount) {
+                $mercadopagoAccount->setIsDefault($enableOnline && $requestedGateway === 'mercadopago');
+            }
+
+            // Atualiza os dados de configuração
+            $settings->setEnableOnlinePayment($enableOnline && $requestedGateway !== null);
+            $settings->setDefaultOnlinePaymentGateway($requestedGateway);
             $settings->setEnableCashOnDelivery($formData->getEnableCashOnDelivery());
 
-            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($settings) {
+            // Persistência atômica
+            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($settings, $stripeAccount, $mercadopagoAccount) {
                 $em->persist($settings);
+                
+                if ($stripeAccount) {
+                    $em->persist($stripeAccount);
+                }
+                
+                if ($mercadopagoAccount) {
+                    $em->persist($mercadopagoAccount);
+                }
             });
 
         } catch (\Throwable $e) {
-            $this->logger->error("[PaymentBundle]: Erro ao salvar as configurações de métodos de pagamento do perfil.", [
+            $this->logger->error("[PaymentBundle]: Erro ao salvar as configurações de métodos de pagamento.", [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'profile_id' => $profile->getId()
             ]);
             throw $e;
         }

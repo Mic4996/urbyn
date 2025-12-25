@@ -60,6 +60,9 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
     #[ORM\Column(type: Types::BOOLEAN, nullable: true)]
     private ?bool $payoutsEnabled = null;
 
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $isDefault = false;
+
     public function __construct(WorkspaceProfile $profile, string $accountId, string $email, string $country = 'BR')
     {
         $this->profile = $profile;
@@ -220,6 +223,11 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
         return $this->getStatus()->isPending();
     }
 
+    public function isRequiresPin(): bool
+    {
+        return $this->getStatus()->isRequiresPin();
+    }
+
     public function isDisabled(): bool
     {
         return $this->getStatus()->isDisabled();
@@ -228,6 +236,17 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
     public function isNotConnected(): bool
     {
         return $this->getStatus()->isNotConnected();
+    }
+
+    public function isDefault(): bool
+    {
+        return $this->isDefault;
+    }
+
+    public function setIsDefault(bool $isDefault): self
+    {
+        $this->isDefault = $isDefault;
+        return $this;
     }
 
     public function toDTO(): ConnectedAccountDTO
@@ -244,6 +263,7 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
                 'business_type' => $this->businessType,
                 'charges_enabled' => $this->chargesEnabled,
                 'payouts_enabled' => $this->payoutsEnabled,
+                'details_submitted' => $this->detailsSubmitted,
             ]
         );
     }
