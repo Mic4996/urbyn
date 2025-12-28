@@ -3,10 +3,12 @@
 namespace App\Bundles\PaymentBundle\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
+use App\Security\Voter\ReceivablesAccessVoter;
 use App\Security\Voter\WorkspaceVoter;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -34,6 +36,7 @@ class PaymentMethodsController extends AbstractController
     }
 
     #[Route('/update', name: "update", methods: ["POST"])]
+    #[IsGranted(ReceivablesAccessVoter::ACCESS)]
     public function update(Request $request): Response
     {
         // URL para redirecionamento após a ação
@@ -64,7 +67,7 @@ class PaymentMethodsController extends AbstractController
 
     private function createFormPaymentMethods(WorkspaceProfileInterface $profile): FormInterface
     {
-        $activeGateways = $this->gatewayConfigProvider->getActiveGatewaysData(['stripe', 'mercadopago']);
+        $activeGateways = $this->gatewayConfigProvider->getActiveGatewaysData([Gateway::STRIPE->value, Gateway::MERCADOPAGO->value]);
         $choices = [];
         $disabledChoices = [];
 
@@ -77,9 +80,9 @@ class PaymentMethodsController extends AbstractController
             $choices[$g['display_name']] = $technicalName;
 
             // Se o gateway for stripe e não estiver pronto, ou mercadopago e não pronto...
-            if ($technicalName === 'stripe' && !$stripeReady) {
+            if ($technicalName === Gateway::STRIPE->value && !$stripeReady) {
                 $disabledChoices[] = $technicalName;
-            } elseif ($technicalName === 'mercadopago' && !$mercadopagoReady) {
+            } elseif ($technicalName === Gateway::MERCADOPAGO->value && !$mercadopagoReady) {
                 $disabledChoices[] = $technicalName;
             }
         }

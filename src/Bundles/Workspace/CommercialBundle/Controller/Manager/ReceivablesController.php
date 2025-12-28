@@ -2,6 +2,7 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;
 use App\Bundles\PaymentBundle\Form\SaveSecurityPinType;
 use App\Bundles\PaymentBundle\Form\StripeConnectCancelType;
@@ -12,6 +13,7 @@ use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoCon
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
+use App\Security\Voter\ReceivablesAccessVoter;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,6 +23,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/account-receivables', name: 'receivables.')]
 #[IsGranted('WORKSPACE_ACCESS')]
+#[IsGranted(ReceivablesAccessVoter::ACCESS)]
 class ReceivablesController extends AbstractController
 {
     public function __construct(
@@ -37,7 +40,7 @@ class ReceivablesController extends AbstractController
     {
         $access = $this->getGatewayAccess();
         
-        if (!$access['stripe']->isEnabled() && !$access['mercadopago']->isEnabled()) {
+        if (!$access[Gateway::STRIPE->value]->isEnabled() && !$access[Gateway::MERCADOPAGO->value]->isEnabled()) {
             $this->addFlash(Toast::INFO, 'Recurso não disponível em sua assinatura.');
             return $this->redirectToRoute('commercial_manager.profile.index', ['workspace_profile_id' => $profile->getId()]);
         }
@@ -45,30 +48,30 @@ class ReceivablesController extends AbstractController
         return $this->render('@WorkspaceCommercial/account_receivables/index.html.twig', [
             'stripe_account'      => $this->connectService->getAccount($profile),
             'mercadopago_account' => $this->mercadoPagoConnectService->getAccount($profile),
-            'stripeConnectGatewayAccess' => $access['stripe'],
-            'mercadopagoGatewayAccess' => $access['mercadopago'],
+            'stripeConnectGatewayAccess' => $access[Gateway::STRIPE->value],
+            'mercadopagoGatewayAccess' => $access[Gateway::MERCADOPAGO->value],
             'gateways'            => $this->gatewayConfigProvider->getActiveGatewaysData($this->getActiveGateways($access)),
             'platform_fees'       => $this->gatewayConfigProvider->getGlobalFees(),
             'isDefinedEmail'      => $profile->getContact()?->getEmail() !== null,
             // Centralizamos os formulários em um método privado ou serviço
-            ...$this->createStripeForms($access['stripe']->isEnabled()),
-            ...$this->createMercadoPagoForms($access['mercadopago']->isEnabled()),
+            ...$this->createStripeForms($access[Gateway::STRIPE->value]->isEnabled()),
+            ...$this->createMercadoPagoForms($access[Gateway::MERCADOPAGO->value]->isEnabled()),
         ]);
     }
 
     private function getGatewayAccess(): array 
     {
         return [
-            'stripe' => $this->subscriptionProvider->getFeatureAccess('stripe_connect_gateway'),
-            'mercadopago' => $this->subscriptionProvider->getFeatureAccess('mercadopago_gateway'),
+            Gateway::STRIPE->value => $this->subscriptionProvider->getFeatureAccess('stripe_connect_gateway'),
+            Gateway::MERCADOPAGO->value => $this->subscriptionProvider->getFeatureAccess('mercadopago_gateway'),
         ];
     }
 
     private function getActiveGateways(array $access): array
     {
         $actives = [];
-        if ($access['stripe']->isEnabled()) $actives[] = 'stripe';
-        if ($access['mercadopago']->isEnabled()) $actives[] = 'mercadopago';
+        if ($access[Gateway::STRIPE->value]->isEnabled()) $actives[] = Gateway::STRIPE->value;
+        if ($access[Gateway::MERCADOPAGO->value]->isEnabled()) $actives[] = Gateway::MERCADOPAGO->value;
         return $actives;
     }
 

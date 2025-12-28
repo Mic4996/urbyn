@@ -45,16 +45,12 @@
         {# ----------------------------------------------------------- #}
         {# BOTÃO DE LISTA DE RASCUNHO (CARRINHO) #}
         {# ----------------------------------------------------------- #}
-        <a href="{{ path('booking_client.list.index', {'commercial_handle_id': commercialAccount.handle}) }}"
-        class="inline-flex items-center space-x-2 p-2 pl-3 rounded-full 
-                bg-indigo-600 text-white shadow-md hover:bg-indigo-700 
-                transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-indigo-300 dark:focus:ring-indigo-800"
+    {#     <a href="{{ path('booking_client.list.index', {'commercial_handle_id': commercialAccount.handle}) }}"
+        class="{{ ui_button_primary_classes('flex items-center gap-2') }}"
         title="Ver minha lista de reserva">
             
-            {# Ícone #}
             {{ ux_icon('lucide:clipboard-list', { class: 'h-5 w-5' }) }}
 
-            {# Contagem (Badge) #}
             {% if draftOrderItemsCount > 0 %}
                 <span class="flex items-center justify-center h-6 min-w-6 px-2 
                             rounded-full bg-white text-indigo-600 text-sm font-semibold 
@@ -63,6 +59,22 @@
                 </span>
             {% else %}
                 <span class="text-sm font-semibold pr-2">Lista de Reserva</span>
+            {% endif %}
+        </a> #}
+
+        <a href="{{ path('booking_client.list.index', {'commercial_handle_id': commercialAccount.handle}) }}"
+                class="relative p-2 rounded-full text-gray-500 hover:bg-gray-100 hover:text-indigo-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-all duration-200"
+                aria-expanded="false"
+                aria-haspopup="true">
+            <span class="sr-only">Ver minha lista de reserva</span>
+            {{ ux_icon('lucide:clipboard-list', { class: 'h-7 w-7' }) }}
+            
+            {% if draftOrderItemsCount > 0 %}
+                <span class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-white text-[10px] font-bold ring-2 ring-white dark:ring-gray-900">
+                    {{ draftOrderItemsCount > 99 ? '99+' : draftOrderItemsCount }}
+                </span>
+            {% else %}
+                <span class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-white text-[10px] font-bold ring-2 ring-white dark:ring-gray-900">0</span>
             {% endif %}
         </a>
     </div>

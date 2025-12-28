@@ -46,6 +46,7 @@
             {# ======================================= #}
             {# SEÇÃO 2 — Métodos de Pagamento          #}
             {# ======================================= #}
+            {% if is_granted('RECEIVABLES_ACCESS') %}
             <section>
                 <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
                     Métodos de Pagamento Disponíveis
@@ -60,6 +61,7 @@
                     path('commercial_manager.settings.index', { 'workspace_profile_id': workspace.profile.id })
                 ) }}
             </section>
+            {% endif %}
         </div>
     </div>
 

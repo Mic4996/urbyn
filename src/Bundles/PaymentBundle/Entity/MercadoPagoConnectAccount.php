@@ -6,6 +6,7 @@ use App\Bundles\PaymentBundle\Contract\ConnectedAccountInterface;
 use App\Bundles\PaymentBundle\Contract\ConnectedAccountStatusInterface;
 use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Repository\MercadoPagoConnectAccountRepository;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\DBAL\Types\Types;
@@ -247,10 +248,10 @@ class MercadoPagoConnectAccount implements ConnectedAccountInterface, ConnectedA
     public function toDTO(): ConnectedAccountDTO
     {
         return new ConnectedAccountDTO(
-            gateway: 'mercadopago',
+            gateway: Gateway::MERCADOPAGO->value,
             status: $this->getStatus(),
             accountId: $this->accountId,
-            displayName: 'Mercado Pago',
+            displayName: Gateway::MERCADOPAGO->getLabel(),
             lastSyncAt: $this->createdAt,
             metadata: [
                 'email' => $this->email,

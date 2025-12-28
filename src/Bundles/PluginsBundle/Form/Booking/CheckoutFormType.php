@@ -18,7 +18,6 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use App\Helper\FormIdHelper;
 use App\Validator\Constraints\ValidOrderNote;
 use App\Validator\Constraints\ValidPickupSelection;
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
@@ -48,8 +47,7 @@ class CheckoutFormType extends AbstractType
         $paymentMethods = $commercialAccount->getPaymentMethodSetting()?->getEnabledMethods() ?? [];
 
         /** @var Collection<int, Address> $pickupAddresses */
-        $pickupAddresses = $commercialAccount->getAddresses();
-        
+        $pickupAddresses = $options['pickup_addresses'];
 
         // Encontrar o valor padrão disponível
         $defaultDeliveryType = null;
@@ -60,7 +58,6 @@ class CheckoutFormType extends AbstractType
                 break;
             }
         }
-
 
         $scheduledTimes = [];
         foreach (DeliveryType::cases() as $enum) {
@@ -195,6 +192,10 @@ class CheckoutFormType extends AbstractType
         // Injeta a conta comercial
         $resolver->setRequired('commercial_account');
         $resolver->setAllowedTypes('commercial_account', CommercialAccount::class);
+
+        // Adicione esta linha para registrar a opção
+        $resolver->setRequired('pickup_addresses');
+        $resolver->setAllowedTypes('pickup_addresses', [Collection::class, 'array']);
 
         // Injeta as configurações do plugin de booking
         $resolver->setRequired('booking_plugin_settings');

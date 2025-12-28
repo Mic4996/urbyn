@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Controller\Webhook;
 
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Service\Webhook\WebhookRegistry;
 use App\Bundles\PaymentBundle\Traits\StripeWebhookEventTrait;
 use Psr\Log\LoggerInterface;
@@ -26,7 +27,7 @@ class WebhookController extends AbstractController
     {
         try {
             return match ($gateway) {
-                'stripe' => $this->handleStripeWebhook($request, $webhookRegistry),
+                Gateway::STRIPE->value => $this->handleStripeWebhook($request, $webhookRegistry),
                 default => $this->unknownGatewayResponse($gateway),
             };
         } catch (\Throwable $e) {

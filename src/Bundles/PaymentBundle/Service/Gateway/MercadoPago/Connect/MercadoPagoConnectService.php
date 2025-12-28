@@ -7,6 +7,7 @@ use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\PaymentBundle\Repository\MercadoPagoConnectAccountRepository;
 use App\Exception\UserFacingException;
@@ -38,9 +39,9 @@ class MercadoPagoConnectService
         $account = $this->repository->findOneByWorkspaceProfile($profile);
         if (!$account) {
             return new ConnectedAccountDTO(
-                gateway: 'mercadopago', 
+                gateway: Gateway::MERCADOPAGO->value, 
                 status: ConnectedAccountStatus::NOT_CONNECTED,
-                displayName: 'Mercado Pago',
+                displayName: Gateway::MERCADOPAGO->getLabel(),
             );
         }
 

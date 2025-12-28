@@ -2,6 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\Entity;
 
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Repository\PaymentMethodSettingRepository;
 use App\Enum\PaymentMethod;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
@@ -23,17 +24,16 @@ class PaymentMethodSetting
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $enableOnlinePayment = false; // Stripe / MercadoPago
 
-    // Default gateway payment method
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $defaultOnlinePaymentGateway = null; // Nome tecnico do gateway padrão
+    #[ORM\Column(type: 'string', length: 50, enumType: Gateway::class, nullable: true)]
+    private ?Gateway $defaultOnlinePaymentGateway = null; // Nome tecnico do gateway padrão
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $enableCashOnDelivery = false; // Pagamento na entrega/retirada
 
     public function getEnableOnlinePayment(): bool { return $this->enableOnlinePayment; }
     public function getEnableCashOnDelivery(): bool { return $this->enableCashOnDelivery; }
-    public function getDefaultOnlinePaymentGateway(): ?string { return $this->defaultOnlinePaymentGateway; }
-    public function setDefaultOnlinePaymentGateway(?string $defaultOnlinePaymentGateway): self
+    public function getDefaultOnlinePaymentGateway(): ?Gateway { return $this->defaultOnlinePaymentGateway; }
+    public function setDefaultOnlinePaymentGateway(?Gateway $defaultOnlinePaymentGateway): self
     {
         $this->defaultOnlinePaymentGateway = $defaultOnlinePaymentGateway;
         return $this;

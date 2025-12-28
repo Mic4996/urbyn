@@ -6,6 +6,7 @@ use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
 use App\Enum\DeliveryType;
 use App\Bundles\Workspace\Entity\Address;
 use App\DTO\OrderManagementData;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 use Symfony\Component\Form\FormInterface;
@@ -35,10 +36,17 @@ class ValidPickupSelectionValidator extends ConstraintValidator
                     ->addViolation();
                 return;
             }
+            // Verifica se o endereço selecionado está na lista permitida
+            $addressesOption = $form->getConfig()->getOption('pickup_addresses');
 
-            // Endereço inválido (não está na lista de opções)
-            $allowedAddresses = array_map(fn($a) => $a->getId(), $form->getConfig()->getOption('pickup_addresses')->toArray());
-            if (!in_array($pickupLocation->getId(), $allowedAddresses, true)) {
+            // Convertemos para array com segurança
+            $allowedCollection = $addressesOption instanceof Collection 
+                ? $addressesOption->toArray() 
+                : (array) $addressesOption;
+
+            $allowedIds = array_map(fn($a) => $a->getId(), $allowedCollection);
+
+            if (!in_array($pickupLocation->getId(), $allowedIds, true)) {
                 $this->context->buildViolation($constraint->invalidAddressMessage)
                     ->atPath('pickupLocation')
                     ->addViolation();

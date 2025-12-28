@@ -6,6 +6,7 @@ use App\Bundles\PaymentBundle\Contract\ConnectedAccountInterface;
 use App\Bundles\PaymentBundle\Contract\ConnectedAccountStatusInterface;
 use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\DBAL\Types\Types;
@@ -252,10 +253,10 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
     public function toDTO(): ConnectedAccountDTO
     {
         return new ConnectedAccountDTO(
-            gateway: 'stripe',
+            gateway: Gateway::STRIPE->value,
             status: $this->getStatus(),
             accountId: $this->accountId,
-            displayName: 'Stripe',
+            displayName: Gateway::STRIPE->getLabel(),
             lastSyncAt: $this->createdAt,
             metadata: [
                 'email' => $this->email,

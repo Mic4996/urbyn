@@ -3,11 +3,11 @@
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\Workspace\CommercialBundle\Form\ProfileSettingsFormType;
 use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialSettingsService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Entity\User;
 use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
 use App\Support\UI\Toast;
@@ -117,7 +117,7 @@ class SettingsController extends AbstractController
             'commercial_manager.receivables.index',
             ['workspace_profile_id' => $profile->getId()]
         );
-        $activeGateways = $this->gatewayConfigProvider->getActiveGatewaysData(['stripe', 'mercadopago']);
+        $activeGateways = $this->gatewayConfigProvider->getActiveGatewaysData([Gateway::STRIPE->value, Gateway::MERCADOPAGO->value]);
         $choices = [];
         $disabledChoices = [];
 
@@ -130,9 +130,9 @@ class SettingsController extends AbstractController
             $choices[$g['display_name']] = $technicalName;
 
             // Se o gateway for stripe e não estiver pronto, ou mercadopago e não pronto...
-            if ($technicalName === 'stripe' && !$stripeReady) {
+            if ($technicalName === Gateway::STRIPE->value && !$stripeReady) {
                 $disabledChoices[] = $technicalName;
-            } elseif ($technicalName === 'mercadopago' && !$mercadopagoReady) {
+            } elseif ($technicalName === Gateway::MERCADOPAGO->value && !$mercadopagoReady) {
                 $disabledChoices[] = $technicalName;
             }
         }

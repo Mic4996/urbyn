@@ -3,6 +3,7 @@
 namespace App\Entity\Abstracts;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PluginsBundle\Entity\Booking\Order as BookingOrder;
 use App\Bundles\Workspace\Entity\Address;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
@@ -72,7 +73,13 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
      */
     #[ORM\Column(type: 'string', length: 50, enumType: PaymentMethod::class, nullable: true)]
     protected ?PaymentMethod $paymentMethod = null;
-    
+
+    /**
+     * O gatway de pagamento online escolhido para este pedido (Stripe, Mercado Pago, etc.)
+     */
+    #[ORM\Column(type: 'string', length: 50, enumType: Gateway::class, nullable: true)]
+    protected ?Gateway $gateway = null;
+
     /**
      * O endereço de entrega que foi definido no momento da finalização do pedido.
      */
@@ -201,6 +208,17 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     {
         $this->paymentMethod = $paymentMethod;
 
+        return $this;
+    }
+
+    public function getGateway(): ?Gateway
+    {
+        return $this->gateway;
+    }
+
+    public function setGateway(?Gateway $gateway): self
+    {
+        $this->gateway = $gateway;
         return $this;
     }
 

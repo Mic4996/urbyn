@@ -3,7 +3,9 @@
 {% set sidebar_options %}
 
     {# Recursos da Assinatura #}
-    {{ include('@WorkspaceCommercial/partials/_subscription_features_menu.html.twig') }}
+    {% if is_granted('SUBSCRIPTION_HAS_FEATURES') %}
+        {{ include('@WorkspaceCommercial/partials/_subscription_features_menu.html.twig') }}
+    {% endif %}
 
     {# Menu de Perfil #}
     <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
@@ -37,11 +39,13 @@
         {% endif %}
         
         {# Recebimentos #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
-        href="{{ path('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }) }}">
-            {{ ux_icon('lucide:wallet', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}
-            Recebimentos
-        </a>
+        {% if is_granted('RECEIVABLES_ACCESS') %}
+            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
+            href="{{ path('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }) }}">
+                {{ ux_icon('lucide:wallet', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}
+                Recebimentos
+            </a>
+        {% endif %}
         
         {# Configurações #}
         <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id }) }}">

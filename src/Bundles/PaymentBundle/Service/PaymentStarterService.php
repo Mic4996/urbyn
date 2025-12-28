@@ -6,6 +6,7 @@ use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\Contract\PayableItemInterface;
 use App\Bundles\PaymentBundle\DTO\PaymentItem;
 use App\Bundles\PaymentBundle\Entity\Payment;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
@@ -41,7 +42,7 @@ class PaymentStarterService
 
             // --- Criação inicial do registro de pagamento local ---
             $payment = (new Payment())
-                ->setGatewayName('stripe')
+                ->setGatewayName(Gateway::STRIPE->value)
                 ->setDescription($description)
                 ->setAmount($amount)
                 ->setCurrency($currency)
@@ -193,6 +194,4 @@ class PaymentStarterService
 
         return $displayed;
     }
-
-
 }

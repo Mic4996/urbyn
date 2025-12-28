@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Service;
 
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,9 +42,9 @@ class PaymentMethodService
             if ($enableOnline && $requestedGateway !== null) {
                 $isReady = false;
 
-                if ($requestedGateway === 'stripe') {
+                if ($requestedGateway === Gateway::STRIPE) {
                     $isReady = $stripeAccount?->isFullyEnabled() ?? false;
-                } elseif ($requestedGateway === 'mercadopago') {
+                } elseif ($requestedGateway === Gateway::MERCADOPAGO) {
                     $isReady = $mercadopagoAccount?->isFullyEnabled() ?? false;
                 }
 
@@ -56,11 +57,11 @@ class PaymentMethodService
             // Sincroniza o bit "isDefault" nas entidades de conta
             // Se o pagamento online estiver desligado, ambos devem ser false.
             if ($stripeAccount) {
-                $stripeAccount->setIsDefault($enableOnline && $requestedGateway === 'stripe');
+                $stripeAccount->setIsDefault($enableOnline && $requestedGateway === Gateway::STRIPE);
             }
 
             if ($mercadopagoAccount) {
-                $mercadopagoAccount->setIsDefault($enableOnline && $requestedGateway === 'mercadopago');
+                $mercadopagoAccount->setIsDefault($enableOnline && $requestedGateway === Gateway::MERCADOPAGO);
             }
 
             // Atualiza os dados de configuração

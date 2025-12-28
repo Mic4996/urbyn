@@ -177,11 +177,21 @@ class CheckoutService
         }
 
         $workspaceProfile = $order->getCatalog()->getWorkspace();
-        if (!in_array($paymentMethod, $workspaceProfile->getPaymentMethodSetting()?->getEnabledMethods() ?? [])) {
+        $paymentMethodSetting = $workspaceProfile->getPaymentMethodSetting();
+        if (!in_array($paymentMethod, $paymentMethodSetting?->getEnabledMethods() ?? [])) {
             throw new UserFacingException(sprintf(
                 'O método de pagamento "%s" não está disponível no momento.',
                 $paymentMethod->getLabel()
             ));
+        }
+
+        // Gateway de pagamento
+        $paymentGateway = $paymentMethodSetting?->getDefaultOnlinePaymentGateway();
+        if ($paymentMethod->isOnline() && !$paymentGateway) {
+            throw new UserFacingException(
+                'Nenhum gateway de pagamento online está configurado para este estabelecimento no momento. ' .
+                'Tente novamente mais tarde ou entre em contato com o responsável.'
+            );
         }
 
         // taxa para o tipo de entrega
@@ -199,6 +209,7 @@ class CheckoutService
             ->setDeliveryType($deliveryType)
             ->setDeliveryTypeFee((string)$deliveryFee)
             ->setPaymentMethod($paymentMethod)
+            ->setGateway($paymentGateway)
             ->setNotes($data->notes)
             ->setDeliveryAddressText(
                 $deliveryType === DeliveryType::DELIVERY

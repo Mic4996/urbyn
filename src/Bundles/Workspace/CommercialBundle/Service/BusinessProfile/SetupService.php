@@ -5,7 +5,6 @@ namespace App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
 use App\Entity\User;
-use App\Repository\UserRepository;
 use App\Service\SmartSlugGenerator;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,7 +16,6 @@ class SetupService
 
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly UserRepository $userRepository,
         private readonly CommercialAccountRepository $commercialAccountRepository,
         private readonly SmartSlugGenerator $slugGenerator,
         private readonly EntityManagerInterface $em,

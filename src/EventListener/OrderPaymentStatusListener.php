@@ -53,7 +53,7 @@ class OrderPaymentStatusListener
 
         switch ($event->newStatus) {
             case PaymentStatus::PAID:
-                $this->orderService->markAsPaid($order, $event->gatwayName);
+                $this->orderService->markAsPaid($order, $event->gatewayName);
                 break;
 
             /* case PaymentStatus::FAILED:

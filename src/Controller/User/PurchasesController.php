@@ -64,12 +64,19 @@ class PurchasesController extends AbstractController
                 return $this->redirectToRoute('user.purchases.index');
             }
 
+            // Obter gateway de pagamento padrão
+           /*  $gateway = $paymentMethodSetting->getDefaultOnlinePaymentGateway();
+            if (!$gateway) {
+                $this->addFlash(Toast::WARNING, 'O vendedor ainda não configurou um gateway de pagamento online. Por favor, entre em contato com ele.');
+                return $this->redirectToRoute('user.purchases.index');
+            } */
+
             // Obter conta conectada do vendedor
-            $connectAccount = $seller->getStripeConnectAccount();
+            /* $connectAccount = $seller->getStripeConnectAccount();
             if (!$connectAccount && !($connectAccount && $connectAccount->isFullyEnabled())) {
                 $this->addFlash(Toast::WARNING, 'O vendedor ainda não configurou os pagamentos online. Por favor, entre em contato com ele.');
                 return $this->redirectToRoute('user.purchases.index');
-            }
+            } */
 
             // Cria o form para iniciar o pagamento
             $form = $this->createForm(PaymentInitFormType::class, ['orderId' => $order->getId()]);

@@ -5,6 +5,7 @@ namespace App\Bundles\PaymentBundle\Controller;
 use App\Bundles\CoreBundle\Entity\Notification;
 use App\Bundles\CoreBundle\Service\NotificationService;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
@@ -127,7 +128,7 @@ class MercadoPagoConnectController extends AbstractController
         $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
 
         // Verificamos se era a conta padrão ANTES de desconectar
-        $wasDefault = $paymentMethodSetting !== null && $paymentMethodSetting->getDefaultOnlinePaymentGateway() === 'mercadopago'
+        $wasDefault = $paymentMethodSetting !== null && $paymentMethodSetting->getDefaultOnlinePaymentGateway() === Gateway::MERCADOPAGO->value
         && $localAccount->isDefault();
 
         $form = $this->createForm(MercadoPagoDisconnectType::class);

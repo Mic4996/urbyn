@@ -65,6 +65,7 @@ class CheckoutController extends AbstractController
             'order_pricing_manager' => $orderPricingManager,
             'disabled_submit' => !$validation->isAllowed(),
             'commercial_account' => $commercialAccount,
+            'pickup_addresses' => $commercialAccount->getAddresses(),
             'booking_plugin_settings' => $bookingPluginSettings
         ]);
         $form->handleRequest($request);

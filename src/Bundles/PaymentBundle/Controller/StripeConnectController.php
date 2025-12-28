@@ -6,6 +6,7 @@ use App\Bundles\CoreBundle\Entity\Notification;
 use App\Bundles\CoreBundle\Service\NotificationService;
 use App\Bundles\PaymentBundle\DTO\StripeConnectManualDTO;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Form\SaveSecurityPinType;
 use App\Bundles\PaymentBundle\Form\StripeConnectCancelType;
 use App\Bundles\PaymentBundle\Form\StripeConnectDisconnectType;
@@ -216,7 +217,7 @@ class StripeConnectController extends AbstractController
         $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
 
         // Verificamos se era a conta padrão ANTES de desconectar
-        $wasDefault = $paymentMethodSetting !== null && $paymentMethodSetting->getDefaultOnlinePaymentGateway() === 'stripe' 
+        $wasDefault = $paymentMethodSetting !== null && $paymentMethodSetting->getDefaultOnlinePaymentGateway() === Gateway::STRIPE->value
         && $localAccount->isDefault();
         
         // Criar o Formulário dedicado para a desconexão (apenas para CSRF)

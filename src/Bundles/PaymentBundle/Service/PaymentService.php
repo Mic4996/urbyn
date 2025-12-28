@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Service;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
@@ -77,7 +78,7 @@ class PaymentService
      */
     public function syncStripePaymentStatus(Payment $payment): bool
     {
-        if ($payment->getGatewayName() !== 'stripe' || !$payment->getGatewayPaymentId()) {
+        if ($payment->getGatewayName() !== Gateway::STRIPE->value || !$payment->getGatewayPaymentId()) {
             return false;
         }
 
@@ -129,7 +130,7 @@ class PaymentService
         }
 
         // Confere no gateway
-        if ($payment->getGatewayPaymentId() && $payment->getGatewayName() === 'stripe') {
+        if ($payment->getGatewayPaymentId() && $payment->getGatewayName() === Gateway::STRIPE->value) {
             $status = $this->fetchStripePaymentStatus($payment->getGatewayPaymentId());
             if ($status === 'paid') {
                 $this->logger->warning('[PaymentService::safeDelete] Pagamento não pode ser removido: foi pago no Stripe.', [
@@ -167,7 +168,7 @@ class PaymentService
             $paymentContextType,
             previousStatus: $payment->getStatus(),
             newStatus: PaymentStatus::PAID,
-            gatwayName: $payment->getGatewayName()
+            gatewayName: $payment->getGatewayName()
         ));
 
         $this->logger->info('[PaymentService::updateStatus] Status do pagamento atualizado e evento disparado', [
@@ -205,9 +206,9 @@ class PaymentService
         // Verificar status real no gateway (exemplo: Stripe)
         $realStatus = null;
 
-        if ($gatewayName === 'stripe') {
+        if ($gatewayName === Gateway::STRIPE->value) {
             $realStatus = $this->fetchStripePaymentStatus($gatewayPaymentId);
-        } elseif ($gatewayName === 'mercadopago') {
+        } elseif ($gatewayName === Gateway::MERCADOPAGO->value) {
             //$realStatus = $this->fetchMercadoPagoPaymentStatus($gatewayPaymentId);
             // log
             $this->logger->warning('Mercado Pago não implementado para verificação de status real.', [

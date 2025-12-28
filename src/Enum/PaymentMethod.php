@@ -37,7 +37,7 @@ enum PaymentMethod: string
     public function getHelp(): string
     {
         return match($this) {
-            self::ONLINE => 'Pague com cartão de crédito ou débito.',
+            self::ONLINE => 'Pague com cartão de crédito.',
             self::CASH_ON_DELIVERY => 'Pague no momento da entrega ou retirada do pedido.',
         };
     }

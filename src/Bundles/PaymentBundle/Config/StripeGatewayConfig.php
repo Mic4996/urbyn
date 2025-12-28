@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Config;
 
 use App\Bundles\PaymentBundle\Contract\GatewayConfigInterface;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
@@ -16,12 +17,12 @@ class StripeGatewayConfig implements GatewayConfigInterface
 
     public function getGatewayName(): string
     {
-        return 'stripe';
+        return Gateway::STRIPE->value;
     }
 
     public function getDisplayName(): string
     {
-        return 'Stripe';
+        return Gateway::STRIPE->getLabel();
     }
 
     public function isEnabled(): bool

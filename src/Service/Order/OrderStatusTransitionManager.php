@@ -45,7 +45,7 @@ final class OrderStatusTransitionManager
                 ];
 
                 return array_merge(
-                    match ($order->getPaymentMethod()?->isOnline() || $order->getPaymentMethod()?->isPixManual()) {
+                    match ($order->getPaymentMethod()?->isOnline()) {
                         true => [OrderStatus::AWAITING_PAYMENT],
                         false => [OrderStatus::PROCESSING],
                     },
@@ -62,7 +62,7 @@ final class OrderStatusTransitionManager
                 ];
 
                 return array_merge(
-                    match ($order->getPaymentMethod()?->isPixManual()) {
+                    match ($order->getPaymentMethod()?->isOnline()) {
                         true => [OrderStatus::PAID],
                         false => []
                     },

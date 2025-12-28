@@ -13,7 +13,7 @@ final class PaymentStatusChangedEvent extends Event
         public readonly PaymentContextType $contextType,
         public readonly PaymentStatus $previousStatus,
         public readonly PaymentStatus $newStatus,
-        public readonly ?string $gatwayName = null,
+        public readonly ?string $gatewayName = null,
         public readonly ?int $contextReferenceId = null, // ex: order_id, subscription_id, etc.
     ) {}
 }

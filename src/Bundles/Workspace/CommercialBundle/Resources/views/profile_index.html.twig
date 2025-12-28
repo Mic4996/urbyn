@@ -192,7 +192,12 @@
                         
                         <!-- Handle -->
                         <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
-                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Handle</dt>
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                Handle
+                                <a href="{{ path('commercial_client.profile.index', { commercial_handle_id: workspace.profile.getHandle() }) }}" target="_blank" class="ml-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                                    {{ ux_icon('lucide:external-link', { class: 'size-4 inline-block' }) }}
+                                </a>
+                            </dt>
                             <dd class="mt-1 text-sm font-semibold">
                                 <a href="{{ path('commercial_manager.handle.index', { workspace_profile_id: workspace.profile.id }) }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
                                     {{ workspace.profile.getHandle() }}
