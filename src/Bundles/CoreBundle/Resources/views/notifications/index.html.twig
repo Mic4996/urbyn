@@ -9,7 +9,6 @@
     
     <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
         
-        {# Header seguindo o padrão do app #}
         {{ include('/partials/_page_header.html.twig', {
             route_name: 'core_bundle.notifications.index',
             title: pageTitle,
@@ -19,85 +18,86 @@
             ]
         }) }}
 
-        <section class="mt-8">
-            {# Lista de Notificações em formato de Lista de Cards Modernos #}
-            <div class="space-y-4">
+        <section class="mt-6">
+            <div class="space-y-2"> {# Espaçamento menor entre itens para densidade #}
                 {% for notification in notifications %}
-                    <div class="group bg-white dark:bg-gray-900 rounded-xl border {{ notification.isRead ? 'border-gray-200 dark:border-gray-800' : 'border-indigo-100 dark:border-indigo-900/40 ring-1 ring-indigo-50/50 dark:ring-indigo-900/10' }} transition-all">
+                    <div class="group bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-200 hover:border-indigo-300 dark:hover:border-indigo-500 {{ not notification.isRead ? 'ring-1 ring-indigo-50 dark:ring-indigo-900/20' : 'opacity-80' }}">
                         
-                        <div class="p-4 sm:p-5 flex items-start gap-4">
-                            {# Ícone #}
-                            <div class="flex-shrink-0">
-                                <div class="size-10 rounded-full flex items-center justify-center 
-                                    {{ notification.type == 'warning' ? 'bg-orange-100 text-orange-600' : 
-                                    notification.type == 'error' ? 'bg-red-100 text-red-600' : 
-                                    notification.type == 'success' ? 'bg-green-100 text-green-600' : 
-                                    'bg-indigo-100 text-indigo-600' }}">
-                                    {{ ux_icon(notification.getIconName(), { class: 'size-5' }) }}
+                        <div class="p-2 sm:p-3 flex items-center justify-between gap-4">
+                            
+                            {# LADO ESQUERDO: Ícone e Contexto (Igual ao Booking) #}
+                            <div class="flex items-center gap-3 min-w-0 flex-1">
+                                <div class="flex-shrink-0 h-9 w-9 flex items-center justify-center rounded-full 
+                                    {{ notification.type == 'warning' ? 'bg-orange-50 text-orange-600 dark:bg-orange-900/20' : 
+                                       notification.type == 'error' ? 'bg-red-50 text-red-600 dark:bg-red-900/20' : 
+                                       'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30' }}">
+                                    {{ ux_icon(notification.getIconName(), { class: 'w-4 h-4' }) }}
+                                </div>
+
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 mb-0.5">
+                                        <h3 class="text-sm font-bold text-gray-900 dark:text-white truncate group-hover:text-indigo-600 transition-colors">
+                                            {{ notification.title }}
+                                        </h3>
+                                        {# Bolinha de "Não lido" estilo iOS/SaaS moderno #}
+                                        {% if not notification.isRead %}
+                                            <span class="flex-shrink-0 w-2 h-2 bg-indigo-500 rounded-full animate-pulse"></span>
+                                        {% endif %}
+                                    </div>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400 truncate max-w-md">
+                                        {{ notification.message }}
+                                    </p>
                                 </div>
                             </div>
 
-                            <div class="flex-1 min-w-0">
-                                {# Header do Card #}
-                                <div class="flex items-center justify-between mb-1">
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded bg-gray-100 dark:bg-gray-800 text-gray-500">
-                                            {{ notification.ownerType == 'workspace' ? 'Workspace' : 'Pessoal' }}
-                                        </span>
-                                        <span class="text-xs text-gray-400">
-                                            {{ notification.createdAt|date('d/m/Y H:i') }}
-                                        </span>
-                                    </div>
-                                </div>
-                                
-                                <h2 class="text-base font-bold text-gray-900 dark:text-white mb-2">
-                                    {{ notification.title }}
-                                </h2>
+                            {# CENTRO/DIREITA: Metadados (Data e Origem) #}
+                            <div class="hidden md:flex items-center gap-8 shrink-0">
+                                {# <div class="flex flex-col items-end">
+                                    <span class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Origem</span>
+                                    <span class="text-[10px] font-bold text-gray-600 dark:text-gray-300 px-2 py-0.5 bg-gray-50 dark:bg-gray-700 rounded-md border border-gray-100 dark:border-gray-600">
+                                        {{ notification.ownerType|capitalize }}
+                                    </span>
+                                </div> #}
 
-                                {# Texto com Collapse #}
-                                <div class="relative js-notification-content" data-expanded="false">
-                                    <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed overflow-hidden transition-all duration-300 max-h-10 js-text-container">
-                                        {{ notification.message }}
-                                    </p>
-                                    {% if notification.message|length > 120 %}
-                                        <button type="button" class="mt-1 text-xs font-bold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 js-expand-btn">
-                                            ...Ler mais
-                                        </button>
-                                    {% endif %}
+                                <div class="flex flex-col items-end min-w-[80px]">
+                                    <span class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-0.5">Recebida</span>
+                                    <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400">
+                                        {{ notification.createdAt|date('d/m H:i') }}
+                                    </span>
                                 </div>
+                            </div>
 
-                                {# Footer do Card com Botões #}
-                                <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-gray-50 dark:border-gray-800/50 pt-4">
-                                    
-                                    {# Botão Marcar como lida (Sempre visível se não lida) #}
-                                    {% if not notification.isRead %}
-                                        <a href="{{ path('core_bundle.notifications.read', { id: notification.id }) }}" 
-                                        class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                                            {{ ux_icon('lucide:check', { class: 'mr-1.5 size-3.5' }) }}
-                                            Marcar como lida
-                                        </a>
-                                    {% endif %}
+                            {# AÇÕES LATERAIS #}
+                            <div class="flex items-center gap-1 shrink-0 border-l border-gray-50 dark:border-gray-700 pl-3 ml-2">
+                                {% if not notification.isRead %}
+                                    <a href="{{ path('core_bundle.notifications.read', { id: notification.id }) }}" 
+                                       class="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-all"
+                                       title="Marcar como lida">
+                                        {{ ux_icon('lucide:check-circle', { class: 'w-4 h-4' }) }}
+                                    </a>
+                                {% endif %}
 
-                                    {# Botão Acessar Destino (Se aplicável) #}
-                                    {% if notification.link %}
-                                        <a href="{{ notification.link }}" 
-                                        class="inline-flex items-center px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-all">
-                                            Acessar destino
-                                            {{ ux_icon('lucide:link', { class: 'ml-1.5 size-3.5' }) }}
-                                        </a>
-                                    {% endif %}
-                                </div>
+                                {% if notification.link %}
+                                    <a href="{{ notification.link }}"
+                                       class="p-2 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white rounded-lg transition-all shadow-sm">
+                                        {{ ux_icon('lucide:external-link', { class: 'w-4 h-4' }) }}
+                                    </a>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
                 {% else %}
-                    {# Estado Vazio #}
-                    <div class="text-center py-16 bg-gray-50/50 dark:bg-gray-900/30 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-800">
-                        {{ ux_icon('lucide:bell-off', { class: 'size-12 mx-auto text-gray-300 mb-4' }) }}
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Nenhuma notificação</h3>
-                        <p class="text-gray-500 text-sm">Você está em dia com todos os seus alertas.</p>
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-10 text-center border border-dashed border-gray-200 dark:border-gray-700 mt-4">
+                        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-gray-50 dark:bg-gray-700 text-gray-400 mb-4">
+                            {{ ux_icon('lucide:bell-off', { class: 'w-6 h-6' }) }}
+                        </div>
+                        <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">Sua caixa de notificações está vazia.</p>
                     </div>
                 {% endfor %}
+            </div>
+
+            <div class="mt-8">
+                {% include 'partials/_pagination.html.twig' with { 'pagination': pagination } %}
             </div>
         </section>
     </div>

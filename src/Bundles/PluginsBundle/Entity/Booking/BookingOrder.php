@@ -11,7 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
 #[ORM\Table(name: 'plugins_booking__orders')]
-class Order extends AbstractOrder implements HasOrderItemsInterface
+class BookingOrder extends AbstractOrder implements HasOrderItemsInterface
 {
     use HasOrderItemsTrait;
 

@@ -4,7 +4,7 @@ namespace App\Bundles\PluginsBundle\Repository\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
 use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
-use App\Bundles\PluginsBundle\Entity\Booking\Order;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -23,7 +23,7 @@ class BookableItemRepository extends ServiceEntityRepository
 
     public function getPaginatedItems(
         Catalog $catalog,
-        ?Order $order = null,
+        ?BookingOrder $order = null,
         int $currentPage = 1, 
         int $limitRows = 8,
         // bool $isAvailable = true, // Removido, será gerenciado pelo if/else na lógica

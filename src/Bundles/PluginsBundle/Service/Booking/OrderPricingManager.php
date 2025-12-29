@@ -3,10 +3,8 @@
 namespace App\Bundles\PluginsBundle\Service\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
-use App\Bundles\PluginsBundle\Entity\Booking\Order;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Enum\DeliveryType;
 
 /**
@@ -16,14 +14,14 @@ use App\Enum\DeliveryType;
  */
 class OrderPricingManager
 {
-    private ?Order $order = null;
+    private ?BookingOrder $order = null;
     
     /**
      * Construtor que recebe e armazena a instância da Order.
      *
-     * @param Order|null $order O pedido a ser gerenciado e calculado.
+     * @param BookingOrder|null $order O pedido a ser gerenciado e calculado.
      */
-    public function __construct(?Order $order = null)
+    public function __construct(?BookingOrder $order = null)
     {
         $this->order = $order;
     }

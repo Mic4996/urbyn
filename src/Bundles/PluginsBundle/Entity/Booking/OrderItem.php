@@ -21,9 +21,9 @@ class OrderItem implements PayableItemInterface
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?BookableItem $bookableItem = null;
 
-    #[ORM\ManyToOne(targetEntity: Order::class, inversedBy: 'items')]
+    #[ORM\ManyToOne(targetEntity: BookingOrder::class, inversedBy: 'items')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Order $order = null;
+    private ?BookingOrder $order = null;
 
     #[ORM\Column(type: Types::STRING, name: 'item_name', length: 255)]
     private string $itemName;
@@ -75,13 +75,13 @@ class OrderItem implements PayableItemInterface
     {
         return $this->unitType;
     }
-    
-    public function getOrder(): ?Order
+
+    public function getOrder(): ?BookingOrder
     {
         return $this->order;
     }
 
-    public function setOrder(?Order $order): self
+    public function setOrder(?BookingOrder $order): self
     {
         $this->order = $order;
 

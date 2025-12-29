@@ -4,7 +4,7 @@ namespace App\Bundles\PluginsBundle\Service\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
-use App\Bundles\PluginsBundle\Entity\Booking\Order;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Bundles\PluginsBundle\Entity\Booking\OrderItem;
 use App\Enum\OrderStatus;
 use App\Bundles\PluginsBundle\Repository\Booking\OrderRepository;
@@ -30,7 +30,7 @@ class OrderService
      * Se nenhum pedido for encontrado e $autoCreate for true, um novo pedido DRAFT será criado.
      * Se o pedido for de convidado e o usuário fizer login, o pedido será automaticamente vinculado ao usuário.
      */
-    public function getOrder(Catalog $catalog, OrderStatus $status, bool $autoCreate = true): ?Order
+    public function getOrder(Catalog $catalog, OrderStatus $status, bool $autoCreate = true): ?BookingOrder
     {
         $user = $this->userContext->getUser();
         $guestId = $this->userContext->getGuestId();
@@ -53,7 +53,7 @@ class OrderService
             }
 
             return $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($catalog, $user, $guestId) {
-                $order = (new Order())
+                $order = (new BookingOrder())
                     ->setStatus(OrderStatus::DRAFT)
                     ->setCatalog($catalog)
                     ->setSeller($catalog->getWorkspace())
@@ -85,7 +85,7 @@ class OrderService
      * Atualiza um pedido de convidado para associá-lo ao usuário autenticado.
      * Esse processo é atômico e seguro, garantindo consistência no banco.
      */
-    private function upgradeGuestOrderToUser(Order $order, User $user): void
+    private function upgradeGuestOrderToUser(BookingOrder $order, User $user): void
     {
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order, $user) {
             $order
@@ -103,9 +103,9 @@ class OrderService
      * Obtém um pedido (Order) que ainda está em progresso (não finalizado).
      *
      * @param Catalog $catalog O catálogo ao qual o pedido pertence.
-     * @return Order|null O pedido em progresso ou null se não houver nenhum.
+     * @return BookingOrder|null O pedido em progresso ou null se não houver nenhum.
      */
-    private function getOrderInProgress(Catalog $catalog): ?Order
+    private function getOrderInProgress(Catalog $catalog): ?BookingOrder
     {
         $user = $this->userContext->getUser();
         $guestId = $this->userContext->getGuestId();

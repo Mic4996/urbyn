@@ -4,7 +4,7 @@ namespace App\Entity\Abstracts;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
-use App\Bundles\PluginsBundle\Entity\Booking\Order as BookingOrder;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Bundles\Workspace\Entity\Address;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Enum\OrderStatus;
@@ -20,6 +20,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
+use Gedmo\Tool\ClassUtils;
 
 #[ORM\Entity(repositoryClass: AbstractOrderRepository::class)]
 #[ORM\Table(name: 'orders')]
@@ -418,5 +419,23 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         }
 
         return $this;
+    }
+
+    /**
+     * Retorna o tipo do plugin baseado no DiscriminatorMap do Doctrine.
+     * Isso evita que você tenha que digitar manualmente 'booking' ou 'shop'.
+     */
+    public function getPluginType(): string
+    {
+        // Obtém o nome da classe real (lida com proxies do Doctrine)
+        $className = ClassUtils::getClass($this);
+        
+        // Se você quiser algo mais performático e direto:
+        if ($this instanceof BookingOrder) {
+            return 'booking';
+        }
+
+        // Caso tenha muitos plugins e queira algo totalmente dinâmico via Reflection:
+        return strtolower((new \ReflectionClass($className))->getShortName());
     }
 }

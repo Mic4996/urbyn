@@ -144,6 +144,11 @@ enum OrderStatus: string
         ];
     }
 
+    public function isPaid(): bool
+    {
+        return $this === self::PAID;
+    }
+
     /**
      * Retorna opções formatadas para o FormType (label => value),
      * filtrando o status atual e garantindo uma ordem lógica.

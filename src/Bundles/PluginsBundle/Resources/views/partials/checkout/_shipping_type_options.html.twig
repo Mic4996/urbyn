@@ -35,7 +35,7 @@
             {% if currentTimestamp < processingTimestamp %}
                 {% set message = "Pedidos feitos antes das <strong>" ~ processingTime ~ "</strong> serão processados a partir desse horário <strong>hoje</strong>." %}
             {% else %}
-                {% set message = "Pedidos feitos agora serão processados a partir das <strong>" ~ processingTime ~ "</strong> <strong>amanhã</strong>." %}
+                {% set message = "Pedidos feitos agora serão processados imediatamente. Confira os horários de funcionamento do estabelecimento." %}
             {% endif %}
 
             <div class="mb-4 p-3 rounded-md border border-blue-200 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-800 text-blue-800 dark:text-blue-200 flex items-start space-x-2">

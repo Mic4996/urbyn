@@ -6,13 +6,14 @@ use App\Bundles\PluginsBundle\Contracts\PluginDataInterface;
 use App\Bundles\PluginsBundle\Contracts\PluginInterface;
 use App\Bundles\PluginsBundle\Contracts\PluginNotifierInterface;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Repository\AbstractOrderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 class BookingPlugin implements PluginInterface, PluginDataInterface, PluginNotifierInterface
 {
 
-/*     public function __construct(
-        private readonly BookingRepository $bookingRepository){} */
+    public function __construct(
+        private readonly AbstractOrderRepository $orderRepository){}
     
     public function getIdentifier(): string
     {
@@ -117,8 +118,6 @@ class BookingPlugin implements PluginInterface, PluginDataInterface, PluginNotif
 
     public function getNotificationsCount(WorkspaceProfileInterface $profile): int
     {
-        // Esta lógica deve ser implementada para retornar o número de reservas
-        // pendentes ou não lidas para o perfil do workspace.
-        return 0;
+        return $this->orderRepository->countPendingActions($profile);
     }
 }

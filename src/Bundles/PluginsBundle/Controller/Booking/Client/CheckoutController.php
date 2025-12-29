@@ -2,9 +2,9 @@
 
 namespace App\Bundles\PluginsBundle\Controller\Booking\Client;
 
-use App\Bundles\PluginsBundle\Entity\Booking\Order;
 use App\Bundles\PluginsBundle\Form\Booking\CheckoutFormType;
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Bundles\PluginsBundle\Service\Booking\CatalogService;
 use App\Bundles\PluginsBundle\Service\Booking\CheckoutService;
 use App\Bundles\PluginsBundle\Service\Booking\OrderPricingManager;
@@ -42,7 +42,7 @@ class CheckoutController extends AbstractController
         
         $catalog = $this->catalogService->getCatalog($commercialAccount);
 
-        /** @var Order|null $order */
+        /** @var BookingOrder|null $order */
         $order = $this->orderService->getOrder($catalog, OrderStatus::DRAFT, false);
         if($order === null || $order?->getItems()->isEmpty() || $order?->isGuest()){
             return $this->redirectToRoute('booking_client.list.index', [

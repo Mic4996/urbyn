@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;
@@ -173,6 +174,21 @@ class AbstractOrderRepository extends ServiceEntityRepository
     {
         return (int) $this->createQueryBuilder('o')
             ->select('COUNT(o.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Retorna a contagem de ações pendentes para um perfil de workspace (vendedor).
+     */
+    public function countPendingActions(WorkspaceProfileInterface $profile): int
+    {
+        return (int) $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->where('o.seller = :seller')
+            ->andWhere('o.status = :status')
+            ->setParameter('seller', $profile)
+            ->setParameter('status', OrderStatus::AWAITING_CONFIRMATION)
             ->getQuery()
             ->getSingleScalarResult();
     }

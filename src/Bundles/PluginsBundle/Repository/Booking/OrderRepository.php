@@ -3,25 +3,25 @@
 namespace App\Bundles\PluginsBundle\Repository\Booking;
 
 use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
-use App\Bundles\PluginsBundle\Entity\Booking\Order;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Entity\User;
 use App\Enum\OrderStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Order>
+ * @extends ServiceEntityRepository<BookingOrder>
  *
- * @method Order|null find($id, $lockMode = null, $lockVersion = null)
- * @method Order|null findOneBy(array $criteria, array $orderBy = null)
- * @method Order[]    findAll()
- * @method Order[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @method BookingOrder|null find($id, $lockMode = null, $lockVersion = null)
+ * @method BookingOrder|null findOneBy(array $criteria, array $orderBy = null)
+ * @method BookingOrder[]    findAll()
+ * @method BookingOrder[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 class OrderRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Order::class);
+        parent::__construct($registry, BookingOrder::class);
     }
 
     /**
@@ -32,14 +32,14 @@ class OrderRepository extends ServiceEntityRepository
      * @param User|null $user Usuário autenticado, se houver.
      * @param string|null $guestId Identificador de convidado, se houver.
      *
-     * @return Order|null O pedido encontrado ou null se não houver correspondência.
+     * @return BookingOrder|null O pedido encontrado ou null se não houver correspondência.
      */
     public function findOneByUserOrGuestIdentifierAndStatuses(
         array $statuses,
         Catalog $catalog,
         ?User $user,
         ?string $guestId
-    ): ?Order
+    ): ?BookingOrder
     {
         $qb = $this->createQueryBuilder('o')
             ->andWhere('o.catalog = :catalog')
@@ -69,14 +69,14 @@ class OrderRepository extends ServiceEntityRepository
      * @param Catalog $catalog O catálogo associado ao pedido.
      * @param User|null $user A entidade User (se logado).
      * @param string|null $guestId O identificador de visitante (se não logado).
-     * @return Order|null O pedido encontrado ou null.
+     * @return BookingOrder|null O pedido encontrado ou null.
      */
     public function findOneByUserOrGuestIdentifier(
         OrderStatus $status,
         Catalog $catalog, 
         ?User $user,
         ?string $guestId
-    ): ?Order {
+    ): ?BookingOrder {
         // Tenta obter o pedido pelo USUÁRIO LOGADO (Prioridade Máxima)
         if ($user !== null) {
             $qb = $this->createQueryBuilder('o');

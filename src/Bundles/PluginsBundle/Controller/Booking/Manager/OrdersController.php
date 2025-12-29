@@ -22,7 +22,6 @@ class OrdersController extends AbstractController
 
     public function __construct(
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
-        private readonly BookableItemService $bookableItemService,
         private readonly AbstractOrderService $orderService
     ) {
         $this->workspaceProfile = $workspaceProfileProvider->getProfile();
@@ -64,7 +63,6 @@ class OrdersController extends AbstractController
             $this->addFlash('error', $firstError ? $firstError->getMessage() : 'O formulário contém erros.');
         }
         
-
         return $this->render("@Plugin/booking/orders/order_details.html.twig", [
             'order' => $order,
             'form' => $form

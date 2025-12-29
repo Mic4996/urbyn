@@ -3,11 +3,11 @@
 namespace App\Bundles\PluginsBundle\Service\Booking;
 
 use App\Bundles\PaymentBundle\Service\CheckoutValidationResult;
-use App\Bundles\PluginsBundle\Entity\Booking\Order;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Enum\OrderStatus;
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
-use App\Bundles\PluginsBundle\Repository\Booking\BookableItemRepository;
-use App\Bundles\PluginsBundle\Repository\Booking\CatalogRepository;
+use App\Bundles\PluginsBundle\Event\Booking\BookingOrderCreatedEvent;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Entity\User;
 use App\Exception\UserFacingException;
@@ -21,16 +21,15 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class CheckoutService
 {
     public function __construct(
-        private readonly CatalogRepository $catalogRepository,
-        private readonly BookableItemRepository $bookableItemRepository,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly DeliverySchedulerService $deliverySchedulerService,
         private readonly OrderStatusTransitionManager $orderStatusTransitionManager,
+        private readonly EventDispatcherInterface $eventDispatcher,
         private readonly EntityManagerInterface $em
     ) {}
 
     public function validateListItems(
-        ?Order $order,
+        ?BookingOrder $order,
     ): CheckoutValidationResult {  
 
         $orderPricingManager = new OrderPricingManager($order);
@@ -77,7 +76,7 @@ class CheckoutService
     public function validateCheckoutRequirements(
         WorkspaceProfile $workspaceProfile,
         User $user,
-        Order $order
+        BookingOrder $order
     ): CheckoutValidationResult {
 
         // Métodos de pagamento
@@ -121,7 +120,7 @@ class CheckoutService
     }
 
     public function validate(
-        Order $order,
+        BookingOrder $order,
         User $user,
     ): CheckoutValidationResult {
 
@@ -147,7 +146,7 @@ class CheckoutService
         return CheckoutValidationResult::allow();
     }
 
-    public function processCheckout(CheckoutData $data, Order $order, OrderPricingManager $orderPricingManager): void
+    public function processCheckout(CheckoutData $data, BookingOrder $order, OrderPricingManager $orderPricingManager): void
     {
         $user = $order->getUser();
 
@@ -233,10 +232,10 @@ class CheckoutService
     /**
      * Finaliza o processo de checkout.
      *
-     * @param Order $order O objeto Order a ser finalizado.
+     * @param BookingOrder $order O objeto Order a ser finalizado.
      * @return void
      */
-    public function finalizeOrder(Order $order): void
+    public function finalizeOrder(BookingOrder $order): void
     {
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order) {
             if ($order->getStatus() !== OrderStatus::DRAFT) {
@@ -261,6 +260,12 @@ class CheckoutService
             // flush global no final
             $em->flush();
         });
+
+        // Dispara evento de pedido criado
+        $this->eventDispatcher->dispatch(
+            new BookingOrderCreatedEvent($order), 
+            BookingOrderCreatedEvent::NAME
+        );
     }
 
 }

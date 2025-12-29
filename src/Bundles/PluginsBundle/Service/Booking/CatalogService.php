@@ -5,7 +5,7 @@ namespace App\Bundles\PluginsBundle\Service\Booking;
 use App\Bundles\PluginsBundle\Entity\Booking\BookingPluginSettings;
 use App\Bundles\PluginsBundle\Entity\Booking\Catalog;
 use App\Bundles\PluginsBundle\Entity\Booking\BookableItem;
-use App\Bundles\PluginsBundle\Entity\Booking\Order;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Bundles\PluginsBundle\Repository\Booking\BookableItemRepository;
 use App\Bundles\PluginsBundle\Repository\Booking\CatalogRepository;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
@@ -26,11 +26,11 @@ class CatalogService
      *
      * @param Catalog $catalog
      * @param Request $request
-     * @param ?Order $order
+     * @param ?BookingOrder $order
      * @param ?string $searchQuery NOVO: Termo de busca opcional
      * @return array{items: array<BookableItem>, pagination: array}
      */
-    public function getPaginatedItems(Catalog $catalog, Request $request, ?Order $order = null, ?string $searchQuery = null): array
+    public function getPaginatedItems(Catalog $catalog, Request $request, ?BookingOrder $order = null, ?string $searchQuery = null): array
     {
         $pagination = RequestHelper::getPagination($request);
         $limitRows = $pagination['limitRows'];

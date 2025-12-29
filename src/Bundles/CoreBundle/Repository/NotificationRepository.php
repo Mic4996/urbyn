@@ -5,6 +5,7 @@ namespace App\Bundles\CoreBundle\Repository;
 
 use App\Bundles\CoreBundle\Entity\Notification;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 class NotificationRepository extends ServiceEntityRepository
@@ -80,5 +81,43 @@ class NotificationRepository extends ServiceEntityRepository
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Retorna notificações paginadas para uma lista de donos.
+     */
+    public function getPaginatedNotifications(array $owners, int $currentPage, int $limitRows): array
+    {
+        $qb = $this->createQueryBuilder('n');
+
+        if (empty($owners)) {
+            return ['notifications' => [], 'totalRows' => 0, 'totalPages' => 0];
+        }
+
+        $orX = $qb->expr()->orX();
+        foreach ($owners as $index => $owner) {
+            $orX->add($qb->expr()->andX(
+                $qb->expr()->eq('n.ownerType', ":type_$index"),
+                $qb->expr()->eq('n.ownerId', ":id_$index")
+            ));
+            $qb->setParameter("type_$index", $owner['type']);
+            $qb->setParameter("id_$index", $owner['id']);
+        }
+
+        $qb->andWhere($orX)
+        ->orderBy('n.createdAt', 'DESC')
+        ->setFirstResult(max(0, ($currentPage - 1) * $limitRows))
+        ->setMaxResults($limitRows);
+
+        $paginator = new Paginator($qb); // Default fetch join collection é false se não houver joins
+
+        $totalRows = count($paginator);
+        
+        return [
+            'notifications' => iterator_to_array($paginator),
+            'totalRows'     => $totalRows,
+            'totalPages'    => (int) ceil($totalRows / $limitRows),
+            'currentPage'   => $currentPage
+        ];
     }
 }

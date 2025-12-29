@@ -1,467 +1,212 @@
-{#  @Plugin/booking/orders/order_details.html.twig #}
+{# @Plugin/booking/orders/order_details.html.twig #}
 {% extends '@Plugin/booking/layout/backend.html.twig' %}
 
-{% set order = order %}
-{% set pageTitle = 'Detalhes do Pedido #' ~ order.id %}
+{% set pageTitle = 'Pedido #' ~ order.id %}
 {% block title %}{{ pageTitle }} | {{ parent() }}{% endblock %}
 
 {% block content %}
 <div class="w-full pt-4 pb-2 sm:pb-4">
 
-        {# Cabeçalho da Página com Breadcrumbs #}
+        {# Cabeçalho Compacto #}
         {{ include('partials/_page_header.html.twig', {
             route_name: 'booking_manager.orders.index',
             title: pageTitle,
             breadcrumbs: [
-                { title: 'Inicio', route: 'booking_manager.catalog.index'},
+                { title: 'Início', route: 'booking_manager.catalog.index'},
                 { title: 'Pedidos', route: 'booking_manager.orders.index'},
-                { title: null, route: null }
+                { title: 'Detalhes', route: null }
             ]
         }) }}
 
-        {{ form_start(form, { attr: { class: 'space-y-8 mt-8 js-form-auto-submit' } }) }}
+        {{ form_start(form, { attr: { class: 'space-y-6 mt-6 js-form-auto-submit' } }) }}
 
-            {# ------------------------------------------------------------------ #}
-            {# STATUS E AÇÕES PRINCIPAIS - Inline Select no Título #}
-            {# ------------------------------------------------------------------ #}
-            <div class="rounded-2xl bg-gradient-to-br from-indigo-50 to-white dark:from-gray-800 dark:to-gray-900 
-                        p-6 shadow-sm border border-indigo-100 dark:border-gray-700 
-                        flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-
-                <div class="space-y-1 w-full">
-                    <span class="text-xs font-semibold tracking-wide text-indigo-600 dark:text-indigo-400 uppercase">
-                        Status Atual
-                    </span>
-
-                    <div class="flex flex-wrap gap-2 items-center justify-between">
-                        <h2 class="text-2xl font-bold text-gray-900 dark:text-gray-100 leading-tight flex items-center gap-2">
-                            {{ ux_icon('lucide:workflow', { class: 'w-5 h-5 text-indigo-500' }) }}
-                            <span>{{ order.status.label() }}</span>
-                        </h2>
-
-                        {# Select inline, estilizado para parecer parte do título #}
+            {# STATUS E CLIENTE (Header do Pedido) #}
+            <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-3">
+                        <span class="text-[10px] font-black tracking-widest uppercase text-gray-400 dark:text-gray-500">
+                            Gerenciamento de Status
+                        </span>
+                        
+                        {# Badge de Status com Estilo Urbyn #}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider {{ order.status.badgeClass()|default('bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400') }}">
+                            {{ order.status.label() }}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                         <div class="p-2 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg shrink-0">
+                            {{ ux_icon('lucide:workflow', { class: 'w-4 h-4 text-indigo-600' }) }}
+                        </div>
                         {% if not form.status.vars.disabled %}
-                            {{ form_widget(form.status, {
-                                attr: {
-                                    class:  ui_select_classes('!text-sm !w-auto')
-                                }
-                            }) }}
+                            {{ form_widget(form.status, { attr: { class: ui_select_classes('!text-sm !py-1 !font-bold !w-auto border-none !bg-blue-50 focus:ring-0') } }) }}
                         {% else %}
+                            <span class="font-bold text-gray-900 dark:text-white">{{ order.status.label() }}</span>
                             {% do form.status.setRendered() %}
                         {% endif %}
                     </div>
-
-                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                        Realizado em <span class="font-medium">{{ order.createdAt|date('d/m/Y') }}</span> • 
-                        Cliente: <span class="font-medium">{{ order.customerName }}</span>
-                    </p>
                 </div>
 
+                <div class="text-right">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-tight">Realizado em</p>
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ order.createdAt|date('d/m/Y H:i') }}</p>
+                </div>
             </div>
 
-            {# ------------------------------------------------------------------ #}
-            {# TIMELINE DE ATIVIDADES (histórico de status) #}
-            {# ------------------------------------------------------------------ #}
-            {% if order.changeLogs|length > 0 %}
-                <div class="mt-6">
-                    {{ include('partials/_order_timeline.html.twig', { order: order }) }}
-                </div>
-            {% endif %}
-
-            <div>
-                <div class="w-full">
-                    <!-- Tabela para telas médias e grandes -->
-                    <table class="hidden md:table w-full text-sm border-separate border-spacing-y-1">
-                        <thead>
-                            <tr class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide border-b border-gray-200 dark:border-gray-700">
-                                <th class="text-left py-2 px-3">#</th>
-                                <th class="text-left py-2 px-3">Item</th>
-                                <th class="text-right py-2 px-3">Qtd</th>
-                                <th class="text-right py-2 px-3">Preço</th>
-                                <th class="text-right py-2 px-3">Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in order.items %}
-                                <tr class="bg-white dark:bg-gray-800 shadow-sm rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition">
-                                    <td class="py-3 px-3 text-gray-500 dark:text-gray-400 text-xs">{{ loop.index }}</td>
-
-                                    <td class="py-3 px-3">
-                                        <div class="font-medium text-gray-800 dark:text-gray-100">{{ item.itemName }}</div>
-                                        {% if item.bookableItemColor or item.bookableItemSize %}
-                                            <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                                {% if item.bookableItemColor %}
-                                                    <span class="mr-2">
-                                                        <span class="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1"
-                                                            style="background-color: {{ item.bookableItemColor.hex ?? '#ccc' }}"></span>
-                                                        {{ item.bookableItemColor.name }}
-                                                    </span>
-                                                {% endif %}
-                                                {% if item.bookableItemSize %}
-                                                    <span class="text-gray-400 dark:text-gray-500">•</span>
-                                                    <span class="ml-2">{{ item.bookableItemSize.abbreviation }}</span>
-                                                {% endif %}
-                                            </div>
-                                        {% endif %}
-                                    </td>
-
-                                    <td class="py-3 px-3 text-right text-gray-700 dark:text-gray-200">
-                                        {{ item.quantity|format_decimal(item.unitType.isKilogram() ? 3 : 0) }} ({{ item.unitType.getLabel()|lower }})
-                                    </td>
-                                    <td class="py-3 px-3 text-right text-gray-700 dark:text-gray-200">
-                                        {{ item.unitPrice|brl }}
-                                    </td>
-                                    <td class="py-3 px-3 text-right text-gray-800 dark:text-gray-100 font-semibold">
-                                        {{ item.subtotal|brl }}
-                                    </td>
-                                </tr>
-                            {% else %}
-                                <tr>
-                                    <td colspan="5" class="text-center py-6 text-gray-400 dark:text-gray-500 italic">
-                                        Nenhum item adicionado ao pedido.
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                        <tfoot class="text-sm">
-                            <!-- Linha de contagem -->
-                            <tr class="border-t border-gray-200 dark:border-gray-700">
-                                <td colspan="4" class="text-right py-2.5 px-3 text-gray-500 dark:text-gray-400">
-                                    Iten(s)
-                                </td>
-                                <td class="py-2.5 px-3 text-right text-gray-800 dark:text-gray-200 font-medium">
-                                    {{ order.itemsCount }}
-                                </td>
-                            </tr>
-
-                            <!-- Linha de subtotal -->
-                            <tr class="border-t border-gray-100 dark:border-gray-700/60">
-                                <td colspan="4" class="text-right py-2.5 px-3 text-gray-500 dark:text-gray-400">
-                                    Subtotal
-                                </td>
-                                <td class="py-2.5 px-3 text-right text-gray-800 dark:text-gray-100 font-medium">
-                                    {{ order.subtotal|brl }}
-                                </td>
-                            </tr>
-
-                            <!-- Linha de taxa de entrega (opcional) -->
-                            {% if order.deliveryTypeFee > 0 and order.deliveryType.isDelivery() %}
-                                <tr class="border-t border-gray-100 dark:border-gray-700/60">
-                                    <td colspan="4" class="text-right py-2.5 px-3 text-gray-500 dark:text-gray-400">
-                                        Taxa de entrega
-                                    </td>
-                                    <td class="py-2.5 px-3 text-right text-gray-800 dark:text-gray-100 font-medium">
-                                        {{ order.deliveryTypeFee|brl }}
-                                    </td>
-                                </tr>
-                            {% endif %}
-
-                            <!-- Linha total -->
-                            <tr class="border-t-2 border-gray-300 dark:border-gray-600">
-                                <td colspan="4" class="text-right py-3 px-3 text-gray-700 dark:text-gray-300 uppercase tracking-wide text-xs">
-                                    Total
-                                </td>
-                                <td class="py-3 px-3 text-right text-lg font-bold text-gray-900 dark:text-gray-100">
-                                    {{ order.total|brl }}
-                                </td>
-                            </tr>
-                        </tfoot>
-
-                    </table>
-
-                    <!-- Versão Mobile -->
-                    <div class="md:hidden space-y-3">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                {# COLUNA ESQUERDA: Itens e Histórico (7 Colunas) #}
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    {# LISTA DE ITENS (Layout clean em lista, não tabela) #}
+                    <div class="space-y-3">
+                        <h3 class="text-[11px] font-black text-gray-400 uppercase tracking-widest px-1 flex justify-between">
+                            <span>Itens do Pedido</span>
+                            <span>{{ order.itemsCount }} item(ns)</span>
+                        </h3>
+                        
                         {% for item in order.items %}
-                            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 p-3">
-                                <div class="flex justify-between items-start">
-                                    <div>
-                                        <div class="font-medium text-gray-800 dark:text-gray-100">
-                                            {{ item.itemName }}
-                                        </div>
-                                        {% if item.bookableItemColor or item.bookableItemSize %}
-                                            <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                                {% if item.bookableItemColor %}
-                                                    <span class="mr-2">
-                                                        <span class="inline-block w-2.5 h-2.5 rounded-full align-middle mr-1"
-                                                            style="background-color: {{ item.bookableItemColor.hex ?? '#ccc' }}"></span>
-                                                        {{ item.bookableItemColor.name }}
-                                                    </span>
-                                                {% endif %}
-                                                {% if item.bookableItemSize %}
-                                                    <span class="text-gray-400 dark:text-gray-500">•</span>
-                                                    <span class="ml-2">{{ item.bookableItemSize.abbreviation }}</span>
-                                                {% endif %}
-                                            </div>
+                            <div class="bg-white dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700 shadow-sm flex items-center justify-between gap-4">
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-gray-900 dark:text-white text-sm truncate">{{ item.itemName }}</h4>
+                                    <div class="flex items-center gap-2 mt-0.5 text-[10px]">
+                                        {% if item.bookableItemColor %}
+                                            <span class="flex items-center gap-1 text-gray-500">
+                                                <span class="w-2 h-2 rounded-full border border-gray-200" style="background-color: {{ item.bookableItemColor.hex }}"></span>
+                                                {{ item.bookableItemColor.name }}
+                                            </span>
+                                        {% endif %}
+                                        {% if item.bookableItemSize %}
+                                            <span class="font-bold text-indigo-500 uppercase">{{ item.bookableItemSize.abbreviation }}</span>
                                         {% endif %}
                                     </div>
-                                    <div class="text-xs text-gray-400 dark:text-gray-500">
-                                        #{{ loop.index }}
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-[10px] text-gray-400">
+                                        {{ item.quantity|format_decimal(item.unitType.isKilogram() ? 3 : 0) }} un × {{ item.unitPrice|brl }}
+                                    </div>
+                                    <div class="text-sm font-bold text-gray-900 dark:text-white">
+                                        {{ item.subtotal|brl }}
                                     </div>
                                 </div>
-
-                                <div class="mt-2 text-sm">
-                                    <div class="flex justify-between text-gray-600 dark:text-gray-300">
-                                        <span>Qtd:</span>
-                                        <span class="font-medium text-gray-700 dark:text-gray-200">
-                                            {{ item.quantity|format_decimal(item.unitType.isKilogram() ? 3 : 0) }} ({{ item.unitType.getLabel()|lower }})
-                                        </span>
-                                    </div>
-                                    <div class="flex justify-between text-gray-600 dark:text-gray-300">
-                                        <span>Preço:</span>
-                                        <span class="font-medium text-gray-700 dark:text-gray-200">
-                                            {{ item.unitPrice|brl }}
-                                        </span>
-                                    </div>
-                                    <div class="flex justify-between text-gray-800 dark:text-gray-100 mt-1 border-t border-gray-200 dark:border-gray-700 pt-2">
-                                        <span class="font-semibold">Subtotal</span>
-                                        <span class="font-bold">{{ item.subtotal|brl }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        {% else %}
-                            <div class="text-center py-6 text-gray-400 dark:text-gray-500 italic">
-                                Nenhum item adicionado ao pedido.
                             </div>
                         {% endfor %}
+                    </div>
 
-                        <!-- Totais -->
-                        <div class="bg-gray-50 dark:bg-gray-900 rounded-lg shadow-sm border border-gray-100 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700 text-sm">
-                            <div class="flex justify-between py-2.5 px-3 text-gray-600 dark:text-gray-300">
-                                <span>Iten(s)</span>
-                                <span class="font-medium text-gray-800 dark:text-gray-100">{{ order.itemsCount }}</span>
+                    {# HISTÓRICO (Timeline compactada) #}
+                    {% if order.changeLogs|length > 0 %}
+                        <div class="pt-2">
+                            <h3 class="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-4 px-1 text-left">Log de Atividades</h3>
+                            <div class="scale-95 origin-left">
+                                {{ include('partials/_order_timeline.html.twig', { order: order }) }}
                             </div>
-                            <div class="flex justify-between py-2.5 px-3 text-gray-600 dark:text-gray-300">
-                                <span>Subtotal</span>
-                                <span class="font-medium text-gray-800 dark:text-gray-100">{{ order.subtotal|brl }}</span>
-                            </div>
+                        </div>
+                    {% endif %}
+                </div>
 
-                            {% if order.deliveryTypeFee > 0 and order.deliveryType.isDelivery() %}
-                                <div class="flex justify-between py-2.5 px-3 text-gray-600 dark:text-gray-300">
-                                    <span>Taxa de entrega</span>
-                                    <span class="font-medium text-gray-800 dark:text-gray-100">{{ order.deliveryTypeFee|brl }}</span>
+                {# COLUNA DIREITA: Dados do Cliente, Logística e Totais (5 Colunas) #}
+                <div class="lg:col-span-5 space-y-6">
+
+                    {# CARD CLIENTE #}
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-100 dark:border-gray-700 shadow-sm space-y-4">
+                        <div class="flex items-center gap-2 pb-3 border-b border-gray-50 dark:border-gray-700">
+                            {{ ux_icon('lucide:user', { class: 'w-4 h-4 text-indigo-500' }) }}
+                            <h3 class="text-sm font-bold text-gray-800 dark:text-white uppercase tracking-tight">Dados do Cliente</h3>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-[10px] font-bold text-gray-400 uppercase block">Nome Completo</label>
+                                <span class="text-sm font-medium text-gray-900 dark:text-white">{{ order.customerName }}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-400 uppercase block">E-mail</label>
+                                    <span class="text-xs text-gray-600 dark:text-gray-400 break-all">{{ order.customerEmail }}</span>
                                 </div>
-                            {% endif %}
-
-                            <div class="flex justify-between py-3 px-3 text-gray-800 dark:text-gray-100 font-bold text-base border-t-2 border-gray-300 dark:border-gray-600">
-                                <span class="uppercase tracking-wide text-xs text-gray-700 dark:text-gray-300">Total</span>
-                                <span class="text-lg">{{ order.total|brl }}</span>
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-400 uppercase block">Telefone</label>
+                                    <span class="text-xs text-gray-600 dark:text-gray-400">{{ order.customerPhone }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            {# Ajustado para 2 colunas no desktop, pois teremos 2 cards principais #}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-10 w-full">
-
-                {# --------------------------------------------- #}
-                {# CARD 1: CLIENTE E ENDEREÇO #}
-                {# --------------------------------------------- #}
-                <div class="">
-                    <h3 class="border-b border-gray-200 dark:border-gray-500 dark:text-gray-100 flex font-semibold gap-2 items-center mb-4 pb-3 text-base text-gray-800">
-                        {{ ux_icon('lucide:user', { class: 'w-4 h-4 text-indigo-500' }) }}
-                        Dados do Cliente e Entrega
-                    </h3>
-                    
-                    <dl class="text-sm space-y-4">
-                        {# DADOS PESSOAIS #}
-                        <h4 class="dark:text-gray-400 flex gap-1 items-center text-gray-500 text-sm">Informações Pessoais</h4>
-                        <div class="space-y-3 bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
-                            {{ include('partials/_dl_item.html.twig', { label: 'Nome', value: order.customerName }) }}
-                            {{ include('partials/_dl_item.html.twig', { label: 'E-mail', value: order.customerEmail }) }}
-                            {{ include('partials/_dl_item.html.twig', { label: 'Telefone', value: order.customerPhone }) }}
+                    {# CARD LOGÍSTICA (Editável) #}
+                    <div class="bg-gray-50/50 dark:bg-gray-800/40 rounded-2xl p-5 border border-dashed border-gray-200 dark:border-gray-700 space-y-4">
+                        <div class="flex items-center gap-2">
+                            {{ ux_icon('lucide:truck', { class: 'w-4 h-4 text-indigo-500' }) }}
+                            <h3 class="text-sm font-bold text-gray-800 dark:text-white uppercase tracking-tight">Logística & Entrega</h3>
                         </div>
 
-                        {# ENDEREÇO DE ENTREGA #}
-                        <div class="border-t pt-4 border-gray-100 dark:border-gray-700 space-y-3 js-delivery-address-container {{ order.deliveryType.isPickup() ? 'hidden' : ''}}">
-                            <h4 class="dark:text-gray-400 flex gap-1 items-center mb-0 text-gray-500 text-sm">
-                                {{ ux_icon('lucide:map-pin', { class: 'w-4 h-4 text-indigo-500' }) }}
-                                Endereço de Entrega
-                            </h4>
-                            <div class="flex flex-col">
-                                <dd class="text-gray-900 dark:text-gray-100 font-medium leading-relaxed whitespace-pre-line">
-                                    {# {{ order.deliveryAddressText }} #}
-                                    {{ form_widget(form.deliveryAddress, {
-                                        attr: {
-                                            class: ui_select_classes('js-delivery-address-select')
-                                        }
-                                    }) }}
-                                </dd>
+                        <div class="space-y-4">
+                            {# Tipo de Entrega e Pagamento em Linha #}
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Tipo</label>
+                                    {{ form_widget(form.deliveryType, { attr: { class: ui_select_classes('!text-xs js-delivery-type') } }) }}
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Pagamento</label>
+                                    {{ form_widget(form.paymentMethod, { attr: { class: ui_select_classes('!text-xs') } }) }}
+                                </div>
+                            </div>
+
+                            {# Endereços Dinâmicos #}
+                            <div class="js-delivery-address-container {{ order.deliveryType.isPickup() ? 'hidden' : ''}}">
+                                <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Endereço de Entrega</label>
+                                {{ form_widget(form.deliveryAddress, { attr: { class: ui_select_classes('!text-xs js-delivery-address-select') } }) }}
+                            </div>
+
+                            <div class="js-pickup-location-container {{ order.deliveryType.isDelivery() ? 'hidden' : '' }}">
+                                <label class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Local de Retirada</label>
+                                {{ form_widget(form.pickupLocation, { attr: { class: ui_select_classes('!text-xs js-pickup-location-select') } }) }}
+                            </div>
+
+                            {# Agendamento #}
+                            <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
+                                <label class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase block mb-1 flex items-center gap-1">
+                                    {{ ux_icon('lucide:calendar-clock', { class: 'w-3 h-3' }) }} Previsão / Agendamento
+                                </label>
+                                {{ form_widget(form.scheduledAt, { attr: { class: ui_input_classes('!text-xs') } }) }}
+                                <p class="text-[10px] text-gray-400 mt-1 italic">Atual: {{ order.scheduledAt ? order.scheduledAt|date('d/m H:i') : 'Não definido' }}</p>
                             </div>
                         </div>
+                    </div>
 
-                        {# NOTA DE OBSERVAÇÕES #}
-                        {% if order.notes %}
-                        <div class="border-t pt-4 border-gray-100 dark:border-gray-700 space-y-3">
-                            <div class="flex flex-col">
-                                <dt class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
-                                    {{ ux_icon('lucide:message-square', { class: 'w-3 h-3 text-indigo-500' }) }}
-                                    Observações
-                                </dt>
-                                <dd class="text-gray-900 dark:text-gray-100 mt-1">{{ order.notes ?? 'N/A' }}</dd>
+                    {# RESUMO FINANCEIRO (Fundo Indigo para destaque) #}
+                    <div class="bg-indigo-600 rounded-2xl p-5 shadow-lg shadow-indigo-200 dark:shadow-none text-white">
+                        <div class="space-y-2 pb-3 border-b border-indigo-500">
+                            <div class="flex justify-between text-xs opacity-80">
+                                <span>Subtotal</span>
+                                <span>{{ order.subtotal|brl }}</span>
                             </div>
+                            {% if order.deliveryTypeFee > 0 %}
+                                <div class="flex justify-between text-xs opacity-80">
+                                    <span>Taxa de Entrega</span>
+                                    <span>+ {{ order.deliveryTypeFee|brl }}</span>
+                                </div>
+                            {% endif %}
                         </div>
-                        {% endif %}
-                    </dl>
-                </div>
-
-                {# --------------------------------------------- #}
-                {# CARD 2: PAGAMENTO E LOGÍSTICA #}
-                {# --------------------------------------------- #}
-                <div class="">
-                    <h3 class="border-b border-gray-200 dark:border-gray-500 dark:text-gray-100 flex font-semibold gap-2 items-center mb-4 pb-3 text-base text-gray-800">
-                        {{ ux_icon('lucide:zap', { class: 'w-4 h-4 text-indigo-500' }) }}
-                        Logística e Pagamento
-                    </h3>
-
-                    <dl class="text-sm space-y-4">
-{# --------------------------------------------- #}
-{# MÉTODO DE PAGAMENTO #}
-{# --------------------------------------------- #}
-<div class="flex flex-col space-y-1">
-    <dt class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
-        {{ ux_icon('lucide:credit-card', { class: 'w-3 h-3 text-indigo-500' }) }}
-        Método de Pagamento
-    </dt>
-
-    <dd class="mt-1">
-        {{ form_widget(form.paymentMethod, {
-            attr: {
-                class: ui_select_classes('!text-sm !w-full md:!w-auto')
-            }
-        }) }}
-    </dd>
-</div>
-
-                        {# DADOS DE ENTREGA / ENVIO #}
-                        <div class="border-t pt-4 border-gray-100 dark:border-gray-700 space-y-3">
-{# --------------------------------------------- #}
-{# TIPO DE ENTREGA (SELECT) #}
-{# --------------------------------------------- #}
-<div class="flex flex-col space-y-1 {# flex flex-col space-y-1 border-t pt-4 border-gray-100 dark:border-gray-700 #}">
-    <dt class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
-        {{ ux_icon('lucide:truck', { class: 'w-3 h-3 text-indigo-500' }) }}
-        Tipo de Entrega
-    </dt>
-
-    <dd class="mt-1">
-        {{ form_widget(form.deliveryType, {
-            attr: {
-                class: ui_select_classes('!text-sm !w-full md:!w-auto js-delivery-type')
-            }
-        }) }}
-    </dd>
-</div>
-
-{% set estimatedDeliveryString = order.scheduledAt %}
-{% set estimatedDelivery = estimatedDeliveryString is not empty 
-    ? estimatedDeliveryString|date('d/m') ~ ' a partir das ' ~ estimatedDeliveryString|date('H:i')
-    : 'Data indisponível'
-%}
-
-<div class="border-t pt-4 border-gray-100 dark:border-gray-700 js-pickup-location-container {{ order.deliveryType.isDelivery() ? 'hidden' : '' }}">
-    <h4 class="dark:text-gray-400 flex gap-1 items-center mb-0 text-gray-500 text-sm">
-        {{ ux_icon('lucide:map-pin', { class: 'w-4 h-4 text-indigo-500' }) }}
-        Endereço de Retirada
-    </h4>
-    <div class="flex flex-col">
-        <dd class="text-gray-900 dark:text-gray-100 font-medium leading-relaxed whitespace-pre-line">
-            {{ form_widget(form.pickupLocation, {
-                attr: {
-                    class: ui_select_classes('js-pickup-location-select')
-                }
-            }) }}
-        </dd>
-    </div>
-</div>
-
-<div class="border-t pt-4 border-gray-100 dark:border-gray-700">
-    <div class="flex flex-col gap-2 mt-2">
-        <div class="flex items-center text-xs sm:text-sm italic text-green-700 dark:text-green-400 leading-relaxed">
-            {{ ux_icon('lucide:calendar-clock', { class: 'w-4 h-4 mr-1 text-green-600 dark:text-green-300 flex-shrink-0' }) }}
-            Entrega prevista
-            <span class="ml-1 font-semibold">{{ estimatedDelivery }}</span>
-        </div>
-
-        <div class="w-full sm:w-auto">
-            {{ form_widget(form.scheduledAt, {
-                attr: {
-                    class: ui_input_classes()
-                }
-            }) }}
-        </div>
-    </div>
-</div>
-
-{# {% if order.deliveryType.isPickup() %}
-
-    {% do form.deliveryAddress.setRendered() %}
-    
-    <div class="border-t pt-4 border-gray-100 dark:border-gray-700">
-        <h4 class="dark:text-gray-400 flex gap-1 items-center mb-0 text-gray-500 text-sm">
-            {{ ux_icon('lucide:map-pin', { class: 'w-4 h-4 text-indigo-500' }) }}
-            Endereço de Retirada
-        </h4>
-        <div class="flex flex-col">
-            <dd class="text-gray-900 dark:text-gray-100 font-medium leading-relaxed whitespace-pre-line">
-                {{ form_widget(form.pickupLocation, {
-                    attr: {
-                        class: ui_select_classes()
-                    }
-                }) }}
-            </dd>
-        </div>
-
-        <div class="flex flex-col gap-2 mt-3">
-            <div class="flex items-center text-xs sm:text-sm italic text-green-700 dark:text-green-400 leading-relaxed">
-                {{ ux_icon('lucide:calendar-clock', { class: 'w-4 h-4 mr-1 text-green-600 dark:text-green-300 flex-shrink-0' }) }}
-                Retirada disponível
-                <span class="ml-1 font-semibold">{{ estimatedDelivery }}</span>
-            </div>
-
-            <div class="w-full sm:w-auto">
-                {{ form_widget(form.scheduledAt, {
-                    attr: {
-                        class: ui_input_classes()
-                    }
-                }) }}
-            </div>
-        </div>
-    </div>
-
-{% elseif order.deliveryType.isDelivery() %}
-
-    {% do form.pickupLocation.setRendered() %}
-
-    <div class="border-t pt-4 border-gray-100 dark:border-gray-700">
-        <div class="flex flex-col gap-2 mt-2">
-            <div class="flex items-center text-xs sm:text-sm italic text-green-700 dark:text-green-400 leading-relaxed">
-                {{ ux_icon('lucide:calendar-clock', { class: 'w-4 h-4 mr-1 text-green-600 dark:text-green-300 flex-shrink-0' }) }}
-                Entrega prevista
-                <span class="ml-1 font-semibold">{{ estimatedDelivery }}</span>
-            </div>
-
-            <div class="w-full sm:w-auto">
-                {{ form_widget(form.scheduledAt, {
-                    attr: {
-                        class: ui_input_classes()
-                    }
-                }) }}
-            </div>
-        </div>
-    </div>
-{% endif %} #}
-
-
+                        <div class="pt-3 flex justify-between items-center">
+                            <span class="text-sm font-bold uppercase tracking-wider">Total</span>
+                            <span class="text-2xl font-black">{{ order.total|brl }}</span>
                         </div>
-                    </dl>
-                </div>
+                    </div>
 
+                    {# OBSERVAÇÕES #}
+                    {% if order.notes %}
+                        <div class="p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/30 rounded-xl">
+                            <label class="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase block mb-1">Observações do Cliente</label>
+                            <p class="text-xs text-amber-800 dark:text-amber-200 italic leading-relaxed">{{ order.notes }}</p>
+                        </div>
+                    {% endif %}
+
+                </div>
             </div>
 
         {{ form_end(form) }}
-
     </div>
+
 <script>
 (function() {
     const deliveryTypeSelect = document.querySelector('.js-delivery-type');
