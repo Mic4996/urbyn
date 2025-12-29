@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Bundles\PaymentBundle\Service\PaymentService;
+use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
@@ -11,6 +12,7 @@ use App\Enum\DeliveryType;
 use App\Enum\OrderChangeField;
 use App\Enum\OrderStatus;
 use App\Enum\PaymentMethod;
+use App\Event\Order\OrderCanceledEvent;
 use App\Event\Order\OrderUpdatedEvent;
 use App\Helper\RequestHelper;
 use App\Repository\AbstractOrderRepository;
@@ -40,40 +42,6 @@ class AbstractOrderService
         return $this->orderRepository->findOneBy(['payment' => $paymentId]);
     }
 
-    /**
-     * Atualiza o status da ordem e notifica mudanças.
-     */
-/*     public function updateStatus(AbstractOrder $order, OrderStatus $newStatus, bool $dispatchEvent = true): void
-    {
-        $previousStatus = $order->getStatus();
-
-        // Ignora se não houve mudança real
-        if ($previousStatus === $newStatus) {
-            return;
-        }
-
-        // Atualiza o status
-        $order->setStatus($newStatus);
-        $this->orderRepository->save($order, true);
-
-        // Log estruturado
-        $this->logger->info('[AbstractOrderService] Status da ordem atualizado', [
-            'order_id' => $order->getId(),
-            'previous' => $previousStatus->value ?? null,
-            'new' => $newStatus->value,
-        ]);
-
-        // Despacha evento se habilitado
-        if ($dispatchEvent) {
-             $this->dispatcher->dispatchAsync(
-                new OrderStatusChangedEvent(
-                    orderId: $order->getId(),
-                    previousStatus: $previousStatus,
-                    newStatus: $newStatus
-                )
-            ); 
-        }
-    } */
     public function updateStatus(AbstractOrder $order, OrderStatus $newStatus, bool $dispatchEvent = true): void
     {
         $previousStatus = $order->getStatus();
@@ -116,7 +84,7 @@ class AbstractOrderService
             $changedFields = [];
 
             // Verificar alterações de dados sensíveis para o cliente
-            if ($oldValues['scheduledAt'] != $order->scheduledAt) $changedFields[] = 'scheduledAt';
+            if ($oldValues['scheduledAt']?->format('U') !== $order->scheduledAt?->format('U')) $changedFields[] = 'scheduledAt';
             if ($oldValues['deliveryAddressText'] !== $order->deliveryAddressText) $changedFields[] = 'deliveryAddressText';
             if ($oldValues['pickupAddressText'] !== $order->pickupAddressText) $changedFields[] = 'pickupAddressText';
 
@@ -143,6 +111,7 @@ class AbstractOrderService
                 ->setDeliveryAddressText($order->deliveryAddressText);
 
             // Lógica de atualização de Status (incluindo log)
+            $context = $existingOrder->getPluginType();
             if ($statusChanged) {
                 if (!$this->orderStatusTransitionManager->canTransition($existingOrder, $oldValues['status'], $newStatus)) {
                     throw new \LogicException(sprintf(
@@ -150,6 +119,13 @@ class AbstractOrderService
                         $oldValues['status']->label(),
                         $newStatus->label()
                     ));
+                }
+
+                if ($newStatus->isCanceled()) {
+                    $this->eventDispatcher->dispatch(
+                        new OrderCanceledEvent($existingOrder, $oldValues['status'], 'Cancelado pelo estabelecimento', $context),
+                        OrderCanceledEvent::NAME
+                    );
                 }
 
                 $log = OrderChangeLog::forStatus(
@@ -169,7 +145,6 @@ class AbstractOrderService
             $em->persist($existingOrder);
             
             if ($statusChanged || !empty($changedFields)) {
-                $context = $existingOrder->getPluginType();
                 $this->eventDispatcher->dispatch(
                     new OrderUpdatedEvent($existingOrder, $oldValues['status'], $newStatus, $context, $changedFields),
                     OrderUpdatedEvent::NAME

@@ -6,7 +6,6 @@ use App\Bundles\PaymentBundle\Service\CheckoutValidationResult;
 use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Enum\OrderStatus;
 use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
-use App\Bundles\PluginsBundle\Event\Booking\BookingOrderCreatedEvent;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Entity\User;
@@ -15,6 +14,7 @@ use App\Helper\NumberHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Enum\DeliveryType;
 use App\Enum\PaymentMethod;
+use App\Event\Order\OrderLifecycleEvent;
 use App\Service\Order\OrderStatusTransitionManager;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -263,8 +263,8 @@ class CheckoutService
 
         // Dispara evento de pedido criado
         $this->eventDispatcher->dispatch(
-            new BookingOrderCreatedEvent($order), 
-            BookingOrderCreatedEvent::NAME
+            new OrderLifecycleEvent($order, 'booking'),
+            OrderLifecycleEvent::CREATED
         );
     }
 

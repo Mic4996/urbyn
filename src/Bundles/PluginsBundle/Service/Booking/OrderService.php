@@ -25,6 +25,41 @@ class OrderService
         private readonly EntityManagerInterface $em
     ) {}
 
+     /**
+     * Libera todos os itens de um pedido de volta para o estoque.
+     * Útil para cancelamentos ou expiração de pedidos.
+     */
+    public function releaseOrderItems(BookingOrder $order): void
+    {
+        $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order) {
+            foreach ($order->getItems() as $item) {
+                /** @var OrderItem $item */
+                $bookableItem = $item->getBookableItem();
+                $quantity = (float) $item->getQuantity();
+
+                if ($quantity <= 0) {
+                    continue;
+                }
+
+                // Devolve a quantidade ao estoque disponível
+                $this->increaseStock($bookableItem, $quantity, $em);
+
+                // Reativa a disponibilidade do item se ele estava esgotado
+                // Se a nova quantidade for maior ou igual ao mínimo selecionável, ele volta a ser disponível
+                if (!$bookableItem->isAvailable() && $bookableItem->getQuantityAvailable() >= (float) $bookableItem->getMinQuantity()) {
+                    $bookableItem->setIsAvailable(true);
+                    $em->persist($bookableItem);
+                }
+
+                $this->logger->info('Item devolvido ao estoque via cancelamento', [
+                    'orderId' => $order->getId(),
+                    'bookableItemId' => $bookableItem->getId(),
+                    'quantity' => $quantity
+                ]);
+            }
+        });
+    }
+
     /**
      * Obtém ou cria um pedido (Order) com base no catálogo e status fornecidos.
      * Se nenhum pedido for encontrado e $autoCreate for true, um novo pedido DRAFT será criado.

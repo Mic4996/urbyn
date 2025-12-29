@@ -149,6 +149,11 @@ enum OrderStatus: string
         return $this === self::PAID;
     }
 
+    public function isCanceled(): bool
+    {
+        return $this === self::CANCELED;
+    }
+
     /**
      * Retorna opções formatadas para o FormType (label => value),
      * filtrando o status atual e garantindo uma ordem lógica.
