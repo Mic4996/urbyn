@@ -1,8 +1,12 @@
-<div class="text-center mb-4">
-    {# A cor do logo será herdada desta tag 'a' #}
+{# templates/partials/_logo_centered.html.twig #}
+<div class="flex flex-col items-center justify-center">
+    {# Transição suave e escala leve no hover para dar vida à marca #}
     <a href="/{# {{ path('app_home') }} #}" 
-       class="inline-flex text-blue-600 dark:text-blue-400 hover:text-blue-800 transition-colors">
-        {# A função include() injeta o conteúdo do arquivo SVG aqui #}
-        {{ include('partials/svg/logo.svg.twig') }}
+       class="inline-block text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-all duration-300 transform hover:scale-105 active:scale-95">
+        
+        <div class="drop-shadow-sm">
+            {{ include('partials/svg/logo.svg.twig') }}
+        </div>
+        
     </a>
 </div>

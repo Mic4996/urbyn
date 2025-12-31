@@ -1,50 +1,71 @@
 {# templates/security/rate_limit_lockout.html.twig #}
 {% extends 'base.html.twig' %}
 
-{% block title %}Acesso Temporariamente Bloqueado - {{ parent() }}{% endblock %}
+{% block title %}Acesso Bloqueado Temporariamente - {{ parent() }}{% endblock %}
 
-{# Removemos o header e footer para uma tela de processo focada #}
 {% block header %}{% endblock %}
-{% block footer %}{% endblock %}
+{% block sidebar %}{% endblock %}
 
 {% block body %}
-    <main class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 text-center px-4">
-        <div class="w-full max-w-lg p-8 space-y-6 bg-white dark:bg-gray-800 rounded-2xl shadow-xl">
+    {{ parent() }}
+
+    <div class="flex min-h-screen items-center justify-center px-4 py-12 sm:px-6 lg:px-8 {# bg-slate-50 dark:bg-slate-900 #}">
+        <div class="w-full max-w-[480px]">
             
-            {# Ícone de "Pare" #}
-            <div>
-                <div class="mx-auto h-16 w-16 text-red-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-14 h-14">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                    </svg>
+            {# Cabeçalho com Ícone de Alerta #}
+            <div class="mb-8 text-center">
+                <div class="mx-auto size-20 flex items-center justify-center rounded-3xl bg-rose-50 dark:bg-rose-900/20 text-rose-500 shadow-sm mb-6">
+                    {{ ux_icon('lucide:shield-alert', { class: 'size-10' }) }}
                 </div>
-                
-                <h2 class="mt-5 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                    Muitas Tentativas de Login
+                <h2 class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    Segurança Ativada
                 </h2>
-                
-                <p class="mt-2 text-md text-gray-600 dark:text-gray-400">
-                    Por motivos de segurança, seu acesso foi temporariamente bloqueado.
-                </p>
-
-                {# Bloco que mostra o tempo de espera #}
-                <div class="mt-6 p-4 rounded-lg bg-red-50 dark:bg-gray-700">
-                    <p class="text-sm font-medium text-red-800 dark:text-red-200">
-                        Por favor, aguarde:
-                    </p>
-                    <p class="text-2xl font-bold text-red-900 dark:text-red-100 mt-1">
-                        {# A variável `retry_after_in_minutes` virá do controller #}
-                        {{ retry_after_in_minutes }} minuto(s)
-                    </p>
-                </div>
-
-                 <p class="mt-6 text-xs text-gray-500 dark:text-gray-500">
-                    Isso ajuda a proteger sua conta contra acessos não autorizados.
-                    <br>
-                    Seu endereço de IP: {{ ip_address }}
+                <p class="mt-3 text-base text-slate-500 dark:text-slate-400 px-4">
+                    Detectamos múltiplas tentativas de acesso. Para sua proteção, pausamos novas entradas temporariamente.
                 </p>
             </div>
 
+            {# Card Principal #}
+            <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none border border-slate-100 dark:border-slate-700/50 text-center">
+                
+                <p class="text-xs font-black uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-2">
+                    Tente novamente em
+                </p>
+                
+                {# Contador de Tempo #}
+                <div class="inline-flex items-center justify-center px-6 py-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 mb-6">
+                    <span class="text-4xl font-black text-indigo-600 dark:text-indigo-400">
+                        {{ retry_after_in_minutes }}
+                    </span>
+                    <span class="ml-2 text-lg font-bold text-slate-700 dark:text-slate-300">
+                        minuto{{ retry_after_in_minutes > 1 ? 's' : '' }}
+                    </span>
+                </div>
+
+                <div class="space-y-4">
+                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Enquanto isso, você pode verificar se sua conexão está estável ou recuperar sua senha se a esqueceu.
+                    </p>
+                    
+                    <div class="pt-4 flex flex-col gap-3">
+                        <a href="{{ path('security.forgot_password_request') }}" class="font-bold text-indigo-600 hover:text-indigo-500 text-sm transition-colors">
+                            Esqueci minha senha
+                        </a>
+                        <a href="{{ path('app_login') }}" class="inline-flex items-center justify-center gap-2 font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm transition-colors">
+                            {{ ux_icon('lucide:refresh-cw', { class: 'size-4' }) }}
+                            Tentar novamente agora
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {# Rodapé Técnico #}
+            <div class="mt-8 text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-200/50 dark:bg-slate-800/50 text-[10px] font-medium text-slate-500 dark:text-slate-500 uppercase tracking-tighter">
+                    {{ ux_icon('lucide:info', { class: 'size-3' }) }}
+                    IP Registrado: <span class="font-mono">{{ ip_address }}</span>
+                </div>
+            </div>
         </div>
-    </main>
+    </div>
 {% endblock %}

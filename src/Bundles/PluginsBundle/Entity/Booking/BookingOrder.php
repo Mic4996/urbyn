@@ -20,12 +20,13 @@ class BookingOrder extends AbstractOrder implements HasOrderItemsInterface
     #[ORM\JoinColumn(nullable: false)]
     private ?Catalog $catalog = null;
 
-    #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist', 'remove'])]
+    #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected Collection $items;
 
     public function __construct()
     {
         $this->initializeItems();
+        parent::__construct('booking');
     }
 
     public function getCatalog(): ?Catalog

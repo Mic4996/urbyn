@@ -20,7 +20,6 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
-use Gedmo\Tool\ClassUtils;
 
 #[ORM\Entity(repositoryClass: AbstractOrderRepository::class)]
 #[ORM\Table(name: 'orders')]
@@ -131,7 +130,10 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     #[ORM\OrderBy(['changedAt' => 'DESC'])]
     private Collection $changeLogs;
 
-    public function __construct()
+    /**
+     * @param string $pluginType O identificador único do plugin (ex: 'booking', 'shop')
+     */
+    public function __construct(protected string $pluginType)
     {
         $this->changeLogs = new ArrayCollection();
     }
@@ -421,21 +423,8 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return $this;
     }
 
-    /**
-     * Retorna o tipo do plugin baseado no DiscriminatorMap do Doctrine.
-     * Isso evita que você tenha que digitar manualmente 'booking' ou 'shop'.
-     */
     public function getPluginType(): string
     {
-        // Obtém o nome da classe real (lida com proxies do Doctrine)
-        $className = ClassUtils::getClass($this);
-        
-        // Se você quiser algo mais performático e direto:
-        if ($this instanceof BookingOrder) {
-            return 'booking';
-        }
-
-        // Caso tenha muitos plugins e queira algo totalmente dinâmico via Reflection:
-        return strtolower((new \ReflectionClass($className))->getShortName());
+        return $this->pluginType;
     }
 }

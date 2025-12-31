@@ -14,9 +14,9 @@ export default class extends Controller {
         "hideIcon"  // novo
     ];
 
-    // Classes de estilo para os estados válido e inválido
-    validClass = 'text-green-600';
-    invalidClass = 'text-gray-500';
+    // Emerald do Tailwind
+    validClass = ['text-emerald-600', 'dark:text-emerald-400', 'font-bold'];
+    invalidClass = ['text-slate-400', 'dark:text-slate-500'];
 
     // O método connect() é chamado quando o controller é carregado.
     // Usamos para definir o estado inicial dos requisitos.
@@ -36,16 +36,28 @@ export default class extends Controller {
         this.validate(this.specialTarget, /[!@#$%^&*]+/.test(password));
     }
 
-    // Função auxiliar para aplicar as classes de estilo
+    // ícone circular (status-icon)
     validate(target, isValid) {
+        const iconContainer = target.querySelector('.status-icon');
+        
         if (isValid) {
-            target.classList.remove(this.invalidClass);
-            target.classList.add(this.validClass);
-            target.querySelector('svg').style.display = 'block'; // Mostra o ícone de check
+            target.classList.remove(...this.invalidClass);
+            target.classList.add(...this.validClass);
+            
+            // Ativa o círculo verde no ícone
+            if (iconContainer) {
+                iconContainer.classList.remove('bg-slate-200', 'dark:bg-slate-700');
+                iconContainer.classList.add('bg-emerald-500');
+            }
         } else {
-            target.classList.remove(this.validClass);
-            target.classList.add(this.invalidClass);
-            // Poderíamos adicionar um ícone de 'x' e trocá-lo aqui
+            target.classList.remove(...this.validClass);
+            target.classList.add(...this.invalidClass);
+            
+            // Volta para o círculo cinza neutro
+            if (iconContainer) {
+                iconContainer.classList.remove('bg-emerald-500');
+                iconContainer.classList.add('bg-slate-200', 'dark:bg-slate-700');
+            }
         }
     }
 

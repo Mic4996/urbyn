@@ -28,6 +28,23 @@ class AbstractOrderRepository extends ServiceEntityRepository
     }
 
     /**
+     * Encontra rascunhos expirados antes de uma data específica.
+     *
+     * @param \DateTimeImmutable $expirationDate A data limite para considerar um rascunho como expirado.
+     * @return AbstractOrder[] Lista de pedidos que são rascunhos expirados.
+     */
+    public function findExpiredDrafts(\DateTimeImmutable $expirationDate): array
+    {
+        return $this->createQueryBuilder('o')
+            ->where('o.status = :status')
+            ->andWhere('o.updatedAt < :expirationDate')
+            ->setParameter('status', OrderStatus::DRAFT) 
+            ->setParameter('expirationDate', $expirationDate)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Retorna uma lista paginada de compras de um usuário, excluindo pedidos com status DRAFT.
      *
      * @param User $user O usuário cujas compras serão buscadas.

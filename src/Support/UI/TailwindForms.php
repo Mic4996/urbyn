@@ -8,8 +8,10 @@ namespace App\Support\UI;
  */
 class TailwindForms
 {
+    // Design Urbyn: Soft background, border-slate, rounded-2xl e foco Indigo
+    public const INPUT_BASE_CLASSES = 'block w-full rounded-2xl border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 placeholder-slate-400 transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed';
     // Classes base para INPUTS (Text, Email, Password, Number, etc.)
-    public const INPUT_BASE_CLASSES = 'block w-full mt-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 placeholder-gray-400/70 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 dark:focus:border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed';
+    //public const INPUT_BASE_CLASSES = 'block w-full mt-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 placeholder-gray-400/70 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 dark:focus:border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed';
     //public const INPUT_DISABLED_CLASSES = 'disabled:opacity-50 bg-gray-100 dark:bg-slate-700'; // Para inputs readonly/disabled
 
     // Classes base para TEXTAREAS
@@ -18,8 +20,10 @@ class TailwindForms
     // Classes base para SELECTS
     public const SELECT_BASE_CLASSES = 'bg-white block border border-gray-200 dark:bg-gray-900 dark:border-gray-600 dark:focus:border-indigo-300 dark:text-gray-300 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 mt-1 placeholder-gray-400/70 px-3 py-2 rounded-lg text-gray-700 w-full disabled:opacity-50 disabled:cursor-not-allowed';
 
+    // Label Urbyn: Black/Condensed style
+    public const LABEL_BASE_CLASSES = 'block text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2 ml-1';
     // Classes base para LABELS
-    public const LABEL_BASE_CLASSES = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
+    //public const LABEL_BASE_CLASSES = 'block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1';
 
     // Classes base para TEXTOS DE AJUDA (form-text)
     public const HELP_TEXT_BASE_CLASSES = 'mt-2 text-xs text-gray-400 dark:text-gray-600';

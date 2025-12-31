@@ -25,6 +25,34 @@ class OrderService
         private readonly EntityManagerInterface $em
     ) {}
 
+    /**
+     * Localiza, devolve estoque e remove fisicamente pedidos DRAFT expirados.
+     */
+    public function cleanupExpiredDrafts(int $minutes = 30): int
+    {
+        $expirationDate = new \DateTimeImmutable("-{$minutes} minutes");
+        $expiredOrders = $this->orderRepository->findExpiredDrafts($expirationDate);
+        $count = 0;
+
+        foreach ($expiredOrders as $order) {
+            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order) {
+                // Devolvemos os itens ao estoque primeiro
+                $this->releaseOrderItems($order);
+
+                // Removemos fisicamente o pedido e seus itens (cascade remove)
+                $em->remove($order);
+                
+                $this->logger->info('Rascunho expirado removido e estoque devolvido', [
+                    'orderId' => $order->getId(),
+                    'context' => 'cleanup'
+                ]);
+            });
+            $count++;
+        }
+
+        return $count;
+    }
+
      /**
      * Libera todos os itens de um pedido de volta para o estoque.
      * Útil para cancelamentos ou expiração de pedidos.
