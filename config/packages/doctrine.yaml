@@ -24,11 +24,6 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
-            PluginStore:
-                is_bundle: false
-                type: attribute
-                dir: '%kernel.project_dir%/src/Bundles/PluginsBundle/Entity'
-                prefix: 'App\Bundles\PluginsBundle\Entity'
             Workspace:
                 is_bundle: false
                 type: attribute
@@ -40,6 +35,18 @@ doctrine:
                 type: attribute
                 dir: '%kernel.project_dir%/src/Bundles/SupportBundle/Entity'
                 prefix: 'App\Bundles\SupportBundle\Entity'
+            AppCore:
+                is_bundle: false
+                type: attribute
+                dir: '%kernel.project_dir%/src/Bundles/Core/Entity'
+                prefix: 'App\Bundles\Core\Entity'
+                alias: AppCore
+            BookingPlugin:
+                is_bundle: false
+                type: attribute
+                dir: '%kernel.project_dir%/src/Bundles/Plugins/Booking/Entity'
+                prefix: 'App\Bundles\Plugins\Booking\Entity'
+                alias: BookingPlugin
         controller_resolver:
             auto_mapping: false
 

@@ -29,10 +29,10 @@ class AuthenticationController extends AbstractController {
         if ($limit->getRemainingTokens() === 0) {
             $retryAfter = $limit->getRetryAfter();
             $minutes_remaining = 1;
+
             if ($retryAfter) {
-                $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-                $secondsRemaining = $retryAfter->getTimestamp() - $now->getTimestamp();
-                $minutes_remaining = max(1, ceil($secondsRemaining / 60));
+                $secondsRemaining = $retryAfter->getTimestamp() - time();
+                $minutes_remaining = max(1, (int) ceil($secondsRemaining / 60));
             }
             return $this->render('security/rate_limit_lockout.html.twig', [
                 'retry_after_in_minutes' => $minutes_remaining,

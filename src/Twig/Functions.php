@@ -2,9 +2,9 @@
 
 namespace App\Twig;
 
+use App\Bundles\Core\Twig\Runtime\PluginsRuntime;
+use App\Bundles\Plugins\Booking\Runtime\BookingPluginRuntime;
 use App\Helper\FormIdHelper;
-use App\Bundles\PluginsBundle\Plugin\Runtime\BookingPluginRuntime;
-use App\Bundles\PluginsBundle\Twig\Runtime\PluginsRuntime;
 use App\Provider\UserProvider;
 use App\Twig\Runtime\AssetExtensionRuntime;
 use App\Security\CSPNonceProvider;

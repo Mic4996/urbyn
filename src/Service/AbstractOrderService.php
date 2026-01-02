@@ -3,12 +3,10 @@
 namespace App\Service;
 
 use App\Bundles\PaymentBundle\Service\PaymentService;
-use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\OrderChangeLog;
-use App\Enum\DeliveryType;
 use App\Enum\OrderChangeField;
 use App\Enum\OrderStatus;
 use App\Enum\PaymentMethod;
@@ -17,7 +15,6 @@ use App\Event\Order\OrderUpdatedEvent;
 use App\Helper\RequestHelper;
 use App\Repository\AbstractOrderRepository;
 use App\Service\Order\OrderStatusTransitionManager;
-use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;

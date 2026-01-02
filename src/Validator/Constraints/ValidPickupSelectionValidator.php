@@ -2,7 +2,7 @@
 
 namespace App\Validator\Constraints;
 
-use App\Bundles\PluginsBundle\Form\Booking\DTO\CheckoutData;
+use App\Bundles\Plugins\Booking\Form\DTO\CheckoutData;
 use App\Enum\DeliveryType;
 use App\Bundles\Workspace\Entity\Address;
 use App\DTO\OrderManagementData;

@@ -193,18 +193,6 @@ services:
             $baseUploadsDir: '%app.uploads_dir%'
             $baseInternalFilesDir: '%app.internal_files_dir%'
 
-
-    App\Bundles\PluginsBundle\Plugin\:
-        resource: '../src/Bundles/PluginsBundle/Plugin'
-        tags: [ 'app.bundle_plugins_plugin' ]
-        autowire: true
-        autoconfigure: true
-
-    App\Bundles\PluginsBundle\Service\PluginRegistry:
-        arguments:
-            $plugins: !tagged_iterator app.bundle_plugins_plugin
-
-
     # Configuração específica para o TelegramNotifier
     App\Bundles\SupportBundle\Service\TelegramNotifier:
         # Liga o argumento do construtor '$botToken' ao parâmetro que criamos acima.
@@ -215,7 +203,7 @@ services:
         arguments:
             $isWebSocketEnabled: '%support_websocket_enabled%'
 
-    App\Bundles\PluginsBundle\File\Booking\Item\ImageManager:
+    App\Bundles\Plugins\Booking\File\Item\ImageManager:
         arguments:
             $baseUploadsDir: '%app.uploads_dir%'
             $baseInternalFilesDir: '%app.internal_files_dir%'

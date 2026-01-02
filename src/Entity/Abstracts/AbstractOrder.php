@@ -4,7 +4,7 @@ namespace App\Entity\Abstracts;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
-use App\Bundles\PluginsBundle\Entity\Booking\BookingOrder;
+use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Workspace\Entity\Address;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Enum\OrderStatus;

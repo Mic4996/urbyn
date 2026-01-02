@@ -2,8 +2,8 @@
 
 namespace App\Bundles\PaymentBundle\Controller;
 
-use App\Bundles\CoreBundle\Entity\Notification;
-use App\Bundles\CoreBundle\Service\NotificationService;
+use App\Bundles\Core\Entity\Notification;
+use App\Bundles\Core\Service\NotificationService;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;

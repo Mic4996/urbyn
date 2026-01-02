@@ -2,7 +2,7 @@
 
 namespace App\Scheduler;
 
-use App\Bundles\CoreBundle\Message\Order\CleanupDraftsMessage;
+use App\Bundles\Core\Message\Order\CleanupDraftsMessage;
 use Symfony\Component\Scheduler\Attribute\AsSchedule;
 use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule;

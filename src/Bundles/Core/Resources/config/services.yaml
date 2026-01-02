@@ -1,0 +1,22 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Bundles\Core\:
+        # Ajustamos o resource para apontar para a nova pasta 'Core'
+        # O caminho '../../' assume que este arquivo está em Core/Resources/config/
+        resource: '../../*'
+        exclude:
+            - '../../DependencyInjection/'
+            - '../../Entity/'
+            - '../../Tests/'
+            - '../../Core.php'
+
+    # Atualização do CompilerPass com o novo namespace
+    App\Bundles\Core\DependencyInjection\CompilerPass\TwigPathPass:
+        tags: ['kernel.compiler_pass']
+
+    _instanceof:
+            App\Bundles\Core\Contracts\PluginInterface:
+                tags: ['platform.plugin']

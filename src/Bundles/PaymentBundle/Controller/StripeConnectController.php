@@ -2,8 +2,8 @@
 
 namespace App\Bundles\PaymentBundle\Controller;
 
-use App\Bundles\CoreBundle\Entity\Notification;
-use App\Bundles\CoreBundle\Service\NotificationService;
+use App\Bundles\Core\Entity\Notification;
+use App\Bundles\Core\Service\NotificationService;
 use App\Bundles\PaymentBundle\DTO\StripeConnectManualDTO;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\PaymentBundle\Enum\Gateway;

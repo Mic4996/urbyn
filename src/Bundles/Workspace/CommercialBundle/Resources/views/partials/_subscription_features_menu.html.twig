@@ -16,7 +16,7 @@
         {# 1. Verifica acesso à Loja de Plugins #}
         {% if is_granted('PLUGIN_STORE_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('subscription_feature.plugin_store.index') }}">
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('core_bundle.plugin_store.index') }}">
                     {{ ux_icon('lucide:plug-2', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone para Plugin/Conexão #}
                     Loja de Plugins
                 </a>

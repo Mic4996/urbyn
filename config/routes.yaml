@@ -21,11 +21,7 @@ app_panel:
 app_business:
     resource: ../src/Bundles/Workspace/CommercialBundle/Resources/config/routes.yaml
     type: yaml
-
-plugin_routes:
-    resource: ../src/Bundles/PluginsBundle/Resources/config/routes.yaml
-    type: yaml
-
+    
 support_bundle:
     resource: ../src/Bundles/SupportBundle/Resources/config/routes.yaml
     type: yaml
@@ -35,6 +31,10 @@ payment_bundle:
     type: yaml
 
 core_bundle:
-    resource: ../src/Bundles/CoreBundle/Resources/config/routes.yaml
+    resource: ../src/Bundles/Core/Resources/config/routes.yaml
+    type: yaml
+
+plugin_booking:
+    resource: ../src/Bundles/Plugins/Booking/Resources/config/routes.yaml
     type: yaml
 

@@ -1,0 +1,5 @@
+# config/packages/booking_plugin.yaml
+booking_plugin:
+    item_max_colors: 10
+    item_max_sizes: 10
+    catalog_max_items: 15

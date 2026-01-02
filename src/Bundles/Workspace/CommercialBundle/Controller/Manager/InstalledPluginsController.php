@@ -2,8 +2,8 @@
 
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
-use App\Bundles\PluginsBundle\Repository\PluginInstallationRepository;
-use App\Bundles\PluginsBundle\Service\PluginRegistry;
+use App\Bundles\Core\Repository\Platform\PluginInstallationRepository;
+use App\Bundles\Core\Service\Platform\PluginRegistry;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Security\Voter\PluginStoreAccessVoter;
 use App\Support\UI\Toast;

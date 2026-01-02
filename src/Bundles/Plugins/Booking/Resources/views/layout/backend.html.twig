@@ -1,0 +1,12 @@
+{% extends '/base.html.twig' %}
+
+{% block sidebar %}
+    {% include '@BookingPlugin/partials/_sidebar.html.twig' %}
+{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+        {% block content %}{% endblock %}
+    </div>
+{% endblock %}
