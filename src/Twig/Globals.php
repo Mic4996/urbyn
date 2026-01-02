@@ -19,12 +19,9 @@ class Globals extends AbstractExtension implements GlobalsInterface
      */
     public function getGlobals(): array
     {
-        // Pega o contexto padrão (perfil, workspace atual, etc)
-        $context = $this->workspaceProfileContext->getContext();
-
-        // Adiciona as configurações do Booking ao array global
-        $context['booking_config'] = $this->bookingConfig;
-
-        return $context;
+        return array_merge(
+            $this->workspaceProfileContext->getContext(),
+            ['booking_config' => $this->bookingConfig] // BookingConfig é leve, apenas lê ParameterBag
+        );
     }
 }

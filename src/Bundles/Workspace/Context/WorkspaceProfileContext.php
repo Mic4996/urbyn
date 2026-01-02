@@ -7,29 +7,33 @@ use App\Provider\WorkspaceProfileProvider;
 
 class WorkspaceProfileContext
 {
+    private ?array $cachedContext = null;
+
     public function __construct(
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly SubscriptionProvider $subscriptionProvider,
     ) {}
 
-    /**
-     * Retorna o contexto atual do workspace.
-     */
     public function getContext(): array
     {
+        if ($this->cachedContext !== null) {
+            return $this->cachedContext;
+        }
+
         $profile = $this->workspaceProfileProvider->getProfile();
 
-        return [
+        $this->cachedContext = [
             'workspace' => [
                 'url' => $this->workspaceProfileProvider->getWorkspaceUrl(),
                 'profile' => $profile,
                 'subscription' => [
                     'product_type' => $this->subscriptionProvider->getProfileType()?->value,
-                    'is_active' =>  $this->subscriptionProvider->allowsUsage(),
+                    'is_active' => $this->subscriptionProvider->allowsUsage(),
                     'is_blocked' => $this->subscriptionProvider->isConfigurationBlocked(),
                 ],
             ],
         ];
-    }
 
+        return $this->cachedContext;
+    }
 }

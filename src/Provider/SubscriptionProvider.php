@@ -36,8 +36,14 @@ class SubscriptionProvider
         if ($this->subscription !== null) {
             return $this->subscription;
         }
+
         $user = $this->getUser();
-        $this->subscription = $user?->getSubscription() ?? null;
+        if (!$user) {
+            return null;
+        }
+        // Com EAGER, o dado já estará na memória.
+        $this->subscription = $user->getSubscription();
+        
         return $this->subscription;
     }
 

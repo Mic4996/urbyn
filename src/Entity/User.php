@@ -63,7 +63,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'datetime')]
     private ?\DateTimeInterface $modifiedAt = null;
 
-    #[ORM\OneToOne(mappedBy: 'user', targetEntity: Subscription::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(
+        mappedBy: 'user', 
+        targetEntity: Subscription::class, 
+        cascade: ['persist', 'remove'],
+        fetch: 'EAGER'
+    )]
     private ?Subscription $subscription = null;
 
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserPreference::class, cascade: ['persist', 'remove'])]
