@@ -1,5 +1,34 @@
 # config/packages/booking_plugin.yaml
 booking_plugin:
+    # -------------------------------------------------------------------------
+    # LIMITES DE USO (QUOTAS)
+    # -------------------------------------------------------------------------
+    # Define o máximo de variações de cores que um item pode ter
     item_max_colors: 10
+    
+    # Define o máximo de variações de tamanhos/medidas por item
     item_max_sizes: 10
+    
+    # Limite total de itens ativos no catálogo do Workspace
     catalog_max_items: 15
+
+    # -------------------------------------------------------------------------
+    # CONFIGURAÇÕES COMERCIAIS
+    # -------------------------------------------------------------------------
+    # Valor unitário da mensalidade do plugin (em centavos)
+    # Ex: 2500 = R$ 25,00
+    unit_amount: 2500
+
+    # -------------------------------------------------------------------------
+    # GESTÃO DE MÍDIA (UPLOAD)
+    # -------------------------------------------------------------------------
+    # Tamanho máximo do arquivo de imagem (em bytes)
+    # 2MB = 2097152
+    image_max_size: 2097152
+    
+    # Formatos aceitos para as imagens dos itens de reserva
+    image_allowed_formats: ['image/png', 'image/jpeg']
+    
+    # Dimensões padrão para o processamento de thumbnails (quadrado)
+    image_thumb_width: 300
+    image_thumb_height: 300

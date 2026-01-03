@@ -6,52 +6,35 @@ use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Core\Contracts\PluginInterface;
 use App\Bundles\Core\Contracts\PluginDataInterface;
 use App\Bundles\Core\Contracts\PluginNotifierInterface;
-use App\Bundles\Plugins\Booking\DependencyInjection\BookingExtension;
-use App\Bundles\Plugins\Booking\DependencyInjection\CompilerPass\TwigPathPass;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\HttpKernel\Bundle\Bundle;
 
 #[AutoconfigureTag('platform.plugin')]
-class Booking extends Bundle implements PluginInterface, PluginDataInterface, PluginNotifierInterface
+final class Booking implements PluginInterface, PluginDataInterface, PluginNotifierInterface
 {
-    protected string $path = __DIR__;
+    public function __construct(
+        private BookingConfig $config,
+        private EntityManagerInterface $em,
+    ) {}
 
-    public function build(ContainerBuilder $container): void
-    {
-        parent::build($container);
-        $container->addCompilerPass(new TwigPathPass());
-    }
-
-    public function getContainerExtension(): ?BookingExtension
-    {
-        if (null === $this->extension) {
-            $this->extension = new BookingExtension();
-        }
-        return $this->extension;
-    }
-
-/*     public function __construct(private readonly AbstractOrderRepository $orderRepository){}
-     */
     public function getIdentifier(): string
     {
         return 'booking';
     }
 
+    public function getUnitAmount(): int
+    {
+        return $this->config->getUnitAmount();
+    }
+
     public function getLabel(): string
     {
-        return 'Sistema de Reservas e Agendamentos';
+        return 'Booking - Reservas e Agendamentos';
     }
 
     public function getDescription(): string
     {
-        return 'Permite a criação e gerenciamento de reservas e agendamentos para qualquer tipo de item ou serviço.';
-    }
-
-    public function getUnitAmount(): int
-    {
-        return 2500; // Exemplo: R$ 25,00
+        return 'Transforme seu catálogo em um sistema de reservas inteligente. Ideal para produtos que exigem controle de estoque por variação com agendamento de retirada ou entrega.';
     }
 
     /**
@@ -60,11 +43,11 @@ class Booking extends Bundle implements PluginInterface, PluginDataInterface, Pl
     public function getFeatures(): array
     {
         return [
-            'Cadastro de itens personalizáveis para reserva (ex: quilos, unidades, horas).',
-            'Painel de gerenciamento de reservas com status dinâmico (Pendente, Confirmada, Concluída).',
-            'Opções de entrega configuráveis (retirada no local, agendamento de entrega).',
-            'Métodos de pagamento flexíveis (comprovante de PIX, pagamento na entrega).',
-            'Notificações automáticas para novas reservas e atualizações de status.',
+            'Gestão por Variações: Suporte nativo para cores e tamanhos em cada item.',
+            'Unidades Flexíveis: Venda por Quilo (kg) ou Unidade (un).',
+            'Logística Personalizada: Configure taxas de entrega e valor mínimo para pedidos.',
+            'Modos de Retirada: Gestão completa de agendamentos para entrega ou busca no local.',
+            'Catálogo Dinâmico: Controle de disponibilidade imediata para o cliente final.',
         ];
     }
 
@@ -100,23 +83,17 @@ class Booking extends Bundle implements PluginInterface, PluginDataInterface, Pl
     {
         return match ($dataType) {
             self::DATA_TYPE_IMAGE => [
-                'formats' => 'image/png, image/jpeg',
+                'formats' => implode(', ', $this->config->getImageAllowedFormats()),
                 'formats_text' => 'PNG, JPG',
-                'max_size' => 2 * 1024 * 1024, // 2MB
-                'max_size_text' => '2MB',
+                'max_size' => $this->config->getImageMaxSize(),
+                'max_size_text' => '2MB', // Poderia ser calculado, mas mantemos simples por enquanto
                 'default_path' => '/images/box-open-full.png',
                 'square' => [
-                    'width' => 300,
-                    'height' => 300,
+                    'width' => $this->config->getImageThumbWidth(),
+                    'height' => $this->config->getImageThumbHeight(),
                     'label' => 'Quadrado (1:1)',
                     'proportion_name' => 'square'
                 ],
-                /* 'rectangle' => [
-                    'width' => 400,
-                    'height' => 300,
-                    'label' => 'Retangular (4:3)',
-                    'proportion_name' => 'rectangle'
-                ], */
             ],
             default => throw new \InvalidArgumentException("Tipo de dado inválido: $dataType"),
         };

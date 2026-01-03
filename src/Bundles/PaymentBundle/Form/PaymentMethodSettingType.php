@@ -4,7 +4,9 @@
 namespace App\Bundles\PaymentBundle\Form;
 
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -30,11 +32,12 @@ class PaymentMethodSettingType extends AbstractType
             ])
             ->add('defaultOnlinePaymentGateway', ChoiceType::class, [
                 'label' => 'Gateway Padrão',
-                'choices' => $gatewayChoices, // Ex: ['Stripe' => 'stripe', 'Mercado Pago' => 'mercadopago']
-                'expanded' => true,  // Transforma em Radio Buttons
-                'multiple' => false, // Seleção única
+                'choices' => $gatewayChoices, 
+                'expanded' => true,
+                'multiple' => false,
+                'choice_value' => fn ($choice) => $choice instanceof \BackedEnum ? $choice->value : $choice,
                 'choice_attr' => function($choice, $key, $value) use ($options) {
-                    // Se o valor estiver no array de desabilitados, adicionamos o atributo HTML
+                    // O $value aqui agora será a string do Enum ou a string do array
                     $disabled = in_array($value, $options['disabled_gateways']);
                     
                     return $disabled ? [
@@ -56,6 +59,18 @@ class PaymentMethodSettingType extends AbstractType
                 'help' => 'Permite que o cliente pague somente ao receber ou retirar o pedido.',
                 'disabled' => $disabledForm,
             ]);
+
+            $builder->get('defaultOnlinePaymentGateway')->addModelTransformer(new CallbackTransformer(
+                // Transform: Enum para String (para exibição no form)
+                function ($enumValue): ?string {
+                    return $enumValue instanceof Gateway ? $enumValue->value : $enumValue;
+                },
+                // Reverse Transform: String para Enum (para salvar na entidade)
+                function ($stringValue): ?Gateway {
+                    if (!$stringValue) return null;
+                    return Gateway::tryFrom($stringValue);
+                }
+            ));
     }
 
     public function configureOptions(OptionsResolver $resolver): void

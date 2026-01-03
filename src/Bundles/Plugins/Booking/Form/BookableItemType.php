@@ -7,6 +7,7 @@ use App\Bundles\Core\Validator\Constraints\MaxQuantityForUnit;
 use App\Bundles\Core\Validator\Constraints\MinQuantityForKilogram;
 use App\Bundles\Core\Validator\Constraints\MinQuantityForUnit;
 use App\Bundles\Core\Validator\Constraints\QuantityAvailable;
+use App\Bundles\Plugins\Booking\BookingConfig;
 use App\Bundles\Plugins\Booking\Entity\BookableItem;
 use App\Bundles\Plugins\Booking\Entity\BookingPluginSettings;
 use App\Bundles\Plugins\Booking\File\Item\ImageConfiguration;
@@ -25,6 +26,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\GreaterThan;
 use Symfony\Component\Validator\Constraints\Image;
@@ -34,7 +36,8 @@ use Symfony\Component\Validator\Constraints\Regex;
 class BookableItemType extends AbstractType
 {
     public function __construct(
-        private readonly ImageConfiguration $imageConfig
+        private readonly ImageConfiguration $imageConfig,
+        private readonly BookingConfig $bookingConfig
     ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -196,20 +199,12 @@ class BookableItemType extends AbstractType
             ->add('isAvailableForDelivery', CheckboxType::class, [
                 'label' => 'Disponível para Entrega',
                 'required' => false,
-                /* 'help' => 'Marque esta opção para permitir que os clientes solicitem a entrega deste item.', */
             ])
             ->add('isAvailable', CheckboxType::class, [
                 'label' => 'Disponível',
                 'required' => false,
                 'help' => 'Desmarque para ocultar este item do catálogo sem excluí-lo.',
-            ])
-          /*   ->add('pickupDeliverySchedule', DateTimeType::class, [
-                'label' => 'Horário de Retirada/Entrega',
-                'widget' => 'single_text',
-                'required' => true,
-                'help' => 'Data e hora que o item estará disponível para retirada ou entrega.',
-            ]) */
-            // Botao de submit      
+            ])    
             ->add('submit', SubmitType::class, [
                 'label' => 'Salvar',
             ]);
@@ -224,6 +219,12 @@ class BookableItemType extends AbstractType
                     'label' => 'Cores',
                     'prototype' => true,
                     'attr' => ['class' => 'colors-collection'],
+                    'constraints' => [
+                        new Count([
+                            'max' => $this->bookingConfig->getItemMaxColors(),
+                            'maxMessage' => 'Você atingiu o limite de {{ limit }} cores para este item.',
+                        ])
+                    ],
                 ]);
             }
             // tamanhos
@@ -236,6 +237,12 @@ class BookableItemType extends AbstractType
                     'label' => 'Tamanhos',
                     'prototype' => true,
                     'attr' => ['class' => 'sizes-collection'],
+                    'constraints' => [
+                        new Count([
+                            'max' => $this->bookingConfig->getItemMaxSizes(),
+                            'maxMessage' => 'Você atingiu o limite de {{ limit }} tamanhos para este item.',
+                        ])
+                    ],
                 ]);
             }
 

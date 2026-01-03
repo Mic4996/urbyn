@@ -11,12 +11,25 @@
         title: 'Catálogo',
         breadcrumbs: [
             { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
-            { title: 'Plugin Reserva', route: null },
+            { title: 'Booking', route: null },
             { title: null, route: null }
         ]
     }) }}
 
 <div class="py-6">
+
+{# Verificação do Limite de Catálogo do Plugin Booking #}
+{% if limitReached %}
+    <div class="flex items-center p-4 mb-6 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300 shadow-sm border border-indigo-100 dark:border-indigo-800/30">
+        <span class="flex-shrink-0 mr-3">
+            {{ ux_icon('lucide:package-plus', { class: 'size-5' }) }}
+        </span>
+        <span class="text-sm">
+            {{ 'Você atingiu o limite de ' ~ maxItems ~ ' itens no seu catálogo.' }}
+        </span>
+    </div>
+{% endif %}
+
 {% if catalogItems|length > 0 %}
 <ul class="space-y-3">
     {% for item in catalogItems %}

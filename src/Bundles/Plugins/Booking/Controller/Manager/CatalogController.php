@@ -2,6 +2,7 @@
 
 namespace App\Bundles\Plugins\Booking\Controller\Manager;
 
+use App\Bundles\Plugins\Booking\BookingConfig;
 use App\Bundles\Plugins\Booking\Entity\BookableItem;
 use App\Bundles\Plugins\Booking\Entity\BookingPluginSettings;
 use App\Bundles\Plugins\Booking\Form\BookableItemType;
@@ -21,28 +22,46 @@ use App\Support\UI\Toast;
 #[IsGranted('WORKSPACE_ACCESS')]
 class CatalogController extends AbstractController
 {
-    private ?WorkspaceProfileInterface $workspaceProfile = null;
-
     public function __construct(
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly BookableItemService $bookableItemService,
-        private readonly CatalogService $catalogService
-    ) {
-        $this->workspaceProfile = $workspaceProfileProvider->getProfile();
+        private readonly CatalogService $catalogService,
+        private readonly BookingConfig $bookingConfig
+    ) {}
+
+    private function getWorkspaceProfile(): ?WorkspaceProfileInterface {
+        return $this->workspaceProfileProvider->getProfile();
     }
 
     #[Route(name: 'index', methods: ['GET'])]
     public function index(): Response
     {
-        $catalogItems = $this->bookableItemService->getCatalogItems($this->workspaceProfile);
+        $catalogItems = $this->bookableItemService->getCatalogItems($this->getWorkspaceProfile());
+
+        // Contagem atual vs Limite do YAML
+        $currentCount = count($catalogItems);
+        $maxItems = $this->bookingConfig->getCatalogMaxItems();
+        $limitReached = $currentCount >= $maxItems;
+
         return $this->render('@BookingPlugin/catalog/index.html.twig', [
             'catalogItems' => $catalogItems,
+            'limitReached' => $limitReached,
+            'maxItems' => $maxItems,
+            'currentCount' => $currentCount,
         ]);
     }
 
     #[Route('/new-item', name: 'new_item', methods: ['GET', 'POST'])]
     public function new(Request $request): Response
     {
+        $profile = $this->getWorkspaceProfile();
+        $currentCount = count($this->bookableItemService->getCatalogItems($profile));
+        
+        if ($currentCount >= $this->bookingConfig->getCatalogMaxItems()) {
+            $this->addFlash(Toast::WARNING, 'Você atingiu o limite de itens do seu catálogo (' . $this->bookingConfig->getCatalogMaxItems() . ').');
+            return $this->redirectToRoute('booking_manager.catalog.index');
+        }
+
         $settings = $this->getCatalogSettings();
         $form = $this->createForm(BookableItemType::class, new BookableItem(), [
             'settings' => $settings,
@@ -51,7 +70,7 @@ class CatalogController extends AbstractController
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->bookableItemService->createItem($form, $request, $this->workspaceProfile);
+                $this->bookableItemService->createItem($form, $request, $this->getWorkspaceProfile());
                 $this->addFlash(Toast::SUCCESS, 'Item reservável criado com sucesso!');
             } catch (\Exception $e) {
                 $this->addFlash(Toast::ERROR, 'Erro ao criar o item reservável: ' . $e->getMessage());
@@ -133,7 +152,7 @@ class CatalogController extends AbstractController
 
     private function getCatalogSettings(): BookingPluginSettings
     {
-        $catalog = $this->catalogService->getCatalog($this->workspaceProfile);
+        $catalog = $this->catalogService->getCatalog($this->getWorkspaceProfile());
         return $catalog->getSettings();
     }
 }

@@ -24,5 +24,5 @@ return [
     Stof\DoctrineExtensionsBundle\StofDoctrineExtensionsBundle::class => ['all' => true],
     App\Bundles\PaymentBundle\PaymentBundle::class => ['all' => true],
     App\Bundles\Core\Core::class => ['all' => true],
-    App\Bundles\Plugins\Booking\Booking::class => ['all' => true],
+    App\Bundles\Plugins\Booking\BookingBundle::class => ['all' => true],
 ];
