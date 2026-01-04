@@ -26,14 +26,11 @@ class OrderCleanupService
 
         foreach ($expiredOrders as $order) {
             $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order) {
-                // Identificamos o contexto pelo tipo da entidade ou discriminator
-                $context = $order->getPluginType(); // Assumindo que AbstractOrder tem esse método
-
                 // Disparamos o cancelamento genérico
                 // O Subscriber de cada plugin (ex: BookingOrderLifecycleSubscriber) 
                 // ouvirá esse evento e decidirá se precisa devolver estoque.
                 $this->eventDispatcher->dispatch(
-                    new OrderCanceledEvent($order, $order->getStatus(), 'System Cleanup', $context),
+                    new OrderCanceledEvent($order, $order->getStatus(), 'System Cleanup'),
                     OrderCanceledEvent::NAME
                 );
 

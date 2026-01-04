@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\PaymentBundle\Service\Webhook\Stripe\Order;
+namespace App\Bundles\PaymentBundle\Service\Webhook\Stripe;
 
 use App\Bundles\PaymentBundle\Contract\EventHandlerInterface;
 use App\Bundles\PaymentBundle\Enum\Gateway;

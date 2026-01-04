@@ -14,10 +14,9 @@ class OrderCanceledEvent extends Event
         private readonly AbstractOrder $order,
         private readonly OrderStatus $previousStatus,
         private readonly string $reason = '',
-        private readonly string $pluginContext = 'generic'
     ) {}
 
     public function getOrder(): AbstractOrder { return $this->order; }
     public function getReason(): string { return $this->reason; }
-    public function isContext(string $context): bool { return $this->pluginContext === $context; }
+    public function getPreviousStatus(): OrderStatus { return $this->previousStatus; }
 }

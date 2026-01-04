@@ -15,22 +15,11 @@ class OrderLifecycleEvent extends Event
     public const COMPLETED = 'order.lifecycle.completed';
 
     public function __construct(
-        private readonly AbstractOrder $order,
-        private readonly string $pluginContext = 'generic'
+        private readonly AbstractOrder $order
     ) {}
 
     public function getOrder(): AbstractOrder 
     { 
         return $this->order; 
-    }
-
-    public function getPluginContext(): string 
-    { 
-        return $this->pluginContext; 
-    }
-
-    public function isContext(string $context): bool
-    {
-        return $this->pluginContext === $context;
     }
 }

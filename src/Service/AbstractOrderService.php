@@ -110,7 +110,6 @@ class AbstractOrderService
                 ->setDeliveryAddressText($order->deliveryAddressText);
 
             // Lógica de atualização de Status (incluindo log)
-            $context = $existingOrder->getPluginType();
             if ($statusChanged) {
                 if (!$this->orderStatusTransitionManager->canTransition($existingOrder, $oldValues['status'], $newStatus)) {
                     throw new \LogicException(sprintf(
@@ -122,13 +121,13 @@ class AbstractOrderService
 
                 if ($newStatus->isCanceled()) {
                     $this->eventDispatcher->dispatch(
-                        new OrderCanceledEvent($existingOrder, $oldValues['status'], 'Cancelado pelo estabelecimento', $context),
+                        new OrderCanceledEvent($existingOrder, $oldValues['status'], 'Cancelado pelo estabelecimento'),
                         OrderCanceledEvent::NAME
                     );
                 }elseif($newStatus->isRejected()) {
                     $reason = $newStatus->isRejectedNoStock() ? 'Sem estoque' : 'Fim do expediente';
                     $this->eventDispatcher->dispatch(
-                        new OrderCanceledEvent($existingOrder, $oldValues['status'], sprintf('Cancelado pelo estabelecimento: %s', $reason), $context),
+                        new OrderCanceledEvent($existingOrder, $oldValues['status'], sprintf('Cancelado pelo estabelecimento: %s', $reason)),
                         OrderCanceledEvent::NAME
                     );
                 }
@@ -149,7 +148,7 @@ class AbstractOrderService
             
             if ($statusChanged || !empty($changedFields)) {
                 $this->eventDispatcher->dispatch(
-                    new OrderUpdatedEvent($existingOrder, $oldValues['status'], $newStatus, $context, $changedFields),
+                    new OrderUpdatedEvent($existingOrder, $oldValues['status'], $newStatus, $changedFields),
                     OrderUpdatedEvent::NAME
                 );
             }

@@ -19,7 +19,7 @@ class PaymentStatusListener
 
     public function onPaymentStatusChanged(PaymentStatusChangedEvent $event): void
     {
-        if ($event->newStatus !== PaymentStatus::PAID) {
+        if (!in_array($event->newStatus, [PaymentStatus::PAID, PaymentStatus::EXPIRED, PaymentStatus::FAILED])) {
             return;
         }
 

@@ -28,11 +28,6 @@ class BookingOrder extends AbstractOrder implements HasOrderItemsInterface
         $this->initializeItems();
     }
 
-    public function getPluginType(): string
-    {
-        return 'booking';
-    }
-
     public function getCatalog(): ?Catalog
     {
         return $this->catalog;
@@ -68,4 +63,9 @@ class BookingOrder extends AbstractOrder implements HasOrderItemsInterface
         return $this;
     }
     
+    // --- Rota de gerenciamento da interface ---
+    public function getManagerDetailRoute(): string
+    {
+        return 'booking_manager.orders.details';
+    }
 }

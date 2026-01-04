@@ -10,7 +10,10 @@ interface OrderInterface
 {
     // Identificação
     public function getId(): ?int;
-    public function getPluginType(): string;
+    
+    // Rotas
+    public function getManagerDetailRoute(): string;
+    public function getClientDetailRoute(): string;
 
     // Items
     public function getItems(): Collection;

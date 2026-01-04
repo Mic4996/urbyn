@@ -13,6 +13,7 @@ enum PaymentStatus: string
     // Resultados finais
     case PAID = 'paid';
     case FAILED = 'failed';
+    case EXPIRED = 'expired';
     case CANCELED = 'canceled';
     case REFUNDED = 'refunded';
 
@@ -28,6 +29,7 @@ enum PaymentStatus: string
             self::REQUIRES_ACTION => 'Aguardando Autenticação',
             self::PAID => 'Pago',
             self::FAILED => 'Falhou',
+            self::EXPIRED => 'Expirado',
             self::CANCELED => 'Cancelado',
             self::REFUNDED => 'Reembolsado',
             self::NO_PAYMENT_REQUIRED => 'Sem Cobrança',
@@ -42,6 +44,7 @@ enum PaymentStatus: string
             self::PROCESSING => 'text-blue-600 dark:text-blue-400',
             self::PAID => 'text-green-600 dark:text-green-400',
             self::FAILED => 'text-red-600 dark:text-red-400',
+            self::EXPIRED => 'text-gray-500 dark:text-gray-400',
             self::CANCELED => 'text-gray-500 dark:text-gray-400',
             self::REFUNDED => 'text-indigo-600 dark:text-indigo-400',
             self::NO_PAYMENT_REQUIRED => 'text-emerald-600 dark:text-emerald-400',
@@ -56,6 +59,7 @@ enum PaymentStatus: string
             self::PROCESSING => 'bg-blue-100 text-blue-800',
             self::PAID => 'bg-green-100 text-green-800',
             self::FAILED => 'bg-red-100 text-red-800',
+            self::EXPIRED => 'bg-gray-100 text-gray-800',
             self::CANCELED => 'bg-gray-100 text-gray-800',
             self::REFUNDED => 'bg-indigo-100 text-indigo-800',
             self::NO_PAYMENT_REQUIRED => 'bg-emerald-100 text-emerald-800',
@@ -67,6 +71,7 @@ enum PaymentStatus: string
         return in_array($this, [
             self::PAID,
             self::FAILED,
+            self::EXPIRED,
             self::CANCELED,
             self::REFUNDED,
             self::NO_PAYMENT_REQUIRED,

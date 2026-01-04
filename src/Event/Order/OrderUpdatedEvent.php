@@ -14,21 +14,11 @@ class OrderUpdatedEvent extends Event
         private readonly AbstractOrder $order,
         private readonly ?OrderStatus $oldStatus,
         private readonly OrderStatus $newStatus,
-        private readonly string $pluginContext = 'generic', // Ex: 'booking', 'shop', etc.
         private readonly array $changedFields = [] // Ex: ['scheduledAt', 'deliveryAddressText']
     ) {}
 
     public function getOrder(): AbstractOrder { return $this->order; }
     public function getOldStatus(): ?OrderStatus { return $this->oldStatus; }
     public function getNewStatus(): OrderStatus { return $this->newStatus; }
-
-    /**
-     * Permite ao Subscriber verificar se ele deve processar este evento.
-     */
-    public function isContext(string $context): bool
-    {
-        return $this->pluginContext === $context;
-    }
-
     public function hasFieldChanged(string $field): bool { return in_array($field, $this->changedFields); }
 }

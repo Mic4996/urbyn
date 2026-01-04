@@ -420,4 +420,12 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return $this;
     }
 
+    // Forçamos as classes filhas a dizerem suas rotas
+    abstract public function getManagerDetailRoute(): string;
+
+    public function getClientDetailRoute(): string
+    {
+        return 'user.purchases.details';
+    }
+
 }

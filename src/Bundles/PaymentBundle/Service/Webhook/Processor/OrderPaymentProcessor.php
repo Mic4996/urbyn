@@ -4,14 +4,17 @@ namespace App\Bundles\PaymentBundle\Service\Webhook\Processor;
 
 use App\Bundles\Core\Entity\Notification;
 use App\Bundles\Core\Service\NotificationService;
+use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\OrderChangeLog;
 use App\Enum\OrderStatus;
+use App\Event\Order\OrderCanceledEvent;
 use App\Helper\NumberHelper;
 use App\Repository\AbstractOrderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class OrderPaymentProcessor
@@ -20,6 +23,7 @@ class OrderPaymentProcessor
         private readonly AbstractOrderRepository $orderRepository,
         private readonly NotificationService $notificationService,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly EventDispatcherInterface $eventDispatcher,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
     ) {}
@@ -36,13 +40,53 @@ class OrderPaymentProcessor
             return;
         }
 
-        // --- Evitar processamento duplicado (Idempotência) ---
-        if ($order->getStatus() === OrderStatus::PAID) {
+        // --- Evitar re-processamento se o pedido já estiver em um estado final ---
+        if (in_array($order->getStatus(), [OrderStatus::CANCELED, OrderStatus::PAID])) {
             return; 
         }
 
         try {
+
             $previousStatus = $order->getStatus();
+
+            // --- FLUXO DE CANCELAMENTO (EXPIRED / FAILED) ---
+            if ($event->newStatus === PaymentStatus::EXPIRED || $event->newStatus === PaymentStatus::FAILED) {
+                $order->setStatus(OrderStatus::CANCELED);
+
+                $logNote = sprintf(
+                    'Pagamento %s via %s. O status mudou de %s para %s.',
+                    $event->newStatus === PaymentStatus::EXPIRED ? 'expirado' : 'falhou',
+                    ucfirst($event->gatewayName),
+                    $previousStatus->label(),
+                    OrderStatus::CANCELED->label()
+                );
+
+                $order->addChangeLog(OrderChangeLog::forStatus(
+                    $order, $previousStatus, OrderStatus::CANCELED, 'System/PaymentGateway', $logNote
+                ));
+
+                $this->em->flush();
+
+                // Notificar Usuário sobre a Falha (Oportunidade de nova tentativa)
+                $this->notificationService->notifyUser(
+                    $order->getUser()->getId(),
+                    'Ops! Houve um problema com seu pagamento 😕',
+                    sprintf('O pagamento do pedido #%d não foi concluído (%s). Seu pedido foi cancelado.', 
+                        $order->getId(), 
+                        $event->newStatus === PaymentStatus::EXPIRED ? 'tempo esgotado' : 'cartão recusado'),
+                    Notification::TYPE_ERROR,
+                    $this->generateClientLink($order->getId())
+                );
+
+                $this->eventDispatcher->dispatch(new OrderCanceledEvent(
+                    $order, $previousStatus, "Pedido cancelado por falta de pagamento."
+                ));
+
+                $this->logger->info("[OrderPaymentProcessor] Pedido #{$order->getId()} cancelado. Motivo: {$event->newStatus->value}");
+                return;
+            }
+
+            // --- FLUXO DE SUCESSO (PAID) ---
             $order->setStatus(OrderStatus::PAID);
 
             // Registro de Log mais detalhado
@@ -62,34 +106,9 @@ class OrderPaymentProcessor
             );
             $order->addChangeLog($log);
 
-            // --- NOTIFICAR VENDEDOR (Foco na Ação) ---
-            $workspace = $order->getSeller();
-            $this->notificationService->notifyWorkspace(
-                $workspace->getId(),
-                'Novo Pagamento Confirmado! 💸',
-                sprintf(
-                    'O pedido #%d (%s) foi pago via %s. Você já pode iniciar a preparação.',
-                    $order->getId(),
-                    NumberHelper::formatToBRL($order->getTotal()),
-                    ucfirst($event->gatewayName)
-                ),
-                Notification::TYPE_SUCCESS,
-                //$this->urlGenerator->generate('manager.orders.details', ['id' => $order->getId()]) // Link da Gestão
-            );
-
-            // --- NOTIFICAR CLIENTE (Foco na Tranquilidade) ---
-            $user = $order->getUser();
-            $this->notificationService->notifyUser(
-                $user->getId(),
-                'Seu pagamento foi aprovado! 🎉',
-                sprintf(
-                    'Tudo certo! O pagamento do pedido #%d foi confirmado e o vendedor já foi notificado.',
-                    $order->getId()
-                ),
-                Notification::TYPE_SUCCESS,
-                $this->generateClientLink($order->getId())
-            );
-            
+            // Notificações de Sucesso (Vendedor e Cliente)
+            $this->notifySuccess($order, $event->gatewayName);
+                
             $this->em->flush();
             $this->logger->info("[OrderPaymentProcessor] Pedido #{$order->getId()} processado com sucesso.");
             
@@ -101,8 +120,44 @@ class OrderPaymentProcessor
         }
     }
 
+    private function notifySuccess(AbstractOrder $order, string $gatewayName): void
+    {
+        // Vendedor
+        $this->notificationService->notifyWorkspace(
+            $order->getSeller()->getId(),
+            'Novo Pagamento Confirmado! 💸',
+            sprintf('O pedido #%d (%s) foi pago via %s. Inicie a preparação.',
+                $order->getId(), NumberHelper::formatToBRL($order->getTotal()), ucfirst($gatewayName)),
+            Notification::TYPE_SUCCESS,
+            $this->generateManagerLink($order)
+        );
+
+        // Cliente
+        $this->notificationService->notifyUser(
+            $order->getUser()->getId(),
+            'Seu pagamento foi aprovado! 🎉',
+            sprintf('Tudo certo! O pagamento do pedido #%d foi confirmado.', $order->getId()),
+            Notification::TYPE_SUCCESS,
+            $this->generateClientLink($order->getId())
+        );
+    }
+
     private function generateClientLink(int $orderId): string
     {
         return $this->urlGenerator->generate('user.purchases.details', ['id' => $orderId]);
     }
+
+    private function generateManagerLink(AbstractOrder $order): ?string
+    {
+        try {
+            return $this->urlGenerator->generate(
+                $order->getManagerDetailRoute(), 
+                ['id' => $order->getId()]
+            );
+        } catch (\Throwable $e) {
+            $this->logger->error("[OrderPaymentProcessor] Rota de gerência não encontrada para o plugin");
+            return null;
+        }
+    }
+    
 }

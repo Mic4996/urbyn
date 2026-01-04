@@ -39,11 +39,10 @@ class BookingOrderLifecycleSubscriber implements EventSubscriberInterface
      */
     public function onOrderCreated(OrderLifecycleEvent $event): void
     {
-        if (!$event->isContext('booking')) return;
-
         $order = $event->getOrder();
-        $workspace = $order->getSeller(); // Usando o seller do AbstractOrder
+        if (!$order instanceof BookingOrder) return;
 
+        $workspace = $order->getSeller();
         if (!$workspace) return;
 
         $this->notificationService->notifyWorkspace(
@@ -63,9 +62,9 @@ class BookingOrderLifecycleSubscriber implements EventSubscriberInterface
      */
     public function onOrderUpdated(OrderUpdatedEvent $event): void
     {
-        if (!$event->isContext('booking')) return;
-
         $order = $event->getOrder();
+        if (!$order instanceof BookingOrder) return;
+
         $customer = $order->getUser();
         if (!$customer) return;
 
@@ -99,35 +98,19 @@ class BookingOrderLifecycleSubscriber implements EventSubscriberInterface
      */
     public function onOrderCanceled(OrderCanceledEvent $event): void
     {
-        if (!$event->isContext('booking')) return;
-
         $order = $event->getOrder();
-        
-        if ($order instanceof BookingOrder) {
-            // Regra de Negócio: Devolver itens ao estoque
-            $this->orderService->releaseOrderItems($order);
-            
-            /* // Notificar cliente sobre o cancelamento
-            if ($customer = $order->getUser()) {
-                $this->notificationService->notifyUser(
-                    $customer->getId(),
-                    "Pedido #{$order->getId()} Cancelado",
-                    "Seu pedido foi cancelado com sucesso e os itens retornaram ao catálogo.",
-                    Notification::TYPE_DANGER,
-                    $this->generateClientLink($order)
-                );
-            } */
-        }
+        if (!$order instanceof BookingOrder) return;
+        // Regra de Negócio: Devolver itens ao estoque
+        $this->orderService->releaseOrderItems($order);
     }
 
     private function generateClientLink(BookingOrder $order): string
     {
-        return $this->urlGenerator->generate('user.purchases.details', ['id' => $order->getId()]);
+        return $this->urlGenerator->generate($order->getClientDetailRoute(), ['id' => $order->getId()]);
     }
 
     private function generateAdminLink(BookingOrder $order): string
     {
-        // Link para o lojista gerenciar o pedido no painel Urbyn
-        return $this->urlGenerator->generate('booking_manager.orders.details', ['id' => $order->getId()]);
+        return $this->urlGenerator->generate($order->getManagerDetailRoute(), ['id' => $order->getId()]);
     }
 }

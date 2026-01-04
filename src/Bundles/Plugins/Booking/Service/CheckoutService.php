@@ -263,7 +263,7 @@ class CheckoutService
 
         // Dispara evento de pedido criado
         $this->eventDispatcher->dispatch(
-            new OrderLifecycleEvent($order, 'booking'),
+            new OrderLifecycleEvent($order),
             OrderLifecycleEvent::CREATED
         );
     }
