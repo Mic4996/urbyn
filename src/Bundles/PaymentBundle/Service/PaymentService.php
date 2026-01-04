@@ -25,10 +25,43 @@ class PaymentService
         private readonly PaymentRepository $paymentRepository,
         private readonly EntityManagerInterface $em,
         private readonly EventDispatcherInterface $eventDispatcher,
-        //private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $logger
     ) {
         $this->stripeClient = $this->stripeClientFactory->create();
+    }
+
+    public function handleSuccessfulPayment(int $paymentId, string $gatewaySessionId, string $gatewayName): void
+    {
+        /** @var Payment|null $payment */
+        $payment = $this->paymentRepository->findOneBy([
+            'id' => $paymentId, 
+            'gatewayPaymentId' => $gatewaySessionId, 
+            'gatewayName' => $gatewayName
+        ]);
+
+        if (!$payment || $payment->isPaid()) {
+            return;
+        }
+
+        // Capturar o status anterior
+        $previousStatus = $payment->getStatus();
+
+        // Atualiza o status do pagamento local
+        $payment->setStatus(PaymentStatus::PAID);
+        $payment->setPaidAt(new \DateTimeImmutable());
+
+        // Isso garante que se o Listener (Processador) buscar o pagamento no banco,
+        // ele já encontrará o status como PAID.
+        $this->em->flush();
+
+        // o Listener/Processor é quem deve decidir o que fazer com base no contextType.
+        $this->eventDispatcher->dispatch(new PaymentStatusChangedEvent(
+            paymentId: $payment->getId(),
+            contextType: $payment->getContextType(),
+            previousStatus: $previousStatus,
+            newStatus: PaymentStatus::PAID,
+            gatewayName: $gatewayName
+        ));
     }
     
     /**

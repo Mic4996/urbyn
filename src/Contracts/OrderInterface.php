@@ -4,11 +4,16 @@ namespace App\Contracts;
 
 use App\Enum\DeliveryType;
 use App\Enum\PaymentMethod;
+use Doctrine\Common\Collections\Collection;
 
 interface OrderInterface
 {
     // Identificação
     public function getId(): ?int;
+    public function getPluginType(): string;
+
+    // Items
+    public function getItems(): Collection;
 
     // Totais
     public function getSubtotal(): float;

@@ -26,7 +26,11 @@ class BookingOrder extends AbstractOrder implements HasOrderItemsInterface
     public function __construct()
     {
         $this->initializeItems();
-        parent::__construct('booking');
+    }
+
+    public function getPluginType(): string
+    {
+        return 'booking';
     }
 
     public function getCatalog(): ?Catalog

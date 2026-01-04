@@ -130,10 +130,7 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     #[ORM\OrderBy(['changedAt' => 'DESC'])]
     private Collection $changeLogs;
 
-    /**
-     * @param string $pluginType O identificador único do plugin (ex: 'booking', 'shop')
-     */
-    public function __construct(protected string $pluginType)
+    public function __construct()
     {
         $this->changeLogs = new ArrayCollection();
     }
@@ -423,8 +420,4 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return $this;
     }
 
-    public function getPluginType(): string
-    {
-        return $this->pluginType;
-    }
 }

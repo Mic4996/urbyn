@@ -68,12 +68,12 @@
                 {% endif %}
                 
                 <!-- Card de Dados do Cliente -->
-                {% include '@Plugin/partials/checkout/_user_contact_info.html.twig' with { 
+                {% include '@Core/components/checkout/_user_contact_info.html.twig' with { 
                     isPhoneMissing: isPhoneMissing, user: user 
                     } only %}
                     
                 <!-- Card de Opções de Logística (Entrega / Retirada) -->
-                {% include '@Plugin/partials/checkout/_shipping_type_options.html.twig' with {
+                {% include '@Core/components/checkout/_shipping_type_options.html.twig' with {
                     form: form, 
                     orderPricingManager: orderPricingManager, 
                     commercialAccount: commercialAccount,

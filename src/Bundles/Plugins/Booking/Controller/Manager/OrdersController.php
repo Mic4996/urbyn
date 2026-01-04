@@ -12,6 +12,7 @@ use App\DTO\OrderManagementData;
 use App\Form\OrderManagementType;
 use App\Provider\WorkspaceProfileProvider;
 use App\Service\AbstractOrderService;
+use App\Support\UI\Toast;
 
 #[Route(path: '/orders', name: 'orders.')]
 #[IsGranted('WORKSPACE_ACCESS')]
@@ -53,7 +54,7 @@ class OrdersController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->orderService->updateOrder($form->getData(), $order->getId());
-            $this->addFlash('success', 'Pedido atualizado com sucesso!');
+            $this->addFlash(Toast::SUCCESS, 'Pedido atualizado com sucesso!');
             return $this->redirectToRoute('booking_manager.orders.details', ['id' => $order->getId()]);
         }elseif ($form->isSubmitted() && !$form->isValid()) {
             // Obter o primeiro erro do form

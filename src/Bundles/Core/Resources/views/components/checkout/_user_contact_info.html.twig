@@ -1,0 +1,84 @@
+{# Variáveis esperadas:
+    isPhoneMissing: boolean - Indica se o telefone do usuário está faltando
+    user: User|null - Objeto do usuário autenticado #}
+{% set isPhoneMissing = isPhoneMissing|default(false) %}
+{% set user = user|default(null) %}
+
+<!-- Card de Dados do Cliente -->
+<div class="bg-white dark:bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
+    <h2 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mb-6 flex items-center">
+        {{ ux_icon('lucide:user-round', { class: 'w-6 h-6 mr-3' }) }}
+        Suas Informações de Contato
+    </h2>
+
+    <p class="text-gray-600 dark:text-gray-400 mb-6 text-sm">
+        Estes são seus dados cadastrais. Se precisar alterar o telefone ou e-mail, use o link de edição abaixo.
+    </p>
+
+    {# ALERTA DE TELEFONE OBRIGATÓRIO #}
+    {% if isPhoneMissing %}
+        <div class="p-4 mb-6 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-red-900/50 dark:text-red-300 flex items-start" role="alert">
+            {{ ux_icon('lucide:alert-triangle', { class: 'w-5 h-5 mr-3 mt-0.5 flex-shrink-0' }) }}
+            <div>
+                <span class="font-bold">Atenção!</span> Para finalizar a reserva, o <strong>número de telefone é obrigatório</strong>. Por favor, adicione-o no seu perfil.
+            </div>
+        </div>
+    {% endif %}
+
+    <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+        <!-- Nome -->
+        <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center">
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Nome Completo</dt>
+            <dd class="text-sm text-gray-900 dark:text-white mt-1 sm:mt-0">
+                {{ user.fullName ?? 'Não Informado' }}
+            </dd>
+        </div>
+
+        <!-- Email -->
+        <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center">
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Email</dt>
+            <dd class="text-sm text-gray-900 dark:text-white mt-1 sm:mt-0">
+                {{ user.email ?? 'Não Informado' }}
+            </dd>
+        </div>
+
+        <!-- Telefone -->
+        <div class="py-3 flex flex-col sm:flex-row sm:justify-between sm:items-center">
+            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">
+                Telefone
+            </dt>
+            <dd class="text-sm text-gray-900 dark:text-white mt-1 sm:mt-0 
+                       {% if isPhoneMissing %}text-red-600 dark:text-red-400 font-bold{% endif %}">
+                {{ user.phone == null ? 'Não Informado' : user.phone }}
+            </dd>
+        </div>
+    </dl>
+    
+    {# Botão para editar os dados do cliente #}
+    <div class="py-3 flex flex-col sm:flex-row sm:justify-end">
+        <button 
+            type="button" 
+            command="show-modal" 
+            commandfor="confirm-to-redirect-modal" 
+            class="cursor-pointer text-sm text-indigo-600 hover:underline dark:text-indigo-400 font-medium flex items-center mt-3 sm:mt-0"
+        >
+            {{ ux_icon('lucide:edit', { class: 'w-4 h-4 mr-2' }) }}
+            Editar meus dados
+        </button>
+    </div>
+</div>
+
+{# ----------------------------------------------------------- #}
+{# MODAL DE CONFIRMAÇÃO DE REDIRECIONAMENTO #}
+{# ----------------------------------------------------------- #}
+{% import "components/dialog_macros.html.twig" as dialogs %}
+
+{{ dialogs.confirm_dialog(
+    'confirm-to-redirect-modal',
+    'Aviso',
+    'Após a atualização dos seus dados você voltará automaticamente a esta página. Deseja continuar?',
+    path('app_user.profile', { redirect: app.request.pathInfo }),
+    'Sim',
+    'Cancelar',
+    'lucide:bell'
+) }}

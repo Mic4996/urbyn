@@ -154,6 +154,21 @@ enum OrderStatus: string
         return $this === self::CANCELED;
     }
 
+    public function isRejected(): bool 
+    {
+        return $this === self::REJECTED_NO_STOCK || $this === self::REJECTED_END_ESPEDIENT;
+    }
+
+    public function isRejectedNoStock(): bool
+    {
+        return $this === self::REJECTED_NO_STOCK;
+    }
+
+    public function isRejectedEndEspedient(): bool
+    {
+        return $this === self::REJECTED_END_ESPEDIENT;
+    }
+
     /**
      * Retorna opções formatadas para o FormType (label => value),
      * filtrando o status atual e garantindo uma ordem lógica.

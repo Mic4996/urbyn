@@ -48,12 +48,20 @@ class OrderManagementType extends AbstractType
 
             $deliveryAddesessChoices = [];
             if ($userAddressText) {
-                $deliveryAddesessChoices[$userAddressText] = 'user';
+                $deliveryAddesessChoices[
+                    $userAddressText
+                ] = md5($userAddressText);
             }
 
-            if ($currentDeliveryAddressText) {
-                $deliveryAddesessChoices[$currentDeliveryAddressText] = 'current';
+            if ($currentDeliveryAddressText && $currentDeliveryAddressText !== $userAddressText) {
+                $deliveryAddesessChoices[
+                    $currentDeliveryAddressText
+                ] = md5($currentDeliveryAddressText);
             }
+
+            $currentDeliveryAddressHash = $currentDeliveryAddressText
+                ? md5($currentDeliveryAddressText)
+                : null;
 
             /** @var WorkspaceProfile $seller */
             $seller = $options['seller'];
@@ -66,11 +74,13 @@ class OrderManagementType extends AbstractType
             // tenta localizar o endereço que tem texto correspondente ao salvo
             $currentPickupAddressText = $options['data']->pickupAddressText;
             
+            $status = $options['data']->status ?? null;
             $allowed = $this->transitionManager->getAllowedTransitions(
-                $order, $options['data']->status ?? null
+                $order, $status
             );
 
             $hasTransitions = count($allowed) > 0;
+            $noChangeData = $status === null || $status === OrderStatus::AWAITING_CONFIRMATION;
 
             $builder->add('status', ChoiceType::class, [
                 'choices' => array_combine(
@@ -89,7 +99,7 @@ class OrderManagementType extends AbstractType
                 'label' => 'Método de Pagamento',
                 'choices' => $paymentMethods,
                 'choice_label' => fn(PaymentMethod $m) => $m->getLabel(),
-                'disabled' => !$hasTransitions || $paymentMethodChangable,
+                'disabled' => (!$hasTransitions || !$paymentMethodChangable) || $noChangeData,
             ])
             ->add('deliveryType', ChoiceType::class, [
                 'label' => 'Tipo de Entrega',
@@ -101,7 +111,7 @@ class OrderManagementType extends AbstractType
                 'choice_attr' => function (DeliveryType $type, string $key, string $value) {
                     return ['data-type' => $type->value];
                 },
-                'disabled' => !$hasTransitions,
+                'disabled' => !$hasTransitions || $noChangeData,
             ])
             ->add('pickupLocation', ChoiceType::class, [
                 'label' => 'Escolha o novo local de retirada',
@@ -113,7 +123,7 @@ class OrderManagementType extends AbstractType
                 ),
                 'placeholder' => 'Selecione o novo local de retirada',
                 'required' => false,
-                'disabled' => !$hasTransitions,
+                'disabled' => !$hasTransitions || $noChangeData,
                 'choice_attr' => function (Address $address, string $key, string $value) use ($currentPickupAddressText) {
                     $formatted = sprintf("%s\n%s", $address->getName(), $address->getFormattedAddress());
 
@@ -133,15 +143,10 @@ class OrderManagementType extends AbstractType
                 'choices' => $deliveryAddesessChoices,
                 'placeholder' => 'Selecione o novo endereço de entrega',
                 'required' => false,
-                'disabled' => !$hasTransitions,
-                'choice_attr' => function (string $choice, string $key, string $value){
-                    return $value === 'current'
-                        ? ['selected' => 'true', 'class' => 'bg-indigo-50 font-semibold text-indigo-700 dark:bg-indigo-600 dark:text-white']
-                        : [];
-                },
-
+                'disabled' => !$hasTransitions || $noChangeData,
+                'choice_value' => fn (?string $v) => $v,
+                'data' => $currentDeliveryAddressHash,
                 'mapped' => false,
-                // Messagem de erro
                 'invalid_message' => 'O endereço de entrega selecionado não é válido.',
             ])
             ->add('scheduledAt', DateTimeType::class, [
@@ -149,38 +154,33 @@ class OrderManagementType extends AbstractType
                 'widget' => 'single_text',
                 'required' => false,
                 'html5' => true,
-                'disabled' => !$hasTransitions,
+                'disabled' => !$hasTransitions || $noChangeData,
             ]);
 
-            // Após submit do formulário, preencher pickupAddressText
-            $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($currentDeliveryAddressText, $userAddressText) {
+            $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use ($deliveryAddesessChoices, $currentDeliveryAddressText) {
                 /** @var OrderManagementData $data */
                 $data = $event->getData();
                 $form = $event->getForm();
 
-                /** @var ?Address $selected */
-                $selected = $form->get('pickupLocation')->getData();
-                if ($selected instanceof Address) {
-                    // Monta o texto padronizado do endereço
-                    $text = sprintf(
-                        "%s\n%s",
-                        $selected->getName(),
-                        $selected->getFormattedAddress()
-                    );
-                    $data->pickupAddressText = $text;
-                } else {
-                    $data->pickupAddressText = null;
-                }
-
-                $selectedDeliveryAddress = $form->get('deliveryAddress')->getData();
-                if ($selectedDeliveryAddress && $selectedDeliveryAddress === 'current') {
-                    $data->deliveryAddressText = $currentDeliveryAddressText;
-                } elseif ($selectedDeliveryAddress && $selectedDeliveryAddress === 'user'){
-                    $data->deliveryAddressText = $userAddressText ?? null;
-                }else{
-                    $data->deliveryAddressText = null;
+                // Lógica de Pickup (Local de Retirada)
+                $selectedPickup = $form->get('pickupLocation')->getData();
+                if ($selectedPickup instanceof Address) {
+                    $data->pickupAddressText = sprintf("%s\n%s", $selectedPickup->getName(), $selectedPickup->getFormattedAddress());
                 }
                 
+                // Lógica de Delivery (Endereço de Entrega)
+                $newDeliveryAddress = $form->get('deliveryAddress')->getData();
+
+                if ($newDeliveryAddress !== null) {
+                    foreach ($deliveryAddesessChoices as $text => $hash) {
+                        if ($hash === $newDeliveryAddress) {
+                            $data->deliveryAddressText = $text;
+                            break;
+                        }
+                    }
+                } else {
+                    $data->deliveryAddressText = $currentDeliveryAddressText;
+                }
             });
     }
 

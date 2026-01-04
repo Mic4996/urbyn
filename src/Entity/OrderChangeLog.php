@@ -130,8 +130,8 @@ class OrderChangeLog
         return new self($order, OrderChangeField::DELIVERY_TYPE, $old, $new, $by, $note);
     }
 
-    public static function forScheduledAt(AbstractOrder $order, ?\DateTimeInterface $old, ?\DateTimeInterface $new, ?string $by = null, ?string $note = null): self
+    /* public static function forScheduledAt(AbstractOrder $order, ?\DateTimeInterface $old, ?\DateTimeInterface $new, ?string $by = null, ?string $note = null): self
     {
         return new self($order, OrderChangeField::SCHEDULED_AT, $old, $new, $by, $note);
-    }
+    } */
 }

@@ -10,9 +10,13 @@ use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
+use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Entity\Abstracts\AbstractOrder;
+use App\Exception\UserFacingException;
 use Stripe\StripeClient;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class PaymentStarterService
 {
@@ -21,59 +25,130 @@ class PaymentStarterService
     public function __construct(
         private readonly StripeClientFactory $stripeClientFactory,
         private readonly StripeGatewayConfig $stripeGatewayConfig,
+        private readonly PaymentService $paymentService,
+        private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
     ) {
         $this->stripeClient = $this->stripeClientFactory->create();
     }
 
-    public function startStripeCheckout(
-        string $connectAccountId,
-        string $successUrl,
-        string $cancelUrl,
-        string $description,
-        int $amount,
-        iterable $items,
-        PaymentContextType $contextType,
-        string $currency = 'brl',
-        ?string $receiptEmail = null,
-    ): Payment {
+    /**
+     * Centraliza a lógica de preparação e obtenção da URL de checkout.
+     * * @throws UserFacingException Para erros que devem ser exibidos ao cliente.
+     */
+    public function getCheckoutUrlForOrder(AbstractOrder $order): string
+    {
+        $seller = $order->getSeller();
+        $settings = $seller->getPaymentMethodSetting();
+
+        // Validações de Configuração do Vendedor
+        if (!$settings || !$settings->getEnableOnlinePayment()) {
+            throw new UserFacingException('O vendedor não aceita pagamentos online no momento.');
+        }
+
+        $gateway = $settings->getDefaultOnlinePaymentGateway();
+        if (!$gateway) {
+            throw new UserFacingException('O vendedor ainda não configurou um gateway de pagamento.');
+        }
+
+        // Gestão de Pagamentos Existentes
+        $payment = $order->getPayment();
+        if ($payment) {
+            // Se já está pago, não há o que fazer
+            if ($payment->isPaid()) {
+                throw new UserFacingException('Este pedido já consta como pago.');
+            }
+
+            // Se existe um checkout ativo e válido, reutiliza a URL para evitar duplicidade no Gateway
+            if ($payment->isActive() && $payment->getCheckoutUrl()) {
+                return $payment->getCheckoutUrl();
+            }
+
+            // Se falhou removemos o registro local para gerar um novo no Gateway
+            if ($payment && $payment->isFailed()) {
+                $this->paymentService->safeDelete($payment);
+            }
+
+            // Se o pagamento expirou
+            if (!$payment->isActive()) {
+                $this->paymentService->safeDelete($payment);
+            }
+            
+        }
+
+        // Preparação de URLs de Retorno
+        $successUrl = $this->urlGenerator->generate('user.purchases.details', ['id' => $order->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
+        $cancelUrl = $successUrl;
+
+        // Execução da Estratégia do Gateway
+        $paymentCreated = match ($gateway) {
+            Gateway::STRIPE => $this->initStripePayment($order, $seller, $successUrl, $cancelUrl),
+            Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $successUrl, $cancelUrl),
+            default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
+        };
+
+        if (!$paymentCreated || !$paymentCreated->getCheckoutUrl()) {
+            throw new \Exception('Falha interna ao gerar sessão de checkout no provedor.');
+        }
+
+        // Vinculação Final
+        $this->paymentService->addPaymentToOrder($order, $paymentCreated);
+
+        return $paymentCreated->getCheckoutUrl();
+    }
+
+    private function initStripePayment(AbstractOrder $order, WorkspaceProfile $seller, string $successUrl, string $cancelUrl): Payment
+    {
+        // Obter conta conectada do vendedor
+        $connectAccount = $seller->getStripeConnectAccount();
+        if (!$connectAccount && !($connectAccount && $connectAccount->isFullyEnabled())) {
+            throw new UserFacingException('O vendedor ainda não configurou os pagamentos online. Por favor, entre em contato com ele.');
+        }
+
+        $user = $order->getUser();
+        $session = null;
+
+        $description = sprintf('Pagamento do pedido #%d', $order->getId());
+        $amount = (int) ($order->getTotal() * 100); // Valor em centavos
+        $items = $order->getItems();
+        $currency = 'brl';
+
+        // --- Criação inicial do registro de pagamento local ---
+        $payment = (new Payment())
+            ->setGatewayName(Gateway::STRIPE->value)
+            ->setDescription($description)
+            ->setAmount($amount)
+            ->setCurrency($currency)
+            ->setStatus(PaymentStatus::CREATED)
+            ->setContextType(PaymentContextType::ORDER);
+
+        $this->em->persist($payment);
+        $this->em->flush();
+
+        // --- Normalização e limitação dos itens ---
+        $items = $this->normalizeItems($items);
+        $items = $this->limitItems($items, 25);
+
+        // --- Conversão para o formato do Stripe ---
+        $lineItems = array_map(fn(PaymentItem $item) => [
+            'price_data' => [
+                'currency' => $currency,
+                'unit_amount' => $item->getUnitAmount(),
+                'product_data' => array_filter([
+                    'name' => $item->getName(),
+                    'description' => $item->getDescription(),
+                ]),
+            ],
+            'quantity' => $item->getQuantity(),
+        ], $items);
+
+        $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
+        $sendReceipts = $this->stripeGatewayConfig->isSendReceiptsEnabled();
+        $totalFees = $this->calculateTotalFeesForStripeCard($amount);
+
+        $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
         try {
-
-            // --- Criação inicial do registro de pagamento local ---
-            $payment = (new Payment())
-                ->setGatewayName(Gateway::STRIPE->value)
-                ->setDescription($description)
-                ->setAmount($amount)
-                ->setCurrency($currency)
-                ->setStatus(PaymentStatus::CREATED)
-                ->setContextType($contextType);
-
-            $this->em->persist($payment);
-            $this->em->flush();
-
-            // --- Normalização e limitação dos itens ---
-            $items = $this->normalizeItems($items);
-            $items = $this->limitItems($items, 25);
-
-            // --- Conversão para o formato do Stripe ---
-            $lineItems = array_map(fn(PaymentItem $item) => [
-                'price_data' => [
-                    'currency' => $currency,
-                    'unit_amount' => $item->getUnitAmount(),
-                    'product_data' => array_filter([
-                        'name' => $item->getName(),
-                        'description' => $item->getDescription(),
-                    ]),
-                ],
-                'quantity' => $item->getQuantity(),
-            ], $items);
-
-            $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
-            $paymentMethodTypes = $this->stripeGatewayConfig->getPaymentMethodTypes();
-            $sendReceipts = $this->stripeGatewayConfig->isSendReceiptsEnabled();
-            $totalFees = $this->calculateTotalFees($amount);
-
             // --- Criação da sessão de checkout ---
             $session = $this->stripeClient->checkout->sessions->create([
                 'mode' => 'payment',
@@ -83,33 +158,53 @@ class PaymentStarterService
                     'application_fee_amount' => $totalFees,
                     'description' => $description,
                     'transfer_data' => [
-                        'destination' => $connectAccountId,
+                        'destination' => $connectAccount->getAccountId(),
                     ],
-                    'receipt_email' => $sendReceipts ? $receiptEmail : null
+                    'receipt_email' => $sendReceipts ? $user->getEmail() : null,
                 ]),
-                'payment_method_types' => $paymentMethodTypes,
+                'payment_method_types' => array_filter([
+                    $this->stripeGatewayConfig->isCreditCardEnabled() ? 'card' : null,
+                    /* $this->stripeGatewayConfig->isPixEnabled() ? 'pix' : null, */ // Removido devido a logica de obter a taxa pix
+                ]),
                 'success_url' => $successUrl,
                 'cancel_url' => $cancelUrl,
                 'expires_at' => $expiresAt->getTimestamp(),
             ]);
+        } catch (\Exception $e) {
 
-            // --- Atualiza com os dados da sessão no gateway ---
-            $payment
-                ->setGatewayPaymentId($session->id)
-                ->setCheckoutUrl($session->url)
-                ->setExpiresAt($expiresAt)
-                ->setStatus(PaymentStatus::PENDING);
+            // Erro: Remove o registro local para não deixar pagamentos "fantasmas"
+            $this->logger->error('[Stripe] Falha ao criar sessão. Removendo pagamento local.', [
+                'payment_id' => $payment->getId(),
+                'error' => $e->getMessage()
+            ]);
 
+            // Remover pagamento criado.
+            $this->em->remove($payment);
             $this->em->flush();
 
-            return $payment;
-
-        } catch (\Throwable $e) {
-            $this->logger->error('Erro ao iniciar pagamento: ' . $e->getMessage(), [
-                'exception' => $e,
-            ]);
-            throw new \RuntimeException('Falha ao iniciar o pagamento. Tente novamente mais tarde.');
+            throw new \Exception("Não foi possível gerar a sessão de pagamento.");
         }
+
+        if ($session === null) {
+            throw new \Exception('Não foi possível gerar a sessão de pagamento.');
+        }
+
+        // --- Atualiza com os dados da sessão no gateway ---
+        $payment
+            ->setGatewayPaymentId($session->id)
+            ->setCheckoutUrl($session->url)
+            ->setExpiresAt($expiresAt)
+            ->setStatus(PaymentStatus::PENDING);
+
+        $this->em->flush();
+
+        return $payment;
+    }
+
+    private function initMercadoPagoPayment(AbstractOrder $order, WorkspaceProfile $seller, string $successUrl, string $cancelUrl): Payment
+    {
+        // Lógica para Mercado Pago (Preferências)
+        throw new \Exception('Integração Mercado Pago pendente de implementação.');
     }
 
     /**
@@ -119,18 +214,18 @@ class PaymentStarterService
      * @param bool $isInternational Indica se o cartão é internacional (default: false)
      * @return int Valor total das taxas (application_fee_amount) em centavos
      */
-    private function calculateTotalFees(int $totalAmount, bool $isInternational = false): int
+    private function calculateTotalFeesForStripeCard(int $totalAmount, bool $isInternational = false): int
     {
         // --- Taxa da plataforma ---
         $platformFee = $this->calculatePlatformFee($totalAmount);
 
         // --- Taxas do Stripe ---
-        $stripePercentage = $this->stripeGatewayConfig->getGatewayPercentageFee();
-        $stripeFixedFee = $this->stripeGatewayConfig->getGatewayFixedFee();
+        $stripePercentage = $this->stripeGatewayConfig->getCreditCardPercentageFee();
+        $stripeFixedFee = $this->stripeGatewayConfig->getCreditCardFixedFee();
 
         // Acréscimo para cartões internacionais
         if ($isInternational) {
-            $stripePercentage += $this->stripeGatewayConfig->getInternationalExtraFee();
+            $stripePercentage += $this->stripeGatewayConfig->getCreditCardInternationalExtra();
         }
 
         // Cálculo da taxa Stripe total (em centavos)

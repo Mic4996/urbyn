@@ -68,7 +68,7 @@ class AbstractOrderService
             'status' => $existingOrder->getStatus(),
             'paymentMethod' => $existingOrder->getPaymentMethod(),
             'deliveryType' => $existingOrder->getDeliveryType(),
-            'scheduledAt' => $existingOrder->getScheduledAt(),
+            'scheduledAt' => $existingOrder->getScheduledAt() ? clone $existingOrder->getScheduledAt() : null, //Evitar referência
             'pickupAddressText' => $existingOrder->getPickupAddressText(),
             'deliveryAddressText' => $existingOrder->getDeliveryAddressText(),
         ];
@@ -76,14 +76,16 @@ class AbstractOrderService
         // Garante que todas as operações sejam atômicas
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($existingOrder, $order, $oldValues) {
             
+            $this->logFieldChanges($existingOrder, $order, $oldValues, $em);
+
             $newStatus = $order->status ?? $oldValues['status'];
             $statusChanged = $newStatus !== null && $oldValues['status'] !== $newStatus;
             $changedFields = [];
 
             // Verificar alterações de dados sensíveis para o cliente
-            if ($oldValues['scheduledAt']?->format('U') !== $order->scheduledAt?->format('U')) $changedFields[] = 'scheduledAt';
-            if ($oldValues['deliveryAddressText'] !== $order->deliveryAddressText) $changedFields[] = 'deliveryAddressText';
-            if ($oldValues['pickupAddressText'] !== $order->pickupAddressText) $changedFields[] = 'pickupAddressText';
+            if ($oldValues['scheduledAt']?->format('U') !== $order->scheduledAt?->format('U') && $oldValues['scheduledAt'] !== null && $order->scheduledAt !== null) $changedFields[] = 'scheduledAt';
+            if ($oldValues['deliveryAddressText'] !== $order->deliveryAddressText && $oldValues['deliveryAddressText'] !== null && $order->deliveryAddressText !== null) $changedFields[] = 'deliveryAddressText';
+            if ($oldValues['pickupAddressText'] !== $order->pickupAddressText && $oldValues['pickupAddressText'] !== null && $order->pickupAddressText !== null) $changedFields[] = 'pickupAddressText';
 
             // Lógica de atualização do Método de Pagamento
             if ($oldValues['paymentMethod'] !== $order->paymentMethod) {
@@ -123,6 +125,12 @@ class AbstractOrderService
                         new OrderCanceledEvent($existingOrder, $oldValues['status'], 'Cancelado pelo estabelecimento', $context),
                         OrderCanceledEvent::NAME
                     );
+                }elseif($newStatus->isRejected()) {
+                    $reason = $newStatus->isRejectedNoStock() ? 'Sem estoque' : 'Fim do expediente';
+                    $this->eventDispatcher->dispatch(
+                        new OrderCanceledEvent($existingOrder, $oldValues['status'], sprintf('Cancelado pelo estabelecimento: %s', $reason), $context),
+                        OrderCanceledEvent::NAME
+                    );
                 }
 
                 $log = OrderChangeLog::forStatus(
@@ -137,8 +145,6 @@ class AbstractOrderService
                 $existingOrder->setStatus($newStatus); 
             }
 
-            // Delega a criação de logs de campos
-            $this->logFieldChanges($existingOrder, $order, $oldValues, $em);
             $em->persist($existingOrder);
             
             if ($statusChanged || !empty($changedFields)) {
@@ -182,7 +188,7 @@ class AbstractOrderService
         }
 
         // Log de agendamento (data/hora)
-        if ($oldValues['scheduledAt'] != $newData->scheduledAt) {
+        if ($oldValues['scheduledAt']?->format('Y-m-d H:i') !== $newData->scheduledAt?->format('Y-m-d H:i')) {
             $isDelivery = $order->getDeliveryType()->isDelivery();
             $log = new OrderChangeLog(
                 $order,
