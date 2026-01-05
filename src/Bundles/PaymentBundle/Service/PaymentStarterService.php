@@ -40,6 +40,9 @@ class PaymentStarterService
         // Mercado pago
         $accessToken = $this->mercadoPagoGatewayConfig->getAccessToken();
         if ($accessToken) {
+            MercadoPagoConfig::setRuntimeEnviroment(
+                $this->mercadoPagoGatewayConfig->isTestMode() ? MercadoPagoConfig::LOCAL : MercadoPagoConfig::SERVER
+            );
             MercadoPagoConfig::setAccessToken($accessToken);
         }
     }
@@ -275,6 +278,8 @@ class PaymentStarterService
             $preference = $client->create([
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
                 "items" => $items,
+                "collection_id" => $mpAccount->getAccountId(),
+                "marketplace" => 'URBYN',
                 "marketplace_fee" => $platformFee,
                 "payment_methods" => [
                     "excluded_payment_methods" => $excludedMethods,
@@ -294,16 +299,16 @@ class PaymentStarterService
             ]);
 
             // Atualizar o pagamento local com os dados do MP
-            /* $checkoutUrl = $this->mercadoPagoGatewayConfig->isTestMode()
+            $checkoutUrl = $this->mercadoPagoGatewayConfig->isTestMode()
                 ? $preference->sandbox_init_point
                 : $preference->init_point;
 
             if (!$checkoutUrl) {
                 throw new \Exception("URL de checkout não gerada pelo Mercado Pago.");
-            } */
+            }
             $payment
                 ->setGatewayPaymentId($preference->id)
-                ->setCheckoutUrl($preference->sandbox_init_point) // URL de redirecionamento
+                ->setCheckoutUrl($checkoutUrl) // URL de redirecionamento
                 ->setExpiresAt((new \DateTimeImmutable())->modify('+1 hour'))
                 ->setStatus(PaymentStatus::PENDING);
 
