@@ -16,6 +16,7 @@ use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Stripe\StripeClient;
 use Doctrine\ORM\EntityManagerInterface;
+use MercadoPago\Client\Common\RequestOptions;
 use MercadoPago\MercadoPagoConfig;
 use MercadoPago\Client\Preference\PreferenceClient;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,10 @@ class PaymentStarterService
         $this->stripeClient = $this->stripeClientFactory->create();
 
         // Mercado pago
-        $accessToken = $this->mercadoPagoGatewayConfig->getAccessToken();
+        /* $accessToken = $this->mercadoPagoGatewayConfig->getAccessToken();
         if ($accessToken) {
-            MercadoPagoConfig::setAccessToken($accessToken);
-        }
+            //MercadoPagoConfig::setAccessToken($accessToken);
+        } */
     }
 
     /**
@@ -214,6 +215,12 @@ class PaymentStarterService
 
     private function initMercadoPagoPayment(AbstractOrder $order, WorkspaceProfile $seller, string $successUrl, string $cancelUrl): Payment
     {
+        // Obter conta  do vendedor
+        $mpAccount = $seller->getMercadoPagoConnectAccount();
+        if (!$mpAccount && !($mpAccount && $mpAccount->isFullyEnabled())) {
+            throw new UserFacingException('O vendedor ainda não configurou os pagamentos online. Por favor, entre em contato com ele.');
+        }
+
         $description = sprintf('Pagamento do pedido #%d no Urbyn', $order->getId());
         $totalAmount = (float) $order->getTotal();
 
@@ -285,7 +292,7 @@ class PaymentStarterService
                 "statement_descriptor" => "URBYN",
                 "expires" => true,
                 "expiration_date_to" => (new \DateTime('+1 hour'))->format('Y-m-d\TH:i:s.vP'),
-            ]);
+            ], new RequestOptions($mpAccount->getAccessToken()));
 
             // Atualizar o pagamento local com os dados do MP
             $payment
