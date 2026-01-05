@@ -294,16 +294,16 @@ class PaymentStarterService
             ]);
 
             // Atualizar o pagamento local com os dados do MP
-            $checkoutUrl = $this->mercadoPagoGatewayConfig->isTestMode()
+            /* $checkoutUrl = $this->mercadoPagoGatewayConfig->isTestMode()
                 ? $preference->sandbox_init_point
                 : $preference->init_point;
 
             if (!$checkoutUrl) {
                 throw new \Exception("URL de checkout não gerada pelo Mercado Pago.");
-            }
+            } */
             $payment
                 ->setGatewayPaymentId($preference->id)
-                ->setCheckoutUrl($checkoutUrl) // URL de redirecionamento
+                ->setCheckoutUrl($preference->sandbox_init_point) // URL de redirecionamento
                 ->setExpiresAt((new \DateTimeImmutable())->modify('+1 hour'))
                 ->setStatus(PaymentStatus::PENDING);
 
