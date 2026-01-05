@@ -20,7 +20,7 @@ class CustomerCreatedHandler implements EventHandlerInterface
         return $eventType === 'customer.created';
     }
 
-    public function handle(Event $event): Response
+    public function handle(mixed $event): Response
     {
         $this->customerService->attachCustomerId(
             $event->data->object

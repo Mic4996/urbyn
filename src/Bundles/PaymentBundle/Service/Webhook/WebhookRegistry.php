@@ -20,6 +20,29 @@ class WebhookRegistry {
     ) {
     }
 
+    public function processMercadoPagoEvent(array $data): Response
+    {
+        // O Mercado Pago envia o tipo de evento em 'type' ou 'topic'
+        $eventType = $data['type'] ?? $data['topic'] ?? 'unknown';
+        
+        // Padronizamos um prefixo para o handler do MP não colidir com Stripe
+        $mpType = "mercadopago." . $eventType;
+
+        try {
+            foreach ($this->handlers as $handler) {
+                if ($handler->supports($mpType)) {
+                    return $handler->handle($mpType, $data);
+                }
+            }
+
+            $this->logger->warning('Evento Mercado Pago não suportado', ['type' => $mpType]);
+            return new Response('Evento não suportado.', Response::HTTP_OK); // MP exige 200
+        } catch (\Throwable $e) {
+            $this->logger->error('Erro no webhook Mercado Pago', ['error' => $e->getMessage()]);
+            return new Response('Erro interno', Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
     public function processStripeEvent(Event $event): Response
     {
         try {

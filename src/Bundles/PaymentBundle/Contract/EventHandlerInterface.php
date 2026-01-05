@@ -2,12 +2,14 @@
 
 namespace App\Bundles\PaymentBundle\Contract;
 
-use Stripe\Event;
 use Symfony\Component\HttpFoundation\Response;
 
 interface EventHandlerInterface
 {
     public function supports(string $eventType): bool;
 
-    public function handle(Event $event): Response;
+    /**
+     * O $event pode ser Stripe\Event ou um array/objeto do Mercado Pago.
+     */
+    public function handle(mixed $event): Response;
 }

@@ -25,7 +25,7 @@ class CheckoutSessionCompletedHandler implements EventHandlerInterface
         return $eventType === 'checkout.session.completed';
     }
 
-    public function handle(Event $event): Response
+    public function handle(mixed $event): Response
     {
         /** @var Session $session */
         $session = $event->data->object;

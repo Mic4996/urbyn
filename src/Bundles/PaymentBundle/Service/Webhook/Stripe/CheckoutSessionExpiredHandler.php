@@ -27,7 +27,7 @@ class CheckoutSessionExpiredHandler implements EventHandlerInterface
         return $eventType === 'checkout.session.expired';
     }
 
-    public function handle(Event $event): Response
+    public function handle(mixed $event): Response
     {
         $session = $event->data->object;
         $paymentId = $session->client_reference_id;

@@ -67,10 +67,10 @@ class PurchasesController extends AbstractController
                     $this->addFlash(Toast::ERROR, 'Não foi possível processar o pagamento agora. Tente novamente.');
                 }
                 
-                return $this->redirectToRoute('purchases.details', ['id' => $order->getId()]);
+                return $this->redirectToRoute('user.purchases.details', ['id' => $order->getId()]);
             }
         }
-        
+
         return $this->render("user/purchases_details.html.twig", [
             'order' => $order,
             'paymentForm' => $form == null ? null : $form->createView(),

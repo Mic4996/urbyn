@@ -75,7 +75,7 @@ class OrderPaymentProcessor
                         $order->getId(), 
                         $event->newStatus === PaymentStatus::EXPIRED ? 'tempo esgotado' : 'cartão recusado'),
                     Notification::TYPE_ERROR,
-                    $this->generateClientLink($order->getId())
+                    $this->generateClientLink($order)
                 );
 
                 $this->eventDispatcher->dispatch(new OrderCanceledEvent(
@@ -138,13 +138,20 @@ class OrderPaymentProcessor
             'Seu pagamento foi aprovado! 🎉',
             sprintf('Tudo certo! O pagamento do pedido #%d foi confirmado.', $order->getId()),
             Notification::TYPE_SUCCESS,
-            $this->generateClientLink($order->getId())
+            $this->generateClientLink($order)
         );
     }
 
-    private function generateClientLink(int $orderId): string
+    private function generateClientLink(AbstractOrder $order): ?string
     {
-        return $this->urlGenerator->generate('user.purchases.details', ['id' => $orderId]);
+        try {
+        return $this->urlGenerator->generate(
+            $order->getClientDetailRoute(), 
+            ['id' => $order->getId()]);
+        } catch (\Throwable $e) {
+            $this->logger->error("[OrderPaymentProcessor] Rota de detalhes não encontrada para o plugin");
+            return null;
+        }
     }
 
     private function generateManagerLink(AbstractOrder $order): ?string

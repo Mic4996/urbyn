@@ -34,7 +34,7 @@ payment_bundle:
                 credit_card:
                     enabled: true   
                 pix:
-                    enabled: true
+                    enabled: false
 
             # Taxas do Stripe (cobradas pelo gateway)
             gateway_fees:
@@ -101,5 +101,5 @@ payment_bundle:
                 redirect_uri: 'https://hml-9fa7.urbyn.com.br/payment-hub/mercadopago/connect/callback'
 
             # Webhook para notificações de pagamento/assinaturas
-            webhook_url: '%env(APP_DOMAIN)%/payment/webhook/mercadopago'
+            webhook_url: '%env(APP_DOMAIN)%/payment-hub/webhook/mercadopago'
 

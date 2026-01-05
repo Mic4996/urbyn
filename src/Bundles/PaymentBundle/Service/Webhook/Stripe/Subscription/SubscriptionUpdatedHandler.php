@@ -20,7 +20,7 @@ class SubscriptionUpdatedHandler implements EventHandlerInterface
         return $eventType === 'customer.subscription.updated';
     }
 
-    public function handle(Event $event): Response
+    public function handle(mixed $event): Response
     {
         $this->subscriptionService->processSubscriptionUpdate(
             $event->data->object

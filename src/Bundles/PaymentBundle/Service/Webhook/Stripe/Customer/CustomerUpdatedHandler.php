@@ -20,7 +20,7 @@ class CustomerUpdatedHandler implements EventHandlerInterface
         return $eventType === 'customer.updated';
     }
 
-    public function handle(Event $event): Response
+    public function handle(mixed $event): Response
     {
         return new Response(
             'Logica de atualização nao implementada!', 

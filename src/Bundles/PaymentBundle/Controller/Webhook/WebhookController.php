@@ -28,6 +28,7 @@ class WebhookController extends AbstractController
         try {
             return match ($gateway) {
                 Gateway::STRIPE->value => $this->handleStripeWebhook($request, $webhookRegistry),
+                Gateway::MERCADOPAGO->value => $this->handleMercadoPagoWebhook($request, $webhookRegistry),
                 default => $this->unknownGatewayResponse($gateway),
             };
         } catch (\Throwable $e) {
@@ -38,6 +39,19 @@ class WebhookController extends AbstractController
 
             return new Response('Erro interno ao processar webhook', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private function handleMercadoPagoWebhook(Request $request, WebhookRegistry $webhookRegistry): Response
+    {
+        // O Mercado Pago envia notificações de diferentes tipos (payment, plan, etc)
+        // Pegamos os dados do body ou query params conforme o SDK
+        $data = json_decode($request->getContent(), true) ?? $request->query->all();
+
+        $this->logger->info('[PaymentWebhookController] Webhook do Mercado Pago recebido', [
+            'data' => $data,
+        ]);
+
+        return $webhookRegistry->processMercadoPagoEvent($data);
     }
 
     private function handleStripeWebhook(Request $request, WebhookRegistry $webhookRegistry): Response

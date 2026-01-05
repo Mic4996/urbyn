@@ -20,7 +20,7 @@ class SubscriptionDeletedHandler implements EventHandlerInterface
         return $eventType === 'customer.subscription.deleted';
     }
 
-    public function handle(Event $event): Response
+    public function handle(mixed $event): Response
     {
         $this->subscriptionService->processSubscriptionCancellation(
             $event->data->object

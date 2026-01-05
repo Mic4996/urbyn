@@ -20,7 +20,7 @@ class CustomerDeletedHandler implements EventHandlerInterface
         return $eventType === 'customer.deleted';
     }
 
-    public function handle(Event $event): Response
+    public function handle(mixed $event): Response
     {
         $this->customerService->deleteLocal(
             $event->data->object
