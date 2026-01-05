@@ -278,9 +278,9 @@ class PaymentStarterService
             $preference = $client->create([
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
                 "items" => $items,
-                "collection_id" => $mpAccount->getAccountId(),
+               /*  "collection_id" => $mpAccount->getAccountId(),
                 "marketplace" => 'URBYN',
-                "marketplace_fee" => $platformFee,
+                "marketplace_fee" => $platformFee, */
                 "payment_methods" => [
                     "excluded_payment_methods" => $excludedMethods,
                     "excluded_payment_types" => $excludedTypes,
