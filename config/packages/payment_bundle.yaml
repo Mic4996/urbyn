@@ -74,7 +74,7 @@ payment_bundle:
             access_token: '%env(MERCADOPAGO_ACCESS_TOKEN)%'
 
             # Ambiente
-            test_mode: true
+            test_mode: false
 
             # Métodos de pagamento permitidos
             payment_methods:

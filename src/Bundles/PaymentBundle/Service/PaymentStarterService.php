@@ -16,7 +16,6 @@ use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Stripe\StripeClient;
 use Doctrine\ORM\EntityManagerInterface;
-use MercadoPago\Client\Common\RequestOptions;
 use MercadoPago\MercadoPagoConfig;
 use MercadoPago\Client\Preference\PreferenceClient;
 use Psr\Log\LoggerInterface;
@@ -39,10 +38,10 @@ class PaymentStarterService
         $this->stripeClient = $this->stripeClientFactory->create();
 
         // Mercado pago
-        /* $accessToken = $this->mercadoPagoGatewayConfig->getAccessToken();
+        $accessToken = $this->mercadoPagoGatewayConfig->getAccessToken();
         if ($accessToken) {
-            //MercadoPagoConfig::setAccessToken($accessToken);
-        } */
+            MercadoPagoConfig::setAccessToken($accessToken);
+        }
     }
 
     /**
@@ -292,12 +291,19 @@ class PaymentStarterService
                 "statement_descriptor" => "URBYN",
                 "expires" => true,
                 "expiration_date_to" => (new \DateTime('+1 hour'))->format('Y-m-d\TH:i:s.vP'),
-            ], new RequestOptions($mpAccount->getAccessToken()));
+            ]);
 
             // Atualizar o pagamento local com os dados do MP
+            $checkoutUrl = $this->mercadoPagoGatewayConfig->isTestMode()
+                ? $preference->sandbox_init_point
+                : $preference->init_point;
+
+            if (!$checkoutUrl) {
+                throw new \Exception("URL de checkout não gerada pelo Mercado Pago.");
+            }
             $payment
                 ->setGatewayPaymentId($preference->id)
-                ->setCheckoutUrl($preference->init_point) // URL de redirecionamento
+                ->setCheckoutUrl($checkoutUrl) // URL de redirecionamento
                 ->setExpiresAt((new \DateTimeImmutable())->modify('+1 hour'))
                 ->setStatus(PaymentStatus::PENDING);
 
