@@ -29,6 +29,7 @@ class PaymentBundleExtension extends Extension
          * Configurações Globais
          * ================================
          */
+        $container->setParameter('payment_bundle.marketplace_name', $config['marketplace_name']);
         $container->setParameter('payment_bundle.default_gateway', $config['default_gateway']);
 
         // Taxas globais da plataforma
@@ -100,12 +101,15 @@ class PaymentBundleExtension extends Extension
             $container->setParameter('payment_bundle.gateways.mercadopago.client_id', $mp['client_id']);
             $container->setParameter('payment_bundle.gateways.mercadopago.client_secret', $mp['client_secret']);
             $container->setParameter('payment_bundle.gateways.mercadopago.access_token', $mp['access_token']);
+            $container->setParameter('payment_bundle.gateways.mercadopago.access_token_test', $mp['access_token_test']);
             $container->setParameter('payment_bundle.gateways.mercadopago.test_mode', $mp['test_mode']);
 
             // Métodos de pagamento (Adicionado)
             if (isset($mp['payment_methods'])) {
+                $container->setParameter('payment_bundle.gateways.mercadopago.payment_methods', $mp['payment_methods']);
                 $container->setParameter('payment_bundle.gateways.mercadopago.payment_methods.credit_card.enabled', $mp['payment_methods']['credit_card']['enabled']);
                 $container->setParameter('payment_bundle.gateways.mercadopago.payment_methods.pix.enabled', $mp['payment_methods']['pix']['enabled']);
+                $container->setParameter('payment_bundle.gateways.mercadopago.payment_methods.ticket.enabled', $mp['payment_methods']['ticket']['enabled']);
             }
 
             // Taxas específicas do Mercado Pago

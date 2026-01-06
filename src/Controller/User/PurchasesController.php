@@ -4,6 +4,7 @@ namespace App\Controller\User;
 
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
+use App\Bundles\PaymentBundle\Exception\InvalidPaymentConfigurationException;
 use App\Bundles\PaymentBundle\Form\PaymentInitFormType;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Bundles\PaymentBundle\Service\PaymentStarterService;
@@ -58,13 +59,30 @@ class PurchasesController extends AbstractController
                 try {
                     $url = $this->paymentStarterService->getCheckoutUrlForOrder($order);
                     return $this->redirect($url);
+                } catch (InvalidPaymentConfigurationException $e) {
+                    $this->logger->critical('[Checkout] Configuração inválida', [
+                        'order_id' => $order->getId(),
+                        'error' => $e->getMessage(),
+                    ]);
+
+                    $this->addFlash(
+                        Toast::ERROR,
+                        'O pagamento online está temporariamente indisponível.'
+                    );
+
                 } catch (UserFacingException $e) {
-                    // Erros de regra de negócio (ex: "Pedido já pago")
                     $this->addFlash(Toast::WARNING, $e->getMessage());
+
                 } catch (\Throwable $e) {
-                    // Erros técnicos (ex: API do Stripe fora do ar)
-                    $this->logger->error('[Checkout] Erro crítico: ' . $e->getMessage());
-                    $this->addFlash(Toast::ERROR, 'Não foi possível processar o pagamento agora. Tente novamente.');
+                    $this->logger->error('[Checkout] Erro técnico inesperado', [
+                        'order_id' => $order->getId(),
+                        'exception' => $e,
+                    ]);
+
+                    $this->addFlash(
+                        Toast::ERROR,
+                        'Não foi possível processar o pagamento agora. Tente novamente.'
+                    );
                 }
                 
                 return $this->redirectToRoute('user.purchases.details', ['id' => $order->getId()]);

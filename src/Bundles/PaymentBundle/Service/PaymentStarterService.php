@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Service;
 
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
+use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\Contract\PayableItemInterface;
 use App\Bundles\PaymentBundle\DTO\PaymentItem;
@@ -10,14 +11,17 @@ use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
+use App\Bundles\PaymentBundle\Factory\MercadoPagoConfigFactory;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
+use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPaymentMethodsResolver;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Stripe\StripeClient;
 use Doctrine\ORM\EntityManagerInterface;
-use MercadoPago\MercadoPagoConfig;
+use MercadoPago\Client\Common\RequestOptions;
 use MercadoPago\Client\Preference\PreferenceClient;
+use MercadoPago\Exceptions\MPApiException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -29,6 +33,9 @@ class PaymentStarterService
         private readonly StripeClientFactory $stripeClientFactory,
         private readonly StripeGatewayConfig $stripeGatewayConfig,
         private readonly MercadoPagoGatewayConfig $mercadoPagoGatewayConfig,
+        private readonly PaymentBundleGlobalConfig $globalConfig,
+        private readonly MercadoPagoConfigFactory $mpConfigFactory,
+        private readonly MercadoPagoPaymentMethodsResolver $mpPaymentMethodsResolver,
         private readonly PaymentService $paymentService,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EntityManagerInterface $em,
@@ -36,15 +43,6 @@ class PaymentStarterService
     ) {
         // Stripe
         $this->stripeClient = $this->stripeClientFactory->create();
-
-        // Mercado pago
-        $accessToken = $this->mercadoPagoGatewayConfig->getAccessToken();
-        if ($accessToken) {
-            MercadoPagoConfig::setRuntimeEnviroment(
-                $this->mercadoPagoGatewayConfig->isTestMode() ? MercadoPagoConfig::LOCAL : MercadoPagoConfig::SERVER
-            );
-            MercadoPagoConfig::setAccessToken($accessToken);
-        }
     }
 
     /**
@@ -219,11 +217,13 @@ class PaymentStarterService
     {
         // Obter conta  do vendedor
         $mpAccount = $seller->getMercadoPagoConnectAccount();
-        if (!$mpAccount && !($mpAccount && $mpAccount->isFullyEnabled())) {
-            throw new UserFacingException('O vendedor ainda não configurou os pagamentos online. Por favor, entre em contato com ele.');
+        if (!$mpAccount || !$mpAccount->isFullyEnabled()) {
+            throw new UserFacingException(
+                'O vendedor ainda não configurou os pagamentos online. Por favor, entre em contato com ele.'
+            );
         }
 
-        $description = sprintf('Pagamento do pedido #%d no Urbyn', $order->getId());
+        $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
         $totalAmount = (float) $order->getTotal();
 
         // Criar o registro de pagamento local
@@ -239,6 +239,8 @@ class PaymentStarterService
         $this->em->flush();
 
         try {
+
+            $this->mpConfigFactory->configurePlatform();
             $client = new PreferenceClient();
 
             // Preparar os itens para o MP (Mercado Pago usa valor float direto)
@@ -246,58 +248,61 @@ class PaymentStarterService
             foreach ($this->normalizeItems($order->getItems()) as $item) {
                 $items[] = [
                     "id" => (string) $order->getId(),
-                    "title" => $item->getName(),
-                    "description" => $item->getDescription(),
+                    "title" => mb_substr($item->getName(), 0, 255),
+                    "description" => mb_substr($item->getDescription(), 0, 255),
                     "quantity" => $item->getQuantity(),
                     "unit_price" => (float) ($item->getUnitAmount() / 100),
                     "currency_id" => "BRL"
                 ];
             }
 
-            // --- Preparar exclusões baseadas na sua configuração ---
-            $excludedMethods = [];
-            $excludedTypes = [];
-
-            // Se o Pix não estiver habilitado no Config
-            if (!$this->mercadoPagoGatewayConfig->isPixEnabled()) {
-                $excludedMethods[] = ["id" => "pix"];
-            }
-
-            // Se Cartão de Crédito não estiver habilitado
-            if (!$this->mercadoPagoGatewayConfig->isCreditCardEnabled()) {
-                $excludedTypes[] = ["id" => "credit_card"];
-            }
-
-            // Opcional: Desabilitar métodos que talvez você não queira gerenciar agora (ex: boleto)
-            $excludedTypes[] = ["id" => "ticket"]; // Remove Boleto/Lotérica por padrão se não configurado
-
             // Calcula a taxa da plataforma em centavos e converte para float (MP usa float)
             $platformFee = (float) ($this->calculatePlatformFee((int)($order->getTotal() * 100)) / 100);
 
+            $requestOptions = new RequestOptions();
+            $idempotencyKey = sprintf(
+                'mp_pref_%d_%d',
+                $order->getId(),
+                $payment->getId()
+            );
+            $requestOptions->setCustomHeaders(["X-Idempotency-Key: $idempotencyKey"]);
+
+            // Dados do payer
+            $user = $order->getUser();
+            $payer = [
+                "name" => $user->getFirstName(),
+                "surname" => $user->getLastName(),
+                "email" => $user->getEmail()
+            ];
+
+            $descriptor = strtoupper(
+                substr(
+                    preg_replace('/[^A-Z0-9 ]/', '', $this->globalConfig->getMarketplaceName()),
+                    0,
+                    22
+                )
+            );
             // Criar a preferência
             $preference = $client->create([
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
+                "payer" => $payer,
                 "items" => $items,
-               /*  "collection_id" => $mpAccount->getAccountId(),
-                "marketplace" => 'URBYN',
-                "marketplace_fee" => $platformFee, */
-                "payment_methods" => [
-                    "excluded_payment_methods" => $excludedMethods,
-                    "excluded_payment_types" => $excludedTypes,
-                    "installments" => 1,
-                ],
+                "collector_id" => $mpAccount->getAccountId(),
+                "marketplace" => $this->globalConfig->getMarketplaceName(),
+                "marketplace_fee" => $platformFee,
+                "payment_methods" => $this->mpPaymentMethodsResolver->resolve(),
                 "back_urls" => [
                     "success" => $successUrl,
                     "failure" => $cancelUrl,
                     "pending" => $successUrl,
                 ],
-                "auto_return" => "approved",
+                "auto_return" => "all",
                 "notification_url" => $this->mercadoPagoGatewayConfig->getWebhookUrl(),
-                "statement_descriptor" => "URBYN",
+                "statement_descriptor" => $descriptor,
                 "expires" => true,
                 "expiration_date_to" => (new \DateTime('+1 hour'))->format('Y-m-d\TH:i:s.vP'),
-            ]);
-
+            ], $requestOptions);
+            
             // Atualizar o pagamento local com os dados do MP
             $checkoutUrl = $this->mercadoPagoGatewayConfig->isTestMode()
                 ? $preference->sandbox_init_point
@@ -316,6 +321,18 @@ class PaymentStarterService
 
             return $payment;
 
+        } catch (MPApiException $e) {
+            $this->logger->error('[MercadoPago] Falha ao criar preferência .', [
+                'payment_id' => $payment->getId(),
+                'error' => $e->getMessage(),
+                'mp_error_details' => $e->getApiResponse() ? $e->getApiResponse()->getContent() : 'No API response',
+            ]);
+
+            $this->em->remove($payment);
+            $this->em->flush();
+
+            throw new UserFacingException("Não foi possível gerar a sessão com Mercado Pago. Por favor, tente novamente mais tarde.");
+            
         } catch (\Exception $e) {
             $this->logger->error('[MercadoPago] Falha ao criar preferência.', [
                 'order_id' => $order->getId(),

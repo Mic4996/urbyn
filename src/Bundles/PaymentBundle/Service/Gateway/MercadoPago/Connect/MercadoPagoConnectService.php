@@ -60,8 +60,13 @@ class MercadoPagoConnectService
         // Gera par PKCE (challenge e verifier)
         $codeChallenge = $this->generatePkcePair($this->sessionStore, 'mp_pkce', 600);
 
+        $authorizationUrl = $this->config->getAuthorizationUrl();
+        if (!$authorizationUrl) {
+            throw new UserFacingException('URL de autorização do Mercado Pago não configurada.');
+        }
+
         $authUrl = sprintf(
-            'https://auth.mercadopago.com/authorization?%s',
+            "$authorizationUrl?%s",
             http_build_query([
                 'client_id' => $clientId,
                 'response_type' => 'code',
@@ -120,7 +125,12 @@ class MercadoPagoConnectService
                 'payload' => $payload,
             ]);
 
-            $response = $this->httpClient->request('POST', 'https://api.mercadopago.com/oauth/token', [
+            $tokenUrl = $this->config->getTokenUrl();
+            if (!$tokenUrl) {
+                throw new UserFacingException('URL de token do Mercado Pago não configurada.');
+            }
+
+            $response = $this->httpClient->request('POST', $tokenUrl, [
                 'headers' => ['Content-Type' => 'application/x-www-form-urlencoded'],
                 'body' => http_build_query($payload),
             ]);

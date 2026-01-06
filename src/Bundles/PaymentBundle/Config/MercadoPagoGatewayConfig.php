@@ -50,6 +50,11 @@ class MercadoPagoGatewayConfig implements GatewayConfigInterface
         return $this->params->get('payment_bundle.gateways.mercadopago.access_token');
     }
 
+    public function getAccessTokenTest(): ?string
+    {
+        return $this->params->get('payment_bundle.gateways.mercadopago.access_token_test');
+    }
+
     public function isTestMode(): bool
     {
         return (bool) $this->params->get('payment_bundle.gateways.mercadopago.test_mode');
@@ -57,6 +62,16 @@ class MercadoPagoGatewayConfig implements GatewayConfigInterface
 
     // --- Métodos de Pagamento ---
 
+    public function getPaymentMethods(): array
+    {
+        return (array) $this->params->get('payment_bundle.gateways.mercadopago.payment_methods');
+    }
+
+    public function isTicketEnabled(): bool
+    {
+        return (bool) $this->params->get('payment_bundle.gateways.mercadopago.payment_methods.ticket.enabled');
+    }
+    
     public function isCreditCardEnabled(): bool
     {
         return (bool) $this->params->get('payment_bundle.gateways.mercadopago.payment_methods.credit_card.enabled');

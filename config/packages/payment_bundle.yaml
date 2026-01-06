@@ -1,5 +1,9 @@
 # config/packages/payment_bundle.yaml
 payment_bundle:
+
+    # Nome do marketplace
+    marketplace_name: '%env(APP_NAME)%'
+
     # Gateway padrão da plataforma (usado quando não especificado)
     default_gateway: 'stripe'
 
@@ -68,13 +72,14 @@ payment_bundle:
         mercadopago:
             enabled: true
 
-            # Credenciais da plataforma (não do vendedor)
+            # Credenciais da plataforma
             client_id: '%env(MERCADOPAGO_CLIENT_ID)%'
             client_secret: '%env(MERCADOPAGO_CLIENT_SECRET)%'
             access_token: '%env(MERCADOPAGO_ACCESS_TOKEN)%'
+            access_token_test: '%env(MERCADOPAGO_ACCESS_TOKEN_TEST)%'
 
             # Ambiente
-            test_mode: true
+            test_mode: false
 
             # Métodos de pagamento permitidos
             payment_methods:
@@ -82,6 +87,8 @@ payment_bundle:
                     enabled: true
                 pix:
                     enabled: true
+                ticket:
+                    enabled: false
              
             # Taxas do Mercado Pago (cobradas pelo gateway)
             gateway_fees:
@@ -98,8 +105,10 @@ payment_bundle:
                 enabled: true
                 authorization_url: 'https://auth.mercadopago.com/authorization'
                 token_url: 'https://api.mercadopago.com/oauth/token'
-                redirect_uri: 'https://hml-9fa7.urbyn.com.br/payment-hub/mercadopago/connect/callback'
+                redirect_uri: 'https://hml-9fa7.urbyn.com.br/payment-hub/mercadopago/connect/callback' 
 
             # Webhook para notificações de pagamento/assinaturas
-            webhook_url: '%env(APP_DOMAIN)%/payment-hub/webhook/mercadopago'
+            # Essa Url deve esta cadastrada no app MP caso contrario gera erro na chamada da API
+            #webhook_url: '%env(APP_DOMAIN)%/payment-hub/webhook/mercadopago'
+            webhook_url: 'https://hml-9fa7.urbyn.com.br/payment-hub/webhook/mercadopago'
 

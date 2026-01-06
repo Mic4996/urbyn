@@ -8,6 +8,11 @@ class PaymentBundleGlobalConfig
 {
     public function __construct(private ParameterBagInterface $params) {}
 
+    public function getMarketplaceName(): string
+    {
+        return $this->params->get('payment_bundle.marketplace_name');
+    }
+
     public function getDefaultGateway(): string
     {
         return $this->params->get('payment_bundle.default_gateway');

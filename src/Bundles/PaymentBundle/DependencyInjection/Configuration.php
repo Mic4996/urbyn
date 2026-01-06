@@ -14,6 +14,10 @@ class Configuration implements ConfigurationInterface
         $rootNode = $treeBuilder->getRootNode();
         $rootNode
             ->children()
+                ->scalarNode('marketplace_name')
+                    ->defaultValue('Urbyn')
+                ->end()
+
                 /*
                  * Gateway padrão (ex: stripe, mercadopago)
                  */
@@ -151,6 +155,7 @@ class Configuration implements ConfigurationInterface
                                 ->scalarNode('client_id')->defaultNull()->end()
                                 ->scalarNode('client_secret')->defaultNull()->end()
                                 ->scalarNode('access_token')->defaultNull()->end()
+                                ->scalarNode('access_token_test')->defaultNull()->end()
 
                                 ->booleanNode('test_mode')->defaultTrue()->end()
 
@@ -168,6 +173,12 @@ class Configuration implements ConfigurationInterface
                                             ->addDefaultsIfNotSet()
                                             ->children()
                                                 ->booleanNode('enabled')->defaultTrue()->end()
+                                            ->end()
+                                        ->end()
+                                        ->arrayNode('ticket')
+                                            ->addDefaultsIfNotSet()
+                                            ->children()
+                                                ->booleanNode('enabled')->defaultFalse()->end()
                                             ->end()
                                         ->end()
                                     ->end()

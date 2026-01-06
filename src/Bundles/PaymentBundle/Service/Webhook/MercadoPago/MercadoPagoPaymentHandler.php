@@ -6,6 +6,7 @@ use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\Contract\EventHandlerInterface;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
+use App\Bundles\PaymentBundle\Factory\MercadoPagoConfigFactory;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use MercadoPago\Client\Common\RequestOptions;
 use MercadoPago\Client\Payment\PaymentClient;
@@ -20,7 +21,7 @@ class MercadoPagoPaymentHandler implements EventHandlerInterface
         private readonly PaymentRepository $paymentRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly MercadoPagoGatewayConfig $mercadoPagoGatewayConfig,
-        private readonly PaymentClient $paymentClient
+        private readonly MercadoPagoConfigFactory $mpConfigFactory
     ) {}
 
     public function supports(string $eventType): bool
@@ -36,8 +37,11 @@ class MercadoPagoPaymentHandler implements EventHandlerInterface
             return new Response('ID não encontrado', Response::HTTP_BAD_REQUEST);
         }
 
+        $this->mpConfigFactory->configurePlatform();
+        $paymentClient = new PaymentClient();
+
         // Consulta o status real na API do Mercado Pago
-        $mpPayment = $this->paymentClient->get($resourceId, new RequestOptions(
+        $mpPayment = $paymentClient->get($resourceId, new RequestOptions(
             $this->mercadoPagoGatewayConfig->getAccessToken()
         ));
         
