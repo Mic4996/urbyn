@@ -295,7 +295,7 @@ class PaymentStarterService
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
                 "payer" => $payer,
                 "items" => $items,
-                "collector_id" => (int) $mpAccount->getAccountId(),
+                "collector_id" => 532545066,//(int) $mpAccount->getAccountId(),
                 "marketplace" => strtoupper($this->globalConfig->getMarketplaceName()),
                 "marketplace_fee" => $platformFee,
                 "payment_methods" => $this->mpPaymentMethodsResolver->resolve(),
