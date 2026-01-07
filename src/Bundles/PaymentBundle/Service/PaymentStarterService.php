@@ -248,8 +248,8 @@ class PaymentStarterService
             foreach ($this->normalizeItems($order->getItems()) as $item) {
                 $items[] = [
                     "id" => (string) $order->getId(),
-                    "title" => mb_substr($item->getName(), 0, 255),
-                    "description" => mb_substr($item->getDescription(), 0, 255),
+                    "title" => $item->getName() ?? 'item name not found', //mb_substr($item->getName(), 0, 255),
+                    "description" => $item->getDescription(), //mb_substr($item->getDescription(), 0, 255),
                     "quantity" => $item->getQuantity(),
                     "unit_price" => (float) ($item->getUnitAmount() / 100),
                     "currency_id" => "BRL"
@@ -287,7 +287,7 @@ class PaymentStarterService
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
                 "payer" => $payer,
                 "items" => $items,
-                "collector_id" => $mpAccount->getAccountId(),
+                "collector_id" => (int) $mpAccount->getAccountId(),
                 "marketplace" => $this->globalConfig->getMarketplaceName(),
                 "marketplace_fee" => $platformFee,
                 "payment_methods" => $this->mpPaymentMethodsResolver->resolve(),
