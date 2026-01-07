@@ -282,6 +282,16 @@ class PaymentStarterService
                     22
                 )
             );
+            // Logar o collector id
+            $this->logger->info('[MercadoPago] Criando preferência de pagamento.', [
+                'order_id' => $order->getId(),
+                'payment_id' => $payment->getId(),
+                'collector_id' => $mpAccount->getAccountId(),
+                'platform_fee' => $platformFee,
+                'external_reference' => (string) $payment->getId(),
+                'statement_descriptor' => $descriptor,
+            ]);
+            
             // Criar a preferência
             $preference = $client->create([
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
