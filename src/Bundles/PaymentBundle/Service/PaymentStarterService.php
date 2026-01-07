@@ -240,7 +240,7 @@ class PaymentStarterService
 
         try {
 
-            $this->mpConfigFactory->configurePlatform();
+            //$this->mpConfigFactory->configurePlatform();
             $client = new PreferenceClient();
 
             // Preparar os itens para o MP (Mercado Pago usa valor float direto)
@@ -259,7 +259,9 @@ class PaymentStarterService
             // Calcula a taxa da plataforma em centavos e converte para float (MP usa float)
             $platformFee = (float) ($this->calculatePlatformFee((int)($order->getTotal() * 100)) / 100);
 
-            $requestOptions = new RequestOptions();
+            $requestOptions = new RequestOptions(
+                $mpAccount->getAccessToken()
+            );
             $idempotencyKey = sprintf(
                 'mp_pref_%d_%d',
                 $order->getId(),
@@ -295,7 +297,7 @@ class PaymentStarterService
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
                 "payer" => $payer,
                 "items" => $items,
-                "collector_id" => 532545066,//(int) $mpAccount->getAccountId(),
+                //"collector_id" => (int) $mpAccount->getAccountId(),
                 "marketplace" => strtoupper($this->globalConfig->getMarketplaceName()),
                 "marketplace_fee" => $platformFee,
                 "payment_methods" => $this->mpPaymentMethodsResolver->resolve(),
