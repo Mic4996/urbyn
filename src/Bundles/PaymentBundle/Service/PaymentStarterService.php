@@ -275,13 +275,11 @@ class PaymentStarterService
                 "email" => $user->getEmail()
             ];
 
-            $descriptor = strtoupper(
-                substr(
-                    preg_replace('/[^A-Z0-9 ]/', '', $this->globalConfig->getMarketplaceName()),
+            $descriptor = substr(
+                    preg_replace('/[^A-Z0-9 ]/', '', strtoupper($this->globalConfig->getMarketplaceName())),
                     0,
                     22
-                )
-            );
+                );
             // Logar o collector id
             $this->logger->info('[MercadoPago] Criando preferência de pagamento.', [
                 'order_id' => $order->getId(),
