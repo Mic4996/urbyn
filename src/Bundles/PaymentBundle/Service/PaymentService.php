@@ -39,7 +39,7 @@ class PaymentService
     /**
      * Consulta o pagamento no Mercado Pago.
      */
-    public function fetchMercadoPagoPaymentStatus(string $reference): ?array
+    public function fetchMercadoPagoPaymentStatus(string $reference): ?string
     {
         try {
 
@@ -50,10 +50,7 @@ class PaymentService
                 return null;
             }
 
-            return [
-                'id' => $payment->id,
-                'status' => $payment->status,
-            ];
+            return $payment->status;
         } catch (\Throwable $e) {
             $this->logger->error('Erro ao consultar pagamento no Mercado Pago', [
                 'reference' => $reference,
@@ -124,6 +121,10 @@ class PaymentService
             };
         } elseif ($gatewayName === Gateway::MERCADOPAGO->value) {
             $rawStatus = $this->fetchMercadoPagoPaymentStatus((string)$payment->getId());
+            if (!$rawStatus) {
+                return false;
+            }
+
             $newStatus = match ($rawStatus['status']) {
                 'approved' => PaymentStatus::PAID,
                 'rejected' => PaymentStatus::FAILED,
