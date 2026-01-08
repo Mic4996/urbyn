@@ -7,10 +7,15 @@ use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
+use App\Bundles\PaymentBundle\Factory\MercadoPagoConfigFactory;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Entity\Abstracts\AbstractOrder;
 use Doctrine\ORM\EntityManagerInterface;
+use MercadoPago\Client\Common\RequestOptions;
+use MercadoPago\Client\Payment\PaymentClient;
+use MercadoPago\Exceptions\MPApiException;
+use MercadoPago\Net\MPSearchRequest;
 use Psr\Log\LoggerInterface;
 use Stripe\Exception\ApiErrorException;
 use Stripe\StripeClient;
@@ -22,12 +27,117 @@ class PaymentService
 
     public function __construct(
         private readonly StripeClientFactory $stripeClientFactory,
+        private readonly MercadoPagoConfigFactory $mpConfigFactory,
         private readonly PaymentRepository $paymentRepository,
         private readonly EntityManagerInterface $em,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly LoggerInterface $logger
     ) {
         $this->stripeClient = $this->stripeClientFactory->create();
+    }
+
+    /**
+     * Consulta o pagamento no Mercado Pago.
+     */
+    public function fetchMercadoPagoPaymentStatus(string $reference): ?array
+    {
+        try {
+
+            $this->mpConfigFactory->configurePlatform();
+            $payment = $this->getPaymentByExternalReference($reference);
+
+            if (!$payment) {
+                return null;
+            }
+
+            return [
+                'id' => $payment->id,
+                'status' => $payment->status,
+            ];
+        } catch (\Throwable $e) {
+            $this->logger->error('Erro ao consultar pagamento no Mercado Pago', [
+                'reference' => $reference,
+                'error' => $e->getMessage(),
+            ]);
+            return null;
+        }
+    }
+
+    private function getPaymentByExternalReference(string $reference): ?object
+    {
+        try {
+            // Cria uma instância do PaymentClient para realizar a busca
+            $client = new PaymentClient();
+
+            // Cria a requisição de busca com os parâmetros desejados
+            $searchRequest = new MPSearchRequest(
+                1, 0,
+                [
+                    "sort" => "date_created",                // Ordena os resultados pela data de criação
+                    "criteria" => "desc",                    // Ordem decrescente
+                    "external_reference" => $reference,      // Filtro pelo external_reference
+                    "range" => "date_created",               // Intervalo de data para filtragem
+                    "begin_date" => "NOW-30DAYS",            // Data inicial (30 dias atrás)
+                    "end_date" => "NOW"                      // Data final (agora)
+                ]
+            );
+
+            // Realiza a busca utilizando o PaymentClient
+            $payments = $client->search($searchRequest);
+
+            // Verifica se a resposta contém resultados e retorna primeiro resultado
+            if (!empty($payments) && isset($payments->results[0])) {
+                return $payments->results[0];
+            }
+            
+            return null; 
+
+        } catch (MPApiException $e) {
+            $this->logger->error('[MercadoPago] Erro ao buscar pagamento', [
+                'external_reference' => $reference,
+                'mp_error' => $e->getApiResponse()?->getContent(),
+            ]);
+
+            return null;
+        }
+    }
+
+    /**
+     * Método unificado para sincronizar qualquer gateway.
+     * Ideal para ser chamado no "Back to Site" ou via SSH.
+     */
+    public function syncWithGateway(Payment $payment): bool
+    {
+        if ($payment->getStatus()->isFinal()) {
+            return true;
+        }
+
+        $gatewayName = $payment->getGatewayName();
+        $newStatus = null;
+
+        if ($gatewayName === Gateway::STRIPE->value) {
+            $rawStatus = $this->fetchStripePaymentStatus($payment->getGatewayPaymentId());
+            $newStatus = match ($rawStatus) {
+                'paid' => PaymentStatus::PAID,
+                'unpaid', 'expired', 'canceled' => PaymentStatus::FAILED,
+                default => null
+            };
+        } elseif ($gatewayName === Gateway::MERCADOPAGO->value) {
+            $rawStatus = $this->fetchMercadoPagoPaymentStatus((string)$payment->getId());
+            $newStatus = match ($rawStatus['status']) {
+                'approved' => PaymentStatus::PAID,
+                'rejected' => PaymentStatus::FAILED,
+                'cancelled', 'expired' => PaymentStatus::EXPIRED,
+                default => null
+            };
+        }
+
+        if ($newStatus && $newStatus !== $payment->getStatus()) {
+            $this->updateStatus($payment, $newStatus, $payment->getContextType());
+            return true;
+        }
+
+        return false;
     }
 
     public function handleSuccessfulPayment(int $paymentId, string $gatewaySessionId, string $gatewayName): void
@@ -200,7 +310,7 @@ class PaymentService
             $payment->getId(),
             $paymentContextType,
             previousStatus: $payment->getStatus(),
-            newStatus: PaymentStatus::PAID,
+            newStatus: $status,
             gatewayName: $payment->getGatewayName()
         ));
 

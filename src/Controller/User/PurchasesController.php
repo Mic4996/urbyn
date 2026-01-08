@@ -16,7 +16,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[Route(path: '/purchases', name: 'purchases.')]
 class PurchasesController extends AbstractController
@@ -47,8 +46,14 @@ class PurchasesController extends AbstractController
             throw $this->createNotFoundException('Pedido não encontrado.');
         }
 
+        // Se o pagamento já existe e está pendente, e a URL de checkout foi passada via GET, redireciona.
+        // Isso é útil para re-exibir a página de checkout após um retorno do gateway (ex: cancelamento).
+        if ($order->getPayment() && $order->getPayment()->isPending() && $request->query->get('checkoutUrl')) {
+            return $this->redirect($request->query->get('checkoutUrl'));
+        }
+
         $form = null;
-        
+
         // Verificamos se o pagamento online é pertinente
         if ($order->getStatus()->isAwaitingPayment() && $order->getPaymentMethod()->isOnline()) {
             
@@ -58,7 +63,10 @@ class PurchasesController extends AbstractController
             if ($form->isSubmitted() && $form->isValid()) {
                 try {
                     $url = $this->paymentStarterService->getCheckoutUrlForOrder($order);
-                    return $this->redirect($url);
+                    return $this->redirectToRoute('user.purchases.details', [
+                        'id' => $order->getId(),
+                        'checkoutUrl' => $url
+                    ]);
                 } catch (InvalidPaymentConfigurationException $e) {
                     $this->logger->critical('[Checkout] Configuração inválida', [
                         'order_id' => $order->getId(),
@@ -91,6 +99,7 @@ class PurchasesController extends AbstractController
 
         return $this->render("user/purchases_details.html.twig", [
             'order' => $order,
+            'payment' => $order->getPayment(),
             'paymentForm' => $form == null ? null : $form->createView(),
         ]);
     }

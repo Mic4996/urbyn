@@ -11,7 +11,6 @@ use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
-use App\Bundles\PaymentBundle\Factory\MercadoPagoConfigFactory;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPaymentMethodsResolver;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
@@ -34,7 +33,6 @@ class PaymentStarterService
         private readonly StripeGatewayConfig $stripeGatewayConfig,
         private readonly MercadoPagoGatewayConfig $mercadoPagoGatewayConfig,
         private readonly PaymentBundleGlobalConfig $globalConfig,
-        private readonly MercadoPagoConfigFactory $mpConfigFactory,
         private readonly MercadoPagoPaymentMethodsResolver $mpPaymentMethodsResolver,
         private readonly PaymentService $paymentService,
         private readonly UrlGeneratorInterface $urlGenerator,
@@ -239,8 +237,6 @@ class PaymentStarterService
         $this->em->flush();
 
         try {
-
-            //$this->mpConfigFactory->configurePlatform();
             $client = new PreferenceClient();
 
             // Preparar os itens para o MP (Mercado Pago usa valor float direto)
@@ -248,10 +244,11 @@ class PaymentStarterService
             foreach ($this->normalizeItems($order->getItems()) as $item) {
                 $items[] = [
                     "id" => (string) $order->getId(),
-                    "title" => $item->getName() ?? 'item name not found', //mb_substr($item->getName(), 0, 255),
-                    "description" => $item->getDescription(), //mb_substr($item->getDescription(), 0, 255),
+                    "title" => mb_substr($item->getName(), 0, 255),
+                    "description" => mb_substr($item->getDescription(), 0, 255),
                     "quantity" => $item->getQuantity(),
                     "unit_price" => (float) ($item->getUnitAmount() / 100),
+                    "category_id" => "Nenhuma",
                     "currency_id" => "BRL"
                 ];
             }
@@ -282,22 +279,12 @@ class PaymentStarterService
                     0,
                     22
                 );
-            // Logar o collector id
-            $this->logger->info('[MercadoPago] Criando preferência de pagamento.', [
-                'order_id' => $order->getId(),
-                'payment_id' => $payment->getId(),
-                'collector_id' => $mpAccount->getAccountId(),
-                'platform_fee' => $platformFee,
-                'external_reference' => (string) $payment->getId(),
-                'statement_descriptor' => $descriptor,
-            ]);
-            
+
             // Criar a preferência
             $preference = $client->create([
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
                 "payer" => $payer,
                 "items" => $items,
-                //"collector_id" => (int) $mpAccount->getAccountId(),
                 "marketplace" => strtoupper($this->globalConfig->getMarketplaceName()),
                 "marketplace_fee" => $platformFee,
                 "payment_methods" => $this->mpPaymentMethodsResolver->resolve(),
