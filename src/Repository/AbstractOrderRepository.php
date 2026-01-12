@@ -2,11 +2,13 @@
 
 namespace App\Repository;
 
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;
 use App\Enum\OrderStatus;
+use App\Enum\PaymentMethod;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -25,6 +27,43 @@ class AbstractOrderRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry, private readonly EntityManagerInterface $em)
     {
         parent::__construct($registry, AbstractOrder::class);
+    }
+
+    /**
+     * Verifica se existem pedidos pendentes para um gateway específico de um vendedor.
+     */
+    public function hasPendingOrdersForGateway(
+        WorkspaceProfile $seller,
+        array $blockingStatuses
+    ): bool {
+        $qb = $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->where('o.seller = :seller')
+            ->andWhere('o.status IN (:statuses)')
+            // Filtro crucial: Apenas pedidos que dependem do processamento online
+            ->andWhere('o.paymentMethod = :onlineMethod') 
+            ->setParameter('seller', $seller)
+            ->setParameter('statuses', $blockingStatuses)
+            ->setParameter('onlineMethod', \App\Enum\PaymentMethod::ONLINE->value);
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
+    }
+
+    /**
+     * Verifica se existem pedidos pendentes para um método de pagamento específico de um vendedor.
+     */
+    public function hasPendingOrdersByMethodType(WorkspaceProfile $seller, PaymentMethod $method, array $statuses): bool
+    {
+        $qb = $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->where('o.seller = :seller')
+            ->andWhere('o.paymentMethod = :method')
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('seller', $seller)
+            ->setParameter('method', $method->value)
+            ->setParameter('statuses', $statuses);
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 
     /**

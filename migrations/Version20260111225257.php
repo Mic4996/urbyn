@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20251206175741 extends AbstractMigration
+final class Version20260111225257 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -20,12 +20,14 @@ final class Version20251206175741 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('CREATE TABLE console_passwords (id INT AUTO_INCREMENT NOT NULL, password VARBINARY(512) NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('ALTER TABLE orders DROP gateway');
+        $this->addSql('ALTER TABLE payment_bundle__payment_method_setting DROP default_online_payment_gateway');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('DROP TABLE console_passwords');
+        $this->addSql('ALTER TABLE orders ADD gateway VARCHAR(50) DEFAULT NULL');
+        $this->addSql('ALTER TABLE payment_bundle__payment_method_setting ADD default_online_payment_gateway VARCHAR(50) DEFAULT NULL');
     }
 }

@@ -53,6 +53,15 @@ class MercadoPagoConnectAccount implements ConnectedAccountInterface, ConnectedA
     #[ORM\Column(type: Types::STRING, length: 128, nullable: true)]
     private ?string $liveMode = null;
 
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $allowPix = true;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $allowCreditCard = true;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $allowTicket = true;
+
     // Expiração do access token (timestamp do OAuth)
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $expiresAt = null;
@@ -163,7 +172,39 @@ class MercadoPagoConnectAccount implements ConnectedAccountInterface, ConnectedA
         return $this;
     }
     
+public function isAllowPix(): bool
+    {
+        return $this->allowPix;
+    }
 
+    public function setAllowPix(bool $allowPix): self
+    {
+        $this->allowPix = $allowPix;
+        return $this;
+    }
+
+    public function isAllowCreditCard(): bool
+    {
+        return $this->allowCreditCard;
+    }
+
+    public function setAllowCreditCard(bool $allowCreditCard): self
+    {
+        $this->allowCreditCard = $allowCreditCard;
+        return $this;
+    }
+
+    public function isAllowTicket(): bool
+    {
+        return $this->allowTicket;
+    }
+
+    public function setAllowTicket(bool $allowTicket): self
+    {
+        $this->allowTicket = $allowTicket;
+        return $this;
+    }
+    
     public function getAccessToken(): string
     {
         return $this->accessToken;
@@ -199,9 +240,9 @@ class MercadoPagoConnectAccount implements ConnectedAccountInterface, ConnectedA
 
     public function isFullyEnabled(): bool
     {
-        return !empty($this->accessToken) && $this->expiresAt?->getTimestamp() > time();
+        return !empty($this->accessToken) && $this->expiresAt?->getTimestamp() > time() 
+            && ($this->allowPix || $this->allowCreditCard || $this->allowTicket);
     }
-
 
     // ---- Interface de status ----
     public function isExpired(): bool
@@ -248,6 +289,7 @@ class MercadoPagoConnectAccount implements ConnectedAccountInterface, ConnectedA
     public function toDTO(): ConnectedAccountDTO
     {
         return new ConnectedAccountDTO(
+            accountInterface: $this,
             gateway: Gateway::MERCADOPAGO->value,
             status: $this->getStatus(),
             accountId: $this->accountId,

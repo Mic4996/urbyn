@@ -4,14 +4,20 @@ namespace App\Bundles\PaymentBundle\Controller;
 
 use App\Bundles\Core\Entity\Notification;
 use App\Bundles\Core\Service\NotificationService;
+use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
+use App\Bundles\PaymentBundle\Config\PaymentGatewayRegistry;
+use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\Gateway;
+use App\Bundles\PaymentBundle\Form\GatewayPaymentMethodsType;
 use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
+use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -31,6 +37,9 @@ class MercadoPagoConnectController extends AbstractController
         private readonly MercadoPagoConnectService $connectService,
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly NotificationService $notificationService,
+        private readonly PaymentGatewayRegistry $gatewayRegistry,
+        private readonly WorkspaceUrlResolver $urlResolver,
+        private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
     ) {
         $this->profile = $this->workspaceProfileProvider->getProfile();
@@ -127,28 +136,12 @@ class MercadoPagoConnectController extends AbstractController
         /** @var PaymentMethodSetting|null $paymentMethodSetting */
         $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
 
-        // Verificamos se era a conta padrão ANTES de desconectar
-        $wasDefault = $paymentMethodSetting !== null && $paymentMethodSetting->getDefaultOnlinePaymentGateway() === Gateway::MERCADOPAGO->value
-        && $localAccount->isDefault();
-
         $form = $this->createForm(MercadoPagoDisconnectType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->connectService->disconnectAccount($localAccount, $wasDefault, $paymentMethodSetting);
-
-                // Se a conta desconectada era a padrão, notificar o usuário para configurar outra
-                if ($wasDefault) {
-                    $this->notificationService->notifyWorkspace(
-                        (int) $this->profile->getId(),
-                        'Conta Mercado Pago desconectada',
-                        'A conta Mercado Pago padrão foi desconectada. Por favor, conecte uma nova conta para continuar recebendo pagamentos.',
-                        Notification::TYPE_WARNING,
-                        $this->generateUrl('commercial_manager.receivables.index', ['workspace_profile_id' => $this->profile->getId()])
-                    );
-                }
-
+                $this->connectService->disconnectAccount($localAccount, $paymentMethodSetting);
                 $this->addFlash(Toast::SUCCESS, 'Conta Mercado Pago desconectada com sucesso.');
             } catch (UserFacingException $e) {
                 $this->logger->warning('[PaymentBundle] Erro ao desconectar conta do Mercado Pago.', [
@@ -168,5 +161,58 @@ class MercadoPagoConnectController extends AbstractController
         }
 
         return $this->redirect($this->workspaceUrl);
+    }
+
+    #[Route('/update-methods/{id}', name: 'update_methods', methods: ['POST'])]
+    public function updateMethods(
+        Request $request, 
+        MercadoPagoConnectAccount $account,
+        PaymentConfigurationGuard $guard
+    ): Response {
+        
+        // Verifica se as configurações estão travadas por causa de pedidos pendentes
+        if ($guard->isConfigurationLocked($account->getProfile())) {
+            $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes de pagamento usando o Mercado Pago.');
+            return $this->redirect($this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]));
+        }
+
+        // Capturamos o estado inicial antes do formulário alterar a entidade
+        $wasAlreadySilent = !$account->isAllowPix() && 
+                            !$account->isAllowCreditCard() && 
+                            !$account->isAllowTicket();
+
+        $gatewayConfig = $this->gatewayRegistry->get(Gateway::MERCADOPAGO->value);
+        $form = $this->createForm(GatewayPaymentMethodsType::class, $account, [
+            'gateway_config' => $gatewayConfig,
+        ]);
+
+        $form->handleRequest($request);
+
+        // Url de retorno
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]) ?? $this->workspaceUrl;
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->em->flush();
+
+            // Verificamos o novo estado
+            $isSilentNow = !$account->isAllowPix() && 
+                           !$account->isAllowCreditCard() && 
+                           !$account->isAllowTicket();
+
+            // Só notifica se ACABOU de ficar silencioso (mudança de estado)
+            if ($isSilentNow && !$wasAlreadySilent) {
+                $this->notificationService->notifyWorkspace(
+                    $account->getProfile()->getId(),
+                    'Gateway Mercado Pago sem métodos ativos',
+                    'Atenção: A conta ' . $account->getEmail() . ' está sem métodos de pagamento ativos no checkout.',
+                    Notification::TYPE_WARNING,
+                    $returnUrl
+                );
+            }
+            
+            $this->addFlash(Toast::SUCCESS, 'Preferências do Mercado Pago atualizadas.');
+        }
+
+        return $this->redirect($this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]) ?? $this->workspaceUrl);
     }
 }

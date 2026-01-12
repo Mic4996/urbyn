@@ -8,71 +8,90 @@
 {% block body %}
     {{ parent() }}
 
-    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
-
+    <div class="w-full lg:w-10/12 xl:w-9/12 pt-4 pb-8">
         {{ include('/partials/_page_header.html.twig', {
             back_url: workspace.url ?? '#',
             title: pageTitle,
             breadcrumbs: [
                 { title: 'Área de Trabalho', url: workspace.url ?? '#' },
                 { title: 'Assinatura', route: 'app_user.subscription' },
-                { title: 'Recursos', route: null },
-                { title: null, route: null }
+                { title: 'Recursos', route: null }
             ]
         }) }}
 
-        <section class="mt-8">
+        <section class="mt-10">
             {% if plugins is empty %}
-                <div class="text-center py-20">
-                    <p class="text-xl text-gray-500">Nenhum plugin disponível no momento.</p>
-                    <p class="text-gray-400 mt-2">Verifique novamente mais tarde!</p>
+                <div class="flex flex-col items-center justify-center py-24 bg-white dark:bg-gray-800 rounded-2xl border-2 border-dashed border-gray-100 dark:border-gray-700">
+                    <div class="size-16 bg-gray-50 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
+                        {{ ux_icon('lucide:package-search', { class: 'size-8 text-gray-400' }) }}
+                    </div>
+                    <p class="text-xl font-bold text-gray-900 dark:text-white">Nenhum plugin disponível</p>
+                    <p class="text-gray-500 mt-1">Estamos preparando novos recursos para sua loja.</p>
                 </div>
             {% else %}
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-    {% for data in plugins %}
-        {% set plugin = data.plugin %}
-        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100 dark:border-gray-700 flex flex-col">
-            <div class="flex-1 p-5 flex flex-col">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {% for view in plugins %}
+                        <div class="group relative bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm transition-all hover:shadow-md hover:border-indigo-100 dark:hover:border-indigo-900/30 overflow-hidden">
+                            
+                            {# Status Badge Superior #}
+                            <div class="absolute top-4 right-4 z-10">
+                                {% if view.isInstalled %}
+                                    <span class="flex items-center gap-1.5 px-3 py-1 text-[10px] font-black uppercase tracking-widest rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                                        <span class="size-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        Ativo
+                                    </span>
+                                {% endif %}
+                            </div>
 
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                    {{ plugin.name }}
-                </h3>
+                            <div class="p-6 flex-1 flex flex-col">
+                                {# Cabeçalho do Card #}
+                                <div class="size-14 bg-indigo-50 dark:bg-indigo-950/30 rounded-2xl flex items-center justify-center mb-5 transition-colors group-hover:bg-indigo-600 group-hover:text-white text-indigo-600 dark:text-indigo-400">
+                                    {{ ux_icon(view.entity.icon|default('lucide:box'), { class: 'size-7' }) }}
+                                </div>
 
-                <div>
-                    {% if data.installed %}
-                        <span class="mt-1 inline-block px-2 py-0.5 text-xs rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-200">
-                            Instalado
-                        </span>
-                    {% else %}
-                        <span class="mt-1 inline-block px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
-                            Não Instalado
-                        </span>
-                    {% endif %}
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white leading-snug">
+                                    {{ view.entity.name }}
+                                </h3>
+
+                                <div class="mt-2 flex items-baseline gap-1">
+                                    <span class="text-xl font-black text-slate-900 dark:text-white">
+                                        {{ (view.entity.unitAmount / 100)|brl }}
+                                    </span>
+                                    <span class="text-xs text-gray-400 font-medium">/mês</span>
+                                </div>
+
+                                <p class="mt-4 text-sm text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-3">
+                                    {{ view.entity.description }}
+                                </p>
+
+                                {# Ações #}
+                                <div class="mt-8 pt-5 border-t border-gray-50 dark:border-gray-700/50 flex items-center justify-between">
+                                    <button type="button"
+                                            class="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
+                                            command="show-modal" 
+                                            commandfor="modal-plugin-details-{{ view.entity.id }}">
+                                        Ver detalhes
+                                    </button>
+
+                                    {% if not view.isInstalled %}
+                                        <form action="{{ path('core_bundle.plugin_store.install', { id: view.entity.id }) }}" method="post">
+                                            <button type="submit" class="flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-600 dark:hover:bg-indigo-500 transition-all">
+                                                {{ ux_icon('lucide:plus', { class: 'size-3' }) }}
+                                                Ativar
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                         <a href="{{ view.managerUrl }}" class="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="Configurar">
+                                            {{ ux_icon('lucide:settings-2', { class: 'size-5' }) }}
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {{ plugin_macro.modal_details('modal-plugin-details-' ~ view.entity.id, view) }}
+                        </div>
+                    {% endfor %}
                 </div>
-
-                <div class="mt-2 text-base font-semibold text-gray-800 dark:text-gray-200">
-                    {{ (plugin.unitAmount / 100)|brl }}
-                    <span class="text-sm text-gray-500 dark:text-gray-400 font-normal">/ mês</span>
-                </div>
-
-                <p class="mt-3 text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
-                    {{ plugin.description }}
-                </p>
-
-                <div class="mt-auto pt-4">
-                    <button type="button"
-                            class="{{ ui_button_primary_classes() }}"
-                            command="show-modal" 
-                            commandfor="modal-plugin-details-{{ plugin.id }}">
-                        Ver Detalhes
-                    </button>
-                </div>
-            </div>
-            {{ plugin_macro.modal_details('modal-plugin-details-' ~ plugin.id, data) }}
-        </div>
-    {% endfor %}
-</div>
-
             {% endif %}
         </section>
     </div>

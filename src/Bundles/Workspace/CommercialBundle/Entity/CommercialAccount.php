@@ -290,4 +290,8 @@ class CommercialAccount extends WorkspaceProfile
     {
         return PlanProfileType::COMMERCIAL->value;
     }
+
+    public function getRoutePrefix(): string {
+        return 'commercial_manager';
+    }
 }

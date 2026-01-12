@@ -75,12 +75,6 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     protected ?PaymentMethod $paymentMethod = null;
 
     /**
-     * O gatway de pagamento online escolhido para este pedido (Stripe, Mercado Pago, etc.)
-     */
-    #[ORM\Column(type: 'string', length: 50, enumType: Gateway::class, nullable: true)]
-    protected ?Gateway $gateway = null;
-
-    /**
      * O endereço de entrega que foi definido no momento da finalização do pedido.
      */
     #[ORM\Column(type: 'text', nullable: true)]
@@ -120,11 +114,12 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     protected ?string $guestIdentifier = null;
 
     /**
-     * Pagamento associado ao pedido (Stripe, Mercado Pago, etc.)
+     * Histórico de pagamentos associados ao pedido.
+     * Agora um pedido pode ter várias tentativas (OneToMany).
      */
-    #[ORM\OneToOne(targetEntity: Payment::class, cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(name: 'payment_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
-    protected ?Payment $payment = null;
+    #[ORM\OneToMany(mappedBy: 'order', targetEntity: Payment::class, cascade: ['persist', 'remove'])]
+    #[ORM\OrderBy(['createdAt' => 'DESC'])] // O mais recente primeiro
+    protected Collection $payments;
 
     #[ORM\OneToMany(mappedBy: 'order', targetEntity: OrderChangeLog::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     #[ORM\OrderBy(['changedAt' => 'DESC'])]
@@ -133,6 +128,7 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
     public function __construct()
     {
         $this->changeLogs = new ArrayCollection();
+        $this->payments = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -391,14 +387,28 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return $this->user === null && $this->guestIdentifier !== null;
     }
 
-    public function getPayment(): ?Payment
+    /**
+     * Retorna o histórico completo
+     */
+    public function getPayments(): Collection
     {
-        return $this->payment;
+        return $this->payments;
     }
 
-    public function setPayment(?Payment $payment): self
+    /**
+     * Helper para pegar o pagamento atual (o mais recente)
+     */
+    public function getPayment(): ?Payment
     {
-        $this->payment = $payment;
+        return $this->payments->first() ?: null;
+    }
+
+    public function addPayment(Payment $payment): self
+    {
+        if (!$this->payments->contains($payment)) {
+            $this->payments->add($payment);
+            $payment->setOrder($this); 
+        }
         return $this;
     }
 

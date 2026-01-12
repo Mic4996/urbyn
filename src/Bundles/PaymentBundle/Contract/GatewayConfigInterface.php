@@ -2,14 +2,13 @@
 
 namespace App\Bundles\PaymentBundle\Contract;
 
+use App\Bundles\PaymentBundle\Enum\Gateway;
+
 interface GatewayConfigInterface
 {
     public function isEnabled(): bool;
 
-    /**
-     * Retorna o identificador técnico do gateway (ex: "stripe", "mercadopago").
-     */
-    public function getGatewayName(): string;
+    public function getGateway(): Gateway;
 
     /**
      * Retorna o nome legível do gateway (ex: "Stripe", "Mercado Pago").
@@ -27,6 +26,7 @@ interface GatewayConfigInterface
 
     public function isCreditCardEnabled(): bool;
     public function isPixEnabled(): bool;
+    public function isTicketEnabled(): bool;
 
     public function getPlatformFeePercent(): float;
 

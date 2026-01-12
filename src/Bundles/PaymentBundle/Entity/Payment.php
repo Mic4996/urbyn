@@ -5,6 +5,7 @@ namespace App\Bundles\PaymentBundle\Entity;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
+use App\Entity\Abstracts\AbstractOrder;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
@@ -66,6 +67,14 @@ class Payment
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $paidAt = null;
+
+    /**
+     * O lado inverso da relação. 
+     * Muitos pagamentos podem pertencer a um único pedido (AbstractOrder).
+     */
+    #[ORM\ManyToOne(targetEntity: AbstractOrder::class, inversedBy: 'payments')]
+    #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
+    private ?AbstractOrder $order = null;
 
     public function getId(): ?int
     {
@@ -179,6 +188,17 @@ class Payment
     public function setPaidAt(?\DateTimeInterface $paidAt): self
     {
         $this->paidAt = $paidAt;
+        return $this;
+    }
+
+    public function getOrder(): ?AbstractOrder
+    {
+        return $this->order;
+    }
+
+    public function setOrder(?AbstractOrder $order): self
+    {
+        $this->order = $order;
         return $this;
     }
 

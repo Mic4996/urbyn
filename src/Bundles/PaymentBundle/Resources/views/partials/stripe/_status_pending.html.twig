@@ -1,5 +1,58 @@
 {# src/Bundles/PaymentBundle/Resources/views/partials/stripe/_status_pending.html.twig #}
-<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-800 rounded-xl p-4 mt-4">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-2">
+    <div class="flex items-center gap-4">
+        {# Ícone de Alerta em Círculo (Amber/Orange) #}
+        <div class="w-12 h-12 min-w-12 flex items-center justify-center rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-600">
+            {{ ux_icon('lucide:alert-triangle', { class: 'w-6 h-6' }) }}
+        </div>
+
+        <div class="text-left">
+            <h3 class="text-sm font-bold text-gray-900 dark:text-white">
+                Onboarding {{ display_name }} em andamento
+            </h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Complete o processo de conexão para ativar seus recebimentos automáticos.
+            </p>
+        </div>
+    </div>
+
+    {# Ações: Botão Continuar e Menu de Opções #}
+    <div class="flex items-center gap-2 mt-4 sm:mt-0">
+        <a href="{{ connect_url }}"
+           class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition-all shadow-sm">
+            {{ ux_icon('lucide:external-link', { class: 'w-3.5 h-3.5' }) }}
+            Continuar
+        </a>
+
+        <el-dropdown>
+            <button type="button" class="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                {{ ux_icon('lucide:more-horizontal', { class: 'w-5 h-5' }) }}
+            </button>
+            <el-menu anchor="top start" popover class="w-56 rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-100 dark:border-gray-700 p-1">
+                <div class="flex flex-col gap-1">
+                    {# Atualizar Status #}
+                    <a href="{{ refresh_url }}" 
+                       class="flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        {{ ux_icon('lucide:refresh-cw', { class: 'w-4 h-4' }) }}
+                        Atualizar Status
+                    </a>
+
+                    <div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
+
+                    {# Cancelar Onboarding #}
+                    {{ form_start(cancelOnboardingForm) }}
+                        <button type="submit" 
+                                class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
+                            {{ ux_icon('lucide:trash-2', { class: 'w-4 h-4' }) }}
+                            Cancelar Onboarding
+                        </button>
+                    {{ form_end(cancelOnboardingForm) }}
+                </div>
+            </el-menu>
+        </el-dropdown>
+    </div>
+</div>
+{# <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-orange-50 dark:bg-orange-950/40 border border-orange-100 dark:border-orange-800 rounded-xl p-4 mt-4">
     <div class="flex items-center space-x-3 mb-3 sm:mb-0">
         {{ ux_icon('lucide:alert-triangle', { class: 'size-5 text-orange-600 dark:text-orange-400' }) }}
         <div>
@@ -49,4 +102,4 @@
         </el>
     </div>
 
-</div>
+</div> #}

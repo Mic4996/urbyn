@@ -57,11 +57,6 @@ class PaymentStarterService
             throw new UserFacingException('O vendedor não aceita pagamentos online no momento.');
         }
 
-        $gateway = $settings->getDefaultOnlinePaymentGateway();
-        if (!$gateway) {
-            throw new UserFacingException('O vendedor ainda não configurou um gateway de pagamento.');
-        }
-
         // Gestão de Pagamentos Existentes
         $payment = $order->getPayment();
         if ($payment) {
@@ -92,6 +87,11 @@ class PaymentStarterService
         $cancelUrl = $successUrl;
 
         // Execução da Estratégia do Gateway
+        $gateway = $seller->getPreferredGateway();
+        if (!$gateway) {
+            throw new UserFacingException('Não foi possível determinar o gateway de pagamento. Por favor, entre em contato com o suporte.');
+        }
+        
         $paymentCreated = match ($gateway) {
             Gateway::STRIPE => $this->initStripePayment($order, $seller, $successUrl, $cancelUrl),
             Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $successUrl, $cancelUrl),
@@ -131,7 +131,8 @@ class PaymentStarterService
             ->setAmount($amount)
             ->setCurrency($currency)
             ->setStatus(PaymentStatus::CREATED)
-            ->setContextType(PaymentContextType::ORDER);
+            ->setContextType(PaymentContextType::ORDER)
+            ->setOrder($order);
 
         $this->em->persist($payment);
         $this->em->flush();
@@ -231,7 +232,8 @@ class PaymentStarterService
             ->setAmount((int) ($totalAmount * 100))
             ->setCurrency('brl')
             ->setStatus(PaymentStatus::CREATED)
-            ->setContextType(PaymentContextType::ORDER);
+            ->setContextType(PaymentContextType::ORDER)
+            ->setOrder($order);
 
         $this->em->persist($payment);
         $this->em->flush();
@@ -293,6 +295,7 @@ class PaymentStarterService
                     "failure" => $cancelUrl,
                     "pending" => $successUrl,
                 ],
+                "binary_mode" => true,
                 "auto_return" => "all",
                 "notification_url" => $this->mercadoPagoGatewayConfig->getWebhookUrl(),
                 "statement_descriptor" => $descriptor,

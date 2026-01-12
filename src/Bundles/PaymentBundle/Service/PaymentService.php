@@ -39,13 +39,12 @@ class PaymentService
     /**
      * Consulta o pagamento no Mercado Pago.
      */
-    public function fetchMercadoPagoPaymentStatus(string $reference): ?string
+    public function fetchMercadoPagoPaymentStatus(string $reference, string $accessToken): ?string
     {
         try {
 
             $this->mpConfigFactory->configurePlatform();
-            $payment = $this->getPaymentByExternalReference($reference);
-
+            $payment = $this->getPaymentByExternalReference($reference, $accessToken);
             if (!$payment) {
                 return null;
             }
@@ -60,7 +59,7 @@ class PaymentService
         }
     }
 
-    private function getPaymentByExternalReference(string $reference): ?object
+    private function getPaymentByExternalReference(string $reference, $accessToken): ?object
     {
         try {
             // Cria uma instância do PaymentClient para realizar a busca
@@ -80,8 +79,9 @@ class PaymentService
             );
 
             // Realiza a busca utilizando o PaymentClient
-            $payments = $client->search($searchRequest);
-
+            $payments = $client->search($searchRequest, new RequestOptions(
+                access_token: $accessToken
+            ));
             // Verifica se a resposta contém resultados e retorna primeiro resultado
             if (!empty($payments) && isset($payments->results[0])) {
                 return $payments->results[0];
@@ -120,12 +120,14 @@ class PaymentService
                 default => null
             };
         } elseif ($gatewayName === Gateway::MERCADOPAGO->value) {
-            $rawStatus = $this->fetchMercadoPagoPaymentStatus((string)$payment->getId());
-            if (!$rawStatus) {
-                return false;
-            }
 
-            $newStatus = match ($rawStatus['status']) {
+            $accessToken = $payment->getOrder()?->getSeller()?->getMercadoPagoConnectAccount()?->getAccessToken();
+            if (!$accessToken) {
+                throw new \LogicException('Token de acesso do Mercado Pago não encontrado na conta do vendedor.'
+                );
+            }
+            $rawStatus = $this->fetchMercadoPagoPaymentStatus((string)$payment->getId(), $accessToken);
+            $newStatus = match ($rawStatus) {
                 'approved' => PaymentStatus::PAID,
                 'rejected' => PaymentStatus::FAILED,
                 'cancelled', 'expired' => PaymentStatus::EXPIRED,
@@ -184,8 +186,7 @@ class PaymentService
     public function addPaymentToOrder(AbstractOrder $order, Payment $payment): void
     {
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order, $payment) {
-            $order->setPayment($payment);
-            $em->persist($order);
+            $order->addPayment($payment);
             $em->flush();
         });
     }

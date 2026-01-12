@@ -3,8 +3,6 @@
 namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
-use App\Bundles\PaymentBundle\Enum\Gateway;
-use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\Workspace\CommercialBundle\Form\ProfileSettingsFormType;
 use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialSettingsService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
@@ -29,7 +27,6 @@ class SettingsController extends AbstractController
         private readonly PaymentMethodSettingsBuilder $paymentMethodSettingsBuilder,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly CommercialSettingsService $settingsService,
-        private readonly GatewayConfigurationProvider $gatewayConfigProvider,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -114,33 +111,12 @@ class SettingsController extends AbstractController
     {
         // Criação do formulário
         $urlConfigureGateway = $this->urlGenerator->generate(
-            'commercial_manager.receivables.index',
+            'commercial_manager.gateway.index',
             ['workspace_profile_id' => $profile->getId()]
         );
-        $activeGateways = $this->gatewayConfigProvider->getActiveGatewaysData([Gateway::STRIPE->value, Gateway::MERCADOPAGO->value]);
-        $choices = [];
-        $disabledChoices = [];
-
-        // Verificação de saúde das contas
-        $stripeReady = $profile->getStripeConnectAccount()?->isFullyEnabled() ?? false;
-        $mercadopagoReady = $profile->getMercadoPagoConnectAccount()?->isFullyEnabled() ?? false;
-
-        foreach ($activeGateways as $g) {
-            $technicalName = strtolower($g['gateway']);
-            $choices[$g['display_name']] = $technicalName;
-
-            // Se o gateway for stripe e não estiver pronto, ou mercadopago e não pronto...
-            if ($technicalName === Gateway::STRIPE->value && !$stripeReady) {
-                $disabledChoices[] = $technicalName;
-            } elseif ($technicalName === Gateway::MERCADOPAGO->value && !$mercadopagoReady) {
-                $disabledChoices[] = $technicalName;
-            }
-        }
         
         $formOptions = $this->paymentMethodSettingsBuilder->buildOptions(
             $this->subscriptionProvider->isConfigurationBlocked(),
-            $choices,
-            $disabledChoices,
             $urlConfigureGateway
         );
         $form = $this->paymentMethodSettingsBuilder->buildForm($profile, $formOptions);

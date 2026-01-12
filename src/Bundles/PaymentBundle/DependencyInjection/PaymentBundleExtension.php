@@ -61,6 +61,7 @@ class PaymentBundleExtension extends Extension
             if (isset($stripe['payment_methods'])) {
                 $container->setParameter('payment_bundle.gateways.stripe.payment_methods.credit_card.enabled', $stripe['payment_methods']['credit_card']['enabled']);
                 $container->setParameter('payment_bundle.gateways.stripe.payment_methods.pix.enabled', $stripe['payment_methods']['pix']['enabled']);
+                $container->setParameter('payment_bundle.gateways.stripe.payment_methods.ticket.enabled', $stripe['payment_methods']['ticket']['enabled']);
             }
 
             // Taxas específicas do Stripe
@@ -70,9 +71,15 @@ class PaymentBundleExtension extends Extension
                     $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.credit_card.fixed_fee', $stripe['gateway_fees']['credit_card']['fixed_fee']);
                     $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.credit_card.international_extra', $stripe['gateway_fees']['credit_card']['international_extra']);
                 }
+
                 if (isset($stripe['gateway_fees']['pix'])) {
                     $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.pix.percentage', $stripe['gateway_fees']['pix']['percentage']);
                     $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.pix.fixed_fee', $stripe['gateway_fees']['pix']['fixed_fee']);
+                }
+
+                if (isset($stripe['gateway_fees']['ticket'])) {
+                    $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.ticket.percentage', $stripe['gateway_fees']['ticket']['percentage']);
+                    $container->setParameter('payment_bundle.gateways.stripe.gateway_fees.ticket.fixed_fee', $stripe['gateway_fees']['ticket']['fixed_fee']);
                 }
             }
 
@@ -119,9 +126,15 @@ class PaymentBundleExtension extends Extension
                     $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.credit_card.fixed_fee', $mp['gateway_fees']['credit_card']['fixed_fee']);
                     $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.credit_card.international_extra', $mp['gateway_fees']['credit_card']['international_extra']);
                 }
+
                 if (isset($mp['gateway_fees']['pix'])) {
                     $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.pix.percentage', $mp['gateway_fees']['pix']['percentage']);
                     $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.pix.fixed_fee', $mp['gateway_fees']['pix']['fixed_fee']);
+                }
+
+                if (isset($mp['gateway_fees']['ticket'])) {
+                    $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.ticket.percentage', $mp['gateway_fees']['ticket']['percentage']);
+                    $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.ticket.fixed_fee', $mp['gateway_fees']['ticket']['fixed_fee']);
                 }
             }
 

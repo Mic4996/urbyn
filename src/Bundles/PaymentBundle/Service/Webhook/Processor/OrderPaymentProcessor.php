@@ -6,12 +6,12 @@ use App\Bundles\Core\Entity\Notification;
 use App\Bundles\Core\Service\NotificationService;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
+use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\OrderChangeLog;
 use App\Enum\OrderStatus;
 use App\Event\Order\OrderCanceledEvent;
 use App\Helper\NumberHelper;
-use App\Repository\AbstractOrderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -20,7 +20,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 class OrderPaymentProcessor
 {
     public function __construct(
-        private readonly AbstractOrderRepository $orderRepository,
+        private readonly PaymentRepository $paymentRepository,
         private readonly NotificationService $notificationService,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EventDispatcherInterface $eventDispatcher,
@@ -30,8 +30,19 @@ class OrderPaymentProcessor
 
     public function process(PaymentStatusChangedEvent $event): void
     {
+        // Obter Pagamento
+        $payment = $this->paymentRepository->findOneBy(['id' => $event->paymentId]);
+
+        if (!$payment) {
+            $this->logger->error("[OrderPaymentProcessor] Pagamento não encontrado", [
+                'payment_id' => $event->paymentId
+            ]);
+            return;
+        }
+
+        // Obter Pedido
         /** @var AbstractOrder|null $order */
-        $order = $this->orderRepository->findOneBy(['payment' => $event->paymentId]);
+        $order = $payment->getOrder();
 
         if (!$order) {
             $this->logger->error("[OrderPaymentProcessor] Pedido não encontrado para o pagamento", [
@@ -65,6 +76,7 @@ class OrderPaymentProcessor
                     $order, $previousStatus, OrderStatus::CANCELED, 'System/PaymentGateway', $logNote
                 ));
 
+                $this->em->persist($order);
                 $this->em->flush();
 
                 // Notificar Usuário sobre a Falha (Oportunidade de nova tentativa)
@@ -108,7 +120,7 @@ class OrderPaymentProcessor
 
             // Notificações de Sucesso (Vendedor e Cliente)
             $this->notifySuccess($order, $event->gatewayName);
-                
+            $this->em->persist($order);    
             $this->em->flush();
             $this->logger->info("[OrderPaymentProcessor] Pedido #{$order->getId()} processado com sucesso.");
             

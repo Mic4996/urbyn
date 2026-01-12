@@ -31,7 +31,6 @@ class PaymentMethodService
                 $settings->setProfile($profile);
             }
 
-            $requestedGateway = $formData->getDefaultOnlinePaymentGateway();
             $enableOnline = $formData->getEnableOnlinePayment();
 
             // Referências das contas
@@ -39,34 +38,34 @@ class PaymentMethodService
             $mercadopagoAccount = $profile->getMercadoPagoConnectAccount();
 
             // Validação de segurança e prontidão
-            if ($enableOnline && $requestedGateway !== null) {
+            $preferredGateway = $profile->getPreferredGateway();
+            if ($enableOnline && $preferredGateway !== null) {
                 $isReady = false;
 
-                if ($requestedGateway === Gateway::STRIPE) {
+                if ($preferredGateway === Gateway::STRIPE) {
                     $isReady = $stripeAccount?->isFullyEnabled() ?? false;
-                } elseif ($requestedGateway === Gateway::MERCADOPAGO) {
+                } elseif ($preferredGateway === Gateway::MERCADOPAGO) {
                     $isReady = $mercadopagoAccount?->isFullyEnabled() ?? false;
                 }
 
                 if (!$isReady) {
                     $enableOnline = false;
-                    $requestedGateway = null;
+                    $preferredGateway = null;
                 }
             }
 
             // Sincroniza o bit "isDefault" nas entidades de conta
             // Se o pagamento online estiver desligado, ambos devem ser false.
             if ($stripeAccount) {
-                $stripeAccount->setIsDefault($enableOnline && $requestedGateway === Gateway::STRIPE);
+                $stripeAccount->setIsDefault($enableOnline && $preferredGateway === Gateway::STRIPE);
             }
 
             if ($mercadopagoAccount) {
-                $mercadopagoAccount->setIsDefault($enableOnline && $requestedGateway === Gateway::MERCADOPAGO);
+                $mercadopagoAccount->setIsDefault($enableOnline && $preferredGateway === Gateway::MERCADOPAGO);
             }
 
             // Atualiza os dados de configuração
-            $settings->setEnableOnlinePayment($enableOnline && $requestedGateway !== null);
-            $settings->setDefaultOnlinePaymentGateway($requestedGateway);
+            $settings->setEnableOnlinePayment($enableOnline && $preferredGateway !== null);
             $settings->setEnableCashOnDelivery($formData->getEnableCashOnDelivery());
 
             // Persistência atômica

@@ -102,18 +102,6 @@ class CheckoutService
                     'Adicione um endereço ao seu perfil para prosseguir com o checkout.'
                 );
             }
-
-            // Área de entrega
-            /* $pluginSettings = $order->getCatalog()->getSettings();
-            if ($pluginSettings instanceof BookingPluginSettings) {
-                $deliveryArea = $pluginSettings->getDeliveryArea();
-                if ($deliveryArea && !$deliveryArea->containsPoint($user->getAddress()->getLatitude(), $user->getAddress()->getLongitude())) {
-                    return CheckoutValidationResult::deny(
-                        'Seu endereço está fora da área de entrega deste estabelecimento. ' .
-                        'Atualize seu endereço ou escolha a opção de Retirada no Local para continuar.'
-                    );
-                }
-            } */
         }
 
         return CheckoutValidationResult::allow();
@@ -184,15 +172,6 @@ class CheckoutService
             ));
         }
 
-        // Gateway de pagamento
-        $paymentGateway = $paymentMethodSetting?->getDefaultOnlinePaymentGateway();
-        if ($paymentMethod->isOnline() && !$paymentGateway) {
-            throw new UserFacingException(
-                'Nenhum gateway de pagamento online está configurado para este estabelecimento no momento. ' .
-                'Tente novamente mais tarde ou entre em contato com o responsável.'
-            );
-        }
-
         // taxa para o tipo de entrega
         $deliveryFee = $orderPricingManager->getRawCostAmountByDeliveryType($deliveryType);
 
@@ -208,7 +187,6 @@ class CheckoutService
             ->setDeliveryType($deliveryType)
             ->setDeliveryTypeFee((string)$deliveryFee)
             ->setPaymentMethod($paymentMethod)
-            ->setGateway($paymentGateway)
             ->setNotes($data->notes)
             ->setDeliveryAddressText(
                 $deliveryType === DeliveryType::DELIVERY

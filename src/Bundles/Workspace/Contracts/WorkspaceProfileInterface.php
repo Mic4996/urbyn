@@ -26,4 +26,10 @@ interface WorkspaceProfileInterface
     public function getName(): string;
 
     public function getType(): string;
+
+    /**
+     * Retorna o prefixo da rota associado a este tipo de perfil.
+     * Ex: 'commercial_manager', 'affiliate_manager'
+     */
+    public function getRoutePrefix(): string;
 }

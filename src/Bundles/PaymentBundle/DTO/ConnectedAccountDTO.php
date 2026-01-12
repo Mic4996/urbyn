@@ -2,12 +2,14 @@
 
 namespace App\Bundles\PaymentBundle\DTO;
 
+use App\Bundles\PaymentBundle\Contract\ConnectedAccountInterface;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 
 class ConnectedAccountDTO
 {
 
     public function __construct(
+        private ConnectedAccountInterface $accountInterface,
         private string $gateway,
         private ConnectedAccountStatus $status = ConnectedAccountStatus::NOT_CONNECTED,
         private ?string $accountId = null,
@@ -15,6 +17,11 @@ class ConnectedAccountDTO
         private ?\DateTimeInterface $lastSyncAt = null,
         private ?array $metadata = [],
     ) {}
+
+    public function getAccountInterface(): ConnectedAccountInterface
+    {
+        return $this->accountInterface;
+    }
 
     public function getGateway(): string
     {

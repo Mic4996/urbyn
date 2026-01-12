@@ -42,7 +42,7 @@ class PaymentTestController extends AbstractController
         if (!$connectAccount) {
             $this->addFlash('error', 'Conta conectada não encontrada para processar o pagamento.');
             // Substitua 'index' pela sua rota de destino após o erro
-            return $this->redirectToRoute('commercial_manager.receivables.index', [
+            return $this->redirectToRoute('commercial_manager.gateway.index', [
                 'workspace_profile_id' => $this->profile->getId(),
             ]);
         }
@@ -97,7 +97,7 @@ class PaymentTestController extends AbstractController
             // Log e feedback ao usuário
             $this->addFlash('error', 'Erro ao gerar o link de pagamento: ' . $e->getMessage());
             // Substitua 'index' pela sua rota de destino após o erro
-            return $this->redirectToRoute('commercial_manager.receivables.index', [
+            return $this->redirectToRoute('commercial_manager.gateway.index', [
                 'workspace_profile_id' => $this->profile->getId(),
             ]);
         }

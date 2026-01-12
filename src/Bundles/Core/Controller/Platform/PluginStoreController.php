@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Controller\Platform;
 
 use App\Bundles\Core\Entity\Platform\Plugin;
-use App\Bundles\Core\Repository\Platform\PluginRepository;
+use App\Bundles\Core\Provider\Platform\PluginStoreProvider;
 use App\Bundles\Core\Service\Platform\PluginManager;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\WorkspaceProfileProvider;
@@ -32,14 +32,14 @@ class PluginStoreController extends AbstractController
      * Lista todos os plugins disponíveis para o usuário, filtrados por perfil.
      */
     #[Route(name: 'index')]
-    public function index(PluginRepository $pluginRepository): Response
+    public function index(PluginStoreProvider $pluginStoreProvider): Response
     {
         // Busca plugins compatíveis e verifica o status de instalação em uma única consulta
-        $plugins = $pluginRepository->findStorePluginsForProfile($this->workspaceProfile);
+        $plugins = $pluginStoreProvider->getStorePlugins($this->workspaceProfile);
 
         // Renderiza o template Twig com a lista filtrada de plugins e os IDs dos instalados
         return $this->render('@Core/platform/plugin_store/index.html.twig', [
-            'plugins' => $plugins
+            'plugins' => $plugins,
         ]);
     }
 

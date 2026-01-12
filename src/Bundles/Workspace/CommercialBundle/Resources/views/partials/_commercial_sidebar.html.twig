@@ -3,9 +3,9 @@
 {% set sidebar_options %}
 
     {# Recursos da Assinatura #}
-    {% if is_granted('SUBSCRIPTION_HAS_FEATURES') %}
+{#     {% if is_granted('SUBSCRIPTION_HAS_FEATURES') %}
         {{ include('@WorkspaceCommercial/partials/_subscription_features_menu.html.twig') }}
-    {% endif %}
+    {% endif %} #}
 
     {# Menu de Perfil #}
     <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
@@ -39,11 +39,11 @@
         {% endif %}
         
         {# Recebimentos #}
-        {% if is_granted('RECEIVABLES_ACCESS') %}
+        {% if is_granted('GATEWAY_ACCESS') %}
             <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
-            href="{{ path('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }) }}">
-                {{ ux_icon('lucide:wallet', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}
-                Recebimentos
+            href="{{ path('commercial_manager.gateway.index', { workspace_profile_id: workspace.profile.id }) }}">
+                {{ ux_icon('lucide:cpu', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}
+                Gateway
             </a>
         {% endif %}
         

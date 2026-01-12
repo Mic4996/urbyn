@@ -39,6 +39,8 @@ payment_bundle:
                     enabled: true   
                 pix:
                     enabled: false
+                ticket:
+                    enabled: false
 
             # Taxas do Stripe (cobradas pelo gateway)
             gateway_fees:
@@ -48,6 +50,9 @@ payment_bundle:
                     international_extra: 2.0 # % adicional para cartões internacionais
                 pix:
                     percentage: 1.19
+                    fixed_fee: 0.0
+                ticket:
+                    percentage: 0.0
                     fixed_fee: 0.0
 
             # Webhooks de eventos do Stripe
@@ -99,7 +104,11 @@ payment_bundle:
                 pix:
                     percentage: 0.99       # R$ 1,99%
                     fixed_fee: 0.0        # R$ 0,00 fixo
+                ticket:
+                    percentage: 0.0
+                    fixed_fee: 0.0
 
+            # Configurações do Mercado Pago Connect
             # URLs de conexão OAuth (vendedores)
             connect:
                 enabled: true

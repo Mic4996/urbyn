@@ -7,9 +7,9 @@ use App\Provider\SubscriptionProvider;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
-class ReceivablesAccessVoter extends Voter
+class GatewayAccessVoter extends Voter
 {
-    public const ACCESS = 'RECEIVABLES_ACCESS';
+    public const ACCESS = 'GATEWAY_ACCESS';
 
     public function __construct(
         private readonly SubscriptionProvider $subscriptionProvider,

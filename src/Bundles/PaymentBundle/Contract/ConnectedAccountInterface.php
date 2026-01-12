@@ -30,4 +30,16 @@ interface ConnectedAccountInterface
 
     // diz se e o gateway padrao
     public function isDefault(): bool;
+
+    /**
+     * Preferências de métodos de pagamento
+     */
+    public function isAllowPix(): bool;
+    public function setAllowPix(bool $allowPix): self;
+
+    public function isAllowCreditCard(): bool;
+    public function setAllowCreditCard(bool $allowCreditCard): self;
+
+    public function isAllowTicket(): bool;
+    public function setAllowTicket(bool $allowTicket): self;
 }

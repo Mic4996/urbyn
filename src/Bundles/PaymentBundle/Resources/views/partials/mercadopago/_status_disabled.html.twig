@@ -1,6 +1,42 @@
 {# src/Bundles/PaymentBundle/Resources/views/partials/mercadopago/_status_disabled.html.twig #}
-{# Conta desativada / Com Restrições #}
-<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4 mt-4">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-2">
+    <div class="flex items-center gap-4">
+        {# Ícone de Info/Aviso em Círculo (Yellow/Amber) #}
+        <div class="w-12 h-12 min-w-12 flex items-center justify-center rounded-full bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600">
+            {{ ux_icon('lucide:info', { class: 'w-6 h-6' }) }}
+        </div>
+
+        <div class="text-left">
+            <h3 class="text-sm font-bold text-gray-900 dark:text-white">
+                Conta {{ display_name }} com Restrições
+            </h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Conectada, mas os recebimentos estão pausados. Verifique pendências no seu painel.
+            </p>
+        </div>
+    </div>
+
+    {# Ações: Refresh e Botão para o Painel #}
+    <div class="flex items-center gap-2 mt-4 sm:mt-0">
+        {% if refresh_url is defined and refresh_url is not null %}
+            <a href="{{ refresh_url }}" 
+               class="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
+               title="Sincronizar Status">
+                {{ ux_icon('lucide:rotate-cw', { class: 'w-4 h-4' }) }}
+            </a>
+        {% endif %}
+
+        <a href="{{ dashboard_url }}" target="_blank" 
+           class="inline-flex items-center gap-2 rounded-lg border border-gray-300 
+                  px-3 py-1.5 text-xs font-medium text-gray-700 
+                  hover:bg-gray-50 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600 dark:hover:bg-slate-600
+                  transition-colors shadow-sm">
+            {{ ux_icon('lucide:external-link', { class: 'w-3.5 h-3.5' }) }}
+            Resolver no Painel
+        </a>
+    </div>
+</div>
+{# <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4 mt-4">
     <div class="flex items-center space-x-3 mb-3 sm:mb-0">
         {{ ux_icon('lucide:info', { class: 'size-5 text-yellow-600 dark:text-yellow-400' }) }} 
         <div>
@@ -9,7 +45,6 @@
         </div>
     </div>
     
-    {# Ações: Painel e Refresh #}
     <div class="flex items-center space-x-3">
         {% if refresh_url is not null %}
             <a href="{{ refresh_url }}" 
@@ -25,4 +60,4 @@
             <span class="mx-2">Acessar Painel</span>
         </a>
     </div>
-</div>
+</div> #}

@@ -61,6 +61,15 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
     #[ORM\Column(type: Types::BOOLEAN, nullable: true)]
     private ?bool $payoutsEnabled = null;
 
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $allowPix = true;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $allowCreditCard = true;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $allowTicket = true;
+
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
     private bool $isDefault = false;
 
@@ -197,7 +206,8 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
      */
     public function isFullyEnabled(): bool
     {
-        return $this->detailsSubmitted && $this->chargesEnabled && $this->payoutsEnabled;
+        return $this->detailsSubmitted && $this->chargesEnabled && $this->payoutsEnabled 
+        && ($this->allowCreditCard || $this->allowTicket || $this->allowPix);
     }
 
     // ---- Interface de status ----
@@ -212,6 +222,39 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
         }
 
         return $this->status;
+    }
+
+    public function isAllowPix(): bool
+    {
+        return $this->allowPix;
+    }
+
+    public function setAllowPix(bool $allowPix): self
+    {
+        $this->allowPix = $allowPix;
+        return $this;
+    }
+
+    public function isAllowCreditCard(): bool
+    {
+        return $this->allowCreditCard;
+    }
+
+    public function setAllowCreditCard(bool $allowCreditCard): self
+    {
+        $this->allowCreditCard = $allowCreditCard;
+        return $this;
+    }
+
+    public function isAllowTicket(): bool
+    {
+        return $this->allowTicket;
+    }
+
+    public function setAllowTicket(bool $allowTicket): self
+    {
+        $this->allowTicket = $allowTicket;
+        return $this;
     }
 
     public function isConnected(): bool
@@ -253,6 +296,7 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
     public function toDTO(): ConnectedAccountDTO
     {
         return new ConnectedAccountDTO(
+            accountInterface: $this,
             gateway: Gateway::STRIPE->value,
             status: $this->getStatus(),
             accountId: $this->accountId,

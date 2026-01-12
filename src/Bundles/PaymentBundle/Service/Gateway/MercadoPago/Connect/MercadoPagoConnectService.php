@@ -208,10 +208,10 @@ class MercadoPagoConnectService
         }
     }
 
-    public function disconnectAccount(MercadoPagoConnectAccount $localAccount, bool $wasDefault, ?PaymentMethodSetting $paymentMethodSetting): void
+    public function disconnectAccount(MercadoPagoConnectAccount $localAccount, ?PaymentMethodSetting $paymentMethodSetting): void
     {
         try {
-            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($localAccount, $wasDefault, $paymentMethodSetting) {
+            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($localAccount, $paymentMethodSetting) {
 
                 // Quebrar o vínculo com o Profile
                 $profile = $localAccount->getProfile();
@@ -221,11 +221,8 @@ class MercadoPagoConnectService
                     $em->persist($profile);
                 }
 
-                // Se a conta desconectada era a padrão, notificar o usuário para configurar outra
-                if ($wasDefault && $paymentMethodSetting !== null) {
-                    $paymentMethodSetting->setDefaultOnlinePaymentGateway(null)
-                        ->setEnableOnlinePayment(false);
-
+                if ($paymentMethodSetting !== null) {
+                    $paymentMethodSetting->setEnableOnlinePayment(false);
                     $em->persist($paymentMethodSetting);
                 }
                 // Remover entidade local primeiro

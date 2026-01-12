@@ -28,7 +28,7 @@ class PaymentGatewayRegistry
         private iterable $gateways)
     {
         foreach ($gateways as $gateway) {
-            $this->gatewaysMap[$gateway->getGatewayName()] = $gateway;
+            $this->gatewaysMap[$gateway->getGateway()->value] = $gateway;
         }
     }
 

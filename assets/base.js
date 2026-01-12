@@ -74,7 +74,7 @@ function theme() {
         }
     })();
 
-    (function() {
+/*     (function() {
         const form = document.getElementById('payment-methods-form');
         if (!form) return;
 
@@ -93,7 +93,7 @@ function theme() {
                 }
             });
         }
-    })();
+    })(); */
 
     (function() {
         const form = document.querySelector('.js-form-auto-submit');

@@ -2,13 +2,12 @@
 
 namespace App\Bundles\PaymentBundle\Controller\Manager;
 
+use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
-use App\Bundles\PaymentBundle\Enum\Gateway;
-use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
-use App\Security\Voter\ReceivablesAccessVoter;
+use App\Security\Voter\GatewayAccessVoter;
 use App\Security\Voter\WorkspaceVoter;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -24,24 +23,30 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class PaymentMethodsController extends AbstractController
 {
     private WorkspaceProfileInterface $workspaceProfile;
+    private string $workspaceUrl;
 
     public function __construct(
         private readonly SubscriptionProvider $subscriptionProvider,
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly PaymentMethodSettingsBuilder $paymentMethodSettingsBuilder,
-        private readonly GatewayConfigurationProvider $gatewayConfigProvider,
+        private readonly WorkspaceUrlResolver $urlResolver,
         private readonly LoggerInterface $logger
     ) {
         $this->workspaceProfile = $workspaceProfileProvider->getProfile();
+        if (!$this->workspaceProfile) {
+            throw $this->createNotFoundException('Workspace profile not found.');
+        }
+
+        $this->workspaceUrl = $this->workspaceProfileProvider->getWorkspaceUrl();
+        if (!$this->workspaceUrl) {
+            throw $this->createNotFoundException('Workspace URL not found.');
+        }
     }
 
     #[Route('/update', name: "update", methods: ["POST"])]
-    #[IsGranted(ReceivablesAccessVoter::ACCESS)]
+    #[IsGranted(GatewayAccessVoter::ACCESS)]
     public function update(Request $request): Response
     {
-        // URL para redirecionamento após a ação
-        $afterActionUrl = $request->query->getString('after_action_url', $this->workspaceProfileProvider->getWorkspaceUrl());
-        
         // Criação do formulário de configurações de pagamento
         $formPaymentMethods = $this->createFormPaymentMethods($this->workspaceProfile);
         $formPaymentMethods->handleRequest($request);
@@ -62,35 +67,15 @@ class PaymentMethodsController extends AbstractController
             }
         }
 
-        return $this->redirect($afterActionUrl);
+        return $this->redirect($this->urlResolver->resolveRoute("settings.index", ["workspace_profile_id" => $this->workspaceProfile->getId()])
+            ?? $this->workspaceUrl);
     }
 
     private function createFormPaymentMethods(WorkspaceProfileInterface $profile): FormInterface
     {
-        $activeGateways = $this->gatewayConfigProvider->getActiveGatewaysData([Gateway::STRIPE->value, Gateway::MERCADOPAGO->value]);
-        $choices = [];
-        $disabledChoices = [];
-
-        // Verificação de saúde das contas
-        $stripeReady = $profile->getStripeConnectAccount()?->isFullyEnabled() ?? false;
-        $mercadopagoReady = $profile->getMercadoPagoConnectAccount()?->isFullyEnabled() ?? false;
-
-        foreach ($activeGateways as $g) {
-            $technicalName = strtolower($g['gateway']);
-            $choices[$g['display_name']] = $technicalName;
-
-            // Se o gateway for stripe e não estiver pronto, ou mercadopago e não pronto...
-            if ($technicalName === Gateway::STRIPE->value && !$stripeReady) {
-                $disabledChoices[] = $technicalName;
-            } elseif ($technicalName === Gateway::MERCADOPAGO->value && !$mercadopagoReady) {
-                $disabledChoices[] = $technicalName;
-            }
-        }
         // Criação do formulário
         $formOptions = $this->paymentMethodSettingsBuilder->buildOptions(
             $this->subscriptionProvider->isConfigurationBlocked(),
-            $choices,
-            $disabledChoices,
         );
         $form = $this->paymentMethodSettingsBuilder->buildForm($profile, $formOptions);
         return $form;

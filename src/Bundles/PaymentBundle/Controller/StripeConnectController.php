@@ -4,14 +4,18 @@ namespace App\Bundles\PaymentBundle\Controller;
 
 use App\Bundles\Core\Entity\Notification;
 use App\Bundles\Core\Service\NotificationService;
+use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
+use App\Bundles\PaymentBundle\Config\PaymentGatewayRegistry;
 use App\Bundles\PaymentBundle\DTO\StripeConnectManualDTO;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\PaymentBundle\Enum\Gateway;
+use App\Bundles\PaymentBundle\Form\GatewayPaymentMethodsType;
 use App\Bundles\PaymentBundle\Form\SaveSecurityPinType;
 use App\Bundles\PaymentBundle\Form\StripeConnectCancelType;
 use App\Bundles\PaymentBundle\Form\StripeConnectDisconnectType;
 use App\Bundles\PaymentBundle\Form\StripeConnectManualType;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
+use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Provider\WorkspaceProfileProvider;
@@ -36,6 +40,8 @@ class StripeConnectController extends AbstractController
         private readonly ConnectAccountService $connectService,
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly NotificationService $notificationService,
+        private readonly PaymentGatewayRegistry $gatewayRegistry,
+        private readonly WorkspaceUrlResolver $urlResolver,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
     ) {
@@ -216,10 +222,6 @@ class StripeConnectController extends AbstractController
         /** @var \App\Bundles\PaymentBundle\Entity\PaymentMethodSetting|null $paymentMethodSetting */
         $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
 
-        // Verificamos se era a conta padrão ANTES de desconectar
-        $wasDefault = $paymentMethodSetting !== null && $paymentMethodSetting->getDefaultOnlinePaymentGateway() === Gateway::STRIPE->value
-        && $localAccount->isDefault();
-        
         // Criar o Formulário dedicado para a desconexão (apenas para CSRF)
         // Não precisamos de um DTO, pois ele só contém o token de segurança.
         $form = $this->createForm(StripeConnectDisconnectType::class);
@@ -230,21 +232,8 @@ class StripeConnectController extends AbstractController
         // Validar Submissão e CSRF (o isValid() faz a checagem do token)
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                
-                $this->connectService->disconnectAccount($localAccount, $wasDefault, $paymentMethodSetting);
-
-                // Disparamos a notificação de Workspace se a conta era a padrão
-                if ($wasDefault) {
-                    $this->notificationService->notifyWorkspace(
-                        (int) $this->profile->getId(),
-                        'Conta Stripe desconectada',
-                        'A conta Stripe padrão foi desconectada. Por favor, conecte uma nova conta para continuar recebendo pagamentos..',
-                        Notification::TYPE_WARNING,
-                        $this->generateUrl('commercial_manager.receivables.index', ['workspace_profile_id' => $this->profile->getId()])
-                    );
-                }
+                $this->connectService->disconnectAccount($localAccount, $paymentMethodSetting);
                 $this->addFlash(Toast::SUCCESS, 'A conta Stripe foi desconectada com sucesso.');
-                
             } catch (UserFacingException $e) {
                 $this->logger->warning('[StripeConnect] Falha ao desconectar conta: ' . $e->getMessage(), [
                     'exception' => $e,
@@ -323,7 +312,7 @@ class StripeConnectController extends AbstractController
         return $this->redirect($this->workspaceUrl);
     }
 
-/**
+    /**
      * Processa a conexão ou reconexão manual da conta Stripe usando o ID da Conta e o PIN de segurança.
      */
     #[Route(path: '/manual-connect', name: 'manual_connect', methods: ['POST'])]
@@ -413,5 +402,58 @@ class StripeConnectController extends AbstractController
         }
 
         return $this->redirect($this->workspaceUrl);
+    }
+
+    #[Route('/update-methods/{id}', name: 'update_methods', methods: ['POST'])]
+    public function updateMethods(
+        Request $request, 
+        StripeConnectAccount $account,
+        PaymentConfigurationGuard $guard
+    ): Response {
+        
+        // Verifica se as configurações estão travadas por causa de pedidos pendentes
+        if ($guard->isConfigurationLocked($account->getProfile())) {
+            $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes de pagamento usando o Stripe.');
+            return $this->redirect($this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]));
+        }
+
+        // Capturamos o estado inicial antes do formulário alterar a entidade
+        $wasAlreadySilent = !$account->isAllowPix() && 
+                            !$account->isAllowCreditCard() && 
+                            !$account->isAllowTicket();
+
+        $gatewayConfig = $this->gatewayRegistry->get(Gateway::STRIPE->value);
+        $form = $this->createForm(GatewayPaymentMethodsType::class, $account, [
+            'gateway_config' => $gatewayConfig,
+        ]);
+
+        $form->handleRequest($request);
+
+        // Url de retorno
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]) ?? $this->workspaceUrl;
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->em->flush();
+
+            // Verificamos o novo estado
+            $isSilentNow = !$account->isAllowPix() && 
+                           !$account->isAllowCreditCard() && 
+                           !$account->isAllowTicket();
+
+            // Só notifica se ACABOU de ficar silencioso (mudança de estado)
+            if ($isSilentNow && !$wasAlreadySilent) {
+                $this->notificationService->notifyWorkspace(
+                    $account->getProfile()->getId(),
+                    'Gateway Stripe sem métodos ativos',
+                    'Atenção: A conta ' . $account->getEmail() . ' está sem métodos de pagamento ativos no checkout.',
+                    Notification::TYPE_WARNING,
+                    $returnUrl
+                );
+            }
+            
+            $this->addFlash(Toast::SUCCESS, 'Preferências do Stripe atualizadas.');
+        }
+
+        return $this->redirect($this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]) ?? $this->workspaceUrl);
     }
 }

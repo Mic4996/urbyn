@@ -14,4 +14,14 @@ enum Gateway: string
             self::MERCADOPAGO => 'Mercado Pago',
         };
     }
+
+    public function isStripe(): bool
+    {
+        return $this === self::STRIPE;
+    }
+
+    public function isMercadoPago(): bool
+    {
+        return $this === self::MERCADOPAGO;
+    }
 }

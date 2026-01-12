@@ -30,13 +30,11 @@ class PaymentMethodSettingsBuilder
     /** 
      * Monta as opções para o form de configurações de pagamento.
      */
-    public function buildOptions(bool $isBlocked, array $gatewayChoices, array $disabledChoices, ?string $urlConfigureGateway = null): array
+    public function buildOptions(bool $isBlocked, ?string $urlConfigureGateway = null): array
     {
         return [
             'disabled_form' => $isBlocked,
             'url_configure_gateway' => $urlConfigureGateway,
-            'gateway_choices' => $gatewayChoices,
-            'disabled_gateways' => $disabledChoices
         ];
     }
 

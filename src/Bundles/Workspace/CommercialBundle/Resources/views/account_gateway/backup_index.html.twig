@@ -7,7 +7,7 @@
 {% block content %}
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'commercial_manager.receivables.index',
+        route_name: 'commercial_manager.gateway.index',
         params: { workspace_profile_id: workspace.profile.id },
         title: 'Recebimentos',
         breadcrumbs: [
@@ -97,10 +97,10 @@
                         disconnectForm: disconnectForm,
                         cancelOnboardingForm: cancelOnboardingForm,
                         savePinForm: savePinForm,
-                        manager_url: url('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }),
+                        manager_url: url('commercial_manager.gateway.index', { workspace_profile_id: workspace.profile.id }),
                         connect_url: path('payment_bundle.stripe_connect.onboarding', {
-                            refresh_url: url_encode(url('commercial_manager.receivables.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id })),
-                            return_url: url_encode(url('commercial_manager.receivables.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id })),
+                            refresh_url: url_encode(url('commercial_manager.gateway.onboarding_stripe.refresh_url', { workspace_profile_id: workspace.profile.id })),
+                            return_url: url_encode(url('commercial_manager.gateway.onboarding_stripe.return_url', { workspace_profile_id: workspace.profile.id })),
                         }),
                         dashboard_url: path('payment_bundle.stripe_connect.login_link')
                     } only %}
@@ -111,7 +111,7 @@
                     {% include '@PaymentBundle/partials/_gateway_mercadopago.html.twig' with {
                         account: mercadopago_account,
                         mpDisconnectForm: mpDisconnectForm,
-                        manager_url: url('commercial_manager.receivables.index', { workspace_profile_id: workspace.profile.id }),
+                        manager_url: url('commercial_manager.gateway.index', { workspace_profile_id: workspace.profile.id }),
                         connect_url: path('payment_bundle.mercadopago_connect.authorize'),
                         dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile',
                     } only %}

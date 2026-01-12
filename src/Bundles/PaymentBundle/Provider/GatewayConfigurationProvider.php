@@ -22,12 +22,12 @@ class GatewayConfigurationProvider
     {
         $data = [];
         foreach ($this->gatewayRegistry->getEnabledGateways() as $gateway) {
-            if (!in_array($gateway->getGatewayName(), $allowedGateways)) {
+            if (!in_array($gateway->getGateway()->value, $allowedGateways)) {
                 continue;
             }
 
             $data[] = [
-                'gateway' => $gateway->getGatewayName(),
+                'gateway' => $gateway->getGateway()->value,
                 'display_name' => $gateway->getDisplayName(),
                 'methods' => $this->resolveGatewayMethods($gateway),
             ];
@@ -48,6 +48,7 @@ class GatewayConfigurationProvider
         $methods = [];
         if ($gateway->isCreditCardEnabled()) {
             $methods[] = [
+                'icon' => 'lucide:credit-card',
                 'name' => 'Cartão de Crédito',
                 'percentage' => $gateway->getCreditCardPercentageFee(),
                 'fixed' => $gateway->getCreditCardFixedFee(),
@@ -57,12 +58,24 @@ class GatewayConfigurationProvider
         
         if ($gateway->isPixEnabled()) {
             $methods[] = [
+                'icon' => 'lucide:scan-line',
                 'name' => 'Pix',
                 'percentage' => $gateway->getPixPercentageFee(),
                 'fixed' => $gateway->getPixFixedFee(),
                 'international_extra' => null,
             ];
         }
+
+        if ($gateway->isTicketEnabled()) {
+            $methods[] = [
+                'icon' => 'lucide:ticket',
+                'name' => 'Boleto',
+                'percentage' => $gateway->getTicketPercentageFee(),
+                'fixed' => $gateway->getTicketFixedFee(),
+                'international_extra' => null,
+            ];
+        }
+
         return $methods;
     }
 }

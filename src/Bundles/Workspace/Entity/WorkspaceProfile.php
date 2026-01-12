@@ -5,6 +5,7 @@ namespace App\Bundles\Workspace\Entity;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Repository\WorkspaceProfileRepository;
@@ -37,6 +38,9 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
 
     #[ORM\OneToOne(mappedBy: 'profile', targetEntity: MercadoPagoConnectAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?MercadoPagoConnectAccount $mercadoPagoConnectAccount = null;
+
+    #[ORM\Column(type: 'string', length: 20, nullable: true, enumType: Gateway::class)]
+    protected ?Gateway $preferredGateway = null;
 
     #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PaymentMethodSetting::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?PaymentMethodSetting $paymentMethodSetting = null;
@@ -118,7 +122,19 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
 
         return $this;
     }
-    
+
+    public function getPreferredGateway(): ?Gateway
+    {
+        return $this->preferredGateway;
+    }
+
+    public function setPreferredGateway(?Gateway $preferredGateway): self
+    {
+        $this->preferredGateway = $preferredGateway;
+
+        return $this;
+    }
+        
     public function getPaymentMethodSetting(): ?PaymentMethodSetting
     {
         return $this->paymentMethodSetting;

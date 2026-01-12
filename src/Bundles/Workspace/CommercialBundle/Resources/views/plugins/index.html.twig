@@ -18,6 +18,11 @@
     }) }}
 
     {% if pluginsWithDetails is not empty %}
+        <div class="mt-8">
+            <a href="{{ path('core_bundle.plugin_store.index') }}" class="{{ ui_button_primary_classes() }}">
+                Visitar Loja de Plugins
+            </a>
+        </div>
         <section class="mt-8">
             <div class="grid grid-cols-1 gap-4">
                 {% for item in pluginsWithDetails %}

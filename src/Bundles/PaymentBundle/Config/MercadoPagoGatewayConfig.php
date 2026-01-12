@@ -15,9 +15,9 @@ class MercadoPagoGatewayConfig implements GatewayConfigInterface
         private PaymentBundleGlobalConfig $global
     ) {}
 
-    public function getGatewayName(): string
+    public function getGateway(): Gateway
     {
-        return Gateway::MERCADOPAGO->value;
+        return Gateway::MERCADOPAGO;
     }
 
     public function getDisplayName(): string
@@ -109,6 +109,17 @@ class MercadoPagoGatewayConfig implements GatewayConfigInterface
     public function getPixFixedFee(): float
     {
         return (float) $this->params->get('payment_bundle.gateways.mercadopago.gateway_fees.pix.fixed_fee');
+    }
+
+    // --- Taxas de (Boleto) ---
+    public function getTicketPercentageFee(): float
+    {
+        return (float) $this->params->get('payment_bundle.gateways.mercadopago.gateway_fees.ticket.percentage');
+    }
+
+    public function getTicketFixedFee(): float
+    {
+        return (float) $this->params->get('payment_bundle.gateways.mercadopago.gateway_fees.ticket.fixed_fee');
     }
 
     // --- Taxas da Plataforma (Globais) ---
