@@ -18,11 +18,25 @@
     }) }}
 
     {% if pluginsWithDetails is not empty %}
-        <div class="mt-8">
-            <a href="{{ path('core_bundle.plugin_store.index') }}" class="{{ ui_button_primary_classes() }}">
-                Visitar Loja de Plugins
-            </a>
-        </div>
+
+        {# Notificação de acesso à loja de plugins #}
+        {% if pluginStoreAccess.isEnabled() %}
+            {% import 'macros/alert.html.twig' as alert %}
+
+            {% set pluginDescription %}
+                <span class="font-bold text-indigo-600 dark:text-indigo-400">Benefício da sua assinatura:</span> 
+                Você tem acesso total à nossa galeria de recursos extras e extensões.
+            {% endset %}
+
+            {{ alert.banner(
+                'Loja de Plugins Liberada',
+                pluginDescription,
+                path('core_bundle.plugin_store.index'),
+                'Explorar Loja',
+                'lucide:sparkles'
+            ) }}
+        {% endif %}
+                
         <section class="mt-8">
             <div class="grid grid-cols-1 gap-4">
                 {% for item in pluginsWithDetails %}

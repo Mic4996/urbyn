@@ -5,6 +5,7 @@ namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
 use App\Bundles\Core\Repository\Platform\PluginInstallationRepository;
 use App\Bundles\Core\Service\Platform\PluginRegistry;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Provider\SubscriptionProvider;
 use App\Security\Voter\PluginStoreAccessVoter;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,6 +18,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class InstalledPluginsController extends AbstractController
 {
     public function __construct(
+        private readonly SubscriptionProvider $subscriptionProvider,
         private readonly PluginInstallationRepository $pluginInstallationRepository,
         private readonly PluginRegistry $pluginRegistry,
     ) {}
@@ -61,8 +63,10 @@ class InstalledPluginsController extends AbstractController
             }
         }
 
+        $pluginStoreAccess = $this->subscriptionProvider->getFeatureAccess('plugin_store_access');
         return $this->render('@WorkspaceCommercial/plugins/index.html.twig', [
-            'pluginsWithDetails' => $pluginsWithDetails
+            'pluginsWithDetails' => $pluginsWithDetails,
+            'pluginStoreAccess' => $pluginStoreAccess
         ]);
     }
 }
