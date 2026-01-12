@@ -18,7 +18,6 @@
     }) }}
 
     {% if pluginsWithDetails is not empty %}
-
         {# Notificação de acesso à loja de plugins #}
         {% if pluginStoreAccess.isEnabled() %}
             {% import 'macros/alert.html.twig' as alert %}
@@ -29,11 +28,12 @@
             {% endset %}
 
             {{ alert.banner(
-                'Loja de Plugins Liberada',
-                pluginDescription,
-                path('core_bundle.plugin_store.index'),
-                'Explorar Loja',
-                'lucide:sparkles'
+                title: 'Loja de Plugins Liberada',
+                description: pluginDescription,
+                linkUrl: path('core_bundle.plugin_store.index'),
+                linkText: 'Explorar Loja',
+                linkIcon: 'lucide:arrow-right',
+                icon: 'lucide:sparkles'
             ) }}
         {% endif %}
                 

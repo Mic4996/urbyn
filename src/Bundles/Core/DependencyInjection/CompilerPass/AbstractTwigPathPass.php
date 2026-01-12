@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Shared\DependencyInjection\Compiler;
+namespace App\Bundles\Core\DependencyInjection\Compiler;
 
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;

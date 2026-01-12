@@ -27,122 +27,117 @@
         ]
     }) }}
 
+    {# Variáveis de Controle #}
     {% set addresses = workspace.profile.getAddresses() %}
     {% set usedAddresses = addresses|length %}
     {% set totalAllowed = multiAddressAccess.isEnabled() ? multiAddressAccess.getLimit() + 1 : 1 %}
+    {% set allowAddNewAddress = totalAllowed > usedAddresses %}
 
-    <div class="space-y-8">
-        <div class="flex justify-between items-center mb-6">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-gray-200">
-                Meus Endereços
-            </h2>
-            {% if addresses is not empty  and totalAllowed > usedAddresses %}
-                <button command="show-modal" commandfor="address-add-drawer" type="button" class="{{ ui_button_primary_classes() }}">
-                    {{ ux_icon('lucide:plus', { class: 'size-4 mr-2' }) }}Adicionar Endereço
-                </button>
-            {% endif %}
-        </div>
+    <div class="space-y-6">
 
-        {# Notificação de Multi-endereços #}
         {% if multiAddressAccess.isEnabled() and multiAddressAccess.getLimit() > 0 %}
+            {#  Usuário com Plano Multi-Endereço #}
             {% set addressDescription %}
                 <span class="font-bold text-indigo-600 dark:text-indigo-400">Benefício da sua assinatura:</span> 
                 Você tem {{ totalAllowed }} endereços disponíveis ({{ usedAddresses }} utilizados).
             {% endset %}
 
             {{ alert.banner(
-                'Multi-endereços Liberado',
-                addressDescription,
-                null, 
-                null,
-                'lucide:sparkles'
+                title: 'Multi-endereços Liberado',
+                description: addressDescription,
+                linkText: allowAddNewAddress ? 'Adicionar Endereço' : null,
+                linkIcon: 'lucide:plus',
+                icon: 'lucide:sparkles',
+                command: allowAddNewAddress ? 'show-modal' : null,
+                commandFor: allowAddNewAddress ? 'address-add-drawer' : null
             ) }}
+
+        {% elseif allowAddNewAddress %}
+            {# Usuário Plano Simples, mas ainda não cadastrou o endereço permitido #}
+            <div class="flex justify-end">
+                <button command="show-modal" commandfor="address-add-drawer" type="button" class="{{ ui_button_primary_classes() }}">
+                    {{ ux_icon('lucide:plus', { class: 'size-4 mr-2' }) }} Adicionar Endereço
+                </button>
+            </div>
         {% endif %}
 
-        {# Mensagem sobre o filtro de busca #}
+        {# Mensagem sobre o filtro de busca - Sempre visível #}
         {% set searchRuleDescription %}
             Seu perfil é exibido nas buscas baseando-se na cidade do 
             <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-400">
                 Endereço Principal
             </span>. 
-            Demais endereços são informativos e não influenciam no filtro de busca.
+            Demais endereços são informativos e não influenciam no filtro.
         {% endset %}
 
         {{ alert.banner(
-            'Visibilidade nas Buscas',
-            searchRuleDescription,
-            null,
-            null,
-            'lucide:search-check'
+            title: 'Visibilidade nas Buscas',
+            description: searchRuleDescription,
+            icon: 'lucide:search-check'
         ) }}
 
         {% if addresses is not empty %}
             <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
             {% for address in addresses %}
-                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-start mb-4">
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 flex flex-col transition-all hover:shadow-md group">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-start gap-3">
+                            {# Ícone de localização no estilo Urbyn #}
+                            <div class="size-10 rounded-full bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center shrink-0 border border-gray-100 dark:border-gray-700">
+                                {{ ux_icon('lucide:map-pin', { class: 'size-5 text-gray-500' }) }}
+                            </div>
+                            
                             <div>
-                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                                <h3 class="text-base font-bold text-gray-900 dark:text-white leading-tight">
                                     {{ address.name }}
                                 </h3>
                                 {% if address.isMainAddress() %}
-                                    <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-400">
-                                        Endereço Principal
+                                    <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-400 mt-1 uppercase tracking-wider">
+                                        Principal
                                     </span>
                                 {% endif %}
                             </div>
-                            {# Dropdown de Ações #}
-                            <el-dropdown class="inline-block relative">
-                                {# Botão que abre o dropdown #}
-                                <button type="button" class="inline-flex items-center justify-center h-8 w-8 rounded-full text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none" aria-label="Ações do endereço">
-                                    <span class="sr-only">Abrir menu de ações</span>
-                                    {{ ux_icon('lucide:ellipsis-vertical', { class: 'size-5' }) }}
-                                </button>
-
-                                {# Conteúdo do Dropdown #}
-                                <el-menu anchor="bottom end" popover class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in">
-                                    <div class="py-1">
-                                        {# Botão para Editar #}
-                                        <button command="show-modal" commandfor="pf_address_edit_drawer_{{ address.id }}" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
-                                            <div class="flex items-center">
-                                                {{ ux_icon('lucide:pen', { class: 'size-4 mr-2' }) }}Editar
-                                            </div>
-                                        </button>
-                                        
-                                        {# Form para Excluir #}
-                                        <form action="{{ path('commercial_manager.address.delete', { workspace_profile_id: workspace.profile.id }) }}" method="POST" class="inline-block w-full">
-                                            {# Adicione este campo de input oculto para enviar o ID #}
-                                            <input type="hidden" name="addressId" value="{{ address.id }}">
-                                            
-                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ address.id) }}">
-                                            <input type="hidden" name="_method" value="DELETE">
-
-                                            <button type="submit" 
-                                                    class="cursor-pointer text-red-600 block w-full text-left px-4 py-2 text-sm hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
-                                            >
-                                                <div class="flex items-center">
-                                                    {{ ux_icon('lucide:trash', { class: 'size-4 mr-2' }) }}Excluir
-                                                </div>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </el-menu>
-                            </el-dropdown>
                         </div>
 
-                        {# Dados do Endereço #}
-                        <address class="text-sm not-italic text-gray-600 dark:text-gray-400 space-y-1">
-                            <p>{{ address.street }}{% if address.number %}, {{ address.number }}{% endif %}</p>
-                            <p>{{ address.neighborhood }}</p>
-                            <p>{{ address.city }}, {{ address.state }}</p>
-                            <p>{{ address.postalCode }}</p>
-                        </address>
-                        
+                        {# Dropdown de Ações (Manteve a lógica, ajuste apenas no estilo do trigger) #}
+                        <el-dropdown class="relative">
+                            <button type="button" class="flex items-center justify-center h-8 w-8 rounded-xl text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                                {{ ux_icon('lucide:more-horizontal', { class: 'size-5' }) }}
+                            </button>
+
+                            <el-menu anchor="bottom end" popover class="w-56 rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-100 dark:border-gray-700 p-1">
+                                <div class="flex flex-col gap-1">
+                                    <button command="show-modal" commandfor="pf_address_edit_drawer_{{ address.id }}" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                                        {{ ux_icon('lucide:pen-line', { class: 'w-4 h-4' }) }} Editar
+                                    </button>
+                                    
+                                    <div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
+
+                                    <form action="{{ path('commercial_manager.address.delete', { workspace_profile_id: workspace.profile.id }) }}" method="POST">
+                                        <input type="hidden" name="addressId" value="{{ address.id }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ address.id) }}">
+                                        <input type="hidden" name="_method" value="DELETE">
+                                        <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
+                                            {{ ux_icon('lucide:trash-2', { class: 'w-4 h-4' }) }} Excluir
+                                        </button>
+                                    </form>
+                                </div>
+                            </el-menu>
+                        </el-dropdown>
                     </div>
+
+                    {# Conteúdo do Endereço com tipografia Urbyn #}
+                    <address class="mt-4 text-sm not-italic text-gray-600 dark:text-gray-400 space-y-0.5 ml-[52px]">
+                        <p class="text-gray-900 dark:text-gray-200 font-medium">{{ address.street }}{% if address.number %}, {{ address.number }}{% endif %}</p>
+                        <p>{{ address.neighborhood }}</p>
+                        <p>{{ address.city }}, {{ address.state }} — {{ address.postalCode }}</p>
+                    </address>
+
+                    {# Mapa com bordas arredondadas Urbyn #}
                     {% if address.getMapEmbedUrl() is not null %}
-                        <div class="mt-4">
-                            <iframe class="iframe-map-size rounded-lg h-36 w-full" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="{{ address.getMapEmbedUrl() }}"></iframe>
+                        <div class="mt-5 relative group/map overflow-hidden rounded-xl border border-gray-100 dark:border-gray-700">
+                            <iframe class="h-32 w-full grayscale-[20%] group-hover/map:grayscale-0 transition-all duration-500" frameborder="0" scrolling="no" src="{{ address.getMapEmbedUrl() }}"></iframe>
+                            <div class="absolute inset-0 pointer-events-none border border-black/5 rounded-xl"></div>
                         </div>
                     {% endif %}
 

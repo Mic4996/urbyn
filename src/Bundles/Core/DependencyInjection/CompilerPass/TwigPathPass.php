@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Core\DependencyInjection\CompilerPass;
+namespace App\Bundles\Core\DependencyInjection\Compiler;
 
-use App\Bundles\Shared\DependencyInjection\Compiler\AbstractTwigPathPass;
+use App\Bundles\Core\DependencyInjection\Compiler\AbstractTwigPathPass;
 
 class TwigPathPass extends AbstractTwigPathPass
 {

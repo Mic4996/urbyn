@@ -2,7 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\DependencyInjection\CompilerPass;
 
-use App\Bundles\Shared\DependencyInjection\Compiler\AbstractTwigPathPass;
+use App\Bundles\Core\DependencyInjection\Compiler\AbstractTwigPathPass;
 
 class TwigPathPass extends AbstractTwigPathPass
 {

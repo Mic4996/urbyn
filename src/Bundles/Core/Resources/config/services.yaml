@@ -14,7 +14,7 @@ services:
             - '../../Core.php'
 
     # Atualização do CompilerPass com o novo namespace
-    App\Bundles\Core\DependencyInjection\CompilerPass\TwigPathPass:
+    App\Bundles\Core\DependencyInjection\Compiler\TwigPathPass:
         tags: ['kernel.compiler_pass']
 
     _instanceof:

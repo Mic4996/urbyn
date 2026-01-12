@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Core;
 
-use App\Bundles\Core\DependencyInjection\CompilerPass\TwigPathPass;
+use App\Bundles\Core\DependencyInjection\Compiler\TwigPathPass;
 use App\Bundles\Core\DependencyInjection\CoreExtension;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle; 

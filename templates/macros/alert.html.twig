@@ -1,9 +1,8 @@
 {# templates/macros/alert.html.twig #}
-
-{% macro banner(title, description = null, linkUrl = null, linkText = 'Ver detalhes', icon = 'lucide:sparkles') %}
+{% macro banner(title, description = null, linkUrl = null, linkText = 'Ver detalhes', linkIcon = null, icon = 'lucide:sparkles', command = null, commandFor = null) %}
     <div class="mt-8 bg-white dark:bg-gray-800 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-2xl shadow-sm group">
         <div class="flex items-center gap-4">
-            {# Ícone em Círculo (Padrão Urbyn) #}
+            {# Ícone em Círculo #}
             <div class="size-10 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center shrink-0">
                 {{ ux_icon(icon, { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
             </div>
@@ -15,17 +14,27 @@
                             {{ title }}
                         </h4>
                         {% if description %}
-                            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                {{ description }}
-                            </p>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                {{ description|raw }}
+                            </div>
                         {% endif %}
                     </div>
 
-                    {% if linkUrl %}
-                        <a href="{{ linkUrl }}" 
-                           class="inline-flex items-center justify-center px-4 py-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-all group-hover:gap-3 gap-2 shrink-0">
+                    {% set btnClasses = "inline-flex items-center justify-center px-4 py-2 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-all group-hover:gap-3 gap-2 shrink-0 border-0 cursor-pointer" %}
+
+                    {# Lógica Semântica: Button para Commands, A para Links #}
+                    {% if command and commandFor %}
+                        <button type="button" 
+                                command="{{ command }}" 
+                                commandfor="{{ commandFor }}" 
+                                class="{{ btnClasses }}">
                             {{ linkText }}
-                            {{ ux_icon('lucide:arrow-right', { class: 'size-3' }) }}
+                            {% if linkIcon %}{{ ux_icon(linkIcon, { class: 'size-3' }) }}{% endif %}
+                        </button>
+                    {% elseif linkUrl %}
+                        <a href="{{ linkUrl }}" class="{{ btnClasses }} decoration-0">
+                            {{ linkText }}
+                            {% if linkIcon %}{{ ux_icon(linkIcon, { class: 'size-3' }) }}{% endif %}
                         </a>
                     {% endif %}
                 </div>
