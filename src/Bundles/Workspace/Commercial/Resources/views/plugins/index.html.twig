@@ -94,9 +94,9 @@
         {{ alert.empty_state(
             title: 'Nenhum plugin instalado',
             description: 'Sua área de trabalho está limpa. Visite a loja para adicionar novas funcionalidades.',
-            linkUrl: path('core_bundle.plugin_store.index'),
-            linkText: 'Visitar Loja de Plugins',
-            icon: 'lucide:puzzle'
+            icon: 'lucide:puzzle',
+            buttonText: 'Visitar Loja de Plugins',
+            url: path('core_bundle.plugin_store.index'),
         ) }}
     {% endif %}
 </div>
