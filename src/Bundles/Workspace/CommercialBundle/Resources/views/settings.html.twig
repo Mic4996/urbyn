@@ -17,52 +17,73 @@
         ]
     }) }}
 
-    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
-        <div class="md:col-span-2 space-y-10">
+<div class="max-w-3xl mt-8 space-y-12">
 
-            {# ======================================= #}
-            {# SEÇÃO 1 — Configurações Gerais          #}
-            {# ======================================= #}
-            <section>
-                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-                    Configurações Gerais
+    {# Seção Minimalista 1 #}
+    <section class="border-b border-gray-100 dark:border-gray-800 pb-10">
+        <div class="">
+            
+            {# Coluna de Título Lateral (Estilo Moderno) #}
+            <div class="mb-6">
+                <h2 class="text-sm font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
+                    Geral
                 </h2>
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                    Configurações do Perfil
+                </h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
+                    Controle como sua marca é exibida publicamente na plataforma.
+                </p>
+            </div>
 
+            {# Conteúdo da Seção #}
+            <div class="w-full">
                 {{ form_start(formSettings, {
                     'attr': {
                         'action': path('commercial_manager.settings.update', { workspace_profile_id: workspace.profile.id }),
-                        'class': 'space-y-6'
-                    },
-                    'method': 'post'
+                        'class': 'space-y-6 mt-4'
+                    }
                 }) }}
-
+                    
                     {{ macros.switch_field(formSettings.isActive) }}
 
-                    {{ form_widget(formSettings.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
-
+                    <div class="flex justify-end pt-4">
+                        {{ form_widget(formSettings.submit, { 'attr':{ class: ui_button_primary_classes() }}) }}
+                    </div>
                 {{ form_end(formSettings) }}
-            </section>
-
-            {# ======================================= #}
-            {# SEÇÃO 2 — Métodos de Pagamento          #}
-            {# ======================================= #}
-            {% if is_granted('GATEWAY_ACCESS') %}
-            <section>
-                <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">
-                    Métodos de Pagamento Disponíveis
-                </h2>
-
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
-                    Escolha as formas de pagamento que você deseja oferecer no seu checkout.
-                </p>
-
-                {{ configure_payment_settings.payment_methods_form(
-                    formPaymentMethods,
-                    path('commercial_manager.settings.index', { 'workspace_profile_id': workspace.profile.id })
-                ) }}
-            </section>
-            {% endif %}
+            </div>
         </div>
-    </div>
+    </section>
+
+    {# Seção Minimalista 2 #}
+    {% if is_granted('GATEWAY_ACCESS') %}
+    <section class="pb-10">
+        <div class="">
+            
+            <div class="mb-6">
+                <h2 class="text-sm font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
+                    Financeiro
+                </h2>
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+                    Pagamentos
+                </h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
+                    Habilite os métodos de checkout para seus clientes.
+                </p>
+            </div>
+
+            <div class="w-full">
+                <div class="space-y-4 mt-4">
+                     {{ configure_payment_settings.payment_methods_form(
+                        formPaymentMethods,
+                        path('commercial_manager.settings.index', { 'workspace_profile_id': workspace.profile.id })
+                    ) }}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+</div>
 
 {% endblock %}

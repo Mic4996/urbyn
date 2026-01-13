@@ -1,34 +1,46 @@
 {% extends '@WorkspaceCommercial/base.html.twig' %}
+{% import 'macros/alert.html.twig' as alert %}
 
 {% set pageTitle = 'Perfil Comercial - Handle' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
 
 {% block content %}
 
-    {{ include('partials/_page_header.html.twig', {
-        route_name: 'commercial_manager.profile.index',
-        params: { workspace_profile_id: workspace.profile.id },
-        title: 'Handle',
-        breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
-            { title: null, route: null }
-        ]
-    }) }}
+    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
 
-    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
-        <div class="md:col-span-2 space-y-6">
+        {{ include('partials/_page_header.html.twig', {
+            route_name: 'commercial_manager.profile.index',
+            params: { workspace_profile_id: workspace.profile.id },
+            title: 'Handle',
+            breadcrumbs: [
+                { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
+                { title: null, route: null }
+            ]
+        }) }}
+
+        <div class="space-y-6">
             <!-- Descrição da seção -->
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+           {#  <p class="text-sm text-gray-500 dark:text-gray-400">
                 O handle é um identificador único para o seu negócio. Ele é utilizado para criar a URL do seu perfil.
                 <br>Exemplo: <a href="{{ app_domain }}/{{ workspace.profile.getHandle() }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">{{ app_domain }}/{{ workspace.profile.getHandle() }}</a>
-            </p>
+            </p> #}
+
+                {{ alert.banner(
+                    'Identificador Único',
+                    'O handle define o endereço do seu perfil. Exemplo: <span class="font-bold text-indigo-600 dark:text-indigo-400">' ~ app_domain ~ '/' ~ workspace.profile.getHandle() ~ '</span>',
+                    null,
+                    null,
+                    null,
+                    'lucide:at-sign'
+                ) }}
+
 
             <!-- Formulário ou Aviso de Alteração de Handle -->
             {% if lastHandle is null or lastHandle.isAllowedToChangeHandle() %}
 
                 {{ form_start(form, {
                     'attr': {
-                        'class': 'handle-form mb-4 p-6 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700',
+                        'class': 'handle-form mb-8 p-8 sm:p-10 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm',
                         'action': path('commercial_manager.handle.update', { workspace_profile_id: workspace.profile.id}),
                     },
                     'method': 'post'
@@ -53,10 +65,11 @@
                         <div id="handle-feedback" class="{{ ui_help_text_classes('!mt-1 font-semibold') }}"></div>
                     </div>
 
-                    <button type="submit" class="{{ ui_button_primary_classes() }}">
-                        Salvar Handle
-                    </button>
-
+                    <div class="flex justify-end">
+                        <button type="submit" class="{{ ui_button_primary_classes() }}">
+                            Salvar Handle
+                        </button>
+                    </div>
                 {{ form_end(form) }}
 
             {% else %}

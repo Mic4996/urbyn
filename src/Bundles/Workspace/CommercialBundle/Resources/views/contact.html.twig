@@ -67,34 +67,28 @@
             </div>
 
         {% else %}
-            {# Empty State Urbyn #}
-            <div class="flex flex-col items-center justify-center py-20 bg-white dark:bg-gray-800 rounded-3xl border border-dashed border-gray-200 dark:border-gray-700">
-                <div class="size-20 bg-gray-50 dark:bg-gray-700 rounded-full flex items-center justify-center mb-6">
-                    {{ ux_icon('lucide:contact-2', { class: 'size-10 text-gray-300' }) }}
-                </div>
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white">Nenhum canal de contato</h3>
-                <p class="text-gray-500 mt-2 mb-8 text-center max-w-xs">
-                    Cadastre um telefone ou e-mail para que seus clientes consigam te encontrar.
-                </p>
-                <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="{{ ui_button_primary_classes() }}">
-                    Configurar agora
-                </button>
-            </div>
+            {% import 'macros/alert.html.twig' as alert %}
+
+            {{ alert.empty_state(
+                title: 'Conecte-se com seus clientes',
+                description: 'Seu perfil não tem contatos públicos. Configure agora para facilitar o atendimento.',
+                icon: 'lucide:contact-2',
+                buttonText: 'Configurar Contatos',
+                drawerId: drawerId
+            ) }}
         {% endif %}
 
         {# Drawer (Mantemos a estrutura, apenas polindo as classes) #}
         {% set titleDrawer %}<h2 class="text-lg font-bold">Gerenciar Contatos</h2>{% endset %}
         {% set contentDrawer %}
-            {{ form_start(form, { 'attr': { 'action': path('commercial_manager.contact.update', { workspace_profile_id: workspace.profile.id }), 'method': 'post' } }) }}
+            {{ form_start(form, { 'attr': { 'action': path('core_bundle.workspace_contact.update'), 'method': 'post' } }) }}
                 <div class="space-y-6">
-                    {# <div class="bg-slate-50 dark:bg-gray-900/50 p-4 rounded-xl space-y-4"> #}
                     <div>
                         {{ form_label(form.phone, 'Telefone de Atendimento', {'label_attr': {'class': ui_label_classes() }}) }}
                         {{ form_widget(form.phone, {'attr': {'class': ui_input_classes('js-phone-input'), 'placeholder': '(00) 00000-0000' }}) }}
                         <div class="mt-1">{{ form_errors(form.phone) }}</div>
                     </div>
                     {{ switch.switch_field(form.phoneIsWhatsapp) }}
-                    {# </div> #}
 
                     <div>
                         {{ form_label(form.email, 'E-mail', {'label_attr': {'class': ui_label_classes() }}) }}

@@ -5,25 +5,42 @@ namespace App\Bundles\Workspace\Service;
 use App\Bundles\Workspace\DTO\AddressDTO;
 use App\Bundles\Workspace\Entity\Address;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Workspace\Form\AddressFormType;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class AddressService
 {
     public function __construct(
         private readonly LoggerInterface $logger,
+        private readonly FormFactoryInterface $formFactory,
+        private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EntityManagerInterface $em
     ) {}
 
-    public function save(AddressDTO $addressDTO, WorkspaceProfile $profile, ?Address $address = null): void {
+    public function getNamedFormAddressEdit(string $id, int $profileId, AddressDTO $addressDTO): FormInterface
+    {
+        return $this->formFactory->createNamed('address_form_edit_' . $id, AddressFormType::class, $addressDTO, [
+            'action' => $this->urlGenerator->generate('core_bundle.workspace_address.edit', [
+                'workspace_profile_id' => $profileId,
+                'id' => $id
+            ]),
+            'form_prefix' => 'address_form_edit_' . $id,
+        ]);
+    }
+
+/*     public function save(AddressDTO $addressDTO, WorkspaceProfile $profile, ?Address $address = null): void {
 
         if ($address === null) {
             $this->create($addressDTO, $profile);
         } else {
             $this->update($addressDTO, $profile, $address);
         }
-    }
+    } */
 
     public function create(AddressDTO $addressDTO, WorkspaceProfile $profile): void
     {

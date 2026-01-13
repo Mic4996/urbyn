@@ -113,8 +113,7 @@
                                     
                                     <div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
 
-                                    <form action="{{ path('commercial_manager.address.delete', { workspace_profile_id: workspace.profile.id }) }}" method="POST">
-                                        <input type="hidden" name="addressId" value="{{ address.id }}">
+                                    <form action="{{ path('core_bundle.workspace_address.delete', { id: address.id }) }}" method="POST">
                                         <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ address.id) }}">
                                         <input type="hidden" name="_method" value="DELETE">
                                         <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
@@ -175,19 +174,14 @@
             </div>
 
         {% else %}
-            <div class="text-center pb-8 pt-10">
-                <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                </svg>
-                <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Nenhum endereço cadastrado</h3>
-                <p class="mt-1 text-sm text-gray-500">Adicione seu endereço e torne seu perfil visível para os clientes.</p>
-                <div class="mt-6">
-                    <button command="show-modal" commandfor="address-add-drawer" type="button" class="{{ ui_button_primary_classes() }}">
-                        {{ ux_icon('lucide:plus', { class: 'size-4 mr-2' }) }}Adicionar Endereço
-                    </button>
-                </div>
-            </div>
+            {# Estado Vazio: Nenhum Endereço Cadastrado #}
+            {{ alert.empty_state(
+                title: 'Nenhum endereço cadastrado',
+                description: 'Adicione sua localização para que seus clientes saibam onde encontrar sua empresa e para melhorar sua visibilidade.',
+                icon: 'lucide:map-pin',
+                buttonText: 'Adicionar Endereço',
+                drawerId: 'address-add-drawer'
+            ) }}
         {% endif %}
 
     </div>
@@ -207,7 +201,7 @@
             'attr' : {
                 'class': 'js-form-with-map',
                 'id': addForm.vars.id,
-                'action': path('commercial_manager.address.add', { workspace_profile_id: workspace.profile.id })
+                'action': path('core_bundle.workspace_address.create')
             }
         }) }}
 

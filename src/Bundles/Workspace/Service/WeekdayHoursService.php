@@ -6,7 +6,10 @@ use App\Bundles\Workspace\Entity\DailyHour;
 use App\Bundles\Workspace\Entity\WeekdayHour;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\Workspace\Enum\HourType;
+use App\Bundles\Workspace\Enum\Weekday;
 use App\Exception\UserFacingException;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormInterface;
@@ -17,6 +20,26 @@ class WeekdayHoursService
         private readonly LoggerInterface $logger,
         private readonly EntityManagerInterface $em
     ) {}
+
+
+    /**
+     * Cria um objeto de horários padrão para inicialização.
+     */
+    public function createWeekdayHoursDefault(): Collection
+    {
+        $dailyHours = new ArrayCollection();
+        foreach (Weekday::cases() as $weekday) {
+            $dailyHour = (new DailyHour())
+                ->setWeekday($weekday)
+                ->setIsBusinessOpen(false)
+                ->setOpeningTime(new \DateTime('00:00'))
+                ->setClosingTime(new \DateTime('00:00'))
+                ->setAdditionalOpeningTime(new \DateTime('00:00'))
+                ->setAdditionalClosingTime(new \DateTime('00:00'));
+            $dailyHours->add($dailyHour);
+        }
+        return $dailyHours;
+    }
 
     public function updateWeekdayHours(WorkspaceProfile $profile, FormInterface $form): void 
     {

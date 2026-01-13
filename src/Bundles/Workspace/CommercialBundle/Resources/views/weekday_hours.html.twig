@@ -2,24 +2,27 @@
 {% extends '@WorkspaceCommercial/base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
 {% import 'macros/switch_field.html.twig' as switch %}
+{% import 'macros/alert.html.twig' as alert %}
 
 {% set pageTitle = 'Perfil Comercial - Horários' %}
 {% block title %}{{ pageTitle ~ ' - '}}{{ parent() }}{% endblock %}
 
 {% block content %}
     
-    {# Crie o page header correto #}
-    {{ include('partials/_page_header.html.twig', {
-        route_name: 'commercial_manager.profile.index',
-        params: { workspace_profile_id: workspace.profile.id },
-        title: 'Horários',
-        breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
-            { title: null, route: null }
-        ]
-    }) }}
-    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
-        <div class="md:col-span-2 space-y-6">
+    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+
+        {# Crie o page header correto #}
+        {{ include('partials/_page_header.html.twig', {
+            route_name: 'commercial_manager.profile.index',
+            params: { workspace_profile_id: workspace.profile.id },
+            title: 'Horários',
+            breadcrumbs: [
+                { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
+                { title: null, route: null }
+            ]
+        }) }}
+
+        <div class="space-y-6">
             {% set drawerId = 'weekday-hours-drawer' %}
             {% if workspace.profile.getWeekdayHour() %}
 
@@ -28,80 +31,98 @@
                 {% set isBusinessOpenNow = weekdayHour.isOpenNow() %}
                 {% set weekdays_order = { 'sun': 0, 'mon': 1, 'tue': 2, 'wed': 3, 'thu': 4, 'fri': 5, 'sat': 6 } %}
 
-                <div class="mt-8">
-                    
-                    {# Destaque para o status atual do negócio #}
-                    <div class="mb-6 p-4 text-sm rounded-lg {% if isBusinessOpenNow %} bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 {% else %} bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 {% endif %}" role="alert">
-                        <div class="flex flex-col sm:flex-row sm:items-center">
-                            <span class="font-medium flex items-center mb-2 sm:mb-0">
-                                {{ ux_icon(isBusinessOpenNow ? 'lucide:check-circle' : 'lucide:x-circle', { class: 'size-4 mr-2' }) }} {{ hourType }}:
-                            </span>
-                            <span class="ml-0 sm:ml-1">
-                            {% if isBusinessOpenNow %}
-                                Aberto agora
-                            {% else %}
-                                Fechado no momento
-                            {% endif %}
-                            </span>
-                        </div>
-                    </div>
+                {# Banner de Status do Atendimento #}
+                <div class="mb-6">
+                    {% set statusTitle = isBusinessOpenNow ? 'Atendimento Aberto' : 'Atendimento Fechado' %}
+                    {% set statusIcon = isBusinessOpenNow ? 'lucide:store' : 'lucide:moon-star' %}
+                    {% set statusDescription = isBusinessOpenNow 
+                        ? "Seu negócio está operando agora conforme o cronograma de <span class='font-bold text-indigo-600 dark:text-indigo-400'>" ~ hourType ~ "</span>."
+                        : "No momento não há expediente. O status será atualizado automaticamente no próximo horário configurado." 
+                    %}
 
-                    {# Tipo de Horário #}
-                    <div class="">
-                        {# Grid de dias da semana #}
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {% for dailyHour in weekdayHour.getDailyHours()|sort((a, b) => weekdays_order[a.getWeekday().value] <=> weekdays_order[b.getWeekday().value]) %}
-                                <div class="flex items-start justify-between p-4 rounded-lg {% if dailyHour.isBusinessOpen() %} bg-green-50 dark:bg-green-900/30 {% else %} bg-red-50 dark:bg-red-900/30 {% endif %}
-                                ">
-                                    <div class="flex-1 min-w-0">
-                                        {# Nome do dia da semana #}
-                                        <div class="flex items-center mb-1">
-                                            <span class="size-2 rounded-full mr-2 flex-shrink-0 {% if dailyHour.isBusinessOpen() %} bg-green-500 {% else %} bg-red-500 {% endif %}"></span>
-                                            <span class="font-semibold text-sm text-gray-900 dark:text-white">{{ dailyHour.getWeekday().getDayName() }}</span>
-                                        </div>
-                                        {# Horário #}
-                                        <div class="ml-4 text-sm text-gray-700 dark:text-gray-300">
-                                            {% if dailyHour.isBusinessOpen() %}
-                                                {% if weekdayHour.isFullTime() %}
-                                                    <span>24 horas</span>
-                                                {% elseif weekdayHour.isScheduleTime() %}
-                                                    <span>{{ hourType }}</span>
-                                                {% else %}
-                                                <span>
-                                                    {{ dailyHour.getOpeningTime(true) }} às {{ dailyHour.getClosingTime(true) }}
-                                                    {% if dailyHour.isAdditionalTimeSaved() %}
-                                                        e {{ dailyHour.getAdditionalOpeningTime(true) }} às {{ dailyHour.getAdditionalClosingTime(true) }}
-                                                    {% endif %}
+                    {{ alert.banner(
+                        statusTitle,
+                        statusDescription,
+                        null,
+                        'Editar Agenda',
+                        'lucide:chevron-right',
+                        statusIcon,
+                        'show-modal',
+                        'weekday-hours-drawer'
+                    ) }}
+                </div>
+
+                {# Grid de dias da semana #}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for dailyHour in weekdayHour.getDailyHours()|sort((a, b) => weekdays_order[a.getWeekday().value] <=> weekdays_order[b.getWeekday().value]) %}
+                        <div class="flex items-center justify-between p-5 rounded-2xl border transition-all duration-200 
+                            {% if dailyHour.isBusinessOpen() %} 
+                                bg-white dark:bg-gray-800/50 border-gray-100 dark:border-gray-700 shadow-sm
+                            {% else %} 
+                                bg-gray-50/50 dark:bg-gray-900/20 border-transparent opacity-60
+                            {% endif %}">
+                            
+                            <div class="flex-1 min-w-0">
+                                {# Nome do dia da semana com indicador minimalista #}
+                                <div class="flex items-center gap-3 mb-1">
+                                    <span class="size-2 rounded-full {% if dailyHour.isBusinessOpen() %} bg-indigo-500 {% else %} bg-gray-300 dark:bg-gray-600 {% endif %}"></span>
+                                    <span class="font-bold text-sm text-gray-900 dark:text-white tracking-tight">
+                                        {{ dailyHour.getWeekday().getDayName() }}
+                                    </span>
+                                </div>
+
+                                {# Horário com estilo contido #}
+                                <div class="ml-5">
+                                    {% if dailyHour.isBusinessOpen() %}
+                                        <div class="text-[13px] font-medium text-gray-600 dark:text-gray-300">
+                                            {% if weekdayHour.isFullTime() %}
+                                                <span class="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-bold">
+                                                    {{ ux_icon('lucide:infinity', {class:'size-3.5'}) }} 24 horas
                                                 </span>
-                                                {% endif %}
+                                            {% elseif weekdayHour.isScheduleTime() %}
+                                                {{ hourType }}
                                             {% else %}
-                                                <span class="text-gray-500 dark:text-gray-400">Fechado</span>
+                                                {# Primeiro Turno #}
+                                                <span class="font-semibold text-gray-800 dark:text-gray-200">{{ dailyHour.getOpeningTime(true) }}</span>
+                                                <span class="text-gray-400 mx-0.5 text-[11px]">às</span>
+                                                <span class="font-semibold text-gray-800 dark:text-gray-200">{{ dailyHour.getClosingTime(true) }}</span>
+                                                
+                                                {# Segundo Turno (Horário Adicional) com o mesmo formato #}
+                                                {% if dailyHour.isAdditionalTimeSaved() %}
+                                                    <span class="mx-2 text-gray-300 dark:text-gray-700 font-light">•</span>
+                                                    
+                                                    <span class="font-semibold text-gray-800 dark:text-gray-200">{{ dailyHour.getAdditionalOpeningTime(true) }}</span>
+                                                    <span class="text-gray-400 mx-0.5 text-[11px]">às</span>
+                                                    <span class="font-semibold text-gray-800 dark:text-gray-200">{{ dailyHour.getAdditionalClosingTime(true) }}</span>
+                                                {% endif %}
                                             {% endif %}
                                         </div>
-                                    </div>
-                                    
+                                    {% else %}
+                                        <span class="text-[11px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 flex items-center gap-1.5">
+                                            {{ ux_icon('lucide:moon', {class:'size-3'}) }} Off-day
+                                        </span>
+                                    {% endif %}
                                 </div>
-                            {% endfor %}
+                            </div>
+
+                            {# Action context (opcional) #}
+                            {% if dailyHour.isBusinessOpen() %}
+                                <div class="hidden sm:block">
+                                    {{ ux_icon('lucide:clock-check', { class: 'size-5 text-gray-100 dark:text-gray-800' }) }}
+                                </div>
+                            {% endif %}
                         </div>
-                    </div>
-                </div>
-                <div class="mt-6 flex justify-end">
-                    <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="{{ ui_button_primary_classes() }}">
-                        {{ ux_icon('lucide:pen', { class: 'size-4 mr-2' }) }}Editar Horários
-                    </button>
+                    {% endfor %}
                 </div>
             {% else %}
                 {# Empty State: Nenhum horário configurado #}
-                <div class="text-center pb-8 pt-10">
-                    {{ ux_icon('lucide:clock-fading', { class: 'mx-auto h-12 w-12 text-gray-400' }) }}
-                    <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Horários não configurados</h3>
-                    <p class="mt-1 text-sm text-gray-500">Adicione os horários para que seus clientes possam saber quando você está disponível.</p>
-                    <div class="mt-6">
-                        <button command="show-modal" commandfor="{{ drawerId }}" type="button" class="{{ ui_button_primary_classes() }}">
-                            {{ ux_icon('lucide:plus', { class: 'size-4 mr-2' }) }}Adicionar Horários
-                        </button>
-                    </div>
-                </div>
+                {{ alert.empty_state(
+                    title: 'Nenhum horário configurado',
+                    description: 'Adicione os horários para que seus clientes possam saber quando você está disponível.',
+                    icon: 'lucide:clock-fading',
+                    buttonText: 'Adicionar Horários',
+                    drawerId: drawerId
+                ) }}
             {% endif %}
 
             {# --- O Drawer (modal) com o formulário de contato --- #}
@@ -114,7 +135,7 @@
             {% set contentDrawer %}
                 {{ form_start(form, {
                     'attr': {
-                        'action': path('commercial_manager.weekday_hours.save', { workspace_profile_id: workspace.profile.id }),
+                        'action': path('core_bundle.workspace_weekday_hours.update'),
                         'class': 'js-form-weekday-hours space-y-6',
                     },
                     'method': 'post'
