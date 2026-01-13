@@ -9,7 +9,7 @@ class ConnectedAccountDTO
 {
 
     public function __construct(
-        private ConnectedAccountInterface $accountInterface,
+        private ?ConnectedAccountInterface $accountInterface = null,
         private string $gateway,
         private ConnectedAccountStatus $status = ConnectedAccountStatus::NOT_CONNECTED,
         private ?string $accountId = null,
@@ -18,7 +18,7 @@ class ConnectedAccountDTO
         private ?array $metadata = [],
     ) {}
 
-    public function getAccountInterface(): ConnectedAccountInterface
+    public function getAccountInterface(): ?ConnectedAccountInterface
     {
         return $this->accountInterface;
     }

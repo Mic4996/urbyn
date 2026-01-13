@@ -39,6 +39,7 @@ class MercadoPagoConnectService
         $account = $this->repository->findOneByWorkspaceProfile($profile);
         if (!$account) {
             return new ConnectedAccountDTO(
+                accountInterface: null,
                 gateway: Gateway::MERCADOPAGO->value, 
                 status: ConnectedAccountStatus::NOT_CONNECTED,
                 displayName: Gateway::MERCADOPAGO->getLabel(),

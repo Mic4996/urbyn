@@ -153,6 +153,7 @@ class ConnectAccountService
         $account = $this->repository->findOneByWorkspaceProfile($profile);
         if (!$account) {
             return new ConnectedAccountDTO(
+                accountInterface: null,
                 gateway: 'stripe', 
                 status: ConnectedAccountStatus::NOT_CONNECTED,
                 displayName: 'Stripe',
