@@ -2,7 +2,7 @@
 {% set display_name = account.displayName ?? 'Stripe' %}
 
 {# URLs e Metadados #}
-{% set refresh_url = path('payment_bundle.stripe_connect.account_stripe_refresh', { redirect_url: url_encode(manager_url) }) %}
+{% set refresh_url = path('payment_bundle.stripe_connect.account_stripe_refresh') %}
 {% set charges_enabled = account.getMetadata()['charges_enabled']|default(false) %}
 {% set payouts_enabled = account.getMetadata()['payouts_enabled']|default(false) %}
 

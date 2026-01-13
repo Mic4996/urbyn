@@ -58,31 +58,35 @@ class MercadoPagoConnectController extends AbstractController
     #[Route(path: '/authorize', name: 'authorize', methods: ['GET'])]
     public function authorize(): Response
     {
+        // Fallback de segurança para erros
+        $fallbackUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $this->profile->getId()]) ?? $this->workspaceUrl;
+
         try {
             $authorizationUrl = $this->connectService->getAuthorizationUrl($this->profile);
-            if (!$authorizationUrl) {
-                $this->addFlash(Toast::ERROR, 'Não foi possível iniciar a conexão com o Mercado Pago.');
-                return $this->redirect($this->workspaceUrl);
+
+            if ($authorizationUrl) {
+                return new RedirectResponse($authorizationUrl);
             }
 
-            return new RedirectResponse($authorizationUrl);
+            $this->addFlash(Toast::ERROR, 'Não foi possível iniciar a conexão com o Mercado Pago.');
 
         } catch (UserFacingException $e) {
-            $this->logger->warning('[PaymentBundle] Erro ao gerar link de autorização do Mercado Pago.', [
+            $this->logger->warning('[PaymentBundle] Erro ao gerar link de autorização.', [
                 'exception' => $e,
                 'workspace_profile' => $this->profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, $e->getMessage());
-            return $this->redirect($this->workspaceUrl);
 
         } catch (\Throwable $e) {
-            $this->logger->error('[PaymentBundle] Erro fatal ao gerar link de autorização do Mercado Pago.', [
+            $this->logger->error('[PaymentBundle] Erro fatal na autorização.', [
                 'exception' => $e,
                 'workspace_profile' => $this->profile->getId(),
             ]);
-            $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar iniciar a conexão com o Mercado Pago.');
-            return $this->redirect($this->workspaceUrl);
+            $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar iniciar a conexão.');
         }
+
+        // Se o fluxo chegou aqui, algo falhou. Redireciona para o fallback.
+        return $this->redirect($fallbackUrl);
     }
 
     /**
@@ -91,46 +95,48 @@ class MercadoPagoConnectController extends AbstractController
     #[Route(path: '/callback', name: 'callback', methods: ['GET'])]
     public function callback(Request $request): Response
     {
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $this->profile->getId()]) ?? $this->workspaceUrl;
+
         try {
             $account = $this->connectService->handleAuthorizationCallback($request);
 
-            if (!$account) {
+            if ($account) {
+                $this->addFlash(Toast::SUCCESS, sprintf(
+                    'Conta Mercado Pago conectada com sucesso: %s',
+                    $account->getEmail()
+                ));
+            } else {
                 $this->addFlash(Toast::ERROR, 'Não foi possível conectar sua conta Mercado Pago.');
-                return $this->redirect($this->workspaceUrl);
             }
 
-            $this->addFlash(Toast::SUCCESS, sprintf(
-                'Conta Mercado Pago conectada com sucesso: %s',
-                $account->getEmail()
-            ));
-
-            return $this->redirect($this->workspaceUrl);
-
         } catch (UserFacingException $e) {
-            $this->logger->warning('[PaymentBundle] Erro ao processar callback do Mercado Pago.', [
+            $this->logger->warning('[PaymentBundle] Erro ao processar callback.', [
                 'exception' => $e,
                 'workspace_profile' => $this->profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, $e->getMessage());
-            return $this->redirect($this->workspaceUrl);
 
         } catch (\Throwable $e) {
-            $this->logger->error('[PaymentBundle] Erro fatal ao processar callback do Mercado Pago.', [
+            $this->logger->error('[PaymentBundle] Erro fatal no callback.', [
                 'exception' => $e,
                 'workspace_profile' => $this->profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar conectar sua conta Mercado Pago.');
-            return $this->redirect($this->workspaceUrl);
         }
+
+        return $this->redirect($returnUrl);
     }
 
     #[Route(path: '/disconnect', name: 'disconnect', methods: ['POST'])]
-    public function disconnectAccount(Request $request): Response {
+    public function disconnectAccount(Request $request): Response 
+    {
+        // Url de retorno
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $this->profile->getId()]) ?? $this->workspaceUrl;
 
         $localAccount = $this->profile->getMercadoPagoConnectAccount();
         if (!$localAccount) {
             $this->addFlash(Toast::WARNING, 'Nenhuma conta Mercado Pago conectada para desconectar.');
-            return $this->redirect($this->workspaceUrl);
+            return $this->redirect($returnUrl);
         }
 
         /** @var PaymentMethodSetting|null $paymentMethodSetting */
@@ -160,7 +166,7 @@ class MercadoPagoConnectController extends AbstractController
             $this->addFlash(Toast::ERROR, 'Formulário inválido ao tentar desconectar a conta Mercado Pago.');
         }
 
-        return $this->redirect($this->workspaceUrl);
+        return $this->redirect($returnUrl);
     }
 
     #[Route('/update-methods/{id}', name: 'update_methods', methods: ['POST'])]

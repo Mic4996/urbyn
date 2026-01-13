@@ -61,61 +61,57 @@ class StripeConnectController extends AbstractController
     #[Route(path: '/onboarding', name: 'onboarding', methods: ['GET'])]
     public function onboarding(Request $request): Response
     {
+        // Define o destino de retorno dinâmico para erros ou cancelamentos
+        $fallbackUrl = $this->urlResolver->resolveRoute('gateway.index', [
+            'workspace_profile_id' => $this->profile->getId()
+        ]) ?? $this->workspaceUrl;
+
         try {
-            // Obter os valores codificados da query string.
             $refreshUrlParam = $request->query->getString('refresh_url');
             $returnUrlParam = $request->query->getString('return_url');
 
-            // Validar se os parâmetros foram fornecidos.
+            // Validação de presença
             if (empty($refreshUrlParam) || empty($returnUrlParam)) {
-                $this->logger->error('[PaymentBundle] refresh_url ou return_url não fornecidos para o onboarding do Stripe.', [
-                    'workspace_profile' => $this->profile->getId(),
-                ]);
-                $this->addFlash(Toast::ERROR, 'Parâmetros de redirecionamento ausentes para o onboarding do Stripe.');
-                return $this->redirect($this->workspaceUrl);
+                throw new \InvalidArgumentException('Parâmetros de redirecionamento ausentes.');
             }
-            
-            // Decodificar as rotas
+
             $refreshUrl = urldecode($refreshUrlParam);
             $returnUrl = urldecode($returnUrlParam);
+
+            // Validação de formato
             if (!filter_var($refreshUrl, FILTER_VALIDATE_URL) || !filter_var($returnUrl, FILTER_VALIDATE_URL)) {
-                $this->logger->error('[PaymentBundle] URLs de retorno inválidas após decodificação.', [
-                    'refresh_url_decoded' => $refreshUrl,
-                    'return_url_decoded' => $returnUrl,
-                    'workspace_profile' => $this->profile->getId(),
-                ]);
-                $this->addFlash(Toast::ERROR, 'URLs de redirecionamento fornecidas são inválidas.');
-                return $this->redirect($this->workspaceUrl);
+                throw new \InvalidArgumentException('URLs de redirecionamento inválidas.');
             }
 
             $onboardingUrl = $this->connectService->createOnboardingLink(
-                $this->profile, $refreshUrl, $returnUrl
+                $this->profile, 
+                $refreshUrl, 
+                $returnUrl
             );
 
-            if (!$onboardingUrl) {
-                $this->addFlash(Toast::ERROR, 'Não foi possível gerar o link de onboarding do Stripe.');
-                return $this->redirect($this->workspaceUrl);
+            if ($onboardingUrl) {
+                return new RedirectResponse($onboardingUrl);
             }
 
-            return new RedirectResponse($onboardingUrl);
-        
-        } catch (UserFacingException $e) {
-            $this->logger->warning('[PaymentBundle] Erro ao gerar link de onboarding do Stripe', [
+            $this->addFlash(Toast::ERROR, 'Não foi possível gerar o link de onboarding do Stripe.');
+
+        } catch (UserFacingException|\InvalidArgumentException $e) {
+            $this->logger->warning('[PaymentBundle] Falha controlada no onboarding Stripe.', [
+                'message' => $e->getMessage(),
+                'workspace_profile' => $this->profile->getId(),
+            ]);
+            $this->addFlash(Toast::ERROR, $e->getMessage());
+
+        } catch (\Throwable $e) {
+            $this->logger->error('[PaymentBundle] Erro crítico no onboarding Stripe.', [
                 'exception' => $e,
                 'workspace_profile' => $this->profile->getId(),
             ]);
-
-            $this->addFlash(Toast::ERROR, $e->getMessage());
-            return $this->redirect($this->workspaceUrl);
-        } catch (\Throwable $e) {
-            $this->logger->error('[PaymentBundle] Erro ao gerar link de onboarding do Stripe', [
-                'exception' => $e,
-                'worksapce_profile' => $this->profile->getId(),
-            ]);
-
-            $this->addFlash(Toast::ERROR, 'Ocorreu um erro ao tentar iniciar a configuração da sua conta de pagamentos.');
-            return $this->redirect($this->workspaceUrl);
+            $this->addFlash(Toast::ERROR, 'Erro ao iniciar configuração da conta de pagamentos.');
         }
+
+        // Retorna sempre para o gateway index em caso de falha
+        return $this->redirect($fallbackUrl);
     }
 
     /**
@@ -156,38 +152,27 @@ class StripeConnectController extends AbstractController
         }
     }
 
+    /**
+     * Sincroniza o status da conta Stripe (Refresh).
+     */
     #[Route(path: '/account-stripe/refresh', name: 'account_stripe_refresh', methods: ['GET'])]
-    public function accountStripeRefresh(Request $request): Response {
-
-        // Obter os valores codificados da query string.
-        $redirectUrlParam = $request->query->getString('redirect_url');
-        // Validar se os parâmetros foram fornecidos.
-        if (empty($redirectUrlParam)) {
-            $this->logger->error('[PaymentBundle] redirect_url não fornecido para o refresh da conta Stripe.', [
-                'workspace_profile' => $this->profile->getId(),
-            ]);
-            $this->addFlash(Toast::ERROR, 'Parâmetros de redirecionamento ausentes para o refresh da conta Stripe.');
-            return $this->redirect($this->workspaceUrl);
-        }
-        
-        // Decodificar as rotas
-        $redirectUrl = urldecode($redirectUrlParam);
-        if (!filter_var($redirectUrl, FILTER_VALIDATE_URL)) {
-            $this->logger->error('[PaymentBundle] URLs de retorno do refresh de conta inválidas após decodificação.', [
-                'redirect_url_decoded' => $redirectUrl,
-                'workspace_profile' => $this->profile->getId(),
-            ]);
-            $this->addFlash(Toast::ERROR, 'URLs de redirecionamento fornecidas são inválidas.');
-            return $this->redirect($this->workspaceUrl);
-        }
+    public function accountStripeRefresh(): Response 
+    {
+        // Define o destino fixo baseado no gateway index do workspace
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
+            'workspace_profile_id' => $this->profile->getId()
+        ]) ?? $this->workspaceUrl;
 
         $localAccount = $this->profile->getStripeConnectAccount();
+
+        // Validação de existência da conta local
         if (!$localAccount) {
             $this->addFlash(Toast::WARNING, 'Você precisa primeiro iniciar a conexão com sua conta Stripe.');
-            return $this->redirect($redirectUrl);
+            return $this->redirect($returnUrl);
         }
 
         try {
+            // Sincronização com a API do Stripe
             $wasUpdated = $this->connectService->syncAccountStatus($localAccount);
             
             if ($wasUpdated) {
@@ -195,68 +180,77 @@ class StripeConnectController extends AbstractController
             } else {
                 $this->addFlash(Toast::INFO, 'Sua conta Stripe já está atualizada!');
             }
+
+        } catch (UserFacingException $e) {
+            $this->logger->warning('[StripeRefresh] Falha controlada ao sincronizar conta.', [
+                'message' => $e->getMessage(),
+                'workspace_profile' => $this->profile->getId(),
+            ]);
+            $this->addFlash(Toast::ERROR, $e->getMessage());
+
         } catch (\Throwable $e) {
-            $this->logger->error('[StripeRefresh] Falha ao sincronizar conta', ['error' => $e->getMessage()]);
-            // Mensagem de erro mais apropriada
-            $this->addFlash(Toast::ERROR, 'Não foi possível comunicar com o Stripe. Tente novamente.');
+            $this->logger->error('[StripeRefresh] Falha crítica ao sincronizar conta.', [
+                'exception' => $e,
+                'workspace_profile' => $this->profile->getId(),
+            ]);
+            $this->addFlash(Toast::ERROR, 'Não foi possível comunicar com o Stripe no momento.');
         }
 
-        return $this->redirect($redirectUrl);
+        // Retorno único para o contexto do gateway
+        return $this->redirect($returnUrl);
     }
 
     /**
      * Desconecta permanentemente a conta Stripe do perfil do Workspace.
-     * * Isso revoga as credenciais de acesso no Stripe e marca a conta 
-     * localmente como desconectada.
      */
     #[Route(path: '/disconnect', name: 'disconnect', methods: ['POST'])]
     public function disconnectAccount(Request $request): Response
     {
+        // Define o destino de retorno (Gateway Index)
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
+            'workspace_profile_id' => $this->profile->getId()
+        ]) ?? $this->workspaceUrl;
+
         $localAccount = $this->profile->getStripeConnectAccount();
 
+        // Validação de existência
         if (!$localAccount) {
             $this->addFlash(Toast::WARNING, 'Nenhuma conta Stripe conectada para desconectar.');
-            return $this->redirect($this->workspaceUrl);
+            return $this->redirect($returnUrl);
         }
 
-        /** @var \App\Bundles\PaymentBundle\Entity\PaymentMethodSetting|null $paymentMethodSetting */
-        $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
-
-        // Criar o Formulário dedicado para a desconexão (apenas para CSRF)
-        // Não precisamos de um DTO, pois ele só contém o token de segurança.
         $form = $this->createForm(StripeConnectDisconnectType::class);
-
-        // Lidar com a requisição
         $form->handleRequest($request);
 
-        // Validar Submissão e CSRF (o isValid() faz a checagem do token)
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                $this->connectService->disconnectAccount($localAccount, $paymentMethodSetting);
-                $this->addFlash(Toast::SUCCESS, 'A conta Stripe foi desconectada com sucesso.');
-            } catch (UserFacingException $e) {
-                $this->logger->warning('[StripeConnect] Falha ao desconectar conta: ' . $e->getMessage(), [
-                    'exception' => $e,
-                    'workspace_profile' => $this->profile->getId(),
-                ]);
-
-                $this->addFlash(Toast::ERROR, $e->getMessage());
-            } catch (\Throwable $e) {
-                $this->logger->error('[StripeConnect] Erro fatal ao desconectar conta.', [
-                    'exception' => $e,
-                    'worksapce_profile' => $this->profile->getId(),
-                ]);
-
-                $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar desconectar a conta de pagamentos.');
+        // Processamento do Formulário e Lógica de Negócio
+        try {
+            if (!$form->isSubmitted() || !$form->isValid()) {
+                throw new \RuntimeException('Falha de segurança na desconexão (CSRF). Por favor, tente novamente.');
             }
-        } else {
-            // Tratamento de falha de validação (Geralmente falha CSRF)
-            $this->logger->error('[StripeConnect] Formulário de desconexão submetido inválido (CSRF?).', [
+
+            /** @var \App\Bundles\PaymentBundle\Entity\PaymentMethodSetting|null $paymentMethodSetting */
+            $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
+
+            $this->connectService->disconnectAccount($localAccount, $paymentMethodSetting);
+            $this->addFlash(Toast::SUCCESS, 'A conta Stripe foi desconectada com sucesso.');
+
+        } catch (UserFacingException|\RuntimeException $e) {
+            $this->logger->warning('[StripeConnect] Falha ao desconectar conta.', [
+                'message' => $e->getMessage(),
                 'workspace_profile' => $this->profile->getId(),
             ]);
-            $this->addFlash(Toast::ERROR, 'Falha de segurança na desconexão. Por favor, tente novamente.');
+            $this->addFlash(Toast::ERROR, $e->getMessage());
+
+        } catch (\Throwable $e) {
+            $this->logger->error('[StripeConnect] Erro fatal ao desconectar conta.', [
+                'exception' => $e,
+                'workspace_profile' => $this->profile->getId(),
+            ]);
+            $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar desconectar a conta.');
         }
-        return $this->redirect($this->workspaceUrl);
+
+        // Retorno único para o contexto do gateway
+        return $this->redirect($returnUrl);
     }
 
     /**
@@ -266,18 +260,23 @@ class StripeConnectController extends AbstractController
     #[Route(path: '/cancel-onboarding', name: 'cancel_onboarding', methods: ['POST'])]
     public function cancelOnboarding(Request $request): Response
     {
+        // Define o destino de retorno (Gateway Index)
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
+            'workspace_profile_id' => $this->profile->getId()
+        ]) ?? $this->workspaceUrl;
+
         /** @var StripeConnectAccount|null $localAccount */
         $localAccount = $this->profile->getStripeConnectAccount();
 
         if (!$localAccount) {
             $this->addFlash(Toast::WARNING, 'Nenhuma conta Stripe pendente para cancelar.');
-            return $this->redirect($this->workspaceUrl);
+            return $this->redirect($returnUrl);
         }
 
         // Verificação de Status: A conta DEVE estar pendente para ser cancelada assim.
         if (!$localAccount->isPending()) {
             $this->addFlash(Toast::ERROR, 'Esta conta não está no estado de Onboarding Pendente e não pode ser cancelada desta forma.');
-            return $this->redirect($this->workspaceUrl);
+            return $this->redirect($returnUrl);
         }
         
         // Criar e validar o Formulário (CSRF)
@@ -309,7 +308,7 @@ class StripeConnectController extends AbstractController
             $this->addFlash(Toast::ERROR, 'Falha de segurança no cancelamento. Por favor, tente novamente.');
         }
 
-        return $this->redirect($this->workspaceUrl);
+        return $this->redirect($returnUrl);
     }
 
     /**
@@ -318,6 +317,11 @@ class StripeConnectController extends AbstractController
     #[Route(path: '/manual-connect', name: 'manual_connect', methods: ['POST'])]
     public function manualConnect(Request $request): Response
     {
+        // Define o destino de retorno (Gateway Index)
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
+            'workspace_profile_id' => $this->profile->getId()
+        ]) ?? $this->workspaceUrl;
+
         // O DTO mapeará accountId e securityPin
         $dto = new StripeConnectManualDTO(); 
         
@@ -360,12 +364,17 @@ class StripeConnectController extends AbstractController
             // Para feedback no topo, podemos adicionar um flash genérico.
             $this->addFlash(Toast::ERROR, 'Verifique os dados fornecidos e tente novamente.');
         }
-        return $this->redirect($this->workspaceUrl);
+        return $this->redirect($returnUrl);
     }
 
     #[Route(path: '/save-security-pin', name: 'save_security_pin', methods: ['POST'])]
     public function saveSecurityPin(Request $request): Response
     {
+        // Define o destino de retorno (Gateway Index)
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
+            'workspace_profile_id' => $this->profile->getId()
+        ]) ?? $this->workspaceUrl;
+
         // Criar o formulário para salvar o PIN de segurança
         $form = $this->createForm(SaveSecurityPinType::class);
         $form->handleRequest($request);
@@ -401,7 +410,7 @@ class StripeConnectController extends AbstractController
             $this->addFlash(Toast::ERROR, 'Falha ao salvar o PIN de segurança. Verifique os dados e tente novamente.');
         }
 
-        return $this->redirect($this->workspaceUrl);
+        return $this->redirect($returnUrl);
     }
 
     #[Route('/update-methods/{id}', name: 'update_methods', methods: ['POST'])]
