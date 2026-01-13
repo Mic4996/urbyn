@@ -17,9 +17,9 @@ app_panel:
     resource: ../src/Bundles/AppPanelBundle/Resources/config/routes.yaml
     type: yaml
 
-# Importa as rotas do bundle de araea de trabalho comercial
+# Importa as rotas do bundle de área de trabalho comercial
 app_business:
-    resource: ../src/Bundles/Workspace/CommercialBundle/Resources/config/routes.yaml
+    resource: ../src/Bundles/Workspace/Commercial/Resources/config/routes.yaml
     type: yaml
     
 support_bundle:
