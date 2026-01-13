@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
+namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
-use App\Bundles\Workspace\CommercialBundle\Form\ProfileSettingsFormType;
-use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialSettingsService;
+use App\Bundles\Workspace\Commercial\Form\ProfileSettingsFormType;
+use App\Bundles\Workspace\Commercial\Service\BusinessProfile\CommercialSettingsService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;

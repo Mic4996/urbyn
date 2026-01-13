@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Action;
+namespace App\Bundles\Workspace\Commercial\Action;
 
 use App\Builder\Contracts\PageBuilderInterface;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Enum\LogoType;
-use App\Bundles\Workspace\CommercialBundle\File\Logo\LogoManager;
-use App\Bundles\Workspace\CommercialBundle\Form\BusinessLogoFormType;
-use App\Bundles\Workspace\CommercialBundle\Service\LogoConfiguration;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Enum\LogoType;
+use App\Bundles\Workspace\Commercial\File\Logo\LogoManager;
+use App\Bundles\Workspace\Commercial\Form\BusinessLogoFormType;
+use App\Bundles\Workspace\Commercial\Service\LogoConfiguration;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Entity;
+namespace App\Bundles\Workspace\Commercial\Entity;
 
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialHandleHistoryRepository;
+use App\Bundles\Workspace\Commercial\Repository\CommercialHandleHistoryRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 

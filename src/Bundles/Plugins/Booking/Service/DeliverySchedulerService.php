@@ -3,7 +3,7 @@
 namespace App\Bundles\Plugins\Booking\Service;
 
 use App\Bundles\Plugins\Booking\Entity\BookingPluginSettings;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Bundles\Workspace\Entity\DailyHour;
 use App\Bundles\Workspace\Entity\WeekdayHour;
 use App\Enum\DeliveryType;

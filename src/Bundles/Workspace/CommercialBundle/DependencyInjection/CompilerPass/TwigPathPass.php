@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\DependencyInjection\CompilerPass;
+namespace App\Bundles\Workspace\Commercial\DependencyInjection\CompilerPass;
 
 use App\Bundles\Core\DependencyInjection\Compiler\AbstractTwigPathPass;
 

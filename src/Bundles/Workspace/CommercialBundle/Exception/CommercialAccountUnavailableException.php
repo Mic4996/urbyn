@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Exception;
+namespace App\Bundles\Workspace\Commercial\Exception;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;

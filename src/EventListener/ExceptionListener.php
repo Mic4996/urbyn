@@ -2,7 +2,7 @@
 
 namespace App\EventListener;
 
-use App\Bundles\Workspace\CommercialBundle\Exception\CommercialAccountUnavailableException;
+use App\Bundles\Workspace\Commercial\Exception\CommercialAccountUnavailableException;
 use App\Contracts\RedirectableExceptionInterface;
 use App\Security\Exception\GoogleAccountAlreadyLinkedException;
 use App\Security\Exception\GoogleAccountConnectionException;

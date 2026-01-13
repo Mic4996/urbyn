@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
+namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\Workspace\DTO\AddressDTO;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;

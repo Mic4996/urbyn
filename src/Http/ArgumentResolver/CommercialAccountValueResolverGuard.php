@@ -2,9 +2,9 @@
 
 namespace App\Http\ArgumentResolver;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Exception\CommercialAccountAccessDeniedException;
-use App\Bundles\Workspace\CommercialBundle\Exception\ResolverParamNotActiveCommercialAccountException;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Exception\CommercialAccountAccessDeniedException;
+use App\Bundles\Workspace\Commercial\Exception\ResolverParamNotActiveCommercialAccountException;
 use App\Context\AccessContext;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\UserInterface;

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Controller\Client;
+namespace App\Bundles\Workspace\Commercial\Controller\Client;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;

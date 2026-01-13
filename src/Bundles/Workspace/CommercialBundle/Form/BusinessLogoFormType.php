@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Form;
+namespace App\Bundles\Workspace\Commercial\Form;
 
-use App\Bundles\Workspace\CommercialBundle\Service\LogoConfiguration;
+use App\Bundles\Workspace\Commercial\Service\LogoConfiguration;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\FileType;

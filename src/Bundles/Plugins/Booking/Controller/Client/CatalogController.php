@@ -5,7 +5,7 @@ namespace App\Bundles\Plugins\Booking\Controller\Client;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
 use App\Bundles\Plugins\Booking\Service\OrderFormFactory;
 use App\Bundles\Plugins\Booking\Service\OrderService;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Enum\OrderStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;

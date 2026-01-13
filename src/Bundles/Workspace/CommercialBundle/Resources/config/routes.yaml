@@ -2,7 +2,7 @@
 commercial_creation:
     resource:
         path: ../../Controller/Creation
-        namespace: App\Bundles\Workspace\CommercialBundle\Controller\Creation
+        namespace: App\Bundles\Workspace\Commercial\Controller\Creation
     type: attribute
     prefix: /commercial
     name_prefix: commercial_creation.
@@ -11,7 +11,7 @@ commercial_creation:
 commercial_manager:
     resource:
         path: ../../Controller/Manager
-        namespace: App\Bundles\Workspace\CommercialBundle\Controller\Manager
+        namespace: App\Bundles\Workspace\Commercial\Controller\Manager
     type: attribute
     prefix: /commercial/{workspace_profile_id}/manager
     name_prefix: commercial_manager.
@@ -25,7 +25,7 @@ commercial_manager:
 commercial_client:
     resource:
         path: ../../Controller/Client
-        namespace: App\Bundles\Workspace\CommercialBundle\Controller\Client
+        namespace: App\Bundles\Workspace\Commercial\Controller\Client
     type: attribute
     prefix: /commercial/{commercial_handle_id}
     name_prefix: commercial_client.
@@ -38,6 +38,6 @@ commercial_client:
 app_business_api:
     resource:
         path: ../../Controller/API
-        namespace: App\Bundles\Workspace\CommercialBundle\Controller\API
+        namespace: App\Bundles\Workspace\Commercial\Controller\API
     type: attribute
     name_prefix: app_business.

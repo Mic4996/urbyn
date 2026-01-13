@@ -6,7 +6,7 @@ use App\Bundles\Plugins\Booking\Entity\BookableItem;
 use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Plugins\Booking\Entity\Catalog;
 use App\Bundles\Plugins\Booking\Entity\OrderItem;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;

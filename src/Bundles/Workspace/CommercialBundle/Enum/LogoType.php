@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Enum;
+namespace App\Bundles\Workspace\Commercial\Enum;
 
 enum LogoType: string
 {

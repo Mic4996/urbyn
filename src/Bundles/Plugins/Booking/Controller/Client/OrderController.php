@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Plugins\Booking\Controller\Client;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Repository\AbstractOrderRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

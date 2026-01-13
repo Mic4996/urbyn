@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
+namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
-use App\Bundles\Workspace\CommercialBundle\Action\ProfileUpdateAction;
-use App\Bundles\Workspace\CommercialBundle\Form\BusinessLogoFormType;
-use App\Bundles\Workspace\CommercialBundle\Form\BusinessProfileFormType;
+use App\Bundles\Workspace\Commercial\Action\ProfileUpdateAction;
+use App\Bundles\Workspace\Commercial\Form\BusinessLogoFormType;
+use App\Bundles\Workspace\Commercial\Form\BusinessProfileFormType;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

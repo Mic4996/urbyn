@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Service;
+namespace App\Bundles\Workspace\Commercial\Service;
 
 use App\Model\ViewportDefinition;
 

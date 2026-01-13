@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
+namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
-use App\Bundles\Workspace\CommercialBundle\Action\LogoUpdaterAction;
+use App\Bundles\Workspace\Commercial\Action\LogoUpdaterAction;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;

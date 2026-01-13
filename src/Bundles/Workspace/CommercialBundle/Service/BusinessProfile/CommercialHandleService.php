@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile;
+namespace App\Bundles\Workspace\Commercial\Service\BusinessProfile;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialHandleHistory;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialHandleHistoryRepository;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialHandleHistory;
+use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
+use App\Bundles\Workspace\Commercial\Repository\CommercialHandleHistoryRepository;
 use App\Exception\UserFacingException;
 use App\Helper\RequestHelper;
 use App\Service\SmartSlugGenerator;

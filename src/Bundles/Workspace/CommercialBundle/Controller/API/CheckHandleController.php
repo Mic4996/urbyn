@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Controller\API;
+namespace App\Bundles\Workspace\Commercial\Controller\API;
 
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
-use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialHandleService;
+use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
+use App\Bundles\Workspace\Commercial\Service\BusinessProfile\CommercialHandleService;
 use App\Service\SmartSlugGenerator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;

@@ -1,9 +1,9 @@
 <?php
-namespace App\Bundles\Workspace\CommercialBundle\Entity;
+namespace App\Bundles\Workspace\Commercial\Entity;
 
 use App\Bundles\PaymentBundle\Enum\PlanProfileType;
-use App\Bundles\Workspace\CommercialBundle\Enum\LogoType;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
+use App\Bundles\Workspace\Commercial\Enum\LogoType;
+use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
 use App\Bundles\Workspace\Enum\CategoryType;

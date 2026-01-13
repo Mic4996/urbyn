@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Repository;
+namespace App\Bundles\Workspace\Commercial\Repository;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialHandleHistory;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialHandleHistory;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

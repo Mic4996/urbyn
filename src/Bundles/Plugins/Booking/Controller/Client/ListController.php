@@ -9,7 +9,7 @@ use App\Bundles\Plugins\Booking\Service\CheckoutService;
 use App\Bundles\Plugins\Booking\Service\OrderFormFactory;
 use App\Bundles\Plugins\Booking\Service\OrderPricingManager;
 use App\Bundles\Plugins\Booking\Service\OrderService;
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Context\AccessContext;
 use App\Enum\OrderStatus;
 use App\Exception\UserFacingException;

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Controller\Manager;
+namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
-use App\Bundles\Workspace\CommercialBundle\Form\ProfileHandleFormType;
-use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\CommercialHandleService;
+use App\Bundles\Workspace\Commercial\Form\ProfileHandleFormType;
+use App\Bundles\Workspace\Commercial\Service\BusinessProfile\CommercialHandleService;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Exception;
+namespace App\Bundles\Workspace\Commercial\Exception;
 
 use App\Contracts\RedirectableExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\HttpException;

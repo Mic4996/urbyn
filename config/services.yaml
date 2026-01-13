@@ -144,7 +144,7 @@ services:
             $behaviors: !tagged_iterator app.subscription_status_behavior
             $userProvider: '@App\Provider\UserProvider'
 
-    App\Bundles\Workspace\CommercialBundle\Service\LogoConfiguration:
+    App\Bundles\Workspace\Commercial\Service\LogoConfiguration:
         arguments:
             $logoConfig:
                 default_path: '%app.default_logo_business_path%'
@@ -163,7 +163,7 @@ services:
                     label: '3:1'
                     proportion_name: 'rectangle'
 
-    App\Bundles\Workspace\CommercialBundle\File\Logo\LogoManager:
+    App\Bundles\Workspace\Commercial\File\Logo\LogoManager:
         arguments:
             $baseUploadsDir: '%app.uploads_dir%'
             $baseInternalFilesDir: '%app.internal_files_dir%'

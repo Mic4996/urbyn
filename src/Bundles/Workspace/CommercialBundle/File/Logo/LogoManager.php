@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\File\Logo;
+namespace App\Bundles\Workspace\Commercial\File\Logo;
 
-use App\Bundles\Workspace\CommercialBundle\Enum\LogoType;
-use App\Bundles\Workspace\CommercialBundle\Service\LogoConfiguration;
+use App\Bundles\Workspace\Commercial\Enum\LogoType;
+use App\Bundles\Workspace\Commercial\Service\LogoConfiguration;
 use App\Context\UserContext;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;

@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Controller\Creation;
+namespace App\Bundles\Workspace\Commercial\Controller\Creation;
 
-use App\Bundles\Workspace\CommercialBundle\Form\BusinessProfileFormType;
-use App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile\SetupService;
+use App\Bundles\Workspace\Commercial\Form\BusinessProfileFormType;
+use App\Bundles\Workspace\Commercial\Service\BusinessProfile\SetupService;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use App\Entity\User;

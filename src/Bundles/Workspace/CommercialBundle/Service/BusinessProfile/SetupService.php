@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Bundles\Workspace\CommercialBundle\Service\BusinessProfile;
+namespace App\Bundles\Workspace\Commercial\Service\BusinessProfile;
 
-use App\Bundles\Workspace\CommercialBundle\Entity\CommercialAccount;
-use App\Bundles\Workspace\CommercialBundle\Repository\CommercialAccountRepository;
+use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
+use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
 use App\Entity\User;
 use App\Service\SmartSlugGenerator;
 use App\Exception\UserFacingException;
