@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\Contracts;
+namespace App\Bundles\Core\Contracts\Workspace;
 
 use App\Bundles\PaymentBundle\Enum\PlanProfileType;
 use App\Entity\User;

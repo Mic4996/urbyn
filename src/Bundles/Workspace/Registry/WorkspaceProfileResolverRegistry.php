@@ -3,8 +3,8 @@
 namespace App\Bundles\Workspace\Registry;
 
 use App\Bundles\PaymentBundle\Enum\PlanProfileType;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileResolverInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileResolverInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;

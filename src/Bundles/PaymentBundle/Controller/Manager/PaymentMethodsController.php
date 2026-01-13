@@ -4,7 +4,7 @@ namespace App\Bundles\PaymentBundle\Controller\Manager;
 
 use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\GatewayAccessVoter;

@@ -4,7 +4,7 @@ namespace App\Bundles\Core\Repository\Platform;
 
 use App\Bundles\Core\Entity\Platform\Plugin;
 use App\Bundles\Core\Entity\Platform\PluginInstallation;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

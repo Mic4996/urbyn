@@ -4,7 +4,7 @@ namespace App\Provider;
 
 use App\Bundles\Core\Entity\Notification;
 use App\Bundles\Core\Repository\NotificationRepository;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Entity\ExternalId;
 use App\Entity\Subscription;
 use Symfony\Bundle\SecurityBundle\Security;

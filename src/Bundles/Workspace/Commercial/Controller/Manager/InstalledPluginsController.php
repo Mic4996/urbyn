@@ -4,7 +4,7 @@ namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\Core\Repository\Platform\PluginInstallationRepository;
 use App\Bundles\Core\Service\Platform\PluginRegistry;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
 use App\Security\Voter\PluginStoreAccessVoter;
 use App\Support\UI\Toast;

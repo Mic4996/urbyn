@@ -2,7 +2,7 @@
 
 namespace App\Http\ArgumentResolver;
 
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Context\AccessContext;
 use App\Http\ParamIdentifier;
 use App\Http\Resolver\AbstractHttpArgumentResolver;

@@ -15,7 +15,7 @@ use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Provider\SubscriptionProvider;
 use App\Security\Voter\GatewayAccessVoter;
 use App\Support\UI\Toast;

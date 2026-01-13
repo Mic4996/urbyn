@@ -5,7 +5,7 @@ namespace App\Bundles\Core\Provider\Platform;
 use App\Bundles\Core\Dto\StorePluginView;
 use App\Bundles\Core\Repository\Platform\PluginRepository;
 use App\Bundles\Core\Service\Platform\PluginRegistry;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class PluginStoreProvider {

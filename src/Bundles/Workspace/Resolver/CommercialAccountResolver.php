@@ -3,8 +3,8 @@
 namespace App\Bundles\Workspace\Resolver;
 
 use App\Bundles\PaymentBundle\Enum\PlanProfileType;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileResolverInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileResolverInterface;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
 use App\Bundles\Workspace\Commercial\Exception\CommercialAccountNotFoundException;

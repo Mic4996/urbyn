@@ -5,7 +5,7 @@ namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 use App\Bundles\Workspace\Commercial\Action\ProfileUpdateAction;
 use App\Bundles\Workspace\Commercial\Form\BusinessLogoFormType;
 use App\Bundles\Workspace\Commercial\Form\BusinessProfileFormType;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;

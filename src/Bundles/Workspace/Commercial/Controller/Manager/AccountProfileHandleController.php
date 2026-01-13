@@ -4,7 +4,7 @@ namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\Workspace\Commercial\Form\ProfileHandleFormType;
 use App\Bundles\Workspace\Commercial\Service\BusinessProfile\CommercialHandleService;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;

@@ -16,7 +16,7 @@ use App\Bundles\PaymentBundle\Form\StripeConnectDisconnectType;
 use App\Bundles\PaymentBundle\Form\StripeConnectManualType;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;

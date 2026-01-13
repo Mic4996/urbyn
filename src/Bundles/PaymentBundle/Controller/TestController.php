@@ -3,7 +3,7 @@
 namespace App\Bundles\PaymentBundle\Controller;
 
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Entity\User;
 use App\Provider\UserProvider;
 use App\Provider\WorkspaceProfileProvider;

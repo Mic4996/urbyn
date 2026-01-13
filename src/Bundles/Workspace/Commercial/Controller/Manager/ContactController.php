@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Form\ContactFormType;
 use App\Security\Voter\WorkspaceVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

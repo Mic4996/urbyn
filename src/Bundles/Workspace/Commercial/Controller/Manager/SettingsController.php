@@ -5,7 +5,7 @@ namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
 use App\Bundles\Workspace\Commercial\Form\ProfileSettingsFormType;
 use App\Bundles\Workspace\Commercial\Service\BusinessProfile\CommercialSettingsService;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
 use App\Support\UI\Toast;

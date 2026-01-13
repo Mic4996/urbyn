@@ -7,7 +7,7 @@ use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Repository\WorkspaceProfileRepository;
 use App\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;

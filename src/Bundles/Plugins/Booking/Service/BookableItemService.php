@@ -7,7 +7,7 @@ use App\Bundles\Plugins\Booking\Entity\Catalog;
 use App\Bundles\Plugins\Booking\File\Item\ImageConfiguration;
 use App\Bundles\Plugins\Booking\File\Item\ImageManager;
 use App\Bundles\Plugins\Booking\Repository\CatalogRepository;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Support\UI\Toast;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;

@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Twig\Runtime;
 
 use App\Bundles\Core\Service\Platform\PluginRegistry;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use Twig\Extension\RuntimeExtensionInterface;
 
 class PluginsRuntime implements RuntimeExtensionInterface

@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Service\Workspace;
 
 use App\Bundles\Workspace\Context\WorkspaceProfileContext;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;

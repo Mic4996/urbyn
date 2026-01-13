@@ -8,7 +8,7 @@ use App\Bundles\Plugins\Booking\Entity\BookingPluginSettings;
 use App\Bundles\Plugins\Booking\Entity\Catalog;
 use App\Bundles\Plugins\Booking\Repository\BookableItemRepository;
 use App\Bundles\Plugins\Booking\Repository\CatalogRepository;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Helper\RequestHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;

@@ -6,7 +6,7 @@ use App\Bundles\Core\Contracts\Workspace\Plugin\PluginDataInterface;
 use App\Bundles\Core\Entity\Platform\Plugin;
 use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\InvoiceService;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Entity\ExternalId;
 use Doctrine\ORM\EntityManagerInterface;
 

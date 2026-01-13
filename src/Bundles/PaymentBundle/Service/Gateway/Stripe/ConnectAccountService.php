@@ -9,7 +9,7 @@ use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;

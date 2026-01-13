@@ -4,7 +4,7 @@ namespace App\Bundles\Plugins\Booking\Controller\Manager;
 
 use App\Bundles\Plugins\Booking\Form\BookingPluginSettingsFormType;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;

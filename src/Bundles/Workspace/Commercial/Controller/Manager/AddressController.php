@@ -3,7 +3,7 @@
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\Workspace\DTO\AddressDTO;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Form\AddressFormType;
 use App\Bundles\Workspace\Service\AddressService;
 use App\Provider\SubscriptionProvider;

@@ -3,7 +3,7 @@
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\Workspace\Commercial\Action\LogoUpdaterAction;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;

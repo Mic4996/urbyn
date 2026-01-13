@@ -13,7 +13,7 @@ use App\Bundles\PaymentBundle\Form\GatewayPaymentMethodsType;
 use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Exception\UserFacingException;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;

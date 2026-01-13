@@ -3,7 +3,7 @@
 namespace App\Provider;
 
 use App\Bundles\Workspace\Commercial\Exception\CommercialAccountNotFoundException;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use  App\Bundles\Workspace\Registry\WorkspaceProfileResolverRegistry;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Routing\RouterInterface;

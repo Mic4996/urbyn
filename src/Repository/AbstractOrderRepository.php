@@ -3,7 +3,7 @@
 namespace App\Repository;
 
 use App\Bundles\PaymentBundle\Enum\Gateway;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Entity\WorkspaceProfile;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;

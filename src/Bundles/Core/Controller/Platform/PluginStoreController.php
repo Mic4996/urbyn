@@ -5,7 +5,7 @@ namespace App\Bundles\Core\Controller\Platform;
 use App\Bundles\Core\Entity\Platform\Plugin;
 use App\Bundles\Core\Provider\Platform\PluginStoreProvider;
 use App\Bundles\Core\Service\Platform\PluginManager;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\PluginStoreAccessVoter;
 use App\Support\UI\Toast;

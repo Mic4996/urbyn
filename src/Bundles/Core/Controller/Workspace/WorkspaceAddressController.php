@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Controller\Workspace;
 
 use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Workspace\DTO\AddressDTO;
 use App\Bundles\Workspace\Entity\Address;
 use App\Bundles\Workspace\Form\AddressFormType;

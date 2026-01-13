@@ -3,7 +3,7 @@
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\Workspace\Entity\WeekdayHour;
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Workspace\Form\WeekdayHoursFormType;
 use App\Bundles\Workspace\Service\WeekdayHoursService;
 use App\Security\Voter\WorkspaceVoter;

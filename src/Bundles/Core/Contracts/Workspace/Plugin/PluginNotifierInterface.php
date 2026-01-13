@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Core\Contracts\Workspace\Plugin;
 
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 
 interface PluginNotifierInterface
 {

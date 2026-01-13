@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Plugins\Booking;
 
-use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
+use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Contracts\Workspace\Plugin\PluginInterface;
 use App\Bundles\Core\Contracts\Workspace\Plugin\PluginDataInterface;
 use App\Bundles\Core\Contracts\Workspace\Plugin\PluginNotifierInterface;

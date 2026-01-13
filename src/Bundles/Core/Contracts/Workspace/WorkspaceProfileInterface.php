@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Workspace\Contracts;
+namespace App\Bundles\Core\Contracts\Workspace;
 
 use App\Entity\User;
 
