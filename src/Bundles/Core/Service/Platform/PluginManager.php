@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Core\Service\Platform;
 
-use App\Bundles\Core\Contracts\PluginDataInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginDataInterface;
 use App\Bundles\Core\Entity\Platform\Plugin;
 use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\InvoiceService;

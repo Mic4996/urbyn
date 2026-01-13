@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Core\Contracts;
+namespace App\Bundles\Core\Contracts\Workspace\Plugin;
 
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 

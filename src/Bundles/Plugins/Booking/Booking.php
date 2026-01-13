@@ -3,9 +3,9 @@
 namespace App\Bundles\Plugins\Booking;
 
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
-use App\Bundles\Core\Contracts\PluginInterface;
-use App\Bundles\Core\Contracts\PluginDataInterface;
-use App\Bundles\Core\Contracts\PluginNotifierInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginDataInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginNotifierInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 

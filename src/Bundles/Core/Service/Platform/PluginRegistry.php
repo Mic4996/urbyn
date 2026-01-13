@@ -2,8 +2,8 @@
 
 namespace App\Bundles\Core\Service\Platform;
 
-use App\Bundles\Core\Contracts\PluginInterface;
-use App\Bundles\Core\Contracts\PluginNotifierInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginNotifierInterface;
 use App\Bundles\Workspace\Contracts\WorkspaceProfileInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
