@@ -3,7 +3,7 @@
 namespace App\Service;
 
 use App\Bundles\PaymentBundle\Service\PaymentService;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\OrderChangeLog;

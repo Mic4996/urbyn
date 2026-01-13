@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Entity\Platform;
 
 use App\Bundles\Core\Repository\Platform\PluginInstallationRepository;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 

@@ -5,7 +5,7 @@ namespace App\Bundles\PaymentBundle\Builder;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Form\PaymentMethodSettingType;
 use App\Bundles\PaymentBundle\Service\PaymentMethodService;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 

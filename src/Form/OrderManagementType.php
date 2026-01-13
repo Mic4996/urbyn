@@ -4,8 +4,8 @@ namespace App\Form;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Service\PaymentService;
-use App\Bundles\Workspace\Entity\Address;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\Address;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderStatus;

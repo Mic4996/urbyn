@@ -3,7 +3,7 @@
 namespace App\Bundles\PaymentBundle\Repository;
 
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

@@ -4,7 +4,7 @@ namespace App\Bundles\PaymentBundle\Entity;
 
 use App\Bundles\PaymentBundle\Repository\PaymentMethodSettingRepository;
 use App\Enum\PaymentMethod;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PaymentMethodSettingRepository::class)]

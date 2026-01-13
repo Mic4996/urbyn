@@ -4,7 +4,7 @@ namespace App\Bundles\PaymentBundle\Controller;
 
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Provider\WorkspaceProfileProvider;
 use Stripe\StripeClient;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;

@@ -3,7 +3,7 @@
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Form\ContactFormType;
+use App\Bundles\Core\Form\Workspace\ContactFormType;
 use App\Security\Voter\WorkspaceVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;

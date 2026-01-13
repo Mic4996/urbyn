@@ -3,7 +3,7 @@
 namespace App\Bundles\Plugins\Booking\Entity;
 
 use App\Bundles\Plugins\Booking\Repository\CatalogRepository;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;

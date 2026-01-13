@@ -2,10 +2,10 @@
 
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
-use App\Bundles\Workspace\DTO\AddressDTO;
+use App\Bundles\Core\Dto\Workspace\AddressDTO;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Form\AddressFormType;
-use App\Bundles\Workspace\Service\AddressService;
+use App\Bundles\Core\Form\Workspace\AddressFormType;
+use App\Bundles\Core\Service\Workspace\AddressService;
 use App\Provider\SubscriptionProvider;
 use App\Security\Voter\WorkspaceVoter;
 use App\Service\GeographicService;

@@ -3,9 +3,9 @@
 namespace App\Bundles\Core\Controller\Workspace;
 
 use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
-use App\Bundles\Workspace\Entity\WeekdayHour;
-use App\Bundles\Workspace\Form\WeekdayHoursFormType;
-use App\Bundles\Workspace\Service\WeekdayHoursService;
+use App\Bundles\Core\Entity\Workspace\WeekdayHour;
+use App\Bundles\Core\Form\Workspace\WeekdayHoursFormType;
+use App\Bundles\Core\Service\Workspace\WeekdayHoursService;
 use App\Exception\UserFacingException;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\WorkspaceVoter;

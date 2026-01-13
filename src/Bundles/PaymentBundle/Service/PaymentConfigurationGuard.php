@@ -1,7 +1,7 @@
 <?php
 namespace App\Bundles\PaymentBundle\Service;
 
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Repository\AbstractOrderRepository;
 use App\Enum\OrderStatus;
 use App\Enum\PaymentMethod;

@@ -3,8 +3,8 @@
 namespace App\Bundles\Core\Controller\Workspace;
 
 use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
-use App\Bundles\Workspace\Form\ContactFormType;
-use App\Bundles\Workspace\Service\ContactService;
+use App\Bundles\Core\Form\Workspace\ContactFormType;
+use App\Bundles\Core\Service\Workspace\ContactService;
 use App\Exception\UserFacingException;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\WorkspaceVoter;

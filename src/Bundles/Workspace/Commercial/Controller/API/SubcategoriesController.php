@@ -2,8 +2,8 @@
 
 namespace App\Bundles\Workspace\Commercial\Controller\API;
 
-use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
-use App\Bundles\Workspace\Enum\CategoryType;
+use App\Bundles\Core\Enum\Workspace\CategorySubcategoryMap;
+use App\Bundles\Core\Enum\Workspace\CategoryType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;

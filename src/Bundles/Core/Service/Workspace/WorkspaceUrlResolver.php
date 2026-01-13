@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Core\Service\Workspace;
 
-use App\Bundles\Workspace\Context\WorkspaceProfileContext;
+use App\Bundles\Core\Context\Workspace\ProfileContext;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use Symfony\Component\Routing\Exception\MissingMandatoryParametersException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Exception\RouteNotFoundException;
 class WorkspaceUrlResolver
 {
     public function __construct(
-        private readonly WorkspaceProfileContext $profileContext,
+        private readonly ProfileContext $profileContext,
         private readonly UrlGeneratorInterface $urlGenerator
     ) {}
 

@@ -7,7 +7,7 @@ use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Plugins\Booking\Form\DTO\CheckoutData;
 use App\Enum\OrderStatus;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Entity\User;
 use App\Exception\UserFacingException;
 use App\Helper\NumberHelper;

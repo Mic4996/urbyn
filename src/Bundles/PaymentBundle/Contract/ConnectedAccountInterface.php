@@ -2,7 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\Contract;
 
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 
 interface ConnectedAccountInterface
 {

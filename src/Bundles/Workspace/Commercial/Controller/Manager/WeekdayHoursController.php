@@ -2,10 +2,10 @@
 
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
-use App\Bundles\Workspace\Entity\WeekdayHour;
+use App\Bundles\Core\Entity\Workspace\WeekdayHour;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Form\WeekdayHoursFormType;
-use App\Bundles\Workspace\Service\WeekdayHoursService;
+use App\Bundles\Core\Form\Workspace\WeekdayHoursFormType;
+use App\Bundles\Core\Service\Workspace\WeekdayHoursService;
 use App\Security\Voter\WorkspaceVoter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;

@@ -3,8 +3,8 @@
 namespace App\Bundles\Workspace\Commercial\Form;
 
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
-use App\Bundles\Workspace\Enum\CategorySubcategoryMap;
-use App\Bundles\Workspace\Enum\CategoryType;
+use App\Bundles\Core\Enum\Workspace\CategorySubcategoryMap;
+use App\Bundles\Core\Enum\Workspace\CategoryType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;

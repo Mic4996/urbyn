@@ -2,14 +2,14 @@
 namespace App\Twig;
 
 use App\Bundles\Plugins\Booking\BookingConfig;
-use App\Bundles\Workspace\Context\WorkspaceProfileContext;
+use App\Bundles\Core\Context\Workspace\ProfileContext;
 use Twig\Extension\AbstractExtension;
 use Twig\Extension\GlobalsInterface;
 
 class Globals extends AbstractExtension implements GlobalsInterface
 {
     public function __construct(
-        private readonly WorkspaceProfileContext $workspaceProfileContext,
+        private readonly ProfileContext $workspaceProfileContext,
         private readonly BookingConfig $bookingConfig
     ) {
     }

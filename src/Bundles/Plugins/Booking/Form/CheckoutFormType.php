@@ -9,7 +9,7 @@ use App\Bundles\Plugins\Booking\Service\OrderPricingManager;
 use App\Enum\DeliveryType;
 use App\Enum\PaymentMethod;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
-use App\Bundles\Workspace\Entity\Address;
+use App\Bundles\Core\Entity\Workspace\Address;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;

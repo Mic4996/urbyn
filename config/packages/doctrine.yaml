@@ -24,12 +24,6 @@ doctrine:
                 dir: '%kernel.project_dir%/src/Entity'
                 prefix: 'App\Entity'
                 alias: App
-            Workspace:
-                is_bundle: false
-                type: attribute
-                dir: '%kernel.project_dir%/src/Bundles/Workspace/Entity'
-                prefix: 'App\Bundles\Workspace\Entity'
-                alias: Workspace
             SupportBundle:
                 is_bundle: false
                 type: attribute

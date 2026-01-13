@@ -4,7 +4,7 @@ namespace App\Repository;
 
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use App\Bundles\Workspace\Entity\WorkspaceProfile;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;
 use App\Enum\OrderStatus;

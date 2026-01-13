@@ -4,10 +4,10 @@ namespace App\Bundles\Core\Controller\Workspace;
 
 use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use App\Bundles\Workspace\DTO\AddressDTO;
-use App\Bundles\Workspace\Entity\Address;
-use App\Bundles\Workspace\Form\AddressFormType;
-use App\Bundles\Workspace\Service\AddressService;
+use App\Bundles\Core\Dto\Workspace\AddressDTO;
+use App\Bundles\Core\Entity\Workspace\Address;
+use App\Bundles\Core\Form\Workspace\AddressFormType;
+use App\Bundles\Core\Service\Workspace\AddressService;
 use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;

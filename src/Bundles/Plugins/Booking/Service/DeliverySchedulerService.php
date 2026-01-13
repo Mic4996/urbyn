@@ -4,8 +4,8 @@ namespace App\Bundles\Plugins\Booking\Service;
 
 use App\Bundles\Plugins\Booking\Entity\BookingPluginSettings;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
-use App\Bundles\Workspace\Entity\DailyHour;
-use App\Bundles\Workspace\Entity\WeekdayHour;
+use App\Bundles\Core\Entity\Workspace\DailyHour;
+use App\Bundles\Core\Entity\Workspace\WeekdayHour;
 use App\Enum\DeliveryType;
 use DateInterval;
 use DateTimeImmutable;
