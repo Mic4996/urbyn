@@ -61,14 +61,14 @@ class StripeConnectAccount implements ConnectedAccountInterface, ConnectedAccoun
     #[ORM\Column(type: Types::BOOLEAN, nullable: true)]
     private ?bool $payoutsEnabled = null;
 
-    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
-    private bool $allowPix = true;
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $allowPix = false;
 
-    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
-    private bool $allowCreditCard = true;
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $allowCreditCard = false;
 
-    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
-    private bool $allowTicket = true;
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $allowTicket = false;
 
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
     private bool $isDefault = false;

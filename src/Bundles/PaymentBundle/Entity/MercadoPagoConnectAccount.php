@@ -53,14 +53,14 @@ class MercadoPagoConnectAccount implements ConnectedAccountInterface, ConnectedA
     #[ORM\Column(type: Types::STRING, length: 128, nullable: true)]
     private ?string $liveMode = null;
 
-    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
-    private bool $allowPix = true;
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $allowPix = false;
 
-    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
-    private bool $allowCreditCard = true;
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $allowCreditCard = false;
 
-    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
-    private bool $allowTicket = true;
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $allowTicket = false;
 
     // Expiração do access token (timestamp do OAuth)
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
