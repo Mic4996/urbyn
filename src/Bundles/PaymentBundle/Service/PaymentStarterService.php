@@ -210,7 +210,7 @@ class PaymentStarterService
 
         // --- Atualiza com os dados da sessão no gateway ---
         $payment
-            ->setGatewayPaymentId($session->id)
+            ->setGatewaySessionId($session->id)
             ->setCheckoutUrl($session->url)
             ->setExpiresAt($expiresAt)
             ->setStatus(PaymentStatus::PENDING);
@@ -321,7 +321,7 @@ class PaymentStarterService
                 throw new \Exception("URL de checkout não gerada pelo Mercado Pago.");
             }
             $payment
-                ->setGatewayPaymentId($preference->id)
+                ->setGatewaySessionId($preference->id)
                 ->setCheckoutUrl($checkoutUrl) // URL de redirecionamento
                 ->setExpiresAt((new \DateTimeImmutable())->modify('+1 hour'))
                 ->setStatus(PaymentStatus::PENDING);
