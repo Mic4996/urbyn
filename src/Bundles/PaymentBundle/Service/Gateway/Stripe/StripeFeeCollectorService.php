@@ -69,7 +69,7 @@ class StripeFeeCollectorService
             }          
 
             $methodType = $intent->payment_method_types[0] ?? 'card';
-            $amountCents = $intent->amount;
+            $amountCents = (int)$payment->getAmount() * 100;
 
             // Calcula o custo exato baseado no método de pagamento
             $processingCost = $this->calculateExactCost($amountCents, $methodType);
