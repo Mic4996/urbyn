@@ -188,8 +188,6 @@ class PaymentStarterService
                 'success_url' => $successUrl,
                 'cancel_url' => $cancelUrl,
                 'expires_at' => $expiresAt->getTimestamp(),
-            ], [
-                'expand' => ['payment_intent']
             ]);
         } catch (\Exception $e) {
 
