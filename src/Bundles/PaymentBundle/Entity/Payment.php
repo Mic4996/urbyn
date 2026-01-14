@@ -3,6 +3,8 @@
 namespace App\Bundles\PaymentBundle\Entity;
 
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
+use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
+use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Entity\Abstracts\AbstractOrder;
@@ -48,6 +50,39 @@ class Payment
      */
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
     private float $amount = 0.0;
+
+    /**
+     * Lucro da plataforma (Sua comissão fixa/percentual).
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, options: ['default' => '0.00'])]
+    private float $platformFee = 0.0;
+
+    /**
+     * Custo de processamento do Gateway (O que o Stripe/MP cobrou de custo técnico).
+     */
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, options: ['default' => '0.00'])]
+    private float $gatewayFee = 0.0;
+
+    /**
+     * Indica se este pagamento requer a coleta de taxas de processamento (Stripe Reversal).
+     */
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $requiresFeeCollection = false;
+
+    /**
+     * Status da coleta (ex: 'pending', 'collected', 'failed', 'not_applicable').
+     */
+    #[ORM\Column(type: Types::STRING, length: 20, enumType: PaymentFeeCollectionStatus::class, options: ['default' => 'not_applicable'])]
+    private PaymentFeeCollectionStatus $feeCollectionStatus = PaymentFeeCollectionStatus::NOT_APPLICABLE;
+
+    /**
+     * Descrição detalhada do custo (ex: "Taxa Cartão (3.99% + 0.39)").
+     */
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
+    private ?string $gatewayFeeDescription = null;
+
+    #[ORM\Column(type: Types::STRING, length: 20, enumType: PaymentMethodType::class, options: ['default' => 'unknown'])]
+    private PaymentMethodType $methodType = PaymentMethodType::UNKNOWN;
 
     // Moeda
     #[ORM\Column(type: Types::STRING, length: 3, options: ['default' => 'brl'])]
@@ -134,6 +169,39 @@ class Payment
     {
         $this->amount = $amount;
         return $this;
+    }
+
+    public function getPlatformFee(): float { return $this->platformFee; }
+    public function setPlatformFee(float $platformFee): self { $this->platformFee = $platformFee; return $this; }
+
+    public function getGatewayFee(): float { return $this->gatewayFee; }
+    public function setGatewayFee(float $gatewayFee): self { $this->gatewayFee = $gatewayFee; return $this; }
+
+    /**
+     * Calcula o valor líquido final.
+     */
+    public function getNetAmount(): float
+    {
+        return $this->amount - ($this->platformFee + $this->gatewayFee);
+    }
+
+    public function requiresFeeCollection(): bool { return $this->requiresFeeCollection; }
+    public function setRequiresFeeCollection(bool $val): self { $this->requiresFeeCollection = $val; return $this; }
+
+    public function getFeeCollectionStatus(): PaymentFeeCollectionStatus { return $this->feeCollectionStatus; }
+    public function setFeeCollectionStatus(PaymentFeeCollectionStatus $status): self 
+    { 
+        $this->feeCollectionStatus = $status; 
+        return $this; 
+    }
+    public function getGatewayFeeDescription(): ?string { return $this->gatewayFeeDescription; }
+    public function setGatewayFeeDescription(?string $desc): self { $this->gatewayFeeDescription = $desc; return $this; }
+
+    public function getMethodType(): PaymentMethodType { return $this->methodType; }
+    public function setMethodType(PaymentMethodType $methodType): self 
+    { 
+        $this->methodType = $methodType; 
+        return $this; 
     }
 
     public function getCurrency(): string

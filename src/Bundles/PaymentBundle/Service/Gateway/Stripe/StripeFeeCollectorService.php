@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
+
+use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
+use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
+use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
+use App\Bundles\PaymentBundle\Repository\PaymentRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Stripe\StripeClient;
+use Psr\Log\LoggerInterface;
+
+class StripeFeeCollectorService
+{
+    private StripeClient $stripeClient;
+
+    public function __construct(
+        private readonly StripeClientFactory $stripeClientFactory,
+        private readonly StripeGatewayConfig $config,
+        private readonly PaymentRepository $paymentRepository,
+        private readonly EntityManagerInterface $em,
+        private readonly LoggerInterface $logger
+    ) {
+        $this->stripeClient = $this->stripeClientFactory->create();
+    }
+
+    public function collectProcessingFees(string $paymentIntentId): void
+    {
+        $payment = $this->paymentRepository->findOneBy([
+            'gatewayPaymentId' => $paymentIntentId
+        ]);
+
+        if (!$payment || !$payment->requiresFeeCollection()) {
+            $this->logger->warning("[Stripe] Pagamento não encontrado ou não requer coleta.", [
+                'pi' => $paymentIntentId
+            ]);
+            return;
+        }
+
+        try {
+            // Recupera o PaymentIntent para ver o que aconteceu
+            $intent = $this->stripeClient->paymentIntents->retrieve($paymentIntentId, [
+                'expand' => ['latest_charge']
+            ]);
+
+            /** @var \Stripe\Charge $charge */
+            $charge = $intent->latest_charge;
+
+            // O ID da transferência para a conta conectada fica em $charge->transfer
+            $transferId = $charge->transfer; 
+
+            if (!$transferId) {
+                $this->logger->warning("[Stripe] Não foi possível encontrar um ID de transferência para o charge.", [
+                    'charge_id' => $charge->id
+                ]);
+                return;
+            }          
+
+            $methodType = $intent->payment_method_types[0] ?? 'card';
+            $amountCents = $intent->amount;
+
+            // Calcula o custo exato baseado no método de pagamento
+            $processingCost = $this->calculateExactCost($amountCents, $methodType);
+
+            if ($processingCost <= 0) return;
+
+            // Executa o Reversal (Puxa o custo da conta do vendedor de volta para a plataforma)
+            $this->stripeClient->transfers->createReversal($transferId, [
+                'amount' => $processingCost,
+                'description' => "Custo de processamento Urbyn ($methodType)",
+                'metadata' => [
+                    'tipo' => 'custo_processamento',
+                    'metodo' => $methodType,
+                    'projeto' => 'Urbyn',
+                    'info' => "Taxa recuperada referente ao custo do gateway ($methodType)"
+                ],
+            ]);
+
+            $payment->setGatewayFee((float) ($processingCost / 100));
+            $payment->setFeeCollectionStatus(PaymentFeeCollectionStatus::COLLECTED);
+            
+            $this->em->flush();
+
+            $this->logger->info("[Stripe] Custo de processamento coletado.", [
+                'intent' => $paymentIntentId,
+                'cost' => $processingCost,
+                'method' => $methodType
+            ]);
+
+        } catch (\Exception $e) {
+            
+            $payment->setFeeCollectionStatus(PaymentFeeCollectionStatus::FAILED);
+            $this->em->flush();
+
+            $this->logger->error("[Stripe] Falha ao coletar custo de processamento.", [
+                'error' => $e->getMessage(),
+                'intent' => $paymentIntentId
+            ]);
+        }
+    }
+
+    private function calculateExactCost(int $amount, string $method): int
+    {
+        if ($method === 'pix') {
+            return (int) round(($amount * ($this->config->getPixPercentageFee() / 100)) + ($this->config->getPixFixedFee() * 100));
+        }
+
+        // Default: Cartão de Crédito
+        return (int) round(($amount * ($this->config->getCreditCardPercentageFee() / 100)) + ($this->config->getCreditCardFixedFee() * 100));
+    }
+}

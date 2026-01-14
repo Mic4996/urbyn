@@ -14,6 +14,7 @@ use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPaymentMethodsResolver;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Stripe\StripeClient;
@@ -120,7 +121,8 @@ class PaymentStarterService
         $session = null;
 
         $description = sprintf('Pagamento do pedido #%d', $order->getId());
-        $amount = (int) ($order->getTotal() * 100); // Valor em centavos
+        $amount = (int) round($order->getTotal() * 100);
+        $platformFee = $this->calculatePlatformFee($amount);
         $items = $order->getItems();
         $currency = 'brl';
 
@@ -128,10 +130,13 @@ class PaymentStarterService
         $payment = (new Payment())
             ->setGatewayName(Gateway::STRIPE->value)
             ->setDescription($description)
-            ->setAmount($amount)
+            ->setAmount($order->getTotal())
             ->setCurrency($currency)
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
+            ->setPlatformFee($platformFee)
+            ->setRequiresFeeCollection(true)
+            ->setFeeCollectionStatus(PaymentFeeCollectionStatus::PENDING)
             ->setOrder($order);
 
         $this->em->persist($payment);
@@ -156,7 +161,7 @@ class PaymentStarterService
 
         $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
         $sendReceipts = $this->stripeGatewayConfig->isSendReceiptsEnabled();
-        $totalFees = $this->calculateTotalFeesForStripeCard($amount);
+        //$totalFees = $this->calculateTotalFeesForStripeCard($amount);
 
         $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
         try {
@@ -166,7 +171,7 @@ class PaymentStarterService
                 'client_reference_id' => $payment->getId(),
                 'line_items' => $lineItems,
                 'payment_intent_data' => array_filter([
-                    'application_fee_amount' => $totalFees,
+                    'application_fee_amount' => $platformFee,
                     'description' => $description,
                     'transfer_data' => [
                         'destination' => $connectAccount->getAccountId(),
@@ -175,7 +180,7 @@ class PaymentStarterService
                 ]),
                 'payment_method_types' => array_filter([
                     $this->stripeGatewayConfig->isCreditCardEnabled() ? 'card' : null,
-                    /* $this->stripeGatewayConfig->isPixEnabled() ? 'pix' : null, */ // Removido devido a logica de obter a taxa pix
+                    $this->stripeGatewayConfig->isPixEnabled() ? 'pix' : null
                 ]),
                 'success_url' => $successUrl,
                 'cancel_url' => $cancelUrl,
@@ -202,7 +207,7 @@ class PaymentStarterService
 
         // --- Atualiza com os dados da sessão no gateway ---
         $payment
-            ->setGatewayPaymentId($session->id)
+            ->setGatewayPaymentId($session->payment_intent)
             ->setCheckoutUrl($session->url)
             ->setExpiresAt($expiresAt)
             ->setStatus(PaymentStatus::PENDING);
@@ -223,16 +228,20 @@ class PaymentStarterService
         }
 
         $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
-        $totalAmount = (float) $order->getTotal();
-
+        $totalAmount = (int) round($order->getTotal() * 100);
+        // Calcula a taxa da plataforma em centavos e converte para float (MP usa float)
+        $platformFee = (float) ($this->calculatePlatformFee($totalAmount) / 100);
+            
         // Criar o registro de pagamento local
         $payment = (new Payment())
             ->setGatewayName(Gateway::MERCADOPAGO->value)
             ->setDescription($description)
-            ->setAmount((int) ($totalAmount * 100))
+            ->setAmount($order->getTotal())
             ->setCurrency('brl')
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
+            ->setPlatformFee($platformFee)
+            ->setRequiresFeeCollection(false)
             ->setOrder($order);
 
         $this->em->persist($payment);
@@ -254,9 +263,6 @@ class PaymentStarterService
                     "currency_id" => "BRL"
                 ];
             }
-
-            // Calcula a taxa da plataforma em centavos e converte para float (MP usa float)
-            $platformFee = (float) ($this->calculatePlatformFee((int)($order->getTotal() * 100)) / 100);
 
             $requestOptions = new RequestOptions(
                 $mpAccount->getAccessToken()

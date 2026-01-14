@@ -143,12 +143,12 @@ class PaymentService
         return false;
     }
 
-    public function handleSuccessfulPayment(int $paymentId, string $gatewaySessionId, string $gatewayName): void
+    public function handleSuccessfulPayment(int $paymentId, string $gatewayPaymentId, string $gatewayName): void
     {
         /** @var Payment|null $payment */
         $payment = $this->paymentRepository->findOneBy([
             'id' => $paymentId, 
-            'gatewayPaymentId' => $gatewaySessionId, 
+            'gatewayPaymentId' => $gatewayPaymentId, 
             'gatewayName' => $gatewayName
         ]);
 

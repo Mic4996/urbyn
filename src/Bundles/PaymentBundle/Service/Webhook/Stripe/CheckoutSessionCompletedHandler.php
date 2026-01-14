@@ -34,13 +34,13 @@ class CheckoutSessionCompletedHandler implements EventHandlerInterface
         $paymentId = $session->client_reference_id;
 
         if (!$paymentId) {
-            $this->logger->error('[Webhook] Checkout concluído sem client_reference_id', ['session_id' => $session->id]);
+            $this->logger->error('[Webhook] Checkout concluído sem client_reference_id', ['payment_id' => $session->payment_intent]);
             return new Response('Missing client_reference_id', Response::HTTP_BAD_REQUEST);
         }
 
         try {
             // Delegamos ao PaymentService a tarefa de marcar como pago e atualizar o pedido
-            $this->paymentService->handleSuccessfulPayment($paymentId, $session->id, Gateway::STRIPE->value);
+            $this->paymentService->handleSuccessfulPayment($paymentId, $session->payment_intent, Gateway::STRIPE->value);
             
             return new Response('Pagamento processado com sucesso.', Response::HTTP_OK);
         } catch (\Throwable $e) {

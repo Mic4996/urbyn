@@ -207,17 +207,6 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return $this;
     }
 
-    public function getGateway(): ?Gateway
-    {
-        return $this->gateway;
-    }
-
-    public function setGateway(?Gateway $gateway): self
-    {
-        $this->gateway = $gateway;
-        return $this;
-    }
-
     public function setDeliveryAddressText(?string $address): self
     {
         $this->deliveryAddressText = $address;
