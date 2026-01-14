@@ -50,6 +50,15 @@ class StripeFeeCollectorService
                 return;
             }
 
+            // Verificar se a coleta esta pendente o falha caso nao esteja retornar
+            if ($payment->getFeeCollectionStatus() !== PaymentFeeCollectionStatus::PENDING && $payment->getFeeCollectionStatus() !== PaymentFeeCollectionStatus::FAILED) {
+                $this->logger->info("[Stripe] Coleta de taxas já processada ou não necessária para este pagamento.", [
+                    'payment_id' => $localPaymentId,
+                    'status' => $payment->getFeeCollectionStatus()->value
+                ]);
+                return;
+            }
+
             // Se ainda estava como 'cs_...', agora salvamos o 'pi_...' definitivo
             if ($payment->getGatewayTransactionId() !== $paymentIntentId) {
                 $payment->setGatewayTransactionId($paymentIntentId);

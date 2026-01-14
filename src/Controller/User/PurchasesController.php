@@ -99,7 +99,7 @@ class PurchasesController extends AbstractController
 
         return $this->render("user/purchases_details.html.twig", [
             'order' => $order,
-            'payment' => $order->getPayment(),
+            'currentPayment' => $order->getPayment(),
             'paymentForm' => $form == null ? null : $form->createView(),
         ]);
     }

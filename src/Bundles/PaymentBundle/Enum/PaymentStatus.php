@@ -83,4 +83,10 @@ enum PaymentStatus: string
     {
         return $this === self::PAID;
     }
+
+    // Failed
+    public function isFailed(): bool
+    {
+        return $this === self::FAILED;
+    }
 }
