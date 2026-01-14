@@ -18,4 +18,19 @@ enum PaymentMethodType: string
             self::UNKNOWN => 'Não identificado',
         };
     }
+
+    public function isPix(): bool
+    {
+        return $this === self::PIX;
+    }
+
+    public function isBoleto(): bool
+    {
+        return $this === self::BOLETO;
+    }
+
+    public function isCard(): bool
+    {
+        return $this === self::CARD;
+    }
 }

@@ -161,9 +161,7 @@ class PaymentStarterService
 
         $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
         $sendReceipts = $this->stripeGatewayConfig->isSendReceiptsEnabled();
-        //$totalFees = $this->calculateTotalFeesForStripeCard($amount);
-
-        $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
+        
         try {
             // --- Criação da sessão de checkout ---
             $session = $this->stripeClient->checkout->sessions->create([
