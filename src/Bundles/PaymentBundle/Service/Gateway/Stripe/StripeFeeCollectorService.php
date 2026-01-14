@@ -58,6 +58,13 @@ class StripeFeeCollectorService
             /** @var \Stripe\Charge $charge */
             $charge = $intent->latest_charge;
 
+            // Se for nulo, espera um pouco e tenta buscar o charge novamente para atualizar os dados
+            if (!$charge->transfer) {
+                $this->logger->info("[Stripe] Transferência não encontrada de imediato. Aguardando 3 segundos...");
+                sleep(3);
+                $charge = $this->stripeClient->charges->retrieve($charge->id);
+            }
+
             // O ID da transferência para a conta conectada fica em $charge->transfer
             $transferId = $charge->transfer; 
 
