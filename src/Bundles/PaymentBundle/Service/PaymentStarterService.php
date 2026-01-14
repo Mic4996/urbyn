@@ -185,6 +185,8 @@ class PaymentStarterService
                 'success_url' => $successUrl,
                 'cancel_url' => $cancelUrl,
                 'expires_at' => $expiresAt->getTimestamp(),
+            ], [
+                'expand' => ['payment_intent']
             ]);
         } catch (\Exception $e) {
 
@@ -207,7 +209,7 @@ class PaymentStarterService
 
         // --- Atualiza com os dados da sessão no gateway ---
         $payment
-            ->setGatewayPaymentId($session->payment_intent)
+            ->setGatewayPaymentId($session->payment_intent->id)
             ->setCheckoutUrl($session->url)
             ->setExpiresAt($expiresAt)
             ->setStatus(PaymentStatus::PENDING);
