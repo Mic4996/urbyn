@@ -3,23 +3,24 @@
 namespace App\Bundles\PaymentBundle\Service\Webhook\Stripe;
 
 use App\Bundles\PaymentBundle\Contract\EventHandlerInterface;
-use App\Bundles\PaymentBundle\Service\Gateway\Stripe\StripeFeeCollectorService;
+use App\Bundles\PaymentBundle\Message\CollectStripeFeesMessage;
 use Psr\Log\LoggerInterface;
 use Stripe\PaymentIntent;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
 
 #[AutoconfigureTag('webhooks.handler')]
 class PaymentIntentSucceededHandler implements EventHandlerInterface
 {
     public function __construct(
-        private readonly StripeFeeCollectorService $feeCollector,
+        private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $logger
     ) {}
 
     public function supports(string $eventType): bool
     {
-        // Este evento garante que o dinheiro já foi processado e está pronto para o Reversal
         return $eventType === 'payment_intent.succeeded';
     }
 
@@ -29,23 +30,25 @@ class PaymentIntentSucceededHandler implements EventHandlerInterface
         $paymentIntent = $event->data->object;
 
         try {
-            $this->logger->info('[Stripe Webhook] Iniciando coleta de taxas automática.', [
+            $this->logger->info('[Stripe Webhook] Despachando coleta de taxas para fila assíncrona.', [
                 'payment_intent_id' => $paymentIntent->id
             ]);
 
-            // Chama o serviço de coleta que já salva no banco e faz o Reversal
-            $this->feeCollector->collectProcessingFees($paymentIntent->id);
+            // Despachamos a mensagem com um delay de 10 segundos (10000ms)
+            // Isso dá tempo de sobra para o Stripe consolidar os dados internos.
+            $this->bus->dispatch(
+                new CollectStripeFeesMessage($paymentIntent->id),
+                [new DelayStamp(10000)]
+            );
 
-            return new Response('Coleta de taxas processada.', Response::HTTP_OK);
+            return new Response('Coleta de taxas agendada.', Response::HTTP_OK);
         } catch (\Throwable $e) {
-            $this->logger->error('[Stripe Webhook] Erro ao coletar taxas no Handler', [
+            $this->logger->error('[Stripe Webhook] Falha ao agendar coleta de taxas', [
                 'payment_intent_id' => $paymentIntent->id,
                 'error' => $e->getMessage()
             ]);
             
-            // Retornamos 200 mesmo em erro de coleta para o Stripe não ficar tentando reenviar 
-            // o webhook infinitamente (já que o pagamento em si foi um sucesso).
-            return new Response('Erro interno na coleta, mas pagamento aceito.', Response::HTTP_OK);
+            return new Response('Erro ao agendar processo.', Response::HTTP_OK);
         }
     }
 }
