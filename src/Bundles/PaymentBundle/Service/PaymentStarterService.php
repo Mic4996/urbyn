@@ -173,6 +173,9 @@ class PaymentStarterService
                 'payment_intent_data' => array_filter([
                     'application_fee_amount' => $platformFee,
                     'description' => $description,
+                    'metadata' => [
+                        'local_payment_id' => $payment->getId(), // Vinculamos o ID do banco aqui também
+                    ],
                     'transfer_data' => [
                         'destination' => $connectAccount->getAccountId(),
                     ],
@@ -209,7 +212,7 @@ class PaymentStarterService
 
         // --- Atualiza com os dados da sessão no gateway ---
         $payment
-            ->setGatewayPaymentId($session->payment_intent->id)
+            ->setGatewayPaymentId($session->id)
             ->setCheckoutUrl($session->url)
             ->setExpiresAt($expiresAt)
             ->setStatus(PaymentStatus::PENDING);

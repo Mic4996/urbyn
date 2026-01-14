@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
 
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
+use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
@@ -26,22 +27,33 @@ class StripeFeeCollectorService
 
     public function collectProcessingFees(string $paymentIntentId): void
     {
-        $payment = $this->paymentRepository->findOneBy([
-            'gatewayPaymentId' => $paymentIntentId
-        ]);
-
-        if (!$payment || !$payment->requiresFeeCollection()) {
-            $this->logger->warning("[Stripe] Pagamento não encontrado ou não requer coleta.", [
-                'pi' => $paymentIntentId
-            ]);
-            return;
-        }
 
         try {
             // Recupera o PaymentIntent para ver o que aconteceu
             $intent = $this->stripeClient->paymentIntents->retrieve($paymentIntentId, [
                 'expand' => ['latest_charge']
             ]);
+
+            // Busca o pagamento pelo ID local que enviamos no metadado
+            $localPaymentId = $intent->metadata->local_payment_id ?? null;
+            
+            if (!$localPaymentId) {
+                $this->logger->error("[Stripe] Webhook PI sem local_payment_id nos metadados.", ['pi' => $paymentIntentId]);
+                return;
+            }
+
+            /** @var Payment|null $payment */
+            $payment = $this->paymentRepository->find($localPaymentId);
+
+            if (!$payment) {
+                $this->logger->error("[Stripe] Pagamento local não encontrado.", ['id' => $localPaymentId]);
+                return;
+            }
+            
+            // Se ainda estava como 'cs_...', agora salvamos o 'pi_...' definitivo
+            if ($payment->getGatewayPaymentId() !== $paymentIntentId) {
+                $payment->setGatewayPaymentId($paymentIntentId);
+            }
 
             /** @var \Stripe\Charge $charge */
             $charge = $intent->latest_charge;
