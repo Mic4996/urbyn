@@ -113,7 +113,8 @@ class PaymentService
         $newStatus = null;
 
         if ($gatewayName === Gateway::STRIPE->value) {
-            $rawStatus = $this->fetchStripePaymentStatus($payment->getGatewayPaymentId());
+            $id = $payment->getGatewaySessionId() ?? $payment->getGatewayTransactionId();
+            $rawStatus = $this->fetchStripePaymentStatus($id);
             $newStatus = match ($rawStatus) {
                 'paid' => PaymentStatus::PAID,
                 'unpaid', 'expired', 'canceled' => PaymentStatus::FAILED,
@@ -143,29 +144,33 @@ class PaymentService
         return false;
     }
 
-    public function handleSuccessfulPayment(int $paymentId, string $gatewayPaymentId, string $gatewayName): void
+    public function handleSuccessfulPayment(int $paymentId, string $gatewayId, string $gatewayName): void
     {
         /** @var Payment|null $payment */
-        $payment = $this->paymentRepository->findOneBy([
-            'id' => $paymentId, 
-            'gatewayPaymentId' => $gatewayPaymentId, 
-            'gatewayName' => $gatewayName
-        ]);
+        $payment = $this->paymentRepository->find($paymentId);
 
-        if (!$payment || $payment->isPaid()) {
+        // Validação cruzada de segurança
+        if (!$payment || ($payment->getGatewaySessionId() !== $gatewayId && $payment->getGatewayTransactionId() !== $gatewayId)) {
+            $this->logger->error('Tentativa de validar pagamento com ID de gateway divergente', ['id' => $paymentId, 'gatewayId' => $gatewayId]);
+            return;
+        }
+
+        if ($payment->isPaid()) {
             return;
         }
 
         // Capturar o status anterior
         $previousStatus = $payment->getStatus();
 
-        // Atualiza o status do pagamento local
-        $payment->setStatus(PaymentStatus::PAID);
+        // Centraliza o uso do helper que já dispara o evento e faz o flush
         $payment->setPaidAt(new \DateTimeImmutable());
+        
+        // Se o gatewayId for um TransactionId (pi_...), atualizamos o campo
+        if (str_starts_with($gatewayId, 'pi_')) {
+            $payment->setGatewayTransactionId($gatewayId);
+        }
 
-        // Isso garante que se o Listener (Processador) buscar o pagamento no banco,
-        // ele já encontrará o status como PAID.
-        $this->em->flush();
+        $this->markAsPaid($payment, $payment->getContextType());
 
         // o Listener/Processor é quem deve decidir o que fazer com base no contextType.
         $this->eventDispatcher->dispatch(new PaymentStatusChangedEvent(
@@ -192,28 +197,50 @@ class PaymentService
     }
 
     /**
-     * Obtém um pagamento pelo ID do gateway (ex: session_id do Stripe)
+     * Consulta o Stripe e retorna um status padronizado
+     * @param string $id Session id ou Pi
      */
-    public function findByGatewayPaymentId(string $gatewayPaymentId): ?Payment
+    public function fetchStripePaymentStatus(string $id): ?string
     {
-        return $this->paymentRepository->findOneBy(['gatewayPaymentId' => $gatewayPaymentId]);
+        try {
+            if (str_starts_with($id, 'cs_')) {
+                // Ao recuperar a sessão, já expandimos o payment_intent para ter o status real
+                $session = $this->stripeClient->checkout->sessions->retrieve($id, ['expand' => ['payment_intent']]);
+                
+                // Se o pagamento já foi processado, o status do PaymentIntent é mais preciso
+                if ($session->payment_intent instanceof \Stripe\PaymentIntent) {
+                    return $this->mapStripeStatus($session->payment_intent->status);
+                }
+                
+                return $this->mapStripeStatus($session->payment_status);
+            } 
+            
+            if (str_starts_with($id, 'pi_')) {
+                $paymentIntent = $this->stripeClient->paymentIntents->retrieve($id);
+                return $this->mapStripeStatus($paymentIntent->status);
+            }
+
+            $this->logger->warning('ID do Stripe não reconhecido', ['id' => $id]);
+            return null;
+            
+        } catch (ApiErrorException $e) {
+            $this->logger->error('Erro ao consultar Stripe', ['id' => $id, 'error' => $e->getMessage()]);
+            return null;
+        }
     }
 
     /**
-     * Consulta o Stripe e retorna o status real do pagamento
+     * Traduz os diversos status do Stripe para um padrão único do Urbyn
      */
-    public function fetchStripePaymentStatus(string $sessionId): ?string
+    private function mapStripeStatus(string $stripeStatus): string
     {
-        try {
-            $session = $this->stripeClient->checkout->sessions->retrieve($sessionId, []);
-            return $session->payment_status ?? null;
-        } catch (ApiErrorException $e) {
-            $this->logger->error('Erro ao consultar pagamento no Stripe', [
-                'sessionId' => $sessionId,
-                'error' => $e->getMessage(),
-            ]);
-            return null;
-        }
+        return match ($stripeStatus) {
+            'succeeded', 'paid' => 'paid',
+            'processing' => 'processing',
+            'requires_payment_method', 'requires_confirmation', 'unpaid' => 'pending',
+            'canceled' => 'canceled',
+            default => 'failed',
+        };
     }
 
     /**
@@ -223,29 +250,24 @@ class PaymentService
      */
     public function syncStripePaymentStatus(Payment $payment): bool
     {
-        if ($payment->getGatewayName() !== Gateway::STRIPE->value || !$payment->getGatewayPaymentId()) {
+        if ($payment->getGatewayName() !== Gateway::STRIPE->value || (!$payment->getGatewaySessionId() && !$payment->getGatewayTransactionId())) {
             return false;
         }
 
-        $status = $this->fetchStripePaymentStatus($payment->getGatewayPaymentId());
+        $id = $payment->getGatewayTransactionId() ?? $payment->getGatewaySessionId();
+        $status = $this->fetchStripePaymentStatus($id);
 
         if (!$status) {
             return false;
         }
 
-        $mapped = match ($status) {
-            'paid' => 'paid',
-            'unpaid', 'expired', 'canceled' => 'failed',
-            default => 'pending',
-        };
-
-        if ($payment->getStatus()->value !== $mapped) {
-            $status = PaymentStatus::tryFrom($mapped);
+        if ($payment->getStatus()->value !== $status) {
+            $status = PaymentStatus::tryFrom($status);
             if (!$status) {
                 $this->logger->error('Status de pagamento do Stripe não mapeado para o enum local.', [
                     'payment_id' => $payment->getId(),
-                    'gateway_id' => $payment->getGatewayPaymentId(),
-                    'stripe_status' => $status,
+                    'gateway_session_id' => $payment->getGatewaySessionId(),
+                    'gateway_transaction_id' => $payment->getGatewayTransactionId(),
                 ]);
                 return false;
             }
@@ -254,8 +276,9 @@ class PaymentService
 
             $this->logger->info('Status de pagamento sincronizado com Stripe', [
                 'payment_id' => $payment->getId(),
-                'gateway_id' => $payment->getGatewayPaymentId(),
-                'status' => $mapped,
+                'gateway_session_id' => $payment->getGatewaySessionId(),
+                'gateway_transaction_id' => $payment->getGatewayTransactionId(),
+                'status' => $status->value,
             ]);
         }
 
@@ -275,8 +298,9 @@ class PaymentService
         }
 
         // Confere no gateway
-        if ($payment->getGatewayPaymentId() && $payment->getGatewayName() === Gateway::STRIPE->value) {
-            $status = $this->fetchStripePaymentStatus($payment->getGatewayPaymentId());
+        if (($payment->getGatewaySessionId() || $payment->getGatewayTransactionId()) && $payment->getGatewayName() === Gateway::STRIPE->value) {
+            $id = $payment->getGatewaySessionId() ?? $payment->getGatewayTransactionId();
+            $status = $this->fetchStripePaymentStatus($id);
             if ($status === 'paid') {
                 $this->logger->warning('[PaymentService::safeDelete] Pagamento não pode ser removido: foi pago no Stripe.', [
                     'payment_id' => $payment->getId(),
@@ -341,7 +365,7 @@ class PaymentService
 
         // Se está em estado inicial, verificar no gateway se realmente não foi pago
         $gatewayName = $payment->getGatewayName();
-        $gatewayPaymentId = $payment->getGatewayPaymentId();
+        $gatewayPaymentId = $payment->getGatewaySessionId() ?? $payment->getGatewayTransactionId();
 
         if (!$gatewayName || !$gatewayPaymentId) {
             // Não há referência externa ainda — pode trocar

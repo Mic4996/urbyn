@@ -24,10 +24,18 @@ class Payment
     private ?int $id = null;
 
     /**
-     * ID do pagamento no gateway (Stripe, Mercado Pago, etc.)
+     * ID da Sessão ou Checkout (Ex: Stripe cs_..., MP Preference ID)
+     * Útil para identificar de onde o usuário veio.
      */
     #[ORM\Column(type: Types::STRING, length: 180, nullable: true)]
-    private ?string $gatewayPaymentId = null;
+    private ?string $gatewaySessionId = null;
+
+    /**
+     * ID Real do Pagamento/Transação (Ex: Stripe pi_..., MP Payment ID)
+     * É este ID que usamos para conciliação, estornos e taxas.
+     */
+    #[ORM\Column(type: Types::STRING, length: 180, nullable: true)]
+    private ?string $gatewayTransactionId = null;
 
     /**
      * Nome do gateway (ex: stripe, mercadopago)
@@ -116,14 +124,25 @@ class Payment
         return $this->id;
     }
 
-    public function getGatewayPaymentId(): ?string
+    public function getGatewaySessionId(): ?string
     {
-        return $this->gatewayPaymentId;
+        return $this->gatewaySessionId;
     }
 
-    public function setGatewayPaymentId(string $gatewayPaymentId): self
+    public function setGatewaySessionId(?string $gatewaySessionId): self
     {
-        $this->gatewayPaymentId = $gatewayPaymentId;
+        $this->gatewaySessionId = $gatewaySessionId;
+        return $this;
+    }
+
+    public function getGatewayTransactionId(): ?string
+    {
+        return $this->gatewayTransactionId;
+    }
+
+    public function setGatewayTransactionId(?string $gatewayTransactionId): self
+    {
+        $this->gatewayTransactionId = $gatewayTransactionId;
         return $this;
     }
 

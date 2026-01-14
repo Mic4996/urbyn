@@ -49,10 +49,10 @@ class StripeFeeCollectorService
                 $this->logger->error("[Stripe] Pagamento local não encontrado.", ['id' => $localPaymentId]);
                 return;
             }
-            
+
             // Se ainda estava como 'cs_...', agora salvamos o 'pi_...' definitivo
-            if ($payment->getGatewayPaymentId() !== $paymentIntentId) {
-                $payment->setGatewayPaymentId($paymentIntentId);
+            if ($payment->getGatewayTransactionId() !== $paymentIntentId) {
+                $payment->setGatewayTransactionId($paymentIntentId);
             }
 
             /** @var \Stripe\Charge $charge */
