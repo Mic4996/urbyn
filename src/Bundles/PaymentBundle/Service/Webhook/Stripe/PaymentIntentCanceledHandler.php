@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\HttpFoundation\Response;
 
 #[AutoconfigureTag('webhooks.handler')]
-class PaymentCanceledHandler implements EventHandlerInterface
+class PaymentIntentCanceledHandler implements EventHandlerInterface
 {
     public function __construct(
         private readonly PaymentRepository $paymentRepository,
