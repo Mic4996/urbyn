@@ -148,68 +148,6 @@ class PaymentStarterService
         return $paymentCreated->getCheckoutUrl();
     }
 
-/* 
-    public function getCheckoutUrlForOrder(AbstractOrder $order): string
-    {
-        $seller = $order->getSeller();
-        $settings = $seller->getPaymentMethodSetting();
-
-        // Validações de Configuração do Vendedor
-        if (!$settings || !$settings->getEnableOnlinePayment()) {
-            throw new UserFacingException('O vendedor não aceita pagamentos online no momento.');
-        }
-
-        // Gestão de Pagamentos Existentes
-        $payment = $order->getPayment();
-        if ($payment) {
-            // Se já está pago, não há o que fazer
-            if ($payment->isPaid()) {
-                throw new UserFacingException('Este pedido já consta como pago.');
-            }
-
-            // Se existe um checkout ativo e válido, reutiliza a URL para evitar duplicidade no Gateway
-            if ($payment->isActive() && $payment->getCheckoutUrl()) {
-                return $payment->getCheckoutUrl();
-            }
-
-            // Se falhou removemos o registro local para gerar um novo no Gateway
-            if ($payment && $payment->isFailed()) {
-                $this->paymentService->safeDelete($payment);
-            }
-
-            // Se o pagamento expirou
-            if (!$payment->isActive()) {
-                $this->paymentService->safeDelete($payment);
-            }
-            
-        }
-
-        // Preparação de URLs de Retorno
-        $successUrl = $this->urlGenerator->generate('user.purchases.details', ['id' => $order->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
-        $cancelUrl = $successUrl;
-
-        // Execução da Estratégia do Gateway
-        $gateway = $seller->getPreferredGateway();
-        if (!$gateway) {
-            throw new UserFacingException('Não foi possível determinar o gateway de pagamento. Por favor, entre em contato com o suporte.');
-        }
-        
-        $paymentCreated = match ($gateway) {
-            Gateway::STRIPE => $this->initStripePayment($order, $seller, $successUrl, $cancelUrl),
-            Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $successUrl, $cancelUrl),
-            default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
-        };
-
-        if (!$paymentCreated || !$paymentCreated->getCheckoutUrl()) {
-            throw new \Exception('Falha interna ao gerar sessão de checkout no provedor.');
-        }
-
-        // Vinculação Final
-        $this->paymentService->addPaymentToOrder($order, $paymentCreated);
-
-        return $paymentCreated->getCheckoutUrl();
-    } */
-
     private function initStripePayment(AbstractOrder $order, WorkspaceProfile $seller, string $successUrl, string $cancelUrl): Payment
     {
         // Obter conta conectada do vendedor
