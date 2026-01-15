@@ -4,6 +4,7 @@ namespace App\Bundles\PaymentBundle\Provider;
 
 use App\Bundles\PaymentBundle\Config\PaymentGatewayRegistry;
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 
 /**
  * Provedor de informações comerciais e de configuração dos gateways de pagamento.
@@ -22,14 +23,17 @@ class GatewayConfigurationProvider
     {
         $data = [];
         foreach ($this->gatewayRegistry->getEnabledGateways() as $gateway) {
-            if (!in_array($gateway->getGateway()->value, $allowedGateways)) {
+            $gatewayName = $gateway->getGateway()->value; // ex: 'stripe' ou 'mercadopago'
+
+            if (!in_array($gatewayName, $allowedGateways)) {
                 continue;
             }
 
             $data[] = [
-                'gateway' => $gateway->getGateway()->value,
+                'gateway' => $gatewayName,
                 'display_name' => $gateway->getDisplayName(),
                 'methods' => $this->resolveGatewayMethods($gateway),
+                'is_reimbursable' => ($gatewayName === Gateway::STRIPE->value), 
             ];
         }
         return $data;

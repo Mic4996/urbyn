@@ -4,29 +4,53 @@
         <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2 mb-3">
             <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
             {{ gateway.display_name }}
+            
+            {# {% if gateway.is_reimbursable %}
+                <span class="ml-auto text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
+                    Benefício Urbyn Pro
+                </span>
+            {% endif %} #}
         </h4>
 
-        <ul class="space-y-2.5 ml-3.5">
+        <ul class="space-y-3 ml-3.5">
             {% for method in gateway.methods %}
                 <li class="flex items-start justify-between text-[13px]">
-                    <div class="flex items-center">
-                        {{ ux_icon(method.icon, { class: 'size-4 text-slate-400 mr-2' }) }}
-                        <span class="text-slate-600 font-medium">{{ method.name }}</span>
+                    <div class="flex flex-col">
+                        <div class="flex items-center">
+                            {{ ux_icon(method.icon, { class: 'size-4 text-slate-400 mr-2' }) }}
+                            <span class="text-slate-600 font-medium">{{ method.name }}</span>
+                        </div>
+                        
+                        {# Elemento dinâmico de Reembolso #}
+                        {% if gateway.is_reimbursable %}
+                            <span class="text-[10px] text-emerald-600 font-bold ml-6 flex items-center gap-1">
+                                {{ ux_icon('lucide:check-circle', { class: 'size-2.5' }) }}
+                                Reembolsado integralmente
+                            </span>
+                        {% else %}
+                            <span class="text-[10px] text-slate-400 font-medium ml-6 italic">
+                                Cobrado pelo gateway
+                            </span>
+                        {% endif %}
                     </div>
                     
                     <div class="text-right">
-                        <span class="font-bold text-slate-900">
-                            {{ method.percentage|number_format(2, ',', '.') }}%
-                        </span>
-                        {% if method.fixed > 0 %}
-                            <span class="text-slate-500 font-normal"> + R$ {{ method.fixed|number_format(2, ',', '.') }}</span>
-                        {% endif %}
-
-                        {% if method.international_extra and method.international_extra > 0 %}
-                            <div class="text-[10px] text-amber-600 font-semibold bg-amber-50 px-1.5 py-0.5 rounded mt-0.5">
-                                +{{ method.international_extra|number_format(2, ',', '.') }}% internacional
+                        {# {% if gateway.is_reimbursable %}
+                            <div class="line-through text-slate-400 text-[11px] mb-[-2px]">
+                                {{ method.percentage|number_format(2, ',', '.') }}% 
+                                {% if method.fixed > 0 %} + R$ {{ method.fixed|number_format(2, ',', '.') }}{% endif %}
                             </div>
-                        {% endif %}
+                            <div class="font-bold text-indigo-600">
+                                Custo Zero
+                            </div>
+                        {% else %} #}
+                            <div class="font-bold text-slate-900">
+                                {{ method.percentage|number_format(2, ',', '.') }}%
+                                {% if method.fixed > 0 %}
+                                    <span class="text-slate-500 font-normal"> + R$ {{ method.fixed|number_format(2, ',', '.') }}</span>
+                                {% endif %}
+                            </div>
+                        {# {% endif %} #}
                     </div>
                 </li>
             {% endfor %}
@@ -45,7 +69,10 @@
             <span class="text-slate-400 font-normal"> + R$ {{ platform_fees.fixed|number_format(2, ',', '.') }}</span>
         </div>
     </div>
-    <p class="mt-2 text-[10px] text-slate-400 leading-tight">
-        As taxas acima são somadas por transação realizada.
-    </p>
+    <div class="mt-3 flex gap-2">
+        {{ ux_icon('lucide:shield-check', { class: 'size-4 text-emerald-500 shrink-0' }) }}
+        <p class="text-[10px] text-slate-500 leading-snug">
+            <strong>Transparência {{ app_name }}:</strong> As taxas de processamento do banco Stripe são pagas por nós e reembolsadas automaticamente no seu repasse. Você paga apenas a taxa única da plataforma acima na transação.
+        </p>
+    </div>
 </div>
