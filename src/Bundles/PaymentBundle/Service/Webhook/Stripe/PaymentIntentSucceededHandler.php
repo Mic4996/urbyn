@@ -3,9 +3,13 @@
 namespace App\Bundles\PaymentBundle\Service\Webhook\Stripe;
 
 use App\Bundles\PaymentBundle\Contract\EventHandlerInterface;
+use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
+use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
 use App\Bundles\PaymentBundle\Message\CollectStripeFeesMessage;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Dom\Entity;
 use Psr\Log\LoggerInterface;
 use Stripe\PaymentIntent;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
@@ -18,6 +22,7 @@ class PaymentIntentSucceededHandler implements EventHandlerInterface
 {
     public function __construct(
         private readonly PaymentRepository $paymentRepository,
+        private readonly EntityManagerInterface $em,
         private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $logger
     ) {}
@@ -42,6 +47,7 @@ class PaymentIntentSucceededHandler implements EventHandlerInterface
                 return new Response('Ignorado: local_payment_id não encontrado.', Response::HTTP_OK);
             }
 
+            /** @var Payment|null $payment */
             $payment = $this->paymentRepository->find($localPaymentId);
 
             if (!$payment) {
@@ -49,6 +55,12 @@ class PaymentIntentSucceededHandler implements EventHandlerInterface
                 return new Response('Ignorado: Pagamento local não encontrado.', Response::HTTP_OK);
             }
 
+            $method = PaymentMethodType::tryFrom($paymentIntent->payment_method_types[0]);
+            if ($method){
+                $payment->setMethodType($method);
+                $this->em->flush();
+            }
+            
             if (!$payment->requiresFeeCollection()) {
                 $this->logger->info("[Stripe] Pagamento não requer coleta de taxas. Ignorando.", ['payment_id' => $localPaymentId]);
                 return new Response('Ignorado: Coleta de taxas não necessária.', Response::HTTP_OK);

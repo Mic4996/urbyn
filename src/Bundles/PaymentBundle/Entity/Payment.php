@@ -220,7 +220,7 @@ class Payment
     public function setMethodType(PaymentMethodType $methodType): self 
     { 
         $this->methodType = $methodType; 
-        return $this; 
+        return $this;
     }
 
     public function getCurrency(): string
@@ -303,7 +303,7 @@ class Payment
     {
         return $this->status === PaymentStatus::FAILED;
     }
-    
+
     public function isActive(): bool
     {
         // Se o status for final (PAID, FAILED, EXPIRED, etc), nunca está ativo.
