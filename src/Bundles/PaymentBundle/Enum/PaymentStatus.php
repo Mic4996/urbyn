@@ -89,4 +89,10 @@ enum PaymentStatus: string
     {
         return $this === self::FAILED;
     }
+
+    // Expired
+    public function isExpired(): bool
+    {
+        return $this === self::EXPIRED;
+    }
 }

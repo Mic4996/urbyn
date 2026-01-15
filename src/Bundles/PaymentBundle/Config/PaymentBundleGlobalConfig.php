@@ -32,4 +32,16 @@ class PaymentBundleGlobalConfig
     {
         return $this->params->get('payment_bundle.fees.currency');
     }
+
+    // Regras de Negócio e Limites
+    public function getMaxAttemptsPerOrder(): int
+    {
+        return $this->params->get('payment_bundle.checkout.max_attempts_per_order');
+    }
+
+    public function getSessionExpirationMinutes(): int
+    {
+        return $this->params->get('payment_bundle.checkout.session_expiration_minutes');
+    }
+    
 }

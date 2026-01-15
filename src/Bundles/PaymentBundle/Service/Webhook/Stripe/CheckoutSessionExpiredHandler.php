@@ -8,7 +8,6 @@ use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Stripe\Event;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\HttpFoundation\Response;

@@ -3,7 +3,6 @@
 namespace App\Bundles\PaymentBundle\EventListener;
 
 use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
-use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Service\Webhook\Processor\OrderPaymentProcessor;
 use Psr\Log\LoggerInterface;
@@ -19,6 +18,19 @@ class PaymentStatusListener
 
     public function onPaymentStatusChanged(PaymentStatusChangedEvent $event): void
     {
+        $this->logger->info("[PaymentStatusListener] Status alterado para {$event->newStatus->value}", [
+            'payment_id' => $event->paymentId,
+            'context' => $event->contextType->value
+        ]);
+
+        match ($event->contextType) {
+            PaymentContextType::ORDER => $this->orderProcessor->process($event),
+            default => $this->logger->warning("Contexto sem processador: " . $event->contextType->value),
+        };
+    }
+
+/*     public function onPaymentStatusChanged(PaymentStatusChangedEvent $event): void
+    {
         if (!in_array($event->newStatus, [PaymentStatus::PAID, PaymentStatus::EXPIRED, PaymentStatus::FAILED])) {
             return;
         }
@@ -33,5 +45,5 @@ class PaymentStatusListener
             PaymentContextType::ORDER => $this->orderProcessor->process($event),
             default => $this->logger->warning("Contexto de pagamento sem processador definido: " . $event->contextType->value),
         };
-    }
+    } */
 }

@@ -39,6 +39,12 @@ class PaymentBundleExtension extends Extension
             $container->setParameter('payment_bundle.fees.currency', $config['fees']['currency']);
         }
 
+        // Regras de Negócio e Limites
+        if (isset($config['checkout'])) {
+            $container->setParameter('payment_bundle.checkout.max_attempts_per_order', $config['checkout']['max_attempts_per_order']);
+            $container->setParameter('payment_bundle.checkout.session_expiration_minutes', $config['checkout']['session_expiration_minutes']);
+        }
+
         /*
          * ================================
          * STRIPE

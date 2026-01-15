@@ -303,10 +303,25 @@ class Payment
     {
         return $this->status === PaymentStatus::FAILED;
     }
-
+    
     public function isActive(): bool
     {
-        return $this->isPending() && $this->getExpiresAt() && $this->getExpiresAt() > new \DateTimeImmutable();
+        // Se o status for final (PAID, FAILED, EXPIRED, etc), nunca está ativo.
+        if ($this->status->isFinal()) {
+            return false;
+        }
+
+        // Se tiver data de expiração e já passou, não está mais ativo.
+        if ($this->getExpiresAt() && $this->getExpiresAt() < new \DateTimeImmutable()) {
+            return false;
+        }
+
+        // Status como PENDING, PROCESSING e REQUIRES_ACTION são considerados ativos
+        return in_array($this->status, [
+            PaymentStatus::PENDING,
+            PaymentStatus::PROCESSING,
+            PaymentStatus::REQUIRES_ACTION
+        ], true);
     }
 
 }

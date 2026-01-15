@@ -47,7 +47,7 @@
     {# LÓGICA DO BOTÃO DE PAGAMENTO #}
     {# Exibimos se: O pedido aguarda pagamento E (não há pagamento iniciado OU o último falhou/expirou) #}
     {% set canShowPayButton = order.status.isAwaitingPayment() and 
-        (currentPayment is null or currentPayment.status.isFailed() or currentPayment.status.value == 'expired') 
+        (currentPayment is null or currentPayment.status.isFailed() or currentPayment.status.isExpired()) 
     %}
 
     {% if order.paymentMethod.isOnline() and canShowPayButton and paymentForm is not null %}

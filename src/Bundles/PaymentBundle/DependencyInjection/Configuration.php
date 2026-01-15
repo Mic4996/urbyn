@@ -46,6 +46,23 @@ class Configuration implements ConfigurationInterface
                     ->end()
                 ->end()
 
+                /**
+                 * Regras de Negócio e Limites
+                 */
+                ->arrayNode('checkout')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->integerNode('max_attempts_per_order')
+                            ->defaultValue(3)
+                            ->info('Número máximo de tentativas de pagamento permitidas por pedido.')
+                        ->end()
+                        ->integerNode('session_expiration_minutes')
+                            ->defaultValue(60)
+                            ->info('Duração em minutos antes que a sessão de checkout expire.')
+                        ->end()
+                    ->end()
+                ->end()
+
                 /*
                  * Lista de gateways configurados
                  */

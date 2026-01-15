@@ -103,10 +103,10 @@ class PaymentService
      * Método unificado para sincronizar qualquer gateway.
      * Ideal para ser chamado no "Back to Site" ou via SSH.
      */
-    public function syncWithGateway(Payment $payment): bool
+    public function syncWithGateway(Payment $payment): PaymentStatus
     {
         if ($payment->getStatus()->isFinal()) {
-            return true;
+            return $payment->getStatus();
         }
 
         $gatewayName = $payment->getGatewayName();
@@ -138,10 +138,10 @@ class PaymentService
 
         if ($newStatus && $newStatus !== $payment->getStatus()) {
             $this->updateStatus($payment, $newStatus, $payment->getContextType());
-            return true;
+            return $newStatus;
         }
 
-        return false;
+        return $payment->getStatus();
     }
 
     public function handleSuccessfulPayment(int $paymentId, string $gatewayId, string $gatewayName): void

@@ -23,12 +23,13 @@ class PaymentController extends AbstractController
     public function sync(Request $request, Payment $payment): Response
     {
         // Tenta sincronizar com o Gateway (Stripe ou MP)
-        $isUpdated = $this->paymentService->syncWithGateway($payment);
+        $previousStatus = $payment->getStatus();
+        $status = $this->paymentService->syncWithGateway($payment);
 
         // Define a mensagem de feedback baseada no novo status
         if ($payment->isPaid()) {
             $this->addFlash(Toast::SUCCESS, 'Pagamento confirmado com sucesso!');
-        } elseif ($isUpdated) {
+        } elseif ($previousStatus !== $status) {
             $this->addFlash(Toast::INFO, 'O status do seu pagamento foi atualizado.');
         } else {
             $this->addFlash(Toast::WARNING, 'O pagamento ainda consta como não confirmado em ' . ucfirst($payment->getGatewayName()) . '.');

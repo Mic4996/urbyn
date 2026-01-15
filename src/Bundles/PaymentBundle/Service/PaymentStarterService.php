@@ -15,6 +15,7 @@ use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPaymentMethodsResolver;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
+use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Stripe\StripeClient;
@@ -23,6 +24,7 @@ use MercadoPago\Client\Common\RequestOptions;
 use MercadoPago\Client\Preference\PreferenceClient;
 use MercadoPago\Exceptions\MPApiException;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class PaymentStarterService
@@ -37,6 +39,7 @@ class PaymentStarterService
         private readonly MercadoPagoPaymentMethodsResolver $mpPaymentMethodsResolver,
         private readonly PaymentService $paymentService,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly EventDispatcherInterface $eventDispatcher,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
     ) {
@@ -45,9 +48,107 @@ class PaymentStarterService
     }
 
     /**
-     * Centraliza a lógica de preparação e obtenção da URL de checkout.
-     * * @throws UserFacingException Para erros que devem ser exibidos ao cliente.
+     * Centraliza a lógica de preparação e obtenção da URL de checkout com suporte a múltiplas tentativas.
      */
+    public function getCheckoutUrlForOrder(AbstractOrder $order): string
+    {
+        $seller = $order->getSeller();
+        $settings = $seller->getPaymentMethodSetting();
+
+        // Validações de Configuração do Vendedor
+        if (!$settings || !$settings->getEnableOnlinePayment()) {
+            throw new UserFacingException('O vendedor não aceita pagamentos online no momento.');
+        }
+
+        // Gestão de Pagamentos Existentes
+        $payments = $order->getPayments();
+        $currentPayment = $order->getPayment(); // Pega o mais recente pelo OrderBy DESC
+
+        if ($currentPayment) {
+            // Se localmente já está pago, nem tenta sincronizar, apenas barra.
+            if ($currentPayment->isPaid()) {
+                throw new UserFacingException('Este pedido já consta como pago.');
+            }
+
+            // Sincronização Ativa com o Gateway antes de decidir o próximo passo
+            // O método syncWithGateway já atualiza o banco se houver mudança.
+            $statusAposSync = $this->paymentService->syncWithGateway($currentPayment);
+
+            // Se após o sync o status for PAID, redirecionamos para os detalhes (sem gerar nova URL)
+            if ($statusAposSync->isPaid()) {
+                throw new UserFacingException('Identificamos que seu pagamento já foi aprovado. Atualizando página...');
+            }
+
+            // Se ainda estiver ativo (Pending/Processing) e tiver URL, reutiliza
+            if ($currentPayment->isActive() && $currentPayment->getCheckoutUrl()) {
+                return $currentPayment->getCheckoutUrl();
+            }
+            
+            // Se o status virou FAILED ou EXPIRED após o sync, a execução continuará 
+            // e cairá na lógica de criar uma nova tentativa.
+        }
+
+        // Validação de Limites usando a Config Global do Bundle
+        $maxAttempts = $this->globalConfig->getMaxAttemptsPerOrder();
+        $payments = $order->getPayments();
+
+        if ($payments->count() >= $maxAttempts) {
+            $this->logger->warning('[Checkout] Limite de tentativas atingido', ['order_id' => $order->getId()]);
+
+            // Pegamos o último pagamento para disparar o evento de mudança de status
+            $lastPayment = $order->getPayment();
+
+            if ($lastPayment) {
+                // Disparamos o evento informando que falhou (por excesso de tentativas)
+                // Isso fará com que o OrderPaymentProcessor entre em ação, cancele o pedido e notifique o user.
+                $this->eventDispatcher->dispatch(new PaymentStatusChangedEvent(
+                    $lastPayment->getId(),
+                    $lastPayment->getContextType(),
+                    $lastPayment->getStatus(),
+                    PaymentStatus::FAILED, 
+                    $lastPayment->getGatewayName()
+                ));
+            }
+
+            throw new UserFacingException(
+                "Você atingiu o limite de {$maxAttempts} tentativas de pagamento. " .
+                "Para sua segurança, este pedido foi cancelado automaticamente."
+            );
+        }
+
+        // Preparação de URLs de Retorno
+        $successUrl = $this->urlGenerator->generate('user.purchases.details', ['id' => $order->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
+        $cancelUrl = $successUrl;
+
+        // Execução da Estratégia do Gateway (Criará um NOVO registro)
+        $gateway = $seller->getPreferredGateway();
+        if (!$gateway) {
+            throw new UserFacingException('Gateway não configurado pelo vendedor.');
+        }
+
+        $this->logger->info('[Checkout] Gerando nova tentativa de pagamento', [
+            'order_id' => $order->getId(),
+            'attempt' => $payments->count() + 1,
+            'gateway' => $gateway->value
+        ]);
+
+        $paymentCreated = match ($gateway) {
+            Gateway::STRIPE => $this->initStripePayment($order, $seller, $successUrl, $cancelUrl),
+            Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $successUrl, $cancelUrl),
+            default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
+        };
+
+        if (!$paymentCreated || !$paymentCreated->getCheckoutUrl()) {
+            throw new \Exception('Falha interna ao gerar sessão de checkout no provedor.');
+        }
+
+        // Vinculação Final
+        $this->paymentService->addPaymentToOrder($order, $paymentCreated);
+
+        return $paymentCreated->getCheckoutUrl();
+    }
+
+/* 
     public function getCheckoutUrlForOrder(AbstractOrder $order): string
     {
         $seller = $order->getSeller();
@@ -107,7 +208,7 @@ class PaymentStarterService
         $this->paymentService->addPaymentToOrder($order, $paymentCreated);
 
         return $paymentCreated->getCheckoutUrl();
-    }
+    } */
 
     private function initStripePayment(AbstractOrder $order, WorkspaceProfile $seller, string $successUrl, string $cancelUrl): Payment
     {
@@ -159,9 +260,10 @@ class PaymentStarterService
             'quantity' => $item->getQuantity(),
         ], $items);
 
-        $expiresAt = (new \DateTimeImmutable())->modify('+1 hour');
+        $minutes = $this->globalConfig->getSessionExpirationMinutes();
+        $expiresAt = (new \DateTimeImmutable())->modify("+{$minutes} minutes");
         $sendReceipts = $this->stripeGatewayConfig->isSendReceiptsEnabled();
-        
+
         try {
             // --- Criação da sessão de checkout ---
             $session = $this->stripeClient->checkout->sessions->create([
@@ -289,6 +391,9 @@ class PaymentStarterService
                     22
                 );
 
+            $minutes = $this->globalConfig->getSessionExpirationMinutes();
+            $expiresAt = (new \DateTimeImmutable())->modify("+{$minutes} minutes");
+
             // Criar a preferência
             $preference = $client->create([
                 "external_reference" => (string) $payment->getId(), // ID do pagamento local para o Webhook
@@ -307,7 +412,7 @@ class PaymentStarterService
                 "notification_url" => $this->mercadoPagoGatewayConfig->getWebhookUrl(),
                 "statement_descriptor" => $descriptor,
                 "expires" => true,
-                "expiration_date_to" => (new \DateTime('+1 hour'))->format('Y-m-d\TH:i:s.vP'),
+                "expiration_date_to" => $expiresAt->format('Y-m-d\TH:i:s.vP'),
             ], $requestOptions);
             
             // Atualizar o pagamento local com os dados do MP
@@ -321,7 +426,7 @@ class PaymentStarterService
             $payment
                 ->setGatewaySessionId($preference->id)
                 ->setCheckoutUrl($checkoutUrl) // URL de redirecionamento
-                ->setExpiresAt((new \DateTimeImmutable())->modify('+1 hour'))
+                ->setExpiresAt($expiresAt)
                 ->setStatus(PaymentStatus::PENDING);
 
             $this->em->flush();
