@@ -11,8 +11,8 @@ payment_bundle:
     # Taxas da Plataforma
     # ============================
     fees:
-        platform_fee_percent: 1.0   # 1%
-        platform_fee_fixed: 0.30    # R$ 0,30 (fixo por transação)
+        platform_fee_percent: 1.80   # 1.80%
+        platform_fee_fixed: 0.80    # R$ 0,80 (fixo por transação)
         currency: 'BRL'
 
     # ============================

@@ -193,6 +193,14 @@ class ConnectAccountService
                     'card_payments' => ['requested' => true],
                     'transfers' => ['requested' => true],
                 ],
+                'settings' => [
+                    'payouts' => [
+                        'schedule' => [
+                            'interval' => 'weekly',
+                            'weekly_anchor' => 'monday', // Repasse toda segunda-feira
+                        ],
+                    ],
+                ],
             ]);
 
             $entity = new StripeConnectAccount(
