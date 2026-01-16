@@ -6,6 +6,7 @@ use App\Enum\OrderStatus;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderActionSource;
 use App\Event\Order\OrderStatusChangedEvent;
+use Stripe\Climate\Order;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class OrderStatusTransitionManager
@@ -25,18 +26,18 @@ final class OrderStatusTransitionManager
             // ----------------------
             OrderStatus::DRAFT => [
                 OrderStatus::AWAITING_CONFIRMATION,
-                OrderStatus::CANCELED,
+                //OrderStatus::CANCELED,
             ],
             OrderStatus::AWAITING_CONFIRMATION => [
                     OrderStatus::CONFIRMED,
                     OrderStatus::REJECTED_NO_STOCK,
                     OrderStatus::REJECTED_END_ESPEDIENT,
-                    OrderStatus::CANCELED,
+                    //OrderStatus::CANCELED,
             ],
 
             OrderStatus::CONFIRMED => (function() use ($order) {
                 $transitions = [
-                    OrderStatus::CANCELED,
+                    //OrderStatus::CANCELED,
                 ];
 
                 return array_merge(
@@ -53,7 +54,7 @@ final class OrderStatusTransitionManager
             // ----------------------
             OrderStatus::AWAITING_PAYMENT => (function() use ($order) {
                 $transitions = [
-                    OrderStatus::CANCELED,
+                    //OrderStatus::CANCELED,
                 ];
 
                 return array_merge(
@@ -68,7 +69,7 @@ final class OrderStatusTransitionManager
             // PAGO
             OrderStatus::PAID => [
                 OrderStatus::PROCESSING,
-                OrderStatus::CANCELED,
+                //OrderStatus::CANCELED,
             ],
 
             // ----------------------
@@ -76,7 +77,7 @@ final class OrderStatusTransitionManager
             // ----------------------
             OrderStatus::PROCESSING => (function() use ($order) {
                 $transitions = [
-                    OrderStatus::CANCELED,
+                    //OrderStatus::CANCELED,
                 ];
 
                 return array_merge(
@@ -93,14 +94,14 @@ final class OrderStatusTransitionManager
             ], */
 
             OrderStatus::READY => [
-                OrderStatus::DELIVERING,
+                //OrderStatus::DELIVERING,
                 OrderStatus::COMPLETED,
-                OrderStatus::CANCELED,
+                //OrderStatus::CANCELED,
             ],
 
             OrderStatus::DELIVERING => [
                 OrderStatus::COMPLETED,
-                OrderStatus::CANCELED,
+                //OrderStatus::CANCELED,
             ],
 
             // ----------------------
@@ -119,8 +120,17 @@ final class OrderStatusTransitionManager
     /**
      * Verifica se a transição de um status atual para outro é válida.
      */
-    public function canTransition(AbstractOrder $order, OrderStatus $from, OrderStatus $to): bool
+    public function canTransition(AbstractOrder $order, OrderStatus $from, OrderStatus $to, OrderActionSource $source): bool
     {
+        if ($from === $to) {
+            return false;
+        }
+        
+        if ($to === OrderStatus::CANCELED) {
+            return OrderStatus::isCancelable($source, $from);
+        }
+
+        // Para outras transições, mantemos a lógica de permissões padrão
         return in_array($to, $this->getAllowedTransitions($order, $from), true);
     }
 
@@ -135,15 +145,20 @@ final class OrderStatusTransitionManager
     ): bool {
         $oldStatus = $order->getStatus();
 
-        if (!$this->canTransition($order, $oldStatus, $newStatus)) {
+        if (!$this->canTransition($order, $oldStatus, $newStatus, $source)) {
             return false;
         }
 
         // Atualiza o status do pedido na entidade
         $order->setStatus($newStatus);
 
-        if ($oldStatus === OrderStatus::DRAFT) {
-            // Não registra log para Draft -> Outro status
+        /**
+         * ATALHO: Casos em que o OrderStatusChangedEvent é ignorado:
+         * 1. Saída de DRAFT: Já tratado pelo OrderCreatedEvent.
+         * 2. Ida para CANCELED: Já tratado pelo OrderCanceledEvent.
+         */
+        if ($oldStatus === OrderStatus::DRAFT || $newStatus === OrderStatus::CANCELED) {
+            // Não registra log para Draft -> Outro status e qualquer transição para Cancelado
             return true;
         }
 

@@ -3,7 +3,6 @@
 namespace App\Controller\User;
 
 use App\Bundles\Core\Form\Platform\CancelOrderFormType;
-use App\Bundles\Core\Service\Platform\OrderCancellationValidator;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Exception\InvalidPaymentConfigurationException;
@@ -11,9 +10,11 @@ use App\Bundles\PaymentBundle\Form\PaymentInitFormType;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Bundles\PaymentBundle\Service\PaymentStarterService;
 use App\Entity\Abstracts\AbstractOrder;
+use App\Enum\OrderActionSource;
 use App\Enum\OrderStatus;
 use App\Event\Order\OrderCanceledEvent;
 use App\Exception\UserFacingException;
+use App\Service\AbstractOrderService;
 use App\Service\PurchasesService;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,43 +48,51 @@ class PurchasesController extends AbstractController
 
     #[Route('/{id}/cancel', name: 'cancel', methods: ['POST'])]
     public function cancel(
-        int $id, 
+        int $id,
         Request $request,
-        OrderCancellationValidator $validator,
-        EventDispatcherInterface $eventDispatcher,
-        EntityManagerInterface $em
+        AbstractOrderService $orderService
     ): Response {
         $order = $this->purchasesService->getOrderDetails($id);
-        
         if (!$order) throw $this->createNotFoundException('Pedido não encontrado.');
 
+        // Verificação de segurança (Owner)
         if ($order->getUser() !== $this->getUser()) {
-            throw $this->createAccessDeniedException('Permissão negada.');
+            throw $this->createAccessDeniedException();
         }
 
-        if (!$validator->canCustomerCancel($order)) {
-            $this->addFlash(Toast::ERROR, 'Este pedido não pode ser cancelado por você.');
-            return $this->redirectToRoute($order->getClientDetailRoute(), ['id' => $order->getId()]);
+        // Validação de regra de negócio
+        if (!OrderStatus::isCancelable(OrderActionSource::CUSTOMER, $order->getStatus())) {
+            $this->addFlash(Toast::ERROR, 'Este pedido não pode ser cancelado.');
+            return $this->redirectToRoute($order->getClientDetailRoute(), ['id' => $id]);
         }
 
-        // Captura o motivo do formulário personalizado
-        $formData = $request->request->all('cancel_order_form');
-        $reason = $formData['reason'] ?? 'Cancelado pelo cliente';
-        
-        $previousStatus = $order->getStatus();
-        
-        // Mudamos o status e persistimos antes do evento
-        $order->setStatus(OrderStatus::CANCELED);
-        $em->flush();
+        // Processamento do Formulário
+        $form = $this->createForm(CancelOrderFormType::class);
+        $form->handleRequest($request);
 
-        // Disparamos o evento que orquestra os efeitos colaterais
-        $eventDispatcher->dispatch(
-            new OrderCanceledEvent($order, $previousStatus, $reason), 
-            OrderCanceledEvent::NAME
-        );
+        if ($form->isSubmitted() && $form->isValid()) {
+            
+            $reason = $form->get('reason')->getData() ?? 'Cancelado pelo cliente';
+            $details = $form->get('details')->getData();
+            if ($details) {
+                $reason .= ' - ' . $details;
+            }
 
-        $this->addFlash(Toast::SUCCESS, 'Pedido cancelado com sucesso.');
-        return $this->redirectToRoute($order->getClientDetailRoute(), ['id' => $order->getId()]);
+            try {
+                $orderService->cancel($order, $reason, OrderActionSource::CUSTOMER);
+                $this->addFlash(Toast::SUCCESS, 'Pedido cancelado com sucesso.');
+            } catch (\Exception $e) {
+                $this->addFlash(Toast::ERROR, 'Erro ao cancelar o pedido');
+                $this->logger->error('Erro ao cancelar pedido pelo cliente', [
+                    'order_id' => $order->getId(),
+                    'exception' => $e,
+                ]);
+            }
+        } else {
+            $this->addFlash(Toast::ERROR, 'Falha ao validar o cancelamento.');
+        }
+
+        return $this->redirectToRoute($order->getClientDetailRoute(), ['id' => $id]);
     }
 
     #[Route(path: '/{id}', name: 'details', methods: ['GET', 'POST'])]
@@ -148,12 +157,10 @@ class PurchasesController extends AbstractController
 
         $cancelOrderForm = $this->createForm(CancelOrderFormType::class, null, [
             'is_admin' => false,
-            'action' => '#'/* $this->generateUrl('user.purchases.cancel', ['id' => $order->getId()]) */
+            'action' => $this->generateUrl('user.purchases.cancel', ['id' => $order->getId()])
         ]);
 
-        $canCustomerCancel = (new OrderCancellationValidator())
-        ->canCustomerCancel($order);
-
+        $canCustomerCancel = OrderStatus::isCancelable(OrderActionSource::CUSTOMER, $order->getStatus());
         return $this->render("user/purchases_details.html.twig", [
             'order' => $order,
             'currentPayment' => $order->getPayment(),

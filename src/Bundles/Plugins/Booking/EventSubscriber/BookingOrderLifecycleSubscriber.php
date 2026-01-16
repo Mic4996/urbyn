@@ -4,6 +4,8 @@ namespace App\Bundles\Plugins\Booking\EventSubscriber;
 
 use App\Bundles\Core\Entity\Notification;
 use App\Bundles\Core\Service\NotificationService;
+use App\Bundles\PaymentBundle\Entity\PaymentRefund;
+use App\Bundles\PaymentBundle\Service\PaymentRefundService;
 use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Plugins\Booking\Service\OrderService;
 use App\Entity\OrderChangeLog;
@@ -30,6 +32,7 @@ class BookingOrderLifecycleSubscriber implements EventSubscriberInterface
     public function __construct(
         private readonly NotificationService $notificationService,
         private readonly OrderService $orderService,
+        private readonly PaymentRefundService $paymentRefundService,
         private readonly EntityManagerInterface $em,
         private readonly UrlGeneratorInterface $urlGenerator
     ) {}
@@ -321,11 +324,131 @@ class BookingOrderLifecycleSubscriber implements EventSubscriberInterface
         );
     } */
 
-
-    /**
-     * Reage a mudanças nos dados do pedido (Horário, Endereço, etc).
+/**
+     * Reage a mudanças nos dados do pedido e registra no histórico (Log).
      */
     public function onFieldsUpdated(OrderFieldsUpdatedEvent $event): void
+    {
+        $order = $event->getOrder();
+        if (!$order instanceof BookingOrder) return;
+        
+        foreach ($event->getChangedFields() as $fieldEnum) {
+            /** @var OrderChangeField $fieldEnum */
+            $newValue = $this->resolveValueByEnum($order, $fieldEnum);
+            $note = $this->generateFieldNote($fieldEnum, $newValue);
+            
+            $log = new OrderChangeLog(
+                order: $order,
+                field: $fieldEnum,
+                oldValue: null, 
+                newValue: $newValue,
+                source: $event->getSource(),
+                note: $note
+            );
+            $this->em->persist($log);
+        }
+
+        // --- NOTIFICAÇÃO AMIGÁVEL AO CLIENTE ---
+        $customer = $order->getUser();
+        // Só notificamos o cliente se a ação veio do Lojista (Seller)
+        if (!$customer || $event->getSource() !== OrderActionSource::SELLER) {
+            return;
+        }
+
+        $changes = [];
+        
+        if ($event->hasFieldChanged(OrderChangeField::SCHEDULED_AT_DELIVERY)) {
+            $newDate = $order->getScheduledAt()?->format('d/m \à\s H:i');
+            $changes[] = "combinamos um novo horário: {$newDate} 🕒";
+        }
+
+        if ($event->hasFieldChanged(OrderChangeField::DELIVERY_ADDRESS) || $event->hasFieldChanged(OrderChangeField::PICKUP_ADDRESS)) {
+            $changes[] = "houve um ajuste no local do seu pedido 📍";
+        }
+
+        if ($event->hasFieldChanged(OrderChangeField::PAYMENT_FLOW)) {
+            $changes[] = "o fluxo de pagamento foi atualizado para " . $order->getPaymentFlow()?->getLabel() . " 💳";
+        }
+
+        if (empty($changes)) return;
+
+        $title = "Ajuste no seu pedido #{$order->getId()} 📝";
+        $body = "Passando para avisar que " . implode(', e ', $changes) . ". Qualquer dúvida, fale conosco!";
+
+        $this->notificationService->notifyUser(
+            $customer->getId(),
+            $title,
+            $body,
+            Notification::TYPE_INFO,
+            $this->generateClientLink($order)
+        );
+    }
+
+    /**
+     * Gera uma nota descritiva para o log de mudança de campo.
+     */
+/*     private function generateFieldNote(OrderChangeField $field, ?string $newValue): string
+    {
+        return match ($field) {
+            OrderChangeField::PAYMENT_FLOW => sprintf('Fluxo de pagamento alterado para "%s".', $newValue),
+            OrderChangeField::DELIVERY_TYPE => sprintf('Tipo de entrega alterado para "%s".', $newValue),
+            OrderChangeField::SCHEDULED_AT_DELIVERY, OrderChangeField::SCHEDULED_AT_PICKUP => sprintf('Horário agendado alterado para "%s".', $newValue),
+            OrderChangeField::DELIVERY_ADDRESS => sprintf('Endereço de entrega alterado para "%s".', $newValue),
+            OrderChangeField::PICKUP_ADDRESS => sprintf('Local de retirada alterado para "%s".', $newValue),
+            default => sprintf('Campo "%s" alterado para "%s".', $field->value, $newValue),
+        };
+    } */
+
+    /**
+     * Gera uma nota amigável para o log interno do sistema.
+     */
+    private function generateFieldNote(OrderChangeField $field, ?string $newValue): string
+    {
+        return match ($field) {
+            OrderChangeField::PAYMENT_FLOW => "O fluxo de pagamento foi definido como: {$newValue}.",
+            
+            OrderChangeField::SCHEDULED_AT_DELIVERY, 
+            OrderChangeField::SCHEDULED_AT_PICKUP => "O agendamento foi atualizado para o dia {$newValue}.",
+            
+            OrderChangeField::DELIVERY_ADDRESS => "O endereço de entrega foi alterado para: {$newValue}.",
+            
+            OrderChangeField::PICKUP_ADDRESS => "O local de retirada foi alterado para: {$newValue}.",
+            
+            OrderChangeField::DELIVERY_TYPE => "O tipo de recebimento mudou para: {$newValue}.",
+            
+            //OrderChangeField::STATUS => "O status do pedido avançou para: {$newValue}.",
+            
+            default => "O campo {$field->label()} foi atualizado para: {$newValue}."
+        };
+    }
+
+    /**
+     * Converte o valor atual do campo na entidade para uma representação em string.
+     */
+    private function resolveValueByEnum(BookingOrder $order, OrderChangeField $field): ?string
+    {
+        return match ($field) {
+            //OrderChangeField::STATUS => $order->getStatus()?->value,
+            
+            OrderChangeField::PAYMENT_FLOW => $order->getPaymentFlow()?->getLabel(),
+            
+            OrderChangeField::DELIVERY_TYPE => $order->getDeliveryType()?->getLabel(),
+            
+            OrderChangeField::SCHEDULED_AT_DELIVERY, 
+            OrderChangeField::SCHEDULED_AT_PICKUP => $order->getScheduledAt()?->format('d/m/Y H:i'),
+            
+            OrderChangeField::DELIVERY_ADDRESS => $order->getDeliveryAddressText(),
+            
+            OrderChangeField::PICKUP_ADDRESS => $order->getPickupAddressText(),
+            
+            //OrderChangeField::COUPON => $order->getCouponCode(), // Caso exista essa propriedade
+            
+            default => null,
+        };
+    }
+
+
+/*     public function onFieldsUpdated(OrderFieldsUpdatedEvent $event): void
     {
         $order = $event->getOrder();
         if (!$order instanceof BookingOrder) return;
@@ -353,12 +476,6 @@ class BookingOrderLifecycleSubscriber implements EventSubscriberInterface
             $changes[] = "o método de pagamento foi atualizado 💳";
         }
 
-        // Valor Total (Caso o lojista dê um desconto ou adicione taxa manual)
-        /* if ($event->hasFieldChanged('total')) {
-            $total = NumberHelper::formatToBRL($order->getTotal());
-            $changes[] = "o valor total foi atualizado para {$total} 💰";
-        } */
-
         if (empty($changes)) return;
 
         // Montando a mensagem amigável
@@ -372,7 +489,7 @@ class BookingOrderLifecycleSubscriber implements EventSubscriberInterface
             Notification::TYPE_INFO,
             $this->generateClientLink($order)
         );
-    }
+    } */
 
     /**
      * Reage ao cancelamento: Devolve estoque e limpa pendências.
@@ -429,6 +546,16 @@ class BookingOrderLifecycleSubscriber implements EventSubscriberInterface
     public function onOrderCanceled(OrderCanceledEvent $event): void
     {
         $order = $event->getOrder();
+        if (!$order instanceof BookingOrder) return;
+
+        // Regra de Negócio: Devolver itens ao estoque
+        $this->orderService->releaseOrderItems($order);
+
+        $approvedPayment = $order->getApprovedPayment();
+        if ($order->getPaymentFlow()?->isOnline() && $approvedPayment !== null) {
+            $this->paymentRefundService->refund($approvedPayment, $event->getReason(), $event->getSource());
+        }
+
         $source = $event->getSource();
         $customer = $order->getUser();
 

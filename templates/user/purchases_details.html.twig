@@ -106,10 +106,98 @@
                                 Histórico de Pagamento
                             </h3>
 
-                            <div class="space-y-4 relative before:absolute before:inset-0 before:ml-[11px] before:h-full before:w-0.5 before:bg-gray-100 dark:before:bg-gray-700">
+<div class="space-y-4 relative before:absolute before:inset-0 before:ml-[11px] before:h-full before:w-0.5 before:bg-gray-100 dark:before:bg-gray-700">
+    {% for entry in order.getPayments() %}
+        <div class="relative flex items-start gap-4">
+            {# Círculo com Ícone de Status Principal #}
+            <div class="z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-white dark:ring-gray-800 
+                {% if entry.isPaid() %} bg-green-100 text-green-600 
+                {% elseif entry.isFailed() %} bg-red-100 text-red-600 
+                {% else %} bg-indigo-50 text-indigo-600 dark:bg-gray-700 dark:text-indigo-400 {% endif %}">
+                
+                {% if entry.isPaid() %}
+                    {{ ux_icon('lucide:check', { class: 'w-3 h-3' }) }}
+                {% elseif entry.isFailed() %}
+                    {{ ux_icon('lucide:x', { class: 'w-3 h-3' }) }}
+                {% else %}
+                    {{ ux_icon('lucide:clock', { class: 'w-3 h-3' }) }}
+                {% endif %}
+            </div>
+
+            <div class="flex flex-1 flex-col pb-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1">
+                        {% if entry.getMethodType() %}
+                            {% if entry.getMethodType().isPix() %}
+                                {{ ux_icon('lucide:scan-line', { class: 'w-3 h-3 text-indigo-500 mr-1' }) }}
+                            {% elseif entry.getMethodType().isCard() %}
+                                {{ ux_icon('lucide:credit-card', { class: 'w-3 h-3 text-indigo-500 mr-1' }) }}
+                            {% elseif entry.getMethodType().isBoleto() %}
+                                {{ ux_icon('lucide:ticket', { class: 'w-3 h-3 text-indigo-500 mr-1' }) }}
+                            {% endif %}
+                        {% endif %}
+                        
+                        {{ entry.getGatewayName()|capitalize }}
+                        <span class="mx-1 font-normal text-gray-400">•</span>
+                        <span class="text-[10px] font-medium">{{ entry.getAmount()|brl }}</span>
+                    </span>
+                    <time class="text-[10px] text-gray-400 whitespace-nowrap">
+                        {{ entry.createdAt|date('d/m/Y H:i') }}
+                    </time>
+                </div>
+                
+                <div class="flex items-center gap-2 mt-0.5">
+                    <span class="text-[11px] leading-relaxed text-gray-500 dark:text-gray-400 flex items-center">
+                        {{ entry.status.label() }}
+                        
+                        {% if entry.getGatewayTransactionId() %}
+                            <span class="text-gray-400 dark:text-gray-500 ml-2 font-mono bg-gray-50 dark:bg-gray-800 px-1 rounded" title="ID da Transação">
+                                #{{ entry.getGatewayTransactionId() }}
+                            </span>
+                        {% endif %}
+                    </span>
+                </div>
+
+                {# SEÇÃO DE REEMBOLSO (Visual do Cliente) #}
+                {% set refund = entry.getLatestRefund() %}
+                {% if refund %}
+                    <div class="mt-2 p-2 rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <div class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></div>
+                                <span class="text-[10px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">Solicitação de Estorno</span>
+                            </div>
+                            <span class="text-[10px] font-bold text-gray-900 dark:text-white">{{ refund.getAmount()|brl }}</span>
+                        </div>
+                        
+                        <div class="mt-1 flex items-center justify-between">
+                            <span class="text-[11px] px-2 py-0.5 rounded-full {{ refund.status.getColor() }}">
+                                {{ refund.status.getLabel() }}
+                            </span>
+                            
+                            {% if refund.status.value == 'retry_scheduled' %}
+                                <span class="text-[9px] text-amber-600 italic">Nova tentativa automática agendada</span>
+                            {% endif %}
+                        </div>
+
+                        {% if refund.status.value == 'completed' and refund.gatewayRefundId %}
+                            <div class="mt-1.5 pt-1.5 border-t border-gray-100 dark:border-gray-700">
+                                <span class="text-[9px] text-gray-400 flex items-center gap-1">
+                                    {{ ux_icon('lucide:info', { class: 'w-2.5 h-2.5' }) }}
+                                    Comprovante: <span class="font-mono">{{ refund.gatewayRefundId }}</span>
+                                </span>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+{#                             <div class="space-y-4 relative before:absolute before:inset-0 before:ml-[11px] before:h-full before:w-0.5 before:bg-gray-100 dark:before:bg-gray-700">
                                 {% for entry in order.getPayments() %}
                                     <div class="relative flex items-start gap-4">
-                                        {# Círculo com Ícone de Status #}
                                         <div class="z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-white dark:ring-gray-800 
                                             {% if entry.isPaid() %} bg-green-100 text-green-600 
                                             {% elseif entry.isFailed() %} bg-red-100 text-red-600 
@@ -127,7 +215,6 @@
                                         <div class="flex flex-1 flex-col pb-2">
                                             <div class="flex items-center justify-between gap-2">
                                                 <span class="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1">
-                                                    {# Ícone do Método de Pagamento #}
                                                     {% if entry.getMethodType() %}
                                                         {% if entry.getMethodType().isPix() %}
                                                             {{ ux_icon('lucide:scan-line', { class: 'w-3 h-3 text-indigo-500 mr-1' }) }}
@@ -165,7 +252,7 @@
                                         </div>
                                     </div>
                                 {% endfor %}
-                            </div>
+                            </div> #}
                         </div>
                     {% endif %}
 

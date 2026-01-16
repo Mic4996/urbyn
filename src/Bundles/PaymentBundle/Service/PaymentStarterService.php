@@ -152,7 +152,7 @@ class PaymentStarterService
     {
         // Obter conta conectada do vendedor
         $connectAccount = $seller->getStripeConnectAccount();
-        if (!$connectAccount && !($connectAccount && $connectAccount->isFullyEnabled())) {
+        if (!$connectAccount || !$connectAccount->isFullyEnabled()) {
             throw new UserFacingException('O vendedor ainda não configurou os pagamentos online. Por favor, entre em contato com ele.');
         }
 
@@ -162,6 +162,7 @@ class PaymentStarterService
         $description = sprintf('Pagamento do pedido #%d', $order->getId());
         $amount = (int) round($order->getTotal() * 100);
         $platformFee = $this->calculatePlatformFee($amount);
+
         $items = $order->getItems();
         $currency = 'brl';
 
@@ -173,7 +174,7 @@ class PaymentStarterService
             ->setCurrency($currency)
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
-            ->setPlatformFee($platformFee)
+            ->setPlatformFee($this->getPlatformFeeInCents($amount))
             ->setRequiresFeeCollection(true)
             ->setFeeCollectionStatus(PaymentFeeCollectionStatus::PENDING)
             ->setOrder($order);
@@ -281,7 +282,7 @@ class PaymentStarterService
             ->setCurrency('brl')
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
-            ->setPlatformFee($platformFee)
+            ->setPlatformFee($this->getPlatformFeeInCents($totalAmount))
             ->setRequiresFeeCollection(false)
             ->setOrder($order);
 
@@ -433,6 +434,24 @@ class PaymentStarterService
 
         // Ex: 1% + 0.30 = (10000 * 0.01) + (0.30 * 100)
         return (int) round(($amountCents * ($percent / 100)) + ($fixed * 100));
+    }
+
+    private function getPlatformFeeInCents(int $amountCents): float
+    {
+        $percent = $this->stripeGatewayConfig->getPlatformFeePercent(); // 1.80
+        $fixed = $this->stripeGatewayConfig->getPlatformFeeFixed();     // 0.95
+
+        // Calcula a parte variável (resultado em centavos)
+        // Ex: 1000 centavos * (1.8 / 100) = 18 centavos
+        $variablePartCents = $amountCents * ($percent / 100);
+
+        // Transforma o fixo em centavos
+        // Ex: 0.95 * 100 = 95 centavos
+        $fixedPartCents = $fixed * 100;
+
+        // Soma tudo e transforma de volta para REAIS (float)
+        // (18 + 95) / 100 = 1.13
+        return round(($variablePartCents + $fixedPartCents) / 100, 2);
     }
 
     private function normalizeItems(iterable $items): array

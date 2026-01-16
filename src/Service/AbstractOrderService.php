@@ -35,6 +35,37 @@ class AbstractOrderService
     ) {}
 
     /**
+     * Cancela um pedido a pedido
+     */
+    public function cancel(AbstractOrder $order, string $reason, OrderActionSource $source): void
+    {
+        $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order, $reason, $source) {
+            $previousStatus = $order->getStatus();
+
+            $success = $this->orderStatusTransitionManager->transition(
+                $order,
+                OrderStatus::CANCELED,
+                $source
+            );
+
+            if (!$success) {
+                throw new \LogicException('Não foi possível cancelar o pedido: Transição inválida.');
+            }
+
+            // Dispara o evento (O Subscriber de Log e Notificação rodará aqui dentro)
+            $this->eventDispatcher->dispatch(
+                new OrderCanceledEvent(
+                    $order, 
+                    $previousStatus, 
+                    $reason, 
+                    $source
+                ),
+                OrderCanceledEvent::NAME
+            );
+        });
+    } 
+
+    /**
      * Obtém o pedido associado a um pagamento específico.
      */
     public function getOrderByPayment(int $paymentId): ?AbstractOrder
@@ -97,29 +128,33 @@ class AbstractOrderService
         });
     }
 
-    /**
-     * Compara o snapshot antigo com os novos dados do DTO
-     */
     private function computeChangedFields(OrderManagementData $old, OrderManagementData $new): array
     {
-        $fieldsToWatch = ['scheduledAt', 'deliveryAddressText', 'pickupAddressText', 'paymentFlow', 'deliveryType'];
+        // Mapeamento: 'propriedade_no_dto' => OrderChangeField::ENUM_CASE
+        $map = [
+            'scheduledAt'         => OrderChangeField::SCHEDULED_AT_DELIVERY,
+            'deliveryAddressText' => OrderChangeField::DELIVERY_ADDRESS,
+            'pickupAddressText'   => OrderChangeField::PICKUP_ADDRESS,
+            'paymentFlow'         => OrderChangeField::PAYMENT_FLOW,
+            'deliveryType'        => OrderChangeField::DELIVERY_TYPE,
+        ];
+
         $changed = [];
 
-        foreach ($fieldsToWatch as $field) {
-            $oldVal = $old->{$field};
-            $newVal = $new->{$field};
+        foreach ($map as $property => $fieldEnum) {
+            $oldVal = $old->{$property};
+            $newVal = $new->{$property};
 
-            // Comparação para datas (evita falso positivo de instâncias diferentes)
+            $isChanged = false;
+
             if ($oldVal instanceof \DateTimeInterface && $newVal instanceof \DateTimeInterface) {
-                if ($oldVal->format('U') !== $newVal->format('U')) {
-                    $changed[] = $field;
-                }
-                continue;
+                $isChanged = $oldVal->format('U') !== $newVal->format('U');
+            } else {
+                $isChanged = $oldVal !== $newVal;
             }
 
-            // Comparação geral (Enums e Strings)
-            if ($oldVal !== $newVal) {
-                $changed[] = $field;
+            if ($isChanged) {
+                $changed[] = $fieldEnum;
             }
         }
 

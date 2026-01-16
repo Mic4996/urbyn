@@ -4,6 +4,7 @@ namespace App\Event\Order;
 
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderActionSource;
+use App\Enum\OrderChangeField;
 use Symfony\Contracts\EventDispatcher\Event;
 
 /**
@@ -27,9 +28,9 @@ class OrderFieldsUpdatedEvent extends Event
 
     public function getChangedFields(): array { return $this->changedFields; }
 
-    public function hasFieldChanged(string $field): bool 
+    public function hasFieldChanged(OrderChangeField $field): bool 
     { 
-        return in_array($field, $this->changedFields, true);
+        return in_array($field, $this->changedFields, true); 
     }
     
     public function getNote(): ?string { return $this->note; }

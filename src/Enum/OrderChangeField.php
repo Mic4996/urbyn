@@ -5,7 +5,7 @@ namespace App\Enum;
 enum OrderChangeField: string
 {
     case STATUS = 'status';
-    case PAYMENT_METHOD = 'payment_method';
+    case PAYMENT_FLOW = 'payment_flow';
     case DELIVERY_TYPE = 'delivery_type';
     case ADDRESS = 'address';
     case SCHEDULED_AT_DELIVERY = 'scheduled_at_delivery';
@@ -21,7 +21,7 @@ enum OrderChangeField: string
     {
         return match ($this) {
             self::STATUS => 'Status do pedido',
-            self::PAYMENT_METHOD => 'Método de pagamento',
+            self::PAYMENT_FLOW => 'Fluxo de pagamento',
             self::DELIVERY_TYPE => 'Tipo de entrega',
             self::ADDRESS => 'Endereço',
             self::SCHEDULED_AT_DELIVERY => 'Data de entrega',
@@ -39,7 +39,7 @@ enum OrderChangeField: string
     {
         return match ($this) {
             self::STATUS => 'lucide:refresh-cw',
-            self::PAYMENT_METHOD => 'lucide:credit-card',
+            self::PAYMENT_FLOW => 'lucide:credit-card',
             self::DELIVERY_TYPE => 'lucide:truck',
             self::SCHEDULED_AT_DELIVERY, self::SCHEDULED_AT_PICKUP => 'lucide:calendar',
             self::DELIVERY_ADDRESS, self::PICKUP_ADDRESS, self::ADDRESS => 'lucide:map-pin',
@@ -53,9 +53,9 @@ enum OrderChangeField: string
         return $this === self::STATUS;
     }
 
-    public function isPaymentMethod(): bool
+    public function isPaymentFlow(): bool
     {
-        return $this === self::PAYMENT_METHOD;
+        return $this === self::PAYMENT_FLOW;
     }
 
     public function isDeliveryType(): bool

@@ -8,6 +8,8 @@ use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Entity\Abstracts\AbstractOrder;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
@@ -119,6 +121,18 @@ class Payment
     #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private ?AbstractOrder $order = null;
 
+    /**
+     * @var Collection<int, PaymentRefund>
+     */
+    #[ORM\OneToMany(mappedBy: 'payment', targetEntity: PaymentRefund::class, cascade: ['persist', 'remove'])]
+    #[ORM\OrderBy(['createdAt' => 'DESC'])] // O mais novo sempre primeiro
+    private Collection $refunds;
+
+    public function __construct()
+    {
+        $this->refunds = new ArrayCollection();
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -197,11 +211,12 @@ class Payment
     public function setGatewayFee(float $gatewayFee): self { $this->gatewayFee = $gatewayFee; return $this; }
 
     /**
-     * Calcula o valor líquido final.
+     * Calcula o valor líquido final
      */
     public function getNetAmount(): float
     {
-        return $this->amount - ($this->platformFee + $this->gatewayFee);
+        // Arredondamos para 2 casas decimais para garantir precisão monetária
+        return round($this->amount - ($this->platformFee + $this->gatewayFee), 2);
     }
 
     public function requiresFeeCollection(): bool { return $this->requiresFeeCollection; }
@@ -324,4 +339,28 @@ class Payment
         ], true);
     }
 
+    /**
+     * @return Collection<int, PaymentRefund>
+     */
+    public function getRefunds(): Collection
+    {
+        return $this->refunds;
+    }
+
+    /**
+     * Pega o último processo de reembolso iniciado.
+     */
+    public function getLatestRefund(): ?PaymentRefund
+    {
+        return $this->refunds->first() ?: null;
+    }
+
+    public function addRefund(PaymentRefund $refund): self
+    {
+        if (!$this->refunds->contains($refund)) {
+            $this->refunds->add($refund);
+        }
+
+        return $this;
+    }
 }

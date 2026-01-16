@@ -129,9 +129,9 @@ class OrderChangeLog
         return new self($order, OrderChangeField::STATUS, $old, $new, $source, $note);
     }
 
-    public static function forPaymentMethod(AbstractOrder $order, string $old, string $new, OrderActionSource $source, ?string $note = null): self
+    public static function forPaymentFlow(AbstractOrder $order, string $old, string $new, OrderActionSource $source, ?string $note = null): self
     {
-        return new self($order, OrderChangeField::PAYMENT_METHOD, $old, $new, $source, $note);
+        return new self($order, OrderChangeField::PAYMENT_FLOW, $old, $new, $source, $note);
     }
 
     public static function forDeliveryType(AbstractOrder $order, string $old, string $new, OrderActionSource $source, ?string $note = null): self

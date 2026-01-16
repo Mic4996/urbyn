@@ -27,8 +27,8 @@ enum PaymentFlow: string
     public function getIcon(): string
     {
         return match($this) {
-            self::ONLINE => 'credit-card',
-            self::ON_DELIVERY => 'hand-coins', // Hand-coins combina bem com entrega/retirada
+            self::ONLINE => 'lucide:credit-card',
+            self::ON_DELIVERY => 'lucide:hand-coins', // Hand-coins combina bem com entrega/retirada
         };
     }
 
@@ -38,7 +38,7 @@ enum PaymentFlow: string
     public function getHelp(): string
     {
         return match($this) {
-            self::ONLINE => 'Pague com total segurança via cartão ou PIX diretamente pelo site.',
+            self::ONLINE => 'Pague com total segurança via cartão ou pix diretamente pelo site.',
             self::ON_DELIVERY => 'Pague no momento da entrega ou retirada utilizando cartão, dinheiro ou o que o local aceitar.',
         };
     }

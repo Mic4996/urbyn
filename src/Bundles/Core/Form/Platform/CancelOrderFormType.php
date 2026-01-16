@@ -19,6 +19,7 @@ class CancelOrderFormType extends AbstractType
         $builder
             ->add('reason', ChoiceType::class, [
                 'label' => 'Motivo do cancelamento',
+                'required' => true,
                 'placeholder' => 'Selecione um motivo...',
                 'choices' => $isAdmin ? $this->getAdminChoices() : $this->getCustomerChoices(),
                 'constraints' => [
@@ -28,6 +29,7 @@ class CancelOrderFormType extends AbstractType
             ])
             ->add('details', TextareaType::class, [
                 'label' => $isAdmin ? 'Observações internas / Justificativa' : 'Mais detalhes (Opcional)',
+                'required' => false,
                 'required' => $isAdmin, // Obrigar o admin a justificar dá mais rastro à plataforma
                 'attr' => [
                     'placeholder' => $isAdmin ? 'Descreva o motivo para o cancelamento administrativo...' : 'Conte-nos o que aconteceu...',
@@ -43,25 +45,29 @@ class CancelOrderFormType extends AbstractType
 
     private function getCustomerChoices(): array
     {
-        return [
-            'Arrependimento de compra' => 'customer_repentance',
-            'Encontrei um preço melhor' => 'customer_better_price',
-            'Prazo de entrega muito longo' => 'customer_delivery_time',
-            'Comprei por engano' => 'customer_mistake',
-            'Outros' => 'customer_others',
+        $reasons = [
+            'Arrependimento de compra',
+            'Encontrei um preço melhor',
+            'Prazo de entrega muito longo',
+            'Comprei por engano',
+            'Outros',
         ];
+        
+        return array_combine($reasons, $reasons);
     }
 
     private function getAdminChoices(): array
     {
-        return [
-            'Falta de estoque (Ruoptura)' => 'admin_no_stock',
-            'Problema logístico / Envio impossibilitado' => 'admin_logistics_issue',
-            'Suspeita de fraude' => 'admin_fraud_suspicion',
-            'Solicitação direta do cliente via chat' => 'admin_customer_request',
-            'Erro no preço/descrição do produto' => 'admin_listing_error',
-            'Outros motivos operacionais' => 'admin_others',
+        $reasons = [
+            'Falta de estoque (Ruptura)',
+            'Problema logístico / Envio impossibilitado',
+            'Suspeita de fraude',
+            'Solicitação direta do cliente via chat',
+            'Erro no preço/descrição do produto',
+            'Outros motivos operacionais',
         ];
+
+        return array_combine($reasons, $reasons);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

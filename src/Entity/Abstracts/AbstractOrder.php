@@ -415,6 +415,18 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return false;
     }
 
+    // Obter pagamento aprovado
+    public function getApprovedPayment(): ?Payment
+    {
+        /** @var Payment $payment */
+        foreach ($this->payments as $payment) {
+            if ($payment->isPaid()) {
+                return $payment;
+            }
+        }
+        return null;
+    }
+
     /**
      * @return Collection<int, OrderChangeLog>
      */
