@@ -2,8 +2,8 @@
 
 namespace App\Contracts;
 
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Enum\DeliveryType;
-use App\Enum\PaymentMethod;
 use Doctrine\Common\Collections\Collection;
 
 interface OrderInterface
@@ -28,7 +28,7 @@ interface OrderInterface
     public function setDeliveryType(?DeliveryType $type): self;
     public function getDeliveryTypeFee(): float;
 
-    // Pagamento
-    public function getPaymentMethod(): ?PaymentMethod;
-    public function setPaymentMethod(?PaymentMethod $method): self;
+    // Forma de pagamento
+    public function getPaymentFlow(): ?PaymentFlow;
+    public function setPaymentFlow(?PaymentFlow $flow): self;
 }

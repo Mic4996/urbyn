@@ -6,10 +6,10 @@ use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Bundles\Core\Entity\Workspace\Address;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderStatus;
-use App\Enum\PaymentMethod;
 use App\Enum\DeliveryType;
 use App\Service\Order\OrderStatusTransitionManager;
 use App\Validator\Constraints\ValidPickupSelection;
@@ -94,11 +94,11 @@ class OrderManagementType extends AbstractType
                 'choice_value' => fn(?OrderStatus $status) => $status?->value,
                 'data' => $options['data']->status,
             ])
-            ->add('paymentMethod', EnumType::class, [
-                'class' => PaymentMethod::class,
+            ->add('paymentFlow', EnumType::class, [
+                'class' => PaymentFlow::class,
                 'label' => 'Método de Pagamento',
                 'choices' => $paymentMethods,
-                'choice_label' => fn(PaymentMethod $m) => $m->getLabel(),
+                'choice_label' => fn(PaymentFlow $m) => $m->getLabel(),
                 'disabled' => (!$hasTransitions || !$paymentMethodChangable) || $noChangeData,
             ])
             ->add('deliveryType', ChoiceType::class, [

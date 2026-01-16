@@ -4,13 +4,16 @@ namespace App\Service;
 
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\OrderChangeLog;
+use App\Enum\OrderActionSource;
 use App\Enum\OrderChangeField;
 use App\Enum\OrderStatus;
-use App\Enum\PaymentMethod;
 use App\Event\Order\OrderCanceledEvent;
+use App\Event\Order\OrderFieldsUpdatedEvent;
+use App\Event\Order\OrderStatusChangedEvent;
 use App\Event\Order\OrderUpdatedEvent;
 use App\Helper\RequestHelper;
 use App\Repository\AbstractOrderRepository;
@@ -39,24 +42,92 @@ class AbstractOrderService
         return $this->orderRepository->findOneBy(['payment' => $paymentId]);
     }
 
-    public function updateStatus(AbstractOrder $order, OrderStatus $newStatus, bool $dispatchEvent = true): void
-    {
-        $previousStatus = $order->getStatus();
-        if ($previousStatus === $newStatus) return;
-
-        $order->setStatus($newStatus);
-        $this->em->persist($order);
-
-        $this->logger->info('[OrderService] Status atualizado', [
-            'order_id' => $order->getId(),
-            'previous' => $previousStatus->value ?? null,
-            'new' => $newStatus->value,
-        ]);
-    }
-
-    public function updateOrder(OrderManagementData $order, int $id): void
+    public function updateOrder(OrderManagementData $data, int $id): void
     {
         /** @var AbstractOrder|null $existingOrder */
+        $existingOrder = $this->orderRepository->find($id);
+
+        if (!$existingOrder) {
+            throw new \RuntimeException('Pedido não encontrado.');
+        }
+
+        // Snapshot do estado atual usando o DTO
+        $oldData = OrderManagementData::fromOrder($existingOrder);
+
+        $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($existingOrder, $data, $oldData) {
+
+            // Validação e Atualização do Método de Pagamento
+            if ($oldData->paymentFlow !== $data->paymentFlow) {
+                if ($oldData->paymentFlow === PaymentFlow::ONLINE) {
+                    $payment = $existingOrder->getPayment();
+                    if ($payment?->getStatus()->isPaid() || !$this->paymentService->canChangePaymentMethod($payment)) {
+                        throw new \LogicException('Não é possível alterar o pagamento: transação já processada ou em andamento.');
+                    }
+                }
+                $existingOrder->setPaymentFlow($data->paymentFlow);
+            }
+
+            // Atualiza os campos básicos
+            $existingOrder
+                ->setScheduledAt($data->scheduledAt)
+                ->setDeliveryType($data->deliveryType)
+                ->setPickupAddressText($data->pickupAddressText)
+                ->setDeliveryAddressText($data->deliveryAddressText);
+
+            // Lógica de Status (via TransitionManager para garantir validação de fluxo)
+            if ($data->status && $oldData->status !== $data->status) {
+                $this->orderStatusTransitionManager->transition(
+                    $existingOrder,
+                    $data->status,
+                    OrderActionSource::SELLER
+                );
+            }
+
+            // Detectar mudanças nos campos para o Evento de Notificação/Log
+            $changedFields = $this->computeChangedFields($oldData, $data);
+
+            if (!empty($changedFields)) {
+                $this->eventDispatcher->dispatch(
+                    new OrderFieldsUpdatedEvent($existingOrder, $changedFields, OrderActionSource::SELLER),
+                    OrderFieldsUpdatedEvent::NAME
+                );
+            }
+
+            $em->persist($existingOrder);
+        });
+    }
+
+    /**
+     * Compara o snapshot antigo com os novos dados do DTO
+     */
+    private function computeChangedFields(OrderManagementData $old, OrderManagementData $new): array
+    {
+        $fieldsToWatch = ['scheduledAt', 'deliveryAddressText', 'pickupAddressText', 'paymentFlow', 'deliveryType'];
+        $changed = [];
+
+        foreach ($fieldsToWatch as $field) {
+            $oldVal = $old->{$field};
+            $newVal = $new->{$field};
+
+            // Comparação para datas (evita falso positivo de instâncias diferentes)
+            if ($oldVal instanceof \DateTimeInterface && $newVal instanceof \DateTimeInterface) {
+                if ($oldVal->format('U') !== $newVal->format('U')) {
+                    $changed[] = $field;
+                }
+                continue;
+            }
+
+            // Comparação geral (Enums e Strings)
+            if ($oldVal !== $newVal) {
+                $changed[] = $field;
+            }
+        }
+
+        return $changed;
+    }
+
+/*     public function updateOrder(OrderManagementData $order, int $id): void
+    {
         $existingOrder = $this->orderRepository->find($id);
 
         if (!$existingOrder) {
@@ -66,7 +137,7 @@ class AbstractOrderService
         // Captura todos os valores antigos de forma organizada
         $oldValues = [
             'status' => $existingOrder->getStatus(),
-            'paymentMethod' => $existingOrder->getPaymentMethod(),
+            'paymentFlow' => $existingOrder->getPaymentFlow(),
             'deliveryType' => $existingOrder->getDeliveryType(),
             'scheduledAt' => $existingOrder->getScheduledAt() ? clone $existingOrder->getScheduledAt() : null, //Evitar referência
             'pickupAddressText' => $existingOrder->getPickupAddressText(),
@@ -75,21 +146,25 @@ class AbstractOrderService
 
         // Garante que todas as operações sejam atômicas
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($existingOrder, $order, $oldValues) {
-            
-            $this->logFieldChanges($existingOrder, $order, $oldValues, $em);
 
             $newStatus = $order->status ?? $oldValues['status'];
             $statusChanged = $newStatus !== null && $oldValues['status'] !== $newStatus;
+            
+            $fieldsToWatch = ['scheduledAt', 'deliveryAddressText', 'pickupAddressText'];
             $changedFields = [];
 
-            // Verificar alterações de dados sensíveis para o cliente
-            if ($oldValues['scheduledAt']?->format('U') !== $order->scheduledAt?->format('U') && $oldValues['scheduledAt'] !== null && $order->scheduledAt !== null) $changedFields[] = 'scheduledAt';
-            if ($oldValues['deliveryAddressText'] !== $order->deliveryAddressText && $oldValues['deliveryAddressText'] !== null && $order->deliveryAddressText !== null) $changedFields[] = 'deliveryAddressText';
-            if ($oldValues['pickupAddressText'] !== $order->pickupAddressText && $oldValues['pickupAddressText'] !== null && $order->pickupAddressText !== null) $changedFields[] = 'pickupAddressText';
+            foreach ($fieldsToWatch as $field) {
+                $old = $oldValues[$field];
+                $new = $order->{$field};
 
-            // Lógica de atualização do Método de Pagamento
-            if ($oldValues['paymentMethod'] !== $order->paymentMethod) {
-                if ($oldValues['paymentMethod'] === PaymentMethod::ONLINE) {
+                if ($old !== $new && $old !== null && $new !== null) {
+                    $changedFields[] = $field;
+                }
+            }
+
+            // Lógica de atualização do Fluxo de Pagamento
+            if ($oldValues['paymentFlow'] !== $order->paymentFlow) {
+                if ($oldValues['paymentFlow'] === PaymentFlow::ONLINE) {
                     $payment = $existingOrder->getPayment();
                     // Verificar se ja foi pago
                     if ($payment?->getStatus()->isPaid()) {
@@ -99,7 +174,7 @@ class AbstractOrderService
                         throw new \LogicException('Não é possível alterar o método de pagamento: já existe uma transação em andamento ou concluída.');
                     }
                 }
-                $existingOrder->setPaymentMethod($order->paymentMethod);
+                $existingOrder->setPaymentFlow($order->paymentFlow);
             }
 
             // Atualiza os campos editáveis
@@ -111,65 +186,38 @@ class AbstractOrderService
 
             // Lógica de atualização de Status (incluindo log)
             if ($statusChanged) {
-                if (!$this->orderStatusTransitionManager->canTransition($existingOrder, $oldValues['status'], $newStatus)) {
-                    throw new \LogicException(sprintf(
-                        'Transição inválida de %s para %s.',
-                        $oldValues['status']->label(),
-                        $newStatus->label()
-                    ));
-                }
 
-                if ($newStatus->isCanceled()) {
-                    $this->eventDispatcher->dispatch(
-                        new OrderCanceledEvent($existingOrder, $oldValues['status'], 'Cancelado pelo estabelecimento'),
-                        OrderCanceledEvent::NAME
-                    );
-                }elseif($newStatus->isRejected()) {
-                    $reason = $newStatus->isRejectedNoStock() ? 'Sem estoque' : 'Fim do expediente';
-                    $this->eventDispatcher->dispatch(
-                        new OrderCanceledEvent($existingOrder, $oldValues['status'], sprintf('Cancelado pelo estabelecimento: %s', $reason)),
-                        OrderCanceledEvent::NAME
-                    );
-                }
-
-                $log = OrderChangeLog::forStatus(
+                $this->orderStatusTransitionManager->transition(
                     $existingOrder,
-                    $oldValues['status'],
                     $newStatus,
-                    $existingOrder->getSellerName(),
-                    sprintf('Status alterado de "%s" para "%s".', $oldValues['status']->label(), $newStatus->label())
+                    OrderActionSource::SELLER
                 );
-                $em->persist($log);
-                
-                $existingOrder->setStatus($newStatus); 
             }
 
             $em->persist($existingOrder);
-            
-            if ($statusChanged || !empty($changedFields)) {
+
+            if (count($changedFields) > 0) {
                 $this->eventDispatcher->dispatch(
-                    new OrderUpdatedEvent($existingOrder, $oldValues['status'], $newStatus, $changedFields),
-                    OrderUpdatedEvent::NAME
+                    new OrderFieldsUpdatedEvent($existingOrder, $changedFields, OrderActionSource::SELLER),
+                    OrderFieldsUpdatedEvent::NAME
                 );
             }
         });
-    }
+    } */
 
     /**
      * Cria logs para alterações de campos do pedido.
      */
-    private function logFieldChanges(AbstractOrder $order, OrderManagementData $newData, array $oldValues, EntityManagerInterface $em): void
+/*     private function logFieldChanges(AbstractOrder $order, OrderManagementData $newData, array $oldValues, EntityManagerInterface $em): void
     {
-        $sellerName = $order->getSellerName();
-
         // Log de mudança de Método de Pagamento
-        if ($oldValues['paymentMethod'] !== $newData->paymentMethod) {
+        if ($oldValues['paymentFlow'] !== $newData->paymentFlow) {
             $log = OrderChangeLog::forPaymentMethod(
                 $order,
-                $oldValues['paymentMethod']->getLabel(),
-                $newData->paymentMethod?->getLabel(),
-                $sellerName,
-                sprintf('Método de pagamento alterado de "%s" para "%s".', $oldValues['paymentMethod']->getLabel(), $newData->paymentMethod?->getLabel())
+                $oldValues['paymentFlow']->getLabel(),
+                $newData->paymentFlow?->getLabel(),
+                OrderActionSource::SELLER,
+                sprintf('Fluxo de pagamento alterado de "%s" para "%s".', $oldValues['paymentFlow']->getLabel(), $newData->paymentFlow?->getLabel())
             );
             $em->persist($log);
         }
@@ -180,7 +228,7 @@ class AbstractOrderService
                 $order,
                 $oldValues['deliveryType']->getLabel(),
                 $newData->deliveryType->getLabel(),
-                $sellerName,
+                OrderActionSource::SELLER,
                 sprintf('Tipo de entrega alterado de "%s" para "%s".', $oldValues['deliveryType']->getLabel(), $newData->deliveryType->getLabel())
             );
             $em->persist($log);
@@ -194,7 +242,7 @@ class AbstractOrderService
                 $isDelivery ? OrderChangeField::SCHEDULED_AT_DELIVERY : OrderChangeField::SCHEDULED_AT_PICKUP,
                 $oldValues['scheduledAt']?->format('Y-m-d H:i'),
                 $newData->scheduledAt?->format('Y-m-d H:i'),
-                $sellerName,
+                OrderActionSource::SELLER,
                 sprintf(
                     'Horário reagendado de "%s" para "%s".',
                     $oldValues['scheduledAt']?->format('d/m/Y H:i') ?? '—',
@@ -211,7 +259,7 @@ class AbstractOrderService
                 OrderChangeField::PICKUP_ADDRESS,
                 $oldValues['pickupAddressText'],
                 $newData->pickupAddressText,
-                $sellerName,
+                OrderActionSource::SELLER,
                 sprintf(
                     'Local de retirada alterado de "%s" para "%s".',
                     $oldValues['pickupAddressText'] ?? '—',
@@ -228,7 +276,7 @@ class AbstractOrderService
                 OrderChangeField::DELIVERY_ADDRESS,
                 $oldValues['deliveryAddressText'],
                 $newData->deliveryAddressText,
-                $sellerName,
+                OrderActionSource::SELLER,
                 sprintf(
                     'Endereço de entrega alterado de "%s" para "%s".',
                     $oldValues['deliveryAddressText'] ?? '—',
@@ -237,6 +285,21 @@ class AbstractOrderService
             );
             $em->persist($log);
         }
+    } */
+
+    public function updateStatus(AbstractOrder $order, OrderStatus $newStatus): void
+    {
+        $previousStatus = $order->getStatus();
+        if ($previousStatus === $newStatus) return;
+
+        $order->setStatus($newStatus);
+        $this->em->persist($order);
+
+        $this->logger->info('[OrderService] Status atualizado', [
+            'order_id' => $order->getId(),
+            'previous' => $previousStatus->value ?? null,
+            'new' => $newStatus->value,
+        ]);
     }
 
     public function markAsPaid(AbstractOrder $order, ?string $gatewayName = null): void
@@ -255,7 +318,7 @@ class AbstractOrderService
                 $order,
                 $oldStatus,
                 OrderStatus::PAID,
-                $order->getSellerName(),
+                OrderActionSource::PAYMENT_GATEWAY,
                 $gatewayName !== null
                     ? sprintf('Pagamento confirmado via %s.', ucfirst($gatewayName))
                     : 'Pagamento confirmado.'

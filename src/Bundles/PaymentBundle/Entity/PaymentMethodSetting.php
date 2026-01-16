@@ -3,8 +3,8 @@
 namespace App\Bundles\PaymentBundle\Entity;
 
 use App\Bundles\PaymentBundle\Repository\PaymentMethodSettingRepository;
-use App\Enum\PaymentMethod;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PaymentMethodSettingRepository::class)]
@@ -62,10 +62,10 @@ class PaymentMethodSetting
         $methods = [];
 
         if ($this->enableOnlinePayment) {
-            $methods[] = PaymentMethod::ONLINE;
+            $methods[] = PaymentFlow::ONLINE;
         }
         if ($this->enableCashOnDelivery) {
-            $methods[] = PaymentMethod::CASH_ON_DELIVERY;
+            $methods[] = PaymentFlow::ON_DELIVERY;
         }
 
         return $methods;

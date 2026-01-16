@@ -13,38 +13,24 @@
                 <div class="absolute -left-6 top-0.5 w-4 h-4 rounded-full bg-indigo-500 border-4 border-white dark:border-gray-900"></div>
 
                 <div class="ml-0">
-                    {# Campo afetado #}
-                    <p class="text-sm font-medium text-gray-800 dark:text-gray-100">
+                    <p class="text-sm font-medium text-gray-800 dark:text-gray-100 flex items-center gap-2">
+                        {{ ux_icon(log.field.icon(), { class: 'w-4 h-4 text-indigo-500' }) }}
+
                         {% if log.field.isStatus() %}
-                            {% set oldStatus = log.getOldStatus() %}
                             {% set newStatus = log.getNewStatus() %}
-                            {% if oldStatus and newStatus %}
-                                {{ newStatus.label() }}
-                            {% else %}
-                                Status atualizado
-                            {% endif %}
-                        {% elseif log.field.isPaymentMethod() %}
-                            Método de pagamento alterado
-                        {% elseif log.field.isDeliveryType() %}
-                            Tipo de entrega alterado
-                        {% elseif log.field.isScheduledAtDelivery() %}
-                            Data de entrega alterada
-                        {% elseif log.field.isScheduledAtPickup() %}
-                            Data de retirada alterada
-                        {% elseif log.field.isPickupAddress() %}
-                            Endereço de retirada alterado
-                        {% elseif log.field.isDeliveryAddress() %}
-                            Endereço de entrega alterado
+                            {{ newStatus ? newStatus.label() : log.field.label() }}
                         {% else %}
-                            {{ log.field.name|replace({'_': ' '})|capitalize }} alterado
+                            {{ log.field.label() }} alterado
                         {% endif %}
                     </p>
 
                     {# Data e autor #}
                     <p class="text-xs text-gray-500 dark:text-gray-400">
                         {{ log.changedAt|date('d/m/Y H:i') }}
-                        {% if log.changedBy %}
-                            — <span class="font-medium">{{ log.changedBy }}</span>
+                        {% if log.source %}
+                            — <span class="font-medium text-indigo-600 dark:text-indigo-400">
+                                {{ log.getSourceLabel() }}
+                            </span>
                         {% endif %}
                     </p>
 

@@ -57,7 +57,7 @@
 {% endmacro %}
 
 
-{% macro note_dialog(id, title, icon, body) %}
+{% macro note_dialog(id, title, icon, body, cancel_label = 'Entendi') %}
 <el-dialog>
     <dialog
         id="{{ id }}"
@@ -99,15 +99,18 @@
                 </div>
 
                 <!-- Footer -->
-                <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 flex justify-end sm:px-6 rounded-b-md">
-                    <button
-                        type="button"
-                        command="close"
-                        commandfor="{{ id }}"
-                        class="{{ ui_button_primary_classes('ml-3 mt-0') }}">
-                        Entendi
-                    </button>
-                </div>
+                {% if cancel_label %}
+                    <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 flex justify-end sm:px-6 rounded-b-md">
+                        <button
+                            type="button"
+                            command="close"
+                            commandfor="{{ id }}"
+                            class="{{ ui_button_primary_classes('ml-3 mt-0') }}">
+                            {{ cancel_label }}
+                        </button>
+                    </div>
+                {% endif %}
+
             </el-dialog-panel>
         </div>
     </dialog>

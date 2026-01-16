@@ -13,8 +13,9 @@ use App\Exception\UserFacingException;
 use App\Helper\NumberHelper;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Enum\DeliveryType;
-use App\Enum\PaymentMethod;
-use App\Event\Order\OrderLifecycleEvent;
+use App\Enum\OrderActionSource;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
+use App\Event\Order\OrderCreatedEvent;
 use App\Service\Order\OrderStatusTransitionManager;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -157,18 +158,18 @@ class CheckoutService
             ));
         }
 
-        // Validação e atribuição de PaymentMethod
-        $paymentMethod = $data->paymentMethod ?? null;
-        if (!$paymentMethod instanceof PaymentMethod) {
-            throw new UserFacingException('Método de pagamento inválido.');
+        // Validação e atribuição
+        $paymentFlow = $data->paymentFlow ?? null;
+        if (!$paymentFlow instanceof PaymentFlow) {
+            throw new UserFacingException('Forma de pagamento inválida.');
         }
 
         $workspaceProfile = $order->getCatalog()->getWorkspace();
         $paymentMethodSetting = $workspaceProfile->getPaymentMethodSetting();
-        if (!in_array($paymentMethod, $paymentMethodSetting?->getEnabledMethods() ?? [])) {
+        if (!in_array($paymentFlow, $paymentMethodSetting?->getEnabledMethods() ?? [])) {
             throw new UserFacingException(sprintf(
-                'O método de pagamento "%s" não está disponível no momento.',
-                $paymentMethod->getLabel()
+                'Forma de pagamento "%s" não está disponível no momento.',
+                $paymentFlow->getLabel()
             ));
         }
 
@@ -186,7 +187,7 @@ class CheckoutService
         $order
             ->setDeliveryType($deliveryType)
             ->setDeliveryTypeFee((string)$deliveryFee)
-            ->setPaymentMethod($paymentMethod)
+            ->setPaymentFlow($paymentFlow)
             ->setNotes($data->notes)
             ->setDeliveryAddressText(
                 $deliveryType === DeliveryType::DELIVERY
@@ -206,44 +207,31 @@ class CheckoutService
         $this->finalizeOrder($order);
     }
 
-
     /**
      * Finaliza o processo de checkout.
-     *
-     * @param BookingOrder $order O objeto Order a ser finalizado.
-     * @return void
+     * * @param BookingOrder $order O objeto Order a ser finalizado.
      */
     public function finalizeOrder(BookingOrder $order): void
     {
+        // A transação garante que o Log e o Status mudem juntos ou nada mude
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order) {
-            if ($order->getStatus() !== OrderStatus::DRAFT) {
-                throw new \LogicException('O pedido não está em estado de rascunho e não pode ser finalizado.');
-            }
-
-            // Novo status
-            $newStatus = OrderStatus::AWAITING_CONFIRMATION;
-
-            // Registra transição e histórico (sem flush interno)
-            $this->orderStatusTransitionManager->transition(
+            
+            // Mudança de estado via TransitionManager (Centraliza validação e Log)
+            $success = $this->orderStatusTransitionManager->transition(
                 $order,
-                $newStatus,
-                $order->getCustomerName(),
-                'Pedido finalizado e aguardando confirmação do estabelecimento.'
+                OrderStatus::AWAITING_CONFIRMATION,
+                OrderActionSource::CUSTOMER
             );
 
-            // Define o novo status no pedido
-            $order->setStatus($newStatus);
-            $em->persist($order);
+            if (!$success) {
+                throw new \LogicException('Não foi possível finalizar o pedido: Transição inválida.');
+            }
 
-            // flush global no final
-            $em->flush();
+            // Notifica que um novo pedido "nasceu" (Gatilhos de comunicação/notificação)
+            $this->eventDispatcher->dispatch(
+                new OrderCreatedEvent($order),
+                OrderCreatedEvent::NAME
+            );
         });
-
-        // Dispara evento de pedido criado
-        $this->eventDispatcher->dispatch(
-            new OrderLifecycleEvent($order),
-            OrderLifecycleEvent::CREATED
-        );
     }
-
 }

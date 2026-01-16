@@ -45,7 +45,7 @@
             </div>
 
             {% if order.status.isAwaitingPayment() %}
-                {% if order.paymentMethod.isOnline() and paymentForm is not null %}
+                {% if order.paymentFlow.isOnline() and paymentForm is not null %}
                     {% set buttonLabel = 'Pagar agora' %}
                     {% if order.payment and order.payment.isActive() %}
                         {% set buttonLabel = 'Continuar pagamento' %}
@@ -326,9 +326,9 @@
                 <dl class="text-sm space-y-4">
                     {# DADOS DE PAGAMENTO #}
                     {{ include('partials/_dl_item.html.twig', { 
-                        label: 'Método de Pagamento', 
-                        value: order.paymentMethod.label,
-                        icon: order.paymentMethod.icon
+                        label: 'Fluxo de Pagamento', 
+                        value: order.paymentFlow.label,
+                        icon: order.paymentFlow.icon
                     }) }}
 
                     {# DADOS DE ENTREGA / ENVIO #}

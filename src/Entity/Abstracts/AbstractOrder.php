@@ -3,17 +3,16 @@
 namespace App\Entity\Abstracts;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
-use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Core\Entity\Workspace\Address;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Enum\OrderStatus;
 use App\Contracts\CustomerDataInterface;
 use App\Contracts\OrderInterface;
 use App\Entity\OrderChangeLog;
 use App\Entity\User;
 use App\Enum\DeliveryType;
-use App\Enum\PaymentMethod;
 use App\Repository\AbstractOrderRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -67,12 +66,12 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
      */
     #[ORM\Column(type: 'string', length: 30, enumType: DeliveryType::class, nullable: true)]
     protected ?DeliveryType $deliveryType = null;
-
+    
     /**
-     * O método de pagamento escolhido pelo cliente (Pix Manual, Na Entrega, etc.), usando o Enum.
+     * O fluxo de pagamento escolhido pelo cliente (Online via Gateway ou Na Entrega), usando o Enum.
      */
-    #[ORM\Column(type: 'string', length: 50, enumType: PaymentMethod::class, nullable: true)]
-    protected ?PaymentMethod $paymentMethod = null;
+    #[ORM\Column(type: 'string', length: 50, enumType: PaymentFlow::class, nullable: true)]
+    protected ?PaymentFlow $paymentFlow = null;
 
     /**
      * O endereço de entrega que foi definido no momento da finalização do pedido.
@@ -195,14 +194,14 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
         return $this;
     }
 
-    public function getPaymentMethod(): ?PaymentMethod
+    public function getPaymentFlow(): ?PaymentFlow
     {
-        return $this->paymentMethod;
+        return $this->paymentFlow;
     }
 
-    public function setPaymentMethod(?PaymentMethod $paymentMethod): self
+    public function setPaymentFlow(?PaymentFlow $paymentFlow): self
     {
-        $this->paymentMethod = $paymentMethod;
+        $this->paymentFlow = $paymentFlow;
 
         return $this;
     }
@@ -399,6 +398,21 @@ abstract class AbstractOrder implements OrderInterface, CustomerDataInterface
             $payment->setOrder($this); 
         }
         return $this;
+    }
+
+    /**
+     * Verifica se existe um pagamento aprovado vinculado a este pedido.
+     * Independente do status do pedido (CONFIRMED, PENDING, etc).
+     */
+    public function hasApprovedPayment(): bool
+    {
+        /** @var Payment $payment */
+        foreach ($this->payments as $payment) {
+            if ($payment->isPaid()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

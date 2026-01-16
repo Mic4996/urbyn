@@ -321,11 +321,11 @@
 <div class="flex flex-col space-y-1">
     <dt class="text-gray-500 dark:text-gray-400 flex items-center gap-1">
         {{ ux_icon('lucide:credit-card', { class: 'w-3 h-3 text-indigo-500' }) }}
-        Método de Pagamento
+        Fluxo de Pagamento
     </dt>
 
     <dd class="mt-1">
-        {{ form_widget(form.paymentMethod, {
+        {{ form_widget(form.paymentFlow, {
             attr: {
                 class: ui_select_classes('!text-sm !w-full md:!w-auto')
             }

@@ -2,9 +2,9 @@
 
 namespace App\Bundles\PaymentBundle\Form;
 
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
-use App\Enum\PaymentMethod;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -22,8 +22,8 @@ class PaymentMethodSettingType extends AbstractType
         $urlConfigureGateway = $options['url_configure_gateway'];
 
         // Verifica bloqueios para cada tipo
-        $onlineLocked = $this->paymentGuard->isMethodTypeLocked($setting->getProfile(), PaymentMethod::ONLINE);
-        $deliveryLocked = $this->paymentGuard->isMethodTypeLocked($setting->getProfile(), PaymentMethod::CASH_ON_DELIVERY);
+        $onlineLocked = $this->paymentGuard->isMethodTypeLocked($setting->getProfile(), PaymentFlow::ONLINE);
+        $deliveryLocked = $this->paymentGuard->isMethodTypeLocked($setting->getProfile(), PaymentFlow::ON_DELIVERY);
         
         $builder
             ->add('enableOnlinePayment', CheckboxType::class, [

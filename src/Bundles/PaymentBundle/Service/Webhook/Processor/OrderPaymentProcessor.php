@@ -9,6 +9,7 @@ use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\OrderChangeLog;
+use App\Enum\OrderActionSource;
 use App\Enum\OrderStatus;
 use App\Event\Order\OrderCanceledEvent;
 use App\Helper\NumberHelper;
@@ -69,7 +70,7 @@ class OrderPaymentProcessor
                     
                     // Registrar no log do pedido que houve uma falha mas o pedido segue ativo
                     $order->addChangeLog(OrderChangeLog::forStatus(
-                        $order, $order->getStatus(), $order->getStatus(), 'System/Payment', 
+                        $order, $order->getStatus(), $order->getStatus(), OrderActionSource::PAYMENT_GATEWAY, 
                         "Tentativa {$currentAttemptsCount} falhou. Pedido mantido para nova tentativa."
                     ));
                     $this->em->flush();
@@ -93,7 +94,7 @@ class OrderPaymentProcessor
         );
 
         $order->addChangeLog(OrderChangeLog::forStatus(
-            $order, $previousStatus, OrderStatus::CANCELED, 'System/Payment', $logNote
+            $order, $previousStatus, OrderStatus::CANCELED, OrderActionSource::PAYMENT_GATEWAY, $logNote
         ));
 
         $this->em->flush();
@@ -107,7 +108,7 @@ class OrderPaymentProcessor
             $this->generateClientLink($order)
         );
 
-        $this->eventDispatcher->dispatch(new OrderCanceledEvent($order, $previousStatus, $logNote));
+        $this->eventDispatcher->dispatch(new OrderCanceledEvent($order, $previousStatus, $logNote, OrderActionSource::PAYMENT_GATEWAY));
     }
 
     private function handleSuccess(AbstractOrder $order, PaymentStatusChangedEvent $event): void
@@ -116,7 +117,7 @@ class OrderPaymentProcessor
         $order->setStatus(OrderStatus::PAID);
 
         $order->addChangeLog(OrderChangeLog::forStatus(
-            $order, $previousStatus, OrderStatus::PAID, 'System/Payment', "Pagamento aprovado via " . ucfirst($event->gatewayName)
+            $order, $previousStatus, OrderStatus::PAID, OrderActionSource::PAYMENT_GATEWAY, "Pagamento aprovado via " . ucfirst($event->gatewayName)
         ));
 
         $this->em->flush();

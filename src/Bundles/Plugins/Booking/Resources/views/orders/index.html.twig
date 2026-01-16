@@ -52,10 +52,10 @@
                                             {{ order.status.label() }}
                                         </span>
                                         
-                                        {% if order.paymentMethod %}
+                                        {% if order.paymentFlow %}
                                             <span class="inline-flex items-center text-[11px] text-gray-400 dark:text-gray-500">
                                                 {{ ux_icon('lucide:credit-card', { class: 'size-3 mr-1' }) }}
-                                                {{ order.paymentMethod.getLabel() }}
+                                                {{ order.paymentFlow.getLabel() }}
                                             </span>
                                         {% endif %}
                                     </div>

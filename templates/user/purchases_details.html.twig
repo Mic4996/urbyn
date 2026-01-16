@@ -1,5 +1,6 @@
 {# src/templates/user/purchases_details.html.twig #}
 {% extends 'base.html.twig' %}
+{% import "components/dialog_macros.html.twig" as dialogs %}
 
 {% set pageTitle = 'Minhas Compras - Pedido #' ~ order.id %}
 
@@ -50,7 +51,7 @@
         (currentPayment is null or currentPayment.status.isFailed() or currentPayment.status.isExpired()) 
     %}
 
-    {% if order.paymentMethod.isOnline() and canShowPayButton and paymentForm is not null %}
+    {% if order.paymentFlow.isOnline() and canShowPayButton and paymentForm is not null %}
         {{ form_start(paymentForm, {'attr': {'class': 'inline', 'data-turbo': 'false'}}) }}
             <button type="submit" class="{{ ui_button_primary_classes() }} inline-flex items-center gap-2 shadow-md">
                 {{ ux_icon('lucide:credit-card', { class: 'w-4 h-4' }) }}
@@ -62,7 +63,7 @@
 
 {# BARRA DE STATUS DA TRANSAÇÃO (BACKGROUND PROCESS) #}
 {# Aparece apenas se houver uma tentativa de pagamento ativa e não finalizada #}
-{% if order.paymentMethod.isOnline() and currentPayment is not null and not currentPayment.status.isFinal() %}
+{% if order.paymentFlow.isOnline() and currentPayment is not null and not currentPayment.status.isFinal() %}
     <div class="border-t border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50 px-5 py-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -251,11 +252,11 @@
                     {# Pagamento #}
                     <div class="flex gap-3">
                         <div class="p-2 bg-white dark:bg-gray-700 rounded-lg shadow-sm shrink-0 h-fit">
-                            {{ ux_icon(order.paymentMethod.icon, { class: 'w-4 h-4 text-indigo-500' }) }}
+                            {{ ux_icon(order.paymentFlow.icon, { class: 'w-4 h-4 text-indigo-500' }) }}
                         </div>
                         <div>
                             <span class="block text-[10px] font-bold text-gray-400 uppercase tracking-tight">Pagamento</span>
-                            <span class="text-sm font-bold text-gray-800 dark:text-white">{{ order.paymentMethod.label }}</span>
+                            <span class="text-sm font-bold text-gray-800 dark:text-white">{{ order.paymentFlow.label }}</span>
                         </div>
                     </div>
 
@@ -296,6 +297,75 @@
                     {% endif %}
                 </div>
 
+
+                {# BOTÃO DE CANCELAMENTO DISCRETO #}
+                {% if canCustomerCancel and cancelOrderForm is not null %}
+                    <div class="pt-4 px-2 flex justify-center lg:justify-end">
+                        <button
+                            type="button"
+                            command="show-modal"
+                            commandfor="dialog-cancel-order"
+                            class="group flex items-center gap-1.5 text-gray-400 hover:text-red-500 transition-all duration-300 text-[11px] font-bold uppercase tracking-widest">
+                            {{ ux_icon('lucide:circle-slash', { class: 'w-3 h-3 grayscale group-hover:grayscale-0' }) }}
+                            Solicitar Cancelamento
+                        </button>
+                    </div>
+
+                    {# Definimos o corpo do modal separadamente para manter o código limpo #}
+                    {% set cancelOrderModalBody %}
+                        <div class="text-left">
+                            <p class="text-[13px] text-slate-500 mb-6 leading-relaxed">
+                                Sentimos muito que você deseja cancelar. Se o pagamento já foi aprovado, o reembolso será processado automaticamente conforme as regras da plataforma.
+                            </p>
+                            
+                            {{ form_start(cancelOrderForm) }}
+                                <div class="space-y-4">
+                                    {# Campo: Motivo #}
+                                    <div>
+                                        {{ form_label(cancelOrderForm.reason, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                        {{ form_widget(cancelOrderForm.reason, { attr: { class: ui_select_classes() } }) }}
+                                        <div class="text-red-500 text-[11px] mt-1 italic">
+                                            {{ form_errors(cancelOrderForm.reason) }}
+                                        </div>
+                                    </div>
+
+                                    {# Campo: Detalhes #}
+                                    <div>
+                                        {{ form_label(cancelOrderForm.details, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                        {{ form_widget(cancelOrderForm.details, { attr: { class: ui_textarea_classes(), 'placeholder': 'Conte-nos o que aconteceu...' } }) }}
+                                        <div class="text-red-500 text-[11px] mt-1 italic">
+                                            {{ form_errors(cancelOrderForm.details) }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {# Ações do Formulário #}
+                                <div class="mt-8 flex flex-col gap-3">
+                                    <button type="submit" class="{{ ui_button_primary_classes() }} !bg-red-600 hover:!bg-red-700 w-full justify-center shadow-md">
+                                        {{ ux_icon('lucide:check-circle', { class: 'w-4 h-4 mr-2' }) }}
+                                        Confirmar Cancelamento
+                                    </button>
+                                    
+                                    <button type="button"
+                                            command="close"
+                                            commandfor="dialog-cancel-order"
+                                            class="w-full py-2 text-slate-400 hover:text-slate-600 text-xs font-bold uppercase tracking-wider transition-colors">
+                                        Desistir e Voltar
+                                    </button>
+                                </div>
+                            {{ form_end(cancelOrderForm) }}
+                        </div>
+                    {% endset %}
+
+                    {# MODAL DE CANCELAMENTO USANDO SEU COMPONENTE DIALOGS #}
+                    {{ dialogs.note_dialog(
+                        'dialog-cancel-order',
+                        'Cancelar Pedido #' ~ order.id,
+                        'lucide:alert-circle',
+                        cancelOrderModalBody,
+                        cancel_label = null
+                    ) }}
+                {% endif %}
 
             </div>
         </div>

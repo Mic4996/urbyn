@@ -7,9 +7,9 @@ use App\Bundles\Plugins\Booking\Form\DTO\CheckoutData;
 use App\Bundles\Plugins\Booking\Service\DeliverySchedulerService;
 use App\Bundles\Plugins\Booking\Service\OrderPricingManager;
 use App\Enum\DeliveryType;
-use App\Enum\PaymentMethod;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Bundles\Core\Entity\Workspace\Address;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -104,15 +104,15 @@ class CheckoutFormType extends AbstractType
                 'mapped' => false
             ]);
 
-        // Métodos de Pagamento
+        // Fluxo de Pagamento
         $builder
-            ->add('paymentMethod', EnumType::class, [
-                'class' => PaymentMethod::class,
-                'label' => 'Escolha o Método de Pagamento',
+            ->add('paymentFlow', EnumType::class, [
+                'class' => PaymentFlow::class,
+                'label' => 'Escolha o Fluxo de Pagamento',
                 'placeholder' => false,
                 'choices' => $paymentMethods,
-                'choice_label' => fn(PaymentMethod $enum) => $enum->getLabel(),
-                'choice_attr' => fn (PaymentMethod $enum) => [
+                'choice_label' => fn(PaymentFlow $enum) => $enum->getLabel(),
+                'choice_attr' => fn (PaymentFlow $enum) => [
                     'data-help' => $enum->getHelp(),
                 ],
                 'expanded' => true,

@@ -14,6 +14,39 @@ enum OrderChangeField: string
     case PICKUP_ADDRESS = 'pickup_address';
     case COUPON = 'coupon';
 
+/**
+     * Retorna o nome amigável para exibição no histórico.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::STATUS => 'Status do pedido',
+            self::PAYMENT_METHOD => 'Método de pagamento',
+            self::DELIVERY_TYPE => 'Tipo de entrega',
+            self::ADDRESS => 'Endereço',
+            self::SCHEDULED_AT_DELIVERY => 'Data de entrega',
+            self::SCHEDULED_AT_PICKUP => 'Data de retirada',
+            self::DELIVERY_ADDRESS => 'Endereço de entrega',
+            self::PICKUP_ADDRESS => 'Endereço de retirada',
+            self::COUPON => 'Cupom de desconto',
+        };
+    }
+
+    /**
+     * Retorna um ícone do Lucide correspondente ao campo.
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::STATUS => 'lucide:refresh-cw',
+            self::PAYMENT_METHOD => 'lucide:credit-card',
+            self::DELIVERY_TYPE => 'lucide:truck',
+            self::SCHEDULED_AT_DELIVERY, self::SCHEDULED_AT_PICKUP => 'lucide:calendar',
+            self::DELIVERY_ADDRESS, self::PICKUP_ADDRESS, self::ADDRESS => 'lucide:map-pin',
+            self::COUPON => 'lucide:ticket',
+        };
+    }
+
     // methodos is para cada value
     public function isStatus(): bool
     {

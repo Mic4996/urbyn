@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Entity\Abstracts\AbstractOrder;
+use App\Enum\OrderActionSource;
 use App\Enum\OrderChangeField;
 use App\Enum\OrderStatus;
 use App\Repository\OrderChangeLogRepository;
@@ -40,8 +41,8 @@ class OrderChangeLog
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $changedAt;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
-    private ?string $changedBy = null;
+    #[ORM\Column(type: 'string', length: 50, enumType: OrderActionSource::class)]
+    private OrderActionSource $source;
 
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $note = null;
@@ -51,7 +52,7 @@ class OrderChangeLog
         OrderChangeField $field,
         mixed $oldValue,
         mixed $newValue,
-        ?string $changedBy = null,
+        OrderActionSource $source,
         ?string $note = null
     ) {
         $this->order = $order;
@@ -59,7 +60,7 @@ class OrderChangeLog
         $this->oldValue = self::normalize($oldValue);
         $this->newValue = self::normalize($newValue);
         $this->changedAt = new \DateTimeImmutable();
-        $this->changedBy = $changedBy;
+        $this->source = $source;
         $this->note = $note;
     }
 
@@ -111,27 +112,30 @@ class OrderChangeLog
     public function getOldValue(): mixed { return $this->oldValue; }
     public function getNewValue(): mixed { return $this->newValue; }
     public function getChangedAt(): \DateTimeImmutable { return $this->changedAt; }
-    public function getChangedBy(): ?string { return $this->changedBy; }
+    public function getSource(): OrderActionSource { return $this->source; }
+    public function getSourceLabel(): string { 
+        return $this->source->label($this->order); 
+    }
+
+    public function setSource(OrderActionSource $source): self { 
+        $this->source = $source; 
+        return $this; 
+    }
     public function getNote(): ?string { return $this->note; }
 
     // Fábricas de conveniência
-    public static function forStatus(AbstractOrder $order, OrderStatus $old, OrderStatus $new, ?string $by = null, ?string $note = null): self
+    public static function forStatus(AbstractOrder $order, OrderStatus $old, OrderStatus $new, OrderActionSource $source, ?string $note = null): self
     {
-        return new self($order, OrderChangeField::STATUS, $old, $new, $by, $note);
+        return new self($order, OrderChangeField::STATUS, $old, $new, $source, $note);
     }
 
-    public static function forPaymentMethod(AbstractOrder $order, string $old, string $new, ?string $by = null, ?string $note = null): self
+    public static function forPaymentMethod(AbstractOrder $order, string $old, string $new, OrderActionSource $source, ?string $note = null): self
     {
-        return new self($order, OrderChangeField::PAYMENT_METHOD, $old, $new, $by, $note);
+        return new self($order, OrderChangeField::PAYMENT_METHOD, $old, $new, $source, $note);
     }
 
-    public static function forDeliveryType(AbstractOrder $order, string $old, string $new, ?string $by = null, ?string $note = null): self
+    public static function forDeliveryType(AbstractOrder $order, string $old, string $new, OrderActionSource $source, ?string $note = null): self
     {
-        return new self($order, OrderChangeField::DELIVERY_TYPE, $old, $new, $by, $note);
+        return new self($order, OrderChangeField::DELIVERY_TYPE, $old, $new, $source, $note);
     }
-
-    /* public static function forScheduledAt(AbstractOrder $order, ?\DateTimeInterface $old, ?\DateTimeInterface $new, ?string $by = null, ?string $note = null): self
-    {
-        return new self($order, OrderChangeField::SCHEDULED_AT, $old, $new, $by, $note);
-    } */
 }

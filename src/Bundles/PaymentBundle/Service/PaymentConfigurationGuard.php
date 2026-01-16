@@ -2,9 +2,9 @@
 namespace App\Bundles\PaymentBundle\Service;
 
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Repository\AbstractOrderRepository;
 use App\Enum\OrderStatus;
-use App\Enum\PaymentMethod;
 
 class PaymentConfigurationGuard
 {
@@ -26,7 +26,7 @@ class PaymentConfigurationGuard
         return $this->orderRepository->hasPendingOrdersForGateway($seller, $blockingStatuses);
     }
 
-    public function isMethodTypeLocked(WorkspaceProfile $seller, PaymentMethod $method, array $statuses = []): bool
+    public function isMethodTypeLocked(WorkspaceProfile $seller, PaymentFlow $paymentFlow, array $statuses = []): bool
     {
         // Se não passarmos status, usamos os padrões de bloqueio
         if (empty($statuses)) {
@@ -39,6 +39,6 @@ class PaymentConfigurationGuard
         }
 
         // Buscamos se existe algum pedido para este vendedor, neste método, nestes status
-        return $this->orderRepository->hasPendingOrdersByMethodType($seller, $method, $statuses);
+        return $this->orderRepository->hasPendingOrdersByMethodType($seller, $paymentFlow, $statuses);
     }
 }

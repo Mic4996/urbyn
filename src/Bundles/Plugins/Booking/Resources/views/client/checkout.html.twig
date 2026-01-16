@@ -90,14 +90,14 @@
                         Método de Pagamento
                     </h2>
                     
-                    {# Campo de escolha do PaymentMethod (Radio Buttons) #}
+                    {# Campo de escolha do paymentFlow (Radio Buttons) #}
                     <div class="space-y-4">
-                    {% if form.paymentMethod is not empty %}
-                        {% for choice in form.paymentMethod %}
+                    {% if form.paymentFlow is not empty %}
+                        {% for choice in form.paymentFlow %}
                             {{ form_macros.radio_field(choice) }}
                         {% endfor %}
                     {% else %}
-                        {% do form.paymentMethod.setRendered %}
+                        {% do form.paymentFlow.setRendered %}
                     {% endif %}
                     </div>
 

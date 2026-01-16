@@ -6,6 +6,7 @@ use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderStatus;
 use Symfony\Contracts\EventDispatcher\Event;
 
+/** @deprecated */
 class OrderUpdatedEvent extends Event
 {
     public const NAME = 'order.updated';

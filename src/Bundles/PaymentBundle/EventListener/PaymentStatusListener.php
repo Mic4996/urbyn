@@ -28,22 +28,4 @@ class PaymentStatusListener
             default => $this->logger->warning("Contexto sem processador: " . $event->contextType->value),
         };
     }
-
-/*     public function onPaymentStatusChanged(PaymentStatusChangedEvent $event): void
-    {
-        if (!in_array($event->newStatus, [PaymentStatus::PAID, PaymentStatus::EXPIRED, PaymentStatus::FAILED])) {
-            return;
-        }
-
-        $this->logger->info("[PaymentStatusListener] Processando pagamento aprovado", [
-            'payment_id' => $event->paymentId,
-            'context' => $event->contextType->value
-        ]);
-
-        // Processamento por Contexto
-        match ($event->contextType) {
-            PaymentContextType::ORDER => $this->orderProcessor->process($event),
-            default => $this->logger->warning("Contexto de pagamento sem processador definido: " . $event->contextType->value),
-        };
-    } */
 }

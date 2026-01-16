@@ -2,13 +2,13 @@
 
 namespace App\Bundles\Plugins\Booking\Form\DTO;
 
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Enum\DeliveryType;
-use App\Enum\PaymentMethod;
 
 class CheckoutData
 {
     public DeliveryType $deliveryType = DeliveryType::DELIVERY;
-    public PaymentMethod $paymentMethod = PaymentMethod::ONLINE;
+    public PaymentFlow $paymentFlow = PaymentFlow::ONLINE;
     
     public ?string $notes = null; // Observações para o pedido
 

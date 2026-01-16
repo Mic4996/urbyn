@@ -2,17 +2,17 @@
 
 namespace App\DTO;
 
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\DeliveryType;
 use App\Enum\OrderStatus;
-use App\Enum\PaymentMethod;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class OrderManagementData
 {
     public ?OrderStatus $status = null;
-    #[Assert\NotNull(message: 'O método de pagamento é obrigatório.')]
-    public ?PaymentMethod $paymentMethod = null;
+    #[Assert\NotNull(message: 'O meio de pagamento é obrigatório.')]
+    public ?PaymentFlow $paymentFlow = null;
     #[Assert\NotNull(message: 'O tipo de entrega é obrigatório.')]
     public ?DeliveryType $deliveryType = null;
     #[Assert\Type(\DateTimeInterface::class, message: 'A data agendada deve ser uma data válida.')]
@@ -27,7 +27,7 @@ class OrderManagementData
     {
         $data = new self();
         $data->status = $order->getStatus();
-        $data->paymentMethod = $order->getPaymentMethod();
+        $data->paymentFlow = $order->getPaymentFlow();
         $data->deliveryType = $order->getDeliveryType();
         $data->pickupAddressText = $order->getPickupAddressText();
         $data->deliveryAddressText = $order->getDeliveryAddressText();

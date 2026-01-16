@@ -2,13 +2,12 @@
 
 namespace App\Repository;
 
-use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;
 use App\Enum\OrderStatus;
-use App\Enum\PaymentMethod;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -41,10 +40,10 @@ class AbstractOrderRepository extends ServiceEntityRepository
             ->where('o.seller = :seller')
             ->andWhere('o.status IN (:statuses)')
             // Filtro crucial: Apenas pedidos que dependem do processamento online
-            ->andWhere('o.paymentMethod = :onlineMethod') 
+            ->andWhere('o.paymentFlow = :onlineMethod') 
             ->setParameter('seller', $seller)
             ->setParameter('statuses', $blockingStatuses)
-            ->setParameter('onlineMethod', \App\Enum\PaymentMethod::ONLINE->value);
+            ->setParameter('onlineMethod', PaymentFlow::ONLINE->value);
 
         return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
@@ -52,15 +51,15 @@ class AbstractOrderRepository extends ServiceEntityRepository
     /**
      * Verifica se existem pedidos pendentes para um método de pagamento específico de um vendedor.
      */
-    public function hasPendingOrdersByMethodType(WorkspaceProfile $seller, PaymentMethod $method, array $statuses): bool
+    public function hasPendingOrdersByMethodType(WorkspaceProfile $seller, PaymentFlow $paymentFlow, array $statuses): bool
     {
         $qb = $this->createQueryBuilder('o')
             ->select('COUNT(o.id)')
             ->where('o.seller = :seller')
-            ->andWhere('o.paymentMethod = :method')
+            ->andWhere('o.paymentFlow = :flow')
             ->andWhere('o.status IN (:statuses)')
             ->setParameter('seller', $seller)
-            ->setParameter('method', $method->value)
+            ->setParameter('flow', $paymentFlow->value)
             ->setParameter('statuses', $statuses);
 
         return (int) $qb->getQuery()->getSingleScalarResult() > 0;

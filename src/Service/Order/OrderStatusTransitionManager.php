@@ -4,19 +4,14 @@ namespace App\Service\Order;
 
 use App\Enum\OrderStatus;
 use App\Entity\Abstracts\AbstractOrder;
-use App\Entity\OrderChangeLog;
-use Doctrine\ORM\EntityManagerInterface;
-/* use App\Event\OrderStatusChangedEvent;
-use App\Event\OrderCompletedEvent;
-use App\Event\OrderCanceledEvent;
-use App\Event\OrderRejectedEvent; */
+use App\Enum\OrderActionSource;
+use App\Event\Order\OrderStatusChangedEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class OrderStatusTransitionManager
 {
     public function __construct(
-        private readonly EventDispatcherInterface $dispatcher,
-        private readonly EntityManagerInterface $em
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     /**
@@ -45,7 +40,7 @@ final class OrderStatusTransitionManager
                 ];
 
                 return array_merge(
-                    match ($order->getPaymentMethod()?->isOnline()) {
+                    match ($order->getPaymentFlow()?->isOnline()) {
                         true => [OrderStatus::AWAITING_PAYMENT],
                         false => [OrderStatus::PROCESSING],
                     },
@@ -62,7 +57,7 @@ final class OrderStatusTransitionManager
                 ];
 
                 return array_merge(
-                    match ($order->getPaymentMethod()?->isOnline()) {
+                    match ($order->getPaymentFlow()?->isOnline()) {
                         true => [OrderStatus::PAID],
                         false => []
                     },
@@ -135,7 +130,7 @@ final class OrderStatusTransitionManager
     public function transition(
         AbstractOrder $order,
         OrderStatus $newStatus,
-        ?string $changedBy = null,
+        OrderActionSource $source,
         ?string $note = null
     ): bool {
         $oldStatus = $order->getStatus();
@@ -144,64 +139,26 @@ final class OrderStatusTransitionManager
             return false;
         }
 
-        // Atualiza o status do pedido
+        // Atualiza o status do pedido na entidade
         $order->setStatus($newStatus);
 
-        // Cria o registro de log da mudança de status
-        $log = OrderChangeLog::forStatus(
-            $order,
-            $oldStatus,
-            $newStatus,
-            $changedBy,
-            $note ?? sprintf('Status alterado de "%s" para "%s".', $oldStatus->label(), $newStatus->label())
+        if ($oldStatus === OrderStatus::DRAFT) {
+            // Não registra log para Draft -> Outro status
+            return true;
+        }
+
+        // Isso permite que o sistema reaja (Estorno, Estoque, etc) de forma desacoplada
+        $this->eventDispatcher->dispatch(
+            new OrderStatusChangedEvent(
+                $order, 
+                $oldStatus, 
+                $newStatus,
+                $source,
+                $note
+            ),
+            OrderStatusChangedEvent::NAME
         );
-
-        $this->em->persist($log);
-
-        /*
-        // Eventos podem ser despachados aqui, se necessário:
-        $this->dispatcher->dispatch(new OrderStatusChangedEvent($order, $oldStatus, $newStatus));
-
-        match ($newStatus) {
-            OrderStatus::COMPLETED => $this->dispatcher->dispatch(new OrderCompletedEvent($order)),
-            OrderStatus::CANCELED => $this->dispatcher->dispatch(new OrderCanceledEvent($order)),
-            OrderStatus::REJECTED_NO_STOCK,
-            OrderStatus::REJECTED_END_ESPEDIENT => $this->dispatcher->dispatch(new OrderRejectedEvent($order, $newStatus)),
-            default => null,
-        };
-        */
 
         return true;
     }
-
-
-/*     public function transition(AbstractOrder $order, OrderStatus $newStatus, ?string $changedBy = null, ?string $note = null): bool
-    {
-         $oldStatus = $order->getStatus();
-
-        if (!$this->canTransition($oldStatus, $newStatus)) {
-            return false;
-        }
-
-        $order->setStatus($newStatus);
-
-        // Cria histórico
-        $history = new OrderStatusHistory($order, $newStatus, $changedBy, $note);
-        $this->em->persist($history);
-        $this->em->flush();
-
-        // Evento genérico de mudança de status
-        $this->dispatcher->dispatch(new OrderStatusChangedEvent($order, $oldStatus, $newStatus));
-
-        // Eventos específicos por tipo de status
-        match ($newStatus) {
-            OrderStatus::COMPLETED => $this->dispatcher->dispatch(new OrderCompletedEvent($order)),
-            OrderStatus::CANCELED => $this->dispatcher->dispatch(new OrderCanceledEvent($order)),
-            OrderStatus::REJECTED_NO_STOCK,
-            OrderStatus::REJECTED_END_ESPEDIENT => $this->dispatcher->dispatch(new OrderRejectedEvent($order, $newStatus)),
-            default => null
-        }; 
-
-        return true;
-    } */
 }
