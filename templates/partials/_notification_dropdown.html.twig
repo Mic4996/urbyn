@@ -30,31 +30,48 @@
 
         <div class="max-h-96 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
             {% set notifications = getRecentNotifications(9) %}
-            
             {% for notification in notifications %}
-                <a href="{{ notification.link ?? path('core_bundle.notifications.index') }}" 
-                class="flex px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors {{ not notification.isRead ? 'bg-indigo-50/30 dark:bg-indigo-900/10' : '' }}">
-                    <div class="flex-shrink-0 mt-1">
-                        <div class="p-2 rounded-full 
-                            {{ notification.type == 'warning' ? 'bg-orange-100 text-orange-600' : 
-                            notification.type == 'error' ? 'bg-red-100 text-red-600' : 
-                            notification.type == 'success' ? 'bg-green-100 text-green-600' : 
-                            'bg-indigo-100 text-indigo-600' }}">
-                            {{ ux_icon(notification.getIconName(), { class: 'h-4 w-4' }) }}
+                <div class="relative group flex items-center hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors {{ not notification.isRead ? 'bg-indigo-50/30 dark:bg-indigo-900/10' : '' }}">
+                    
+                    {# Link Principal: Clica na mensagem e vai para o destino (marcando como lida) #}
+                    <a href="{{ path('core_bundle.notifications.read', { id: notification.id, redirect: 1 }) }}" 
+                    class="flex flex-1 px-4 py-3 min-w-0">
+                        <div class="flex-shrink-0 mt-1">
+                            <div class="p-2 rounded-full 
+                                {{ notification.type == 'warning' ? 'bg-orange-100 text-orange-600' : 
+                                notification.type == 'error' ? 'bg-red-100 text-red-600' : 
+                                notification.type == 'success' ? 'bg-green-100 text-green-600' : 
+                                'bg-indigo-100 text-indigo-600' }}">
+                                {{ ux_icon(notification.getIconName(), { class: 'h-4 w-4' }) }}
+                            </div>
                         </div>
-                    </div>
-                    <div class="ml-3 w-full">
-                        <p class="text-xs font-semibold text-gray-900 dark:text-white">
-                            {{ notification.title }}
-                        </p>
-                        <p class="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2">
-                            {{ notification.message }}
-                        </p>
-                        <p class="text-[10px] text-gray-400 mt-1">
-                            {{ notification.createdAt|date('d/m H:i') }}
-                        </p>
-                    </div>
-                </a>
+                        <div class="ml-3 w-full pr-8"> {# Padding na direita para não sobrepor o botão de check #}
+                            <p class="text-xs font-semibold text-gray-900 dark:text-white flex items-center gap-1">
+                                {{ notification.title }}
+                                {% if not notification.isRead %}
+                                    <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
+                                {% endif %}
+                            </p>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2">
+                                {{ notification.message }}
+                            </p>
+                            <p class="text-[10px] text-gray-400 mt-1">
+                                {{ notification.createdAt|date('d/m H:i') }}
+                            </p>
+                        </div>
+                    </a>
+
+                    {# Botão Lateral: Apenas marcar como lida sem sair do dropdown #}
+                    {% if not notification.isRead %}
+                        <div class="absolute right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <a href="{{ path('core_bundle.notifications.read', { id: notification.id }) }}" 
+                            class="h-4 w-4 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/50 rounded-md transition-all"
+                            title="Marcar como lida">
+                                {{ ux_icon('lucide:check', { class: 'h-4 w-4' }) }}
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
             {% else %}
                 <div class="p-8 text-center">
                     {{ ux_icon('lucide:bell-off', { class: 'h-8 w-8 mx-auto text-gray-300 mb-2' }) }}

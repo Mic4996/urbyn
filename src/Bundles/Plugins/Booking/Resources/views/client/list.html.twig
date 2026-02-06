@@ -216,11 +216,11 @@
                 {{ ux_icon('lucide:package-open', { class: 'size-16 mb-4 text-indigo-600 dark:text-indigo-400' }) }}
                 <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Sua lista de reserva está vazia</h3>
                 <p class="text-slate-600 dark:text-slate-400 mb-6">
-                {% if not validation.isAllowed() %}
+                {# {% if not validation.isAllowed() %}
                     {{ validation.getMessage()|boldify|raw }}
-                {% else %}
+                {% else %} #}
                     Parece que você ainda não adicionou nenhum item.
-                {% endif %}
+                {# {% endif %} #}
                 </p>
                 <a href="{{ path('booking_client.catalog.index', {'workspace_profile_slug': workspaceProfile.getSlug()}) }}" 
                     class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm 

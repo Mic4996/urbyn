@@ -2,9 +2,9 @@
 
 namespace App\Twig;
 
+use App\Bundles\Core\Registry\Platform\Notification\NotificationRegistry;
 use App\Bundles\Core\Twig\Runtime\PluginsRuntime;
 use App\Helper\FormIdHelper;
-use App\Provider\UserProvider;
 use App\Twig\Runtime\AssetExtensionRuntime;
 use App\Security\CSPNonceProvider;
 use Symfony\Component\Form\FormView;
@@ -14,8 +14,8 @@ use Twig\TwigFunction;
 class Functions extends AbstractExtension
 {
     public function __construct(
-        private readonly UserProvider $userProvider,
-        private readonly CSPNonceProvider $nonceProvider
+        private readonly CSPNonceProvider $nonceProvider,
+        private readonly NotificationRegistry $notificationRegistry,
     ) {
     }
 
@@ -62,11 +62,11 @@ class Functions extends AbstractExtension
 
     public function getUnreadNotificationCount(): int
     {
-        return $this->userProvider->getUnreadNotificationCount();
+        return $this->notificationRegistry->getTotalUnreadCount();
     }
 
     public function getRecentNotifications(int $limit = 9): array
     {
-        return $this->userProvider->getRecentNotifications($limit);
+        return $this->notificationRegistry->getAllRecent($limit);
     }
 }

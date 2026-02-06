@@ -106,6 +106,7 @@ class CheckoutController extends AbstractController
                     $data = $form->getData();
                     $this->checkoutProcessor->process($shoppingList, $data, $availableSlots);
                     $this->addFlash(Toast::SUCCESS, 'Seu pedido foi finalizado com sucesso.');
+                    return $this->redirectToRoute("user.purchases.index");
                 } catch (UserFacingException $e) {
                     $this->addFlash(Toast::ERROR, $e->getMessage());
                 } catch (\Exception $e) {
