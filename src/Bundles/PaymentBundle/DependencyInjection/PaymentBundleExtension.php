@@ -43,6 +43,7 @@ class PaymentBundleExtension extends Extension
         if (isset($config['checkout'])) {
             $container->setParameter('payment_bundle.checkout.max_attempts_per_order', $config['checkout']['max_attempts_per_order']);
             $container->setParameter('payment_bundle.checkout.session_expiration_minutes', $config['checkout']['session_expiration_minutes']);
+            $container->setParameter('payment_bundle.checkout.min_order_value_cents', $config['checkout']['min_order_value_cents']);
         }
 
         /*

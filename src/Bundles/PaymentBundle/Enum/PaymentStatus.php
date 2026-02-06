@@ -95,4 +95,16 @@ enum PaymentStatus: string
     {
         return $this === self::EXPIRED;
     }
+
+    // Canceled
+    public function isCanceled(): bool
+    {
+        return $this === self::CANCELED;
+    }
+
+    // Refunded
+    public function isRefunded(): bool
+    {
+        return $this === self::REFUNDED;
+    }
 }

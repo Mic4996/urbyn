@@ -2,10 +2,11 @@
 
 namespace App\Bundles\Core\Controller\Workspace;
 
+use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
 use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Dto\Workspace\AddressDTO;
 use App\Bundles\Core\Entity\Workspace\Address;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Form\Workspace\AddressFormType;
 use App\Bundles\Core\Service\Workspace\AddressService;
 use App\Exception\UserFacingException;
@@ -25,22 +26,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(WorkspaceVoter::ACCESS)]
 class WorkspaceAddressController extends AbstractController
 {
+    use WorkspaceGuards;
+
     public function __construct(
-        private readonly SubscriptionProvider $subscriptionProvider,
-        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
+        private readonly SubscriptionProvider $subProvider,
+        private readonly WorkspaceProfileProvider $wsProvider,
         private readonly WorkspaceUrlResolver $urlResolver,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly AddressService $addressService
     ) {
-    }
-
-    private function getWorkspaceProfile(): WorkspaceProfileInterface
-    {
-        $profile = $this->workspaceProfileProvider->getProfile();
-        if ($profile === null) {
-            throw new UserFacingException('Nenhum perfil de workspace encontrado.');
-        }
-        return $profile;
     }
 
     /**
@@ -51,17 +45,14 @@ class WorkspaceAddressController extends AbstractController
     {
         $returnUrl = $this->generateUrl('app_user.subscription'); // fallback
         try {
-            $profile = $this->getWorkspaceProfile();
-            $returnUrl = $this->urlResolver->resolveRoute("address.index", [
-                'workspace_profile_id' => $profile->getId()
-            ]);
+            $profile = $this->workspace($this->wsProvider, $this->subProvider);
+            $returnUrl = $this->urlResolver->resolveRoute("address.index");
 
             // Validar endereço
             $address = $this->findAndValidateAddress($profile, $address);
             $addressDTO = AddressDTO::fromEntity($address);
             $form = $this->addressService->getNamedFormAddressEdit(
-                $address->getId(), 
-                $profile->getId(),
+                $address->getId(),
                 $addressDTO
             );
             $form->handleRequest($request);
@@ -100,12 +91,10 @@ class WorkspaceAddressController extends AbstractController
 
         $returnUrl = $this->generateUrl('app_user.subscription'); // fallback
         try {
-            $profile = $this->getWorkspaceProfile();
-            $returnUrl = $this->urlResolver->resolveRoute("address.index", [
-                'workspace_profile_id' => $profile->getId()
-            ]);
+            $profile = $this->workspace($this->wsProvider, $this->subProvider);
+            $returnUrl = $this->urlResolver->resolveRoute("address.index");
 
-            $multiAddressAccess = $this->subscriptionProvider->getFeatureAccess('multi_address_access');
+            $multiAddressAccess = $this->subProvider->getFeatureAccess('multi_address_access');
 
             // O +1 considera o endereço base que todo workspace tem direito
             $limit = $multiAddressAccess->getLimit() + 1; 
@@ -153,10 +142,8 @@ class WorkspaceAddressController extends AbstractController
     {
         $returnUrl = $this->generateUrl('app_user.subscription'); // fallback
         try {
-            $profile = $this->getWorkspaceProfile();
-            $returnUrl = $this->urlResolver->resolveRoute("address.index", [
-                'workspace_profile_id' => $profile->getId()
-            ]);
+            $profile = $this->workspace($this->wsProvider, $this->subProvider);
+            $returnUrl = $this->urlResolver->resolveRoute("address.index");
 
             $address = $this->findAndValidateAddress($profile, $address);
             $this->validateCsrfToken($request, $address);
@@ -175,7 +162,7 @@ class WorkspaceAddressController extends AbstractController
         return $this->redirect($returnUrl);
     }
 
-    private function findAndValidateAddress(WorkspaceProfileInterface $profile, Address $address): Address
+    private function findAndValidateAddress(WorkspaceProfile $profile, Address $address): Address
     {
         $address = $profile->getAddresses()->filter(
             fn(Address $a) => $a->getId() === $address->getId()

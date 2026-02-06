@@ -43,8 +43,8 @@
     </div>
 {% endmacro %}
 
-{% macro empty_state(title, description, icon = 'lucide:layers', buttonText = null, drawerId = null, url = null, command = 'show-modal') %}
-<div class="flex flex-col items-center justify-center py-12 px-6 bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700/50 shadow-sm w-full">
+{% macro empty_state(title, description, icon = 'lucide:layers', buttonText = null, drawerId = null, url = null, command = 'show-modal', buttonIcon = 'lucide:external-link') %}
+<div class="flex flex-col items-center justify-center py-12 px-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm w-full">
     
     {# Círculo de Ícone Indigo #}
     <div class="size-16 bg-indigo-50 dark:bg-indigo-900/30 rounded-full flex items-center justify-center mb-5">
@@ -76,7 +76,7 @@
         {% elseif url %}
             {# Navegação para outra rota #}
             <a href="{{ url }}" class="{{ btnClasses }}">
-                {{ ux_icon('lucide:external-link', { class: 'size-3.5' }) }}
+                {{ ux_icon(buttonIcon, { class: 'size-3.5' }) }}
                 {{ buttonText }}
             </a>
         {% endif %}

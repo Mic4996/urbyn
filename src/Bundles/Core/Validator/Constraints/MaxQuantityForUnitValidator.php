@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Validator\Constraints;
 
 use App\Enum\UnitType;
-use NumberFormatter;
+use App\Helper\NumberHelper;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -16,83 +16,57 @@ class MaxQuantityForUnitValidator extends ConstraintValidator
             return;
         }
 
+        // O valor já é um inteiro (un) vindo do Transformer
         if ($value === null || $value === '') {
             return;
         }
 
-        $numeric = (new NumberFormatter('pt_BR', NumberFormatter::DECIMAL))->parse($value);
-        if ($numeric === false) {
-            $this->context->buildViolation('A quantidade informada não é um número válido.')
-                ->addViolation();
+        $root = $this->context->getRoot();
+        if (!$root instanceof FormInterface) {
             return;
         }
 
-        // Tenta obter unitType do form root
-        $root = $this->context->getRoot();
-        $unitValue = null;
-        if ($root instanceof FormInterface && $root->has('unitType')) {
-            $unitType = $root->get('unitType')->getData();
-        }
+        $unitType = $root->has('unitType') ? $root->get('unitType')->getData() : null;
 
-        // Normaliza enum para string se necessário
-        $unitValue = $unitType instanceof UnitType ? $unitType->value : $unitType;
+        if ($unitType === UnitType::UNIT) {
 
-        if ($unitValue === UnitType::UNIT->value) {
+            if ($root->has('quantityAvailable')) {
+                $stock = $root->get('quantityAvailable')->getData();
 
-            // Tenta obter quantityAvailable do form root
-            $quantityAvailable = null;
-            if ($root instanceof FormInterface && $root->has('displayQuantityAvailable')) {
-                $quantityAvailable = $root->get('displayQuantityAvailable')->getData();
+                // Ambos são inteiros, comparação direta e segura
+                if ($stock !== null && $value > $stock) {
+                    $this->context->buildViolation($constraint->maxMessage)
+                        ->setParameter('{{ limit }}', sprintf("%s do (estoque disponível)", NumberHelper::formatQuantity($stock, UnitType::UNIT->value)))
+                        ->addViolation();
+                    return;
+                }
             }
 
-            $quantityAvailable = (new NumberFormatter('pt_BR', NumberFormatter::DECIMAL))->parse($quantityAvailable);
-            if ($quantityAvailable === false) {
+            // Validar relação: Min não pode ser maior que Max
+            if ($root->has('minQuantity')) {
+                $minQuantity = $root->get('minQuantity')->getData();
+                if ($minQuantity !== null && $minQuantity > $value) {
+                    $this->context->buildViolation('A quantidade Máx. não pode ser menor que a quantidade Mín.')
+                        ->addViolation();
+                    return;
+                }
+            }
+
+            // Maximo
+            if ($value > $constraint->max) {
+                $this->context->buildViolation($constraint->maxMessage)
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->max, UnitType::UNIT->value))
+                    ->addViolation();
                 return;
             }
 
-            if($numeric > $quantityAvailable) {
-                $this->context->buildViolation($constraint->maxMessage)
-                    ->setParameter('{{ max }}', sprintf("(%s un) da quantidade disponível", $this->formatValueForDisplay($quantityAvailable)))
+            // Minimo
+            if ($value < $constraint->min) {
+                $this->context->buildViolation($constraint->minMessage)
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->min, UnitType::UNIT->value))
                     ->addViolation();
-            }elseif($numeric > $constraint->max) {
-                $this->context->buildViolation($constraint->maxMessage)
-                    ->setParameter('{{ max }}', $this->formatValueForDisplay($constraint->max))
-                    ->addViolation();
-            }
-
-            // Verificar se a quantidade minima e maior que a quantidade maxima em numeric
-            $minQuantity = null;
-            if ($root instanceof FormInterface && $root->has('displayMinQuantity')) {
-                $minQuantity = $root->get('displayMinQuantity')->getData();
-            }
-
-            $minQuantity = (new NumberFormatter('pt_BR', NumberFormatter::DECIMAL))->parse($minQuantity);
-            if ($minQuantity === false) {
                 return;
             }
-
-            if ($minQuantity > $numeric) {
-                $this->context->buildViolation('A quantidade máx. reservável não pode ser menor que a quantidade mín. reservável.')
-                    ->addViolation();
-            }
         }
-    }
-
-    /**
-     * Converte um valor float para uma string formatada para exibição em pt_BR.
-     *
-     * @param float $value O valor float a ser formatado.
-     * @return string A string formatada.
-     */
-    function formatValueForDisplay(float $value): string
-    {
-        // Cria um formatador para a localidade 'pt_BR' (português do Brasil)
-        $formatter = new NumberFormatter('pt_BR', NumberFormatter::DECIMAL);
-        
-        // Para unidades, sem casas decimais
-        $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 0);
-        $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 0);
-        
-        return $formatter->format($value);
     }
 }

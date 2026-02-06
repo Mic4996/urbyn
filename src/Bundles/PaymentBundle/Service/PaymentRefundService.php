@@ -9,7 +9,7 @@ use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Enum\RefundStatus;
 use App\Bundles\PaymentBundle\Factory\MercadoPagoConfigFactory;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
-use App\Enum\OrderActionSource;
+use App\Enum\ActionSource;
 use Doctrine\ORM\EntityManagerInterface;
 use MercadoPago\Client\Payment\PaymentRefundClient;
 use MercadoPago\Exceptions\MPApiException;
@@ -28,11 +28,11 @@ class PaymentRefundService
     /**
      * Ponto de entrada para iniciar ou retomar um reembolso.
      */
-    public function refund(Payment $payment, string $reason, OrderActionSource $source): bool
+    public function refund(Payment $payment, string $reason, ActionSource $source): bool
     {
         // Validações Preliminares
         if (!$payment->isPaid()) {
-            $this->logger->warning("Tentativa de estorno em pagamento não aprovado ID: {$payment->getId()}");
+            $this->logger->error("Tentativa de estorno em pagamento não aprovado ID: {$payment->getId()}");
             return false;
         }
 
@@ -50,7 +50,7 @@ class PaymentRefundService
             // Cálculo do valor a ser devolvido ao CLIENTE
             // Se o lojista cancelou: Devolvemos TUDO (o lojista perde a taxa já coletada) via StripeFeeCollectorService.
             // Se o cliente cancelou: Devolvemos apenas o LÍQUIDO (sem taxa de processamento stripe e a comissão da plataforma).
-            $amount = ($source === OrderActionSource::SELLER) 
+            $amount = ($source === ActionSource::SELLER) 
                 ? $payment->getAmount() 
                 : $payment->getNetAmount();
 
@@ -66,7 +66,7 @@ class PaymentRefundService
     /**
      * Lógica interna de execução com Gateway
      */
-    private function executeRefund(PaymentRefund $refund, string $reason, OrderActionSource $source): bool
+    private function executeRefund(PaymentRefund $refund, string $reason, ActionSource $source): bool
     {
         $payment = $refund->getPayment();
         $refund->setStatus(RefundStatus::PROCESSING);
@@ -88,64 +88,75 @@ class PaymentRefundService
             $this->em->flush();
             return $success;
 
-        } catch (\Exception $e) {
-            $this->handleRefundError($refund, $e->getMessage());
+        } catch (\Throwable $e) {
+            $this->handleRefundError($refund, $e);
             return false;
         }
     }
 
-    private function handleRefundError(PaymentRefund $refund, string $errorMessage): void
+    /**
+     * Tratamento de erro especializado por Gateway
+     */
+    private function handleRefundError(PaymentRefund $refund, \Throwable $exception): void
     {
-        $refund->addErrorLog($errorMessage);
+        $message = $exception->getMessage();
+        $refund->addErrorLog($message);
         
-        // Exemplo Stripe: "balance_insufficient"
-        if (str_contains(strtolower($errorMessage), 'insufficient')) {
-            $refund->setStatus(RefundStatus::RETRY_SCHEDULED);
-            // Agenda para daqui a 24h
-            $refund->setNextAttemptAt(new \DateTime('+24 hours'));
-        } else {
-            // Outros erros (ex: chaves inválidas, transação expirada)
-            $refund->setStatus(RefundStatus::FAILED_CRITICAL);
+        $shouldRetry = false;
+        $isCritical = true; // Por padrão, erros de API são críticos
+
+        // --- LÓGICA STRIPE ---
+        if ($exception instanceof ApiErrorException) {
+            if ($exception->getStripeCode() === 'balance_insufficient') {
+                $shouldRetry = true;
+                $isCritical = false;
+            }
         }
 
-        $this->logger->error("Erro no Refund ID {$refund->getId()}: {$errorMessage}");
+        // --- LÓGICA MERCADO PAGO ---
+        if ($exception instanceof MPApiException) {
+            $apiResponse = $exception->getApiResponse();
+            $content = $apiResponse?->getContent();
+            
+            // O MP costuma enviar o código dentro de um array de 'cause' ou no corpo principal
+            $mpErrorCode = $content['cause'][0]['code'] ?? $content['error_code'] ?? null;
+
+            $shouldRetry = match ((string)$mpErrorCode) {
+                // Se o saldo for insuficiente ou a ação não for válida agora (pode ser delay de processamento)
+                '2063', 'insufficient_amount' => true,
+                default => false
+            };
+
+            // Erros que indicam que nunca vai funcionar (Não adianta tentar de novo)
+            $isCritical = match ((string)$mpErrorCode) {
+                '2024', '15016' => true, // Pagamento muito antigo (MP tem limite de dias para estorno)
+                '3024', '4295'  => true, // Estorno parcial não suportado para esta transação
+                '4296'          => false, // Já foi estornado
+                default => true
+            };
+
+            // Caso especial: Já estornado
+            if ($mpErrorCode === '4296') {
+                $refund->setStatus(RefundStatus::COMPLETED);
+                $this->em->flush();
+                return;
+            }
+        }
+
+        // --- APLICAÇÃO DO ESTADO FINAL ---
+        if ($shouldRetry) {
+            $refund->setStatus(RefundStatus::RETRY_SCHEDULED);
+            $refund->setNextAttemptAt(new \DateTimeImmutable('+24 hours'));
+            $this->logger->debug("[Refund] Erro temporário no Gateway. Agendado para 24h.", ['code' => $mpErrorCode ?? 'n/a']);
+        } elseif ($isCritical) {
+            $refund->setStatus(RefundStatus::FAILED_CRITICAL);
+            $this->logger->error("[Refund] Erro impeditivo no estorno.", ['message' => $message]);
+        }
+
         $this->em->flush();
     }
 
-/*     private function refundStripe(Payment $payment, string $reason, OrderActionSource $source): bool
-    {
-        $stripe = $this->stripeClientFactory->create();
-        
-        // Cálculo do valor a ser devolvido ao CLIENTE
-        // Se o lojista cancelou: Devolvemos TUDO (o lojista perde a taxa já coletada) via StripeFeeCollectorService.
-        // Se o cliente cancelou: Devolvemos apenas o LÍQUIDO (sem taxa de processamento stripe e a comissão da plataforma).
-        $refundAmount = ($source === OrderActionSource::SELLER)
-            ? $payment->getAmount()     // Valor Total (Ex: R$ 100)
-            : $payment->getNetAmount(); // Valor Líquido (Ex: R$ 90)
-
-        $params = [
-            'payment_intent' => $payment->getGatewayTransactionId(),
-            'amount' => (int) ($refundAmount * 100), // Stripe em centavos
-            'reason' => 'requested_by_customer',
-            'refund_application_fee' => false, // O seu lucro e a taxa coletada ficam com você
-            'reverse_transfer' => true,        // Puxa o saldo da conta do lojista
-        ];
-
-        try {
-            $stripe->refunds->create($params);
-
-            if ($source === OrderActionSource::SELLER) {
-                $payment->setFeeCollectionStatus(PaymentFeeCollectionStatus::COLLECTED);
-            }
-
-            return true;
-        } catch (\Exception $e) {
-            $this->logger->error("Erro no estorno Urbyn: " . $e->getMessage());
-            return false;
-        }
-    } */
-
-    private function refundStripe(PaymentRefund $refund, string $reason, OrderActionSource $source): bool
+    private function refundStripe(PaymentRefund $refund, string $reason, ActionSource $source): bool
     {
         $payment = $refund->getPayment();
         $stripe = $this->stripeClientFactory->create();
@@ -179,7 +190,6 @@ class PaymentRefundService
             throw new \Exception($e->getMessage());
         }
     }
-
 
     private function refundMercadoPago(PaymentRefund $refund, string $reason): bool
     {

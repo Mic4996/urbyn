@@ -3,7 +3,9 @@
 namespace App\Bundles\PaymentBundle\Repository;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
+use App\Bundles\PaymentBundle\Util\StripeIdHelper;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Persistence\ManagerRegistry;
@@ -16,6 +18,44 @@ class PaymentRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Payment::class);
+    }
+
+    /**
+     * Busca um pagamento pelo ID do Gateway, identificando automaticamente o campo correto.
+     */
+    public function findByStripeId(string $stripeId): ?Payment
+    {
+        if (!$stripeId) {
+            return null;
+        }
+        
+        // Usando a lógica que centralizamos
+        $field = match (true) {
+            StripeIdHelper::isSession($stripeId) => 'gatewaySessionId',
+            StripeIdHelper::isIntent($stripeId) => 'gatewayTransactionId',
+            default => null
+        };
+
+        if (!$field) {
+            return null;
+        }
+
+        return $this->findOneBy([$field => $stripeId, 'gatewayName' => Gateway::STRIPE->value]);
+    }
+
+    /**
+     * Busca um pagamento pelo ID do Gateway, considerando múltiplos campos possíveis.
+     */
+    public function findOneByGatewayId(string $id, Gateway $gateway): ?Payment
+    {
+        return $this->createQueryBuilder('p')
+            ->where('p.gatewayName = :gateway')
+            ->andWhere('p.gatewayPaymentId = :id OR p.gatewaySessionId = :id OR p.id = :id')
+            ->setParameter('gateway', $gateway->value)
+            ->setParameter('id', $id)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     /**
@@ -48,27 +88,5 @@ class PaymentRepository extends ServiceEntityRepository
             ]))
             ->getQuery()
             ->getSingleScalarResult();
-    }
-
-    /**
-     * Salva um pagamento (persist + flush opcional).
-     */
-    public function save(Payment $payment, bool $flush = true): void
-    {
-        $this->_em->persist($payment);
-        if ($flush) {
-            $this->_em->flush();
-        }
-    }
-
-    /**
-     * Remove um pagamento (soft delete poderia ser implementado depois).
-     */
-    public function remove(Payment $payment, bool $flush = true): void
-    {
-        $this->_em->remove($payment);
-        if ($flush) {
-            $this->_em->flush();
-        }
     }
 }

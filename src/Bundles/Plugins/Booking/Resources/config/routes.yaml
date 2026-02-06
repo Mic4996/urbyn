@@ -1,21 +1,22 @@
 # Resources/config/routes.yaml
-booking_manager:
-    resource:
-        path: ../../Controller/Manager
-        namespace: App\Bundles\Plugins\Booking\Controller\Manager
-    type: attribute
-    prefix: /booking/manager
-    name_prefix: booking_manager.
-
 booking_client:
     resource:
         path: ../../Controller/Client
         namespace: App\Bundles\Plugins\Booking\Controller\Client
     type: attribute
-    prefix: /{commercial_handle_id}/booking
+    # Agora a rota fica: /c/nome-da-loja/booking
+    prefix: /c/{workspace_profile_slug}/booking
     name_prefix: booking_client.
     defaults:
         context: 'client'
-        _commercial_handle_id:
+        _workspace_profile_slug:
             fail_route: 'app_user.hub'
             fail_params: []
+
+booking_manager:
+    resource:
+        path: ../../Controller
+        namespace: App\Bundles\Plugins\Booking\Controller
+    type: attribute
+    prefix: /booking
+    name_prefix: booking_manager.

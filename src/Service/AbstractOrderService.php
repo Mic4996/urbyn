@@ -8,7 +8,7 @@ use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\OrderChangeLog;
-use App\Enum\OrderActionSource;
+use App\Enum\ActionSource;
 use App\Enum\OrderChangeField;
 use App\Enum\OrderStatus;
 use App\Event\Order\OrderCanceledEvent;
@@ -37,7 +37,7 @@ class AbstractOrderService
     /**
      * Cancela um pedido a pedido
      */
-    public function cancel(AbstractOrder $order, string $reason, OrderActionSource $source): void
+    public function cancel(AbstractOrder $order, string $reason, ActionSource $source): void
     {
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order, $reason, $source) {
             $previousStatus = $order->getStatus();
@@ -110,7 +110,7 @@ class AbstractOrderService
                 $this->orderStatusTransitionManager->transition(
                     $existingOrder,
                     $data->status,
-                    OrderActionSource::SELLER
+                    ActionSource::SELLER
                 );
             }
 
@@ -119,7 +119,7 @@ class AbstractOrderService
 
             if (!empty($changedFields)) {
                 $this->eventDispatcher->dispatch(
-                    new OrderFieldsUpdatedEvent($existingOrder, $changedFields, OrderActionSource::SELLER),
+                    new OrderFieldsUpdatedEvent($existingOrder, $changedFields, ActionSource::SELLER),
                     OrderFieldsUpdatedEvent::NAME
                 );
             }
@@ -225,7 +225,7 @@ class AbstractOrderService
                 $this->orderStatusTransitionManager->transition(
                     $existingOrder,
                     $newStatus,
-                    OrderActionSource::SELLER
+                    ActionSource::SELLER
                 );
             }
 
@@ -233,7 +233,7 @@ class AbstractOrderService
 
             if (count($changedFields) > 0) {
                 $this->eventDispatcher->dispatch(
-                    new OrderFieldsUpdatedEvent($existingOrder, $changedFields, OrderActionSource::SELLER),
+                    new OrderFieldsUpdatedEvent($existingOrder, $changedFields, ActionSource::SELLER),
                     OrderFieldsUpdatedEvent::NAME
                 );
             }
@@ -251,7 +251,7 @@ class AbstractOrderService
                 $order,
                 $oldValues['paymentFlow']->getLabel(),
                 $newData->paymentFlow?->getLabel(),
-                OrderActionSource::SELLER,
+                ActionSource::SELLER,
                 sprintf('Fluxo de pagamento alterado de "%s" para "%s".', $oldValues['paymentFlow']->getLabel(), $newData->paymentFlow?->getLabel())
             );
             $em->persist($log);
@@ -263,7 +263,7 @@ class AbstractOrderService
                 $order,
                 $oldValues['deliveryType']->getLabel(),
                 $newData->deliveryType->getLabel(),
-                OrderActionSource::SELLER,
+                ActionSource::SELLER,
                 sprintf('Tipo de entrega alterado de "%s" para "%s".', $oldValues['deliveryType']->getLabel(), $newData->deliveryType->getLabel())
             );
             $em->persist($log);
@@ -277,7 +277,7 @@ class AbstractOrderService
                 $isDelivery ? OrderChangeField::SCHEDULED_AT_DELIVERY : OrderChangeField::SCHEDULED_AT_PICKUP,
                 $oldValues['scheduledAt']?->format('Y-m-d H:i'),
                 $newData->scheduledAt?->format('Y-m-d H:i'),
-                OrderActionSource::SELLER,
+                ActionSource::SELLER,
                 sprintf(
                     'Horário reagendado de "%s" para "%s".',
                     $oldValues['scheduledAt']?->format('d/m/Y H:i') ?? '—',
@@ -294,7 +294,7 @@ class AbstractOrderService
                 OrderChangeField::PICKUP_ADDRESS,
                 $oldValues['pickupAddressText'],
                 $newData->pickupAddressText,
-                OrderActionSource::SELLER,
+                ActionSource::SELLER,
                 sprintf(
                     'Local de retirada alterado de "%s" para "%s".',
                     $oldValues['pickupAddressText'] ?? '—',
@@ -311,7 +311,7 @@ class AbstractOrderService
                 OrderChangeField::DELIVERY_ADDRESS,
                 $oldValues['deliveryAddressText'],
                 $newData->deliveryAddressText,
-                OrderActionSource::SELLER,
+                ActionSource::SELLER,
                 sprintf(
                     'Endereço de entrega alterado de "%s" para "%s".',
                     $oldValues['deliveryAddressText'] ?? '—',
@@ -353,7 +353,7 @@ class AbstractOrderService
                 $order,
                 $oldStatus,
                 OrderStatus::PAID,
-                OrderActionSource::PAYMENT_GATEWAY,
+                ActionSource::PAYMENT_GATEWAY,
                 $gatewayName !== null
                     ? sprintf('Pagamento confirmado via %s.', ucfirst($gatewayName))
                     : 'Pagamento confirmado.'
@@ -374,7 +374,7 @@ class AbstractOrderService
         $this->updateStatus($order, OrderStatus::PAYMENT_REFUNDED);
     } */
 
-    public function getOrdersBySeller(Request $request, WorkspaceProfile $seller): array
+/*     public function getOrdersBySeller(Request $request, WorkspaceProfile $seller): array
     {
         $pagination = RequestHelper::getPagination($request);
         $limitRows = $pagination['limitRows'];
@@ -398,5 +398,5 @@ class AbstractOrderService
     public function getOrderBySellerDetails(int $id, WorkspaceProfile $seller): ?AbstractOrder
     {
         return $this->orderRepository->findOneBy(['id' => $id, 'seller' => $seller]);
-    }
+    } */
 }

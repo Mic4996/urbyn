@@ -8,6 +8,7 @@ use App\Provider\UserProvider;
 use App\Bundles\Core\Repository\NotificationRepository;
 use App\Bundles\Core\Entity\Notification;
 use App\Helper\RequestHelper;
+use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,8 +20,9 @@ use Symfony\Component\Routing\Annotation\Route;
 class NotificationController extends AbstractController
 {
     public function __construct(
-        private readonly NotificationRepository $notificationRepository,
+        private readonly WorkspaceProfileProvider $wsProvider,
         private readonly UserProvider $userProvider,
+        private readonly NotificationRepository $notificationRepository,
         private readonly EntityManagerInterface $entityManager
     ) {}
 
@@ -34,7 +36,7 @@ class NotificationController extends AbstractController
 
         // Preparamos os alvos (User + Workspace)
         $owners = [['type' => Notification::OWNER_USER, 'id' => $user->getId()]];
-        $profile = $this->userProvider->getWorkspaceProfile();
+        $profile = $this->wsProvider->getProfile();
         
         if ($profile) {
             $owners[] = ['type' => Notification::OWNER_WORKSPACE, 'id' => $profile->getId()];
@@ -89,7 +91,7 @@ class NotificationController extends AbstractController
         if ($notification->getOwnerType() === Notification::OWNER_USER) {
             $isOwner = (int) $notification->getOwnerId() === (int) $user->getId();
         } elseif ($notification->getOwnerType() === Notification::OWNER_WORKSPACE) {
-            $profile = $this->userProvider->getWorkspaceProfile();
+            $profile = $this->wsProvider->getProfile();
             $isOwner = $profile && (int) $notification->getOwnerId() === (int) $profile->getId();
         }
 

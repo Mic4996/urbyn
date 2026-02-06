@@ -1,103 +1,186 @@
 {% extends '@BookingPlugin/layout/backend.html.twig' %}
 {% import 'macros/switch_field.html.twig' as switch %}
 
-{% block title %}Configurações - Reserva | {{ parent() }}{% endblock %}
+{% block title %}Configurações - Booking | {{ parent() }}{% endblock %}
 
 {% block content %}
-
     {{ include('partials/_page_header.html.twig', {
         route_name: 'booking_manager.catalog.index',
-        title: 'Configurações',
+        title: 'Configurações do Plugin',
         breadcrumbs: [
-            { title: 'Inicio', route: 'booking_manager.catalog.index' },
-            { title: null, route: null }
+            { title: 'Início', route: 'booking_manager.catalog.index' },
+            { title: 'Configurações', route: null }
         ]
     }) }}
 
-<div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10 w-full lg:w-9/12">
+<div class="max-w-4xl mt-8">
+    {{ form_start(form, {
+        'attr': {
+            'action': path('booking_manager.settings.update'),
+            'class': 'space-y-10',
+            'data-turbo': 'false'
+        },
+        'method': 'post'
+    }) }}
 
-    <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3 mt-8">
-        {{ form_start(form, {
-            'attr': {
-                'action': path('booking_manager.settings.update'),
-                'class': 'md:col-span-2 space-y-6',
-                'data-turbo': 'false'
-            },
-            'method': 'post'
-        }) }}
-
-            {# ---------------------------------------------------- #}
-            {# 1. Extensões para itens #}
-            {# ---------------------------------------------------- #}
-            <h3 class="font-semibold text-lg text-gray-900 dark:text-white">Extensões de Itens</h3>
-            <div class="space-y-4">
-                {{ switch.switch_field(form.hasColors) }}
-                {{ switch.switch_field(form.hasSizes) }}
+        {# --- CONFIGURAÇÕES E FUNCIONALIDADES --- #}
+        <section class="space-y-6">
+            <div class="flex items-end justify-between border-b border-gray-100 dark:border-slate-800 pb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        {{ ux_icon('lucide:settings-2', { class: 'size-5 text-indigo-500' }) }}
+                        Geral e Itens
+                    </h3>
+                    <p class="text-xs text-gray-500">Controle a disponibilidade do plugin e as variantes dos seus produtos.</p>
+                </div>
+                <button type="submit" name="{{ form.submit.vars.full_name }}" class="{{ ui_button_primary_classes() }} py-1.5 text-xs">Salvar Alterações</button>
             </div>
 
-            {# Adiciona um separador visual #}
-            <hr class="border-gray-200 dark:border-white/10 mt-6 mb-6">
+            {# Linha de Destaque: Ativação Principal #}
+            <div class="p-4 rounded-2xl bg-indigo-50/40 dark:bg-indigo-900/10 border border-indigo-100/50 dark:border-indigo-800/30">
+                <div class="max-w-xs">
+                    {{ switch.switch_field(form.isActive) }}
+                </div>
+            </div>
 
-            {# ---------------------------------------------------- #}
-            {# 2. Configurações Logísticas/Financeiras (NOVO TÍTULO) #}
-            {# ---------------------------------------------------- #}
-            <h3 class="font-semibold text-lg text-gray-900 dark:text-white">Logística e Valores</h3>
+        {# Grid de Funcionalidades Específicas #}
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
             
-            {# Campo Taxa de Entrega #}
-            <div class="col-span-2">
-                {{ form_label(form.deliveryFee, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                {{ form_widget(form.deliveryFee, { attr: { class: ui_input_classes() } }) }}
-                {{ form_help(form.deliveryFee, { help_attr: { class: ui_help_text_classes() }} ) }}
-                <div id="{{ feedback_id(form.deliveryFee) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                    {{ form_errors(form.deliveryFee) }}
+            {# Variação: Cores #}
+            <div class="group relative p-5 py-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-pink-500"></div>
+                <div class="flex items-center gap-4">
+                    <div class="flex-shrink-0 size-10 rounded-xl bg-pink-50 dark:bg-pink-900/20 flex items-center justify-center text-pink-600 dark:text-pink-400 group-hover:scale-110 transition-transform">
+                        {{ ux_icon('lucide:palette', { class: 'size-6' }) }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Catálogo</span>
+                        {{ switch.switch_field(form.hasColors) }}
+                    </div>
                 </div>
             </div>
 
-            {# Valor Mínimo do Pedido #}
-            <div class="col-span-2">
-                {{ form_label(form.minimumOrderValue, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                {{ form_widget(form.minimumOrderValue, { attr: { class: ui_input_classes() } }) }}
-                {{ form_help(form.minimumOrderValue, { help_attr: { class: ui_help_text_classes() }} ) }}
-                <div id="{{ feedback_id(form.minimumOrderValue) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                    {{ form_errors(form.minimumOrderValue) }}
+            {# Variação: Tamanhos #}
+            <div class="group relative p-5 py-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                <div class="flex items-center gap-4">
+                    <div class="flex-shrink-0 size-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+                        {{ ux_icon('lucide:maximize', { class: 'size-6' }) }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Catálogo</span>
+                        {{ switch.switch_field(form.hasSizes) }}
+                    </div>
                 </div>
             </div>
 
-            {# Tempo de preparo do pedido #}
-            <div class="col-span-2">
-                {{ form_label(form.deliveryPreparationTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                {{ form_widget(form.deliveryPreparationTime, { attr: { class: ui_select_classes() } }) }}
-                {{ form_help(form.deliveryPreparationTime, { help_attr: { class: ui_help_text_classes() }} ) }}
-                <div id="{{ feedback_id(form.deliveryPreparationTime) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                    {{ form_errors(form.deliveryPreparationTime) }}
+            {# Logística: Estoque #}
+            <div class="group relative p-5 py-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+                <div class="flex items-center gap-4">
+                    <div class="flex-shrink-0 size-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+                        {{ ux_icon('lucide:refresh-cw', { class: 'size-6' }) }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <span class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Logística</span>
+                        {{ switch.switch_field(form.autoReactivateStock) }}
+                    </div>
                 </div>
             </div>
 
-            {#  Tempo médio de entrega #}
-            <div class="col-span-2">
-                {{ form_label(form.deliveryTravelTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                {{ form_widget(form.deliveryTravelTime, { attr: { class: ui_select_classes() } }) }}
-                {{ form_help(form.deliveryTravelTime, { help_attr: { class: ui_help_text_classes() }} ) }}
-                <div id="{{ feedback_id(form.deliveryTravelTime) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                    {{ form_errors(form.deliveryTravelTime) }}
+        </div>
+        </section>
+
+        {# --- LOGÍSTICA E VALORES (Centavos) --- #}
+        <section class="space-y-4">
+            <div class="flex items-end justify-between border-b border-gray-100 dark:border-slate-800 pb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        {{ ux_icon('lucide:banknote', { class: 'size-5 text-indigo-500' }) }}
+                        Financeiro e Prazos
+                    </h3>
+                    <p class="text-xs text-gray-500">Taxas, valores mínimos e tempos de operação.</p>
                 </div>
+                <button type="submit" name="{{ form.submit.vars.full_name }}" class="{{ ui_button_primary_classes() }} py-1.5 text-xs">Salvar Logística</button>
             </div>
 
-            {# Horário de início do processamento de pedidos #}
-            <div class="col-span-2">
-                {{ form_label(form.processingStartTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                {{ form_widget(form.processingStartTime, { attr: { class: ui_input_classes() } }) }}
-                {{ form_help(form.processingStartTime, { help_attr: { class: ui_help_text_classes() }} ) }}
-                <div id="{{ feedback_id(form.processingStartTime) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                    {{ form_errors(form.processingStartTime) }}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
+                {# Taxa de Entrega #}
+                <div class="space-y-1">
+                    {{ form_label(form.deliveryFeeCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                    {{ form_widget(form.deliveryFeeCents, { attr: { class: ui_input_classes() } }) }}
+                    {{ form_help(form.deliveryFeeCents, { help_attr: { class: ui_help_text_classes() }} ) }}
+                </div>
+
+                {# Taxa de Retirada #}
+                <div class="space-y-1">
+                    {{ form_label(form.pickupFeeCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                    {{ form_widget(form.pickupFeeCents, { attr: { class: ui_input_classes() } }) }}
+                    {{ form_help(form.pickupFeeCents, { help_attr: { class: ui_help_text_classes() }} ) }}
+                </div>
+
+                {# Valor Mínimo #}
+                <div class="space-y-1">
+                    {{ form_label(form.minimumOrderValueCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                    {{ form_widget(form.minimumOrderValueCents, { attr: { class: ui_input_classes() } }) }}
+                    {{ form_help(form.minimumOrderValueCents, { help_attr: { class: ui_help_text_classes() }} ) }}
+                </div>
+
+                <div class="hidden md:block"></div> {# Spacer #}
+
+                {# Tempo de Preparo #}
+                <div class="space-y-1">
+                    {{ form_label(form.deliveryPreparationTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                    {{ form_widget(form.deliveryPreparationTime, { attr: { class: ui_select_classes() } }) }}
+                    {{ form_help(form.deliveryPreparationTime, { help_attr: { class: ui_help_text_classes() }} ) }}
+                </div>
+
+                {# Tempo de Viagem #}
+                <div class="space-y-1">
+                    {{ form_label(form.deliveryTravelTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                    {{ form_widget(form.deliveryTravelTime, { attr: { class: ui_select_classes() } }) }}
+                    {{ form_help(form.deliveryTravelTime, { help_attr: { class: ui_help_text_classes() }} ) }}
                 </div>
             </div>
+        </section>
 
-            {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
+        {# --- SEÇÃO 3: AGENDAMENTO (O NOVO CORAÇÃO) --- #}
+        <section class="space-y-4 pb-12">
+            <div class="flex items-end justify-between border-b border-gray-100 dark:border-slate-800 pb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        {{ ux_icon('lucide:calendar-check', { class: 'size-5 text-indigo-500' }) }}
+                        Agendamento
+                    </h3>
+                    <p class="text-xs text-gray-500">Configure como os clientes podem reservar horários.</p>
+                </div>
+                {{ form_widget(form.submit, { 'label': 'Salvar Agendamento', 'attr':{ class: ui_button_primary_classes() ~ ' py-1.5 text-xs' }}) }}
+            </div>
 
-        {{ form_end(form) }}
-    </div>
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm space-y-6">
+                <div class="max-w-md">
+                    {{ switch.switch_field(form.isSchedulingEnabled) }}
+                </div>
 
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-50 dark:border-slate-700/50">
+                    <div class="space-y-1">
+                        {{ form_label(form.schedulingMaxDays, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                        <div class="w-42">
+                            {{ form_widget(form.schedulingMaxDays, { attr: { class: ui_select_classes() } }) }}
+                        </div>
+                        {{ form_help(form.schedulingMaxDays, { help_attr: { class: ui_help_text_classes() }} ) }}
+                    </div>
+                </div>
+            </div>
+        </section>
 
+        {# Rodapé Flutuante ou Fixado para cancelar #}
+        <div class="flex justify-center border-t border-gray-100 dark:border-slate-800 pt-6">
+            <a href="{{ path('booking_manager.catalog.index') }}" class="text-sm text-gray-500 hover:text-red-500 transition-colors">
+                Descartar alterações e voltar ao catálogo
+            </a>
+        </div>
+
+    {{ form_end(form) }}
 </div>
 {% endblock %}

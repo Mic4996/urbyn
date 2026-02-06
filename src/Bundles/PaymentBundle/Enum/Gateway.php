@@ -15,6 +15,14 @@ enum Gateway: string
         };
     }
 
+    public function getIcon(): string
+    {
+        return match($this) {
+            self::STRIPE => 'simple-icons:stripe',
+            self::MERCADOPAGO => 'simple-icons:mercadopago',
+        };
+    }
+
     public function isStripe(): bool
     {
         return $this === self::STRIPE;

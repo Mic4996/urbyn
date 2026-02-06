@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Validator\Constraints;
 
 use App\Enum\UnitType;
-use NumberFormatter;
+use App\Helper\NumberHelper;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -16,67 +16,49 @@ class MinQuantityForUnitValidator extends ConstraintValidator
             return;
         }
 
+        // Valor já chega como INT vindo do Transformer
         if ($value === null || $value === '') {
             return;
         }
 
-        $numeric = (new NumberFormatter('pt_BR', NumberFormatter::DECIMAL))->parse($value);
-        if ($numeric === false) {
-            $this->context->buildViolation('A quantidade informada não é um número válido.')
-                ->addViolation();
+        $root = $this->context->getRoot();
+        if (!$root instanceof FormInterface) {
             return;
         }
 
-        // Tenta obter unitType do form root
-        $root = $this->context->getRoot();
-        $unitValue = null;
-        if ($root instanceof FormInterface && $root->has('unitType')) {
-            $unitType = $root->get('unitType')->getData();
-        }
+        $unitType = $root->has('unitType') ? $root->get('unitType')->getData() : null;
 
-        // Normaliza enum para string se necessário
-        $unitValue = $unitType instanceof UnitType ? $unitType->value : $unitType;
+        // Validamos apenas se o tipo for UNIT
+        if ($unitType === UnitType::UNIT) {
 
-        if ($unitValue === UnitType::UNIT->value) {
-            if($constraint->min !== null && $numeric < $constraint->min) {
+            // Mínimo não pode ser maior que o estoque disponível
+            if ($root->has('quantityAvailable')) {
+                $stock = $root->get('quantityAvailable')->getData();
+
+                // Ambos são inteiros, comparação direta e segura
+                if ($stock !== null && $value > $stock) {
+                    $this->context->buildViolation($constraint->maxMessage)
+                        ->setParameter('{{ limit }}', sprintf("%s do (estoque disponível)", NumberHelper::formatQuantity($stock, UnitType::UNIT->value)))
+                        ->addViolation();
+                    return;
+                }
+            }
+
+            // Minimo
+            if ($value < $constraint->min) {
                 $this->context->buildViolation($constraint->minMessage)
-                    ->setParameter('{{ min }}', $this->formatValueForDisplay($constraint->min))
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->min, UnitType::UNIT->value))
                     ->addViolation();
-            }
-
-            // Tenta obter quantityAvailable do form root
-            if ($root instanceof FormInterface && $root->has('displayQuantityAvailable')) {
-                $quantityAvailable = $root->get('displayQuantityAvailable')->getData();
-            }
-
-            $quantityAvailable = (new NumberFormatter('pt_BR', NumberFormatter::DECIMAL))->parse($quantityAvailable);
-            if ($quantityAvailable === false) {
                 return;
             }
-            if($numeric > $quantityAvailable) {
+
+            // Maximo
+            if ($value > $constraint->max) {
                 $this->context->buildViolation($constraint->maxMessage)
-                    ->setParameter('{{ max }}', sprintf("(%s un) da quantidade disponível", $this->formatValueForDisplay($quantityAvailable)))
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->max, UnitType::UNIT->value))
                     ->addViolation();
+                return;
             }
-
         }
-    }
-
-    /**
-     * Converte um valor float para uma string formatada para exibição em pt_BR.
-     *
-     * @param float $value O valor float a ser formatado.
-     * @return string A string formatada.
-     */
-    function formatValueForDisplay(float $value): string
-    {
-        // Cria um formatador para a localidade 'pt_BR' (português do Brasil)
-        $formatter = new NumberFormatter('pt_BR', NumberFormatter::DECIMAL);
-        
-        // Para unidades, sem casas decimais
-        $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 0);
-        $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 0);
-        
-        return $formatter->format($value);
     }
 }

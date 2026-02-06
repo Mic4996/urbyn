@@ -6,22 +6,36 @@
         'attr': {
             'action': path('payment_bundle.manager.payment_methods.update'),
             'class': 'space-y-6',
-            'id': 'payment-methods-form'
         },
         'method': method
     }) }}
 
+        {# PAGAMENTO ONLINE #}
         {{ macros.switch_field(form.enableOnlinePayment) }}
 
-        <hr class="border-gray-100 dark:border-gray-800 my-6">
+        <hr class="border-gray-100 dark:border-gray-800 my-8">
 
-        {{ macros.switch_field(form.enableCashOnDelivery) }}
+        {# PAGAMENTO NA ENTREGA OU RETIRADA #}
+        <div>
+            <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+                Pagamento na Entrega ou Retirada
+            </h4>
+            <p class="text-xs text-gray-500 mb-6">
+                Selecione quais métodos você aceita receber presencialmente.
+            </p>
+
+            {# Grid de opções diretas #}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-gray-50 dark:bg-gray-900/50 p-6 rounded-xl border border-gray-100 dark:border-gray-800">
+                {{ macros.switch_field(form.acceptCash) }}
+                {{ macros.switch_field(form.acceptCardOnDelivery) }}
+                {{ macros.switch_field(form.acceptPixOnDelivery) }}
+            </div>
+        </div>
 
         <div class="flex justify-end mt-10">
-            <button type="submit" class="{{ ui_button_primary_classes() }}">
-                Salvar
-            </button>
+            {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes() }}) }}
         </div>
 
     {{ form_end(form) }}
+
 {% endmacro %}

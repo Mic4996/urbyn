@@ -17,9 +17,9 @@ class OrderItem implements PayableItemInterface
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: BookableItem::class)]
+    #[ORM\ManyToOne(targetEntity: Item::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    private ?BookableItem $bookableItem = null;
+    private ?Item $item = null;
 
     #[ORM\ManyToOne(targetEntity: BookingOrder::class, inversedBy: 'items')]
     #[ORM\JoinColumn(nullable: false)]
@@ -31,36 +31,36 @@ class OrderItem implements PayableItemInterface
     #[ORM\Column(length: 255, enumType: UnitType::class)]
     private UnitType $unitType;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 8, scale: 3, name: 'quantity', options: ["default" => '0.000'])]
-    private string $quantity = '0.000';
+    #[ORM\Column(type: Types::INTEGER, options: ["default" => 0])]
+    private int $quantity = 0;
 
-    #[ORM\Column(type: Types::DECIMAL, name: 'unit_price', precision: 8, scale: 2, options: ["default" => '0.00'])]
-    private string $unitPrice = '0.00';
+    #[ORM\Column(type: Types::INTEGER, options: ["default" => 0])]
+    private int $unitPriceCents = 0;
 
-    #[ORM\ManyToOne(targetEntity: BookableItemColor::class)]
+    #[ORM\ManyToOne(targetEntity: ItemColor::class)]
     #[ORM\JoinColumn(nullable: true)]
-    private ?BookableItemColor $bookableItemColor = null;
+    private ?ItemColor $itemColor = null;
 
-    #[ORM\ManyToOne(targetEntity: BookableItemSize::class)]
+    #[ORM\ManyToOne(targetEntity: ItemSize::class)]
     #[ORM\JoinColumn(nullable: true)]
-    private ?BookableItemSize $bookableItemSize = null;
+    private ?ItemSize $itemSize = null;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getBookableItem(): ?BookableItem
+    public function getItem(): ?Item
     {
-        return $this->bookableItem;
+        return $this->item;
     }
 
-    public function setBookableItem(?BookableItem $bookableItem): self
+    public function setItem(?Item $item): self
     {
-        $this->bookableItem = $bookableItem;
-        if ($bookableItem) {
-            $this->unitType = $bookableItem->getUnitType();
-            $this->itemName = $bookableItem->getName();
+        $this->item = $item;
+        if ($item) {
+            $this->unitType = $item->getUnitType();
+            $this->itemName = $item->getName();
         }
 
         return $this;
@@ -88,72 +88,58 @@ class OrderItem implements PayableItemInterface
         return $this;
     }
 
-    public function getQuantity(): float
-    {
-        /* if($this->bookableItem?->getUnitType() === UnitType::UNIT){
-            return (float)$this->quantity;
-        } */
-        
-        return (float)$this->quantity;
-    }
-
-    public function setQuantity(float $quantity): self
-    {
-        $this->quantity = (string)$quantity;
-        return $this;
-    }
-
-    public function getUnitPrice(): float
-    {
-        return (float)$this->unitPrice;
-    }
-
-    public function setUnitPrice(string $unitPrice): static
-    {
-        $this->unitPrice = $unitPrice;
-
-        return $this;
-    }
-
     /**
-     * Método de Conveniência para calcular o subtotal do item (preço * quantidade).
-     *
-     * @return float O subtotal do item, arredondado para 2 casas decimais.
+     * Retorna o valor formatado para o usuário (View).
+     * Ex: Se for KILOGRAM e o banco tiver 1500, retorna 1.5
      */
-    public function getSubtotal(): float
+    public function getQuantityFormatted(): float|int
     {
-        // Garantir que os valores sejam numéricos e converter para float para a operação
-        $unitPrice = (float) $this->unitPrice;
-        $quantity = (float) $this->quantity;
+        if ($this->unitType === UnitType::KILOGRAM) {
+            return $this->quantity / 1000;
+        }
 
-        // Multiplicação
-        $totalFloat = $unitPrice * $quantity;
-        
-        // CORREÇÃO CRUCIAL: Arredonda o resultado para 2 casas decimais para precisão monetária
-        return round($totalFloat, 2); 
+        return $this->quantity;
+    }
+    
+    public function getQuantity(): int { return $this->quantity; }
+    public function setQuantity(int $quantity): self { $this->quantity = $quantity; return $this; }
+
+    public function getUnitPriceCents(): int 
+    { 
+        return $this->unitPriceCents; 
     }
 
-    public function getBookableItemColor(): ?BookableItemColor
-    {
-        return $this->bookableItemColor;
+    public function setUnitPriceCents(int $unitPriceCents): self 
+    { 
+        $this->unitPriceCents = $unitPriceCents; 
+        return $this; 
     }
 
-    public function setBookableItemColor(?BookableItemColor $bookableItemColor): self
+    public function getSubtotalCents(): int
     {
-        $this->bookableItemColor = $bookableItemColor;
+        // Cálculo: (Preço em Centavos) * (Quantidade)
+        return (int) round($this->unitPriceCents * $this->quantity);
+    }
 
+    public function getItemColor(): ?ItemColor
+    {
+        return $this->itemColor;
+    }
+
+    public function setItemColor(?ItemColor $itemColor): self
+    {
+        $this->itemColor = $itemColor;
         return $this;
     }
 
-    public function getBookableItemSize(): ?BookableItemSize
+    public function getItemSize(): ?ItemSize
     {
-        return $this->bookableItemSize;
+        return $this->itemSize;
     }
 
-    public function setBookableItemSize(?BookableItemSize $bookableItemSize): self
+    public function setItemSize(?ItemSize $itemSize): self
     {
-        $this->bookableItemSize = $bookableItemSize;
-
+        $this->itemSize = $itemSize;
         return $this;
     }
 
@@ -162,12 +148,12 @@ class OrderItem implements PayableItemInterface
     {
         $parts = [];
 
-        if ($this->bookableItemColor) {
-            $parts[] = 'Cor: ' . $this->bookableItemColor->getName();
+        if ($this->itemColor) {
+            $parts[] = 'Cor: ' . $this->itemColor->getName();
         }
 
-        if ($this->bookableItemSize) {
-            $parts[] = 'Tamanho: ' . $this->bookableItemSize->getAbbreviation();
+        if ($this->itemSize) {
+            $parts[] = 'Tamanho: ' . $this->itemSize->getAbbreviation();
         }
 
         return $parts ? implode(', ', $parts) : null;

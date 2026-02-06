@@ -3,90 +3,25 @@
 namespace App\Provider;
 
 use App\Bundles\PaymentBundle\Entity\Entitlement;
-use App\Bundles\PaymentBundle\Enum\PlanProfileType;
 use App\Bundles\PaymentBundle\Service\FeatureAccess;
-use App\Entity\Subscription;
-use App\Entity\User;
-use App\Enum\SubscriptionStatus;
-use Doctrine\Common\Collections\ArrayCollection;
+use App\DTO\SubscriptionDto;
 use Doctrine\Common\Collections\Collection;
-use Symfony\Bundle\SecurityBundle\Security;
 
 class SubscriptionProvider
 {
-    private ?Subscription $subscription = null;
+    private ?SubscriptionDto $cache = null;
 
     public function __construct(
-        private readonly Security $security
+        private readonly UserProvider $userProvider
     ) {}
 
-    public function getUser(): ?User
+    public function getDto(): SubscriptionDto
     {
-        $user = $this->security->getUser();
-        return $user instanceof User ? $user : null;
-    }
-
-    /**
-     * Retorna a assinatura do usuário atual.
-     *
-     * @return Subscription|null
-     */
-    public function getSubscription(): ?Subscription
-    {
-        if ($this->subscription !== null) {
-            return $this->subscription;
+        if ($this->cache === null) {
+            $this->cache = new SubscriptionDto($this->userProvider->getSubscription());
         }
 
-        $user = $this->getUser();
-        if (!$user) {
-            return null;
-        }
-        // Com EAGER, o dado já estará na memória.
-        $this->subscription = $user->getSubscription();
-        
-        return $this->subscription;
-    }
-
-    /**
-     * Verifica se a assinatura permite o uso do serviço.
-     *
-     * @return bool
-     */
-    public function allowsUsage(): bool {
-        $subscription = $this->getSubscription();
-        return $subscription !== null && in_array(
-            $subscription->getSubscriptionStatus(),
-            [
-                SubscriptionStatus::ACTIVE,
-                SubscriptionStatus::TRIALING,
-                SubscriptionStatus::PAST_DUE,
-            ],
-            true
-        );
-    }
-    
-    /**
-     * Verifica se a configuração está bloqueada com base na assinatura.
-     *
-     * @return bool
-     */
-    public function isConfigurationBlocked(): bool
-    {
-        return !$this->allowsUsage();
-    }
-
-    /**
-     * Retorna o tipo de perfil associado à assinatura.
-     *
-     * @return PlanProfileType|null
-     */
-    public function getProfileType(): ?PlanProfileType
-    {
-        $profileTypeValue = $this->getSubscription()?->getProduct()?->getMetadataValue('profile_type');
-        if ($profileTypeValue === null) {
-            return null;
-        }
-        return PlanProfileType::from($profileTypeValue);
+        return $this->cache;
     }
 
     /**
@@ -95,9 +30,8 @@ class SubscriptionProvider
      */
     public function hasFeatures(): bool
     {
-        $subscription = $this->getSubscription();
-        return $subscription !== null && $subscription->getProduct()->getEntitlements()->count() > 0;
-    }   
+        return $this->getDto()->getEntitlements()->count() > 0;
+    }
 
     /**
      * Retorna os recursos associados à assinatura.
@@ -105,8 +39,7 @@ class SubscriptionProvider
      */
     public function getFeatures(): Collection
     {
-        $subscription = $this->getSubscription();
-        return $subscription !== null ? $subscription->getProduct()->getEntitlements() : new ArrayCollection();
+        return $this->getDto()->getEntitlements();
     }
 
     /**
@@ -115,17 +48,11 @@ class SubscriptionProvider
      */
     public function getFeature(string $featureLookupKey): ?Entitlement
     {
-        $subscription = $this->getSubscription();
-        if ($subscription === null) {
-            return null;
-        }
-
-        foreach ($subscription->getProduct()->getEntitlements() as $entitlement) {
+        foreach ($this->getDto()->getEntitlements() as $entitlement) {
             if ($entitlement->getLookupKey() === $featureLookupKey) {
                 return $entitlement;
             }
         }
-
         return null;
     }
 
@@ -142,8 +69,6 @@ class SubscriptionProvider
         if ($entitlement === null) {
             return null;
         }
-
-        // Cria e retorna o Adapter
         return new FeatureAccess($entitlement);
     }
 }

@@ -171,3 +171,32 @@ img.fileUploadPreview[data-proportion="square"] {
   color: #60a5fa; /* azul claro */
 }
 
+.step {
+    transition: opacity 0.3s ease-in-out;
+    opacity: 0;
+    display: none;
+}
+.step.active {
+    display: block;
+    opacity: 1;
+}
+
+/* Quando a label contiver um input selecionado */
+.card-selector:has(input:checked) > div {
+    border-color: var(--color-indigo-500) !important;
+    border-width: 2px;
+    background-color: rgba(99, 102, 241, 0.05); /* Um leve tom de indigo no fundo */
+}
+
+/* Mostrar a bolinha de check */
+.card-selector:has(input:checked) .check-icon {
+    opacity: 1 !important;
+    transform: scale(1);
+}
+
+/* Dark mode manual se necessário */
+.dark .card-selector:has(input:checked) > div {
+    border-color: var(--color-indigo-400);
+    background-color: rgba(99, 102, 241, 0.1);
+}
+

@@ -10,7 +10,7 @@ use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\DTO\OrderManagementData;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderStatus;
-use App\Enum\DeliveryType;
+use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Service\Order\OrderStatusTransitionManager;
 use App\Validator\Constraints\ValidPickupSelection;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -23,6 +23,9 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+/** 
+ * @deprecated
+ */
 class OrderManagementType extends AbstractType
 {
     public function __construct(

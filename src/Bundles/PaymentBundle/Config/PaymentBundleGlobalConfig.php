@@ -43,5 +43,10 @@ class PaymentBundleGlobalConfig
     {
         return $this->params->get('payment_bundle.checkout.session_expiration_minutes');
     }
+
+    public function getMinOrderValueCents(): int
+    {
+        return $this->params->get('payment_bundle.checkout.min_order_value_cents');
+    }
     
 }

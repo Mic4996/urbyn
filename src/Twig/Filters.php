@@ -2,6 +2,8 @@
 
 namespace App\Twig;
 
+use App\Bundles\Core\Service\Platform\QuantityProcessor;
+use App\Enum\UnitType;
 use App\Helper\NumberHelper;
 use Cocur\Slugify\SlugifyInterface;
 use Twig\Extension\AbstractExtension;
@@ -9,12 +11,10 @@ use Twig\TwigFilter;
 
 class Filters extends AbstractExtension
 {
-    private SlugifyInterface $slugifyService;
-
-    public function __construct(SlugifyInterface $slugify)
-    {
-        $this->slugifyService = $slugify;
-    }
+    public function __construct(
+        private readonly SlugifyInterface $slugifyService,
+        private readonly QuantityProcessor $quantityProcessor)
+    {}
 
     public function getFilters(): array
     {
@@ -25,6 +25,7 @@ class Filters extends AbstractExtension
             new TwigFilter('brl', [$this, 'formatBRL']),
             // Filtro genérico para formatar números decimais com casas específicas
             new TwigFilter('format_decimal', [$this, 'formatDecimal']),
+            new TwigFilter('format_quantity', [$this, 'formatQuantity']),
             // Filtro para converter texto em um slug seguro para URLs (ex: nome do item)
             new TwigFilter('slugify', [$this, 'slugify']),
             new TwigFilter('json_decode', [$this, 'decodeJson']),
@@ -82,6 +83,19 @@ class Filters extends AbstractExtension
         // Usa o NumberHelper centralizado para garantir a formatação pt_BR
         // O NumberHelper fará o trabalho de arredondamento e localização.
         return NumberHelper::formatDecimalForDisplay($value, $decimals);
+    }
+
+    /**
+     * Formata quantidades (un/kg)
+     * * @param int $value O valor inteiro do banco (ex: 1500 gramas)
+     * @param string|UnitType $unitType O enum ou string (ex: 'kilogram')
+     */
+    public function formatQuantity(int $value, mixed $unitType): string
+    {
+        // Garante que temos o objeto Enum se vier como string
+        $type = is_string($unitType) ? UnitType::from($unitType) : $unitType;
+
+        return $this->quantityProcessor->formatFromInteger($value, $type);
     }
 
     /**

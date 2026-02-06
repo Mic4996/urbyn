@@ -4,7 +4,7 @@
 
     {# Recursos da Assinatura #}
 {#     {% if is_granted('SUBSCRIPTION_HAS_FEATURES') %}
-        {{ include('@WorkspaceCommercial/partials/_subscription_features_menu.html.twig') }}
+        {{ include('@wpc/partials/_subscription_features_menu.html.twig') }}
     {% endif %} #}
 
     {# Menu de Perfil #}
@@ -12,43 +12,43 @@
         <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Perfil Comercial</h4>
         
         {# Perfil #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.profile.index', { workspace_profile_id: workspace.profile.id }) }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.index') }}">
             {{ ux_icon('lucide:building', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Perfil
         </a>
         
         {# Endereço #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.address.index', { workspace_profile_id: workspace.profile.id }) }}" aria-disabled="true">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.address.index') }}" aria-disabled="true">
            {{ ux_icon('lucide:map-pin', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Endereço
         </a>
         
         {# Contato #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.contact.index', { workspace_profile_id: workspace.profile.id }) }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.contact.index') }}">
             {{ ux_icon('lucide:phone', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Contato
         </a>
         
         {# Horários #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.weekday_hours.index', { workspace_profile_id: workspace.profile.id }) }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.weekday_hours.index') }}">
             {{ ux_icon('lucide:calendar-days', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Horários
         </a>
         
         {# Plugins (com verificação de acesso) #}
         {% if is_granted('PLUGIN_STORE_ACCESS') %}
-            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.installed_plugins.index', { workspace_profile_id: workspace.profile.id }) }}">
-                {{ ux_icon('lucide:puzzle', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Plugins
+            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.installed_plugins.index') }}">
+                {{ ux_icon('lucide:puzzle', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Plugins Instalados
             </a>
         {% endif %}
         
         {# Recebimentos #}
         {% if is_granted('GATEWAY_ACCESS') %}
             <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
-            href="{{ path('commercial_manager.gateway.index', { workspace_profile_id: workspace.profile.id }) }}">
+            href="{{ path('wpc.gateway.index') }}">
                 {{ ux_icon('lucide:cpu', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}
-                Gateway
+                Gateway de Pagamento
             </a>
         {% endif %}
         
         {# Configurações #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('commercial_manager.settings.index', { workspace_profile_id: workspace.profile.id }) }}">
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.settings.index') }}">
             {{ ux_icon('lucide:settings', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} Configurações
         </a>
     </nav>
@@ -96,7 +96,7 @@
             {% set logoExists = workspace.profile.name is defined and workspace.profile.name %}
 
             <div class="flex-shrink-0">
-                <a href="{{ path('commercial_manager.profile.index', { workspace_profile_id: workspace.profile.id }) }}" class="text-slate-800 dark:text-white flex items-center">
+                <a href="{{ path('wpc.index') }}" class="text-slate-800 dark:text-white flex items-center">
                     {% if logoExists %}
                         <img src="{{ logo_business_path(workspace.profile) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
                     {% else %}

@@ -1,43 +1,23 @@
 # Resources/config/routes.yaml
-commercial_creation:
-    resource:
-        path: ../../Controller/Creation
-        namespace: App\Bundles\Workspace\Commercial\Controller\Creation
-    type: attribute
-    prefix: /commercial
-    name_prefix: commercial_creation.
 
-# Parametros ['workspace_profile_id', 'workspace_product_type'] resolvidos pelo WorkspaceProfileInterfaceValueResolver
-commercial_manager:
-    resource:
-        path: ../../Controller/Manager
-        namespace: App\Bundles\Workspace\Commercial\Controller\Manager
-    type: attribute
-    prefix: /commercial/{workspace_profile_id}/manager
-    name_prefix: commercial_manager.
-    defaults:
-        context: 'manager'
-        _workspace_profile_id:
-            fail_route: 'app_user.subscription'
-            fail_params: []
-
-# Parametro ['commercial_handle_id'] resolvido pelo CommercialAccountClientValueResolver
-commercial_client:
+# ÁREA DO CLIENTE (WEB PÚBLICA)
+controllers_client:
     resource:
         path: ../../Controller/Client
         namespace: App\Bundles\Workspace\Commercial\Controller\Client
     type: attribute
-    prefix: /commercial/{commercial_handle_id}
-    name_prefix: commercial_client.
+    prefix: /c/{workspace_profile_slug}
+    name_prefix: wpc.client.
     defaults:
         context: 'client'
-        _commercial_handle_id:
-            fail_route: 'app_user.hub'
-            fail_params: []
 
-app_business_api:
+# ÁREA DE GESTÃO
+controllers_manager:
     resource:
-        path: ../../Controller/API
-        namespace: App\Bundles\Workspace\Commercial\Controller\API
+        # Se você não quiser mover as pastas, aponte para a pasta raiz 
+        # Mas certifique-se de que o namespace seja apenas o de Gestão
+        path: ../../Controller/Manager
+        namespace: App\Bundles\Workspace\Commercial\Controller\Manager
     type: attribute
-    name_prefix: app_business.
+    prefix: /wpc
+    name_prefix: wpc.

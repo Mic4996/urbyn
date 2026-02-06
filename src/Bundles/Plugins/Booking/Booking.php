@@ -13,8 +13,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 final class Booking implements PluginInterface, PluginDataInterface, PluginNotifierInterface
 {
     public function __construct(
-        private BookingConfig $config,
-        private EntityManagerInterface $em,
+        private BookingConfig $config
     ) {}
 
     public function getIdentifier(): string
@@ -109,7 +108,7 @@ final class Booking implements PluginInterface, PluginDataInterface, PluginNotif
 
     public function getManagerRouteParams(WorkspaceProfileInterface $profile): array
     {
-        return []; //['workspace_profile_id' => $profile->getId()];
+        return [];
     }
 
     public function getNotificationsCount(WorkspaceProfileInterface $profile): int

@@ -2,7 +2,8 @@
 
 namespace App\EventListener;
 
-use App\Bundles\Workspace\Commercial\Exception\CommercialAccountUnavailableException;
+use App\Bundles\Core\Contracts\Platform\PluginClientExceptionInterface;
+use App\Bundles\Core\Exception\Workspace\WorkspaceNotFoundException;
 use App\Contracts\RedirectableExceptionInterface;
 use App\Security\Exception\GoogleAccountAlreadyLinkedException;
 use App\Security\Exception\GoogleAccountConnectionException;
@@ -33,18 +34,33 @@ class ExceptionListener
         // Obtém a exceção lançada
         $exception = $event->getThrowable();
 
-        // Tratamento de exceções redirecionáveis
+        // Prioridade Máxima: Exceções que sabem para onde ir
         if ($exception instanceof RedirectableExceptionInterface) {
-            $response = $this->handleRedirectableException($event, $exception);
+            // Se for erro de plugin, podemos forçar um Toast de Aviso
+            $toastType = ($exception instanceof PluginClientExceptionInterface) ? Toast::WARNING : Toast::ERROR;
+            
+            $response = $this->handleRedirectableException($event, $exception, $toastType);
             $event->setResponse($response);
             return;
         }
+        // Tratamento de exceções redirecionáveis
+       /*  if ($exception instanceof RedirectableExceptionInterface) {
+            $response = $this->handleRedirectableException($event, $exception);
+            $event->setResponse($response);
+            return;
+        } */
     
         // Define as ações para cada tipo de exceção
         $response = match (true) {
-            $exception instanceof NotFoundHttpException => new Response(
+            /* $exception instanceof NotFoundHttpException => new Response(
                 $this->twig->render('bundles/TwigBundle/views/404.html.twig'),
                 Response::HTTP_NOT_FOUND
+            ), */
+            $exception instanceof WorkspaceNotFoundException => $this->handleExceptionWithUrl(
+                $event,
+                $exception->getWizardUrl(),
+                //$exception->getMessage(),
+                //Toast::ERROR
             ),
     
             $exception instanceof GoogleAccountMismatchException,
@@ -56,13 +72,13 @@ class ExceptionListener
             ),
 
             // Tratamento da exceção de conta indisponível
-            $exception instanceof CommercialAccountUnavailableException => new Response(
+            /* $exception instanceof CommercialAccountUnavailableException => new Response(
                 $this->twig->render('bundles/CommercialBundle/views/unavailable.html.twig', [
                     'message' => $exception->getMessage(),
                     'commercialAccount' => $exception->getCommercialAccount()
                 ]),
                 $exception->getStatusCode()
-            ),
+            ), */
 
             // Depreciado
             /* $exception instanceof ResolverParamNotFoundException => $this->handleException(
@@ -83,6 +99,19 @@ class ExceptionListener
             $event->setResponse($response);
         }
     }
+
+    private function handleExceptionWithUrl(ExceptionEvent $event, string $url, ?string $message = null, string $toast = Toast::ERROR): RedirectResponse
+    {
+        // Adiciona a mensagem de erro ao flash bag, se fornecida
+        if ($message !== null) {
+            $this->flashBag->add($toast, $message);
+        }
+    
+        // Para a propagação do evento
+        $event->stopPropagation();
+        return new RedirectResponse($url);
+    }
+
     
     /**
      * Método auxiliar para tratar exceções e criar uma resposta de redirecionamento.
@@ -114,7 +143,7 @@ class ExceptionListener
     /**
      * Método auxiliar para renderizar páginas de erro HTTP.
      */
-    private function handleHttpExceptionResponse(HttpExceptionInterface $exception): Response
+/*     private function handleHttpExceptionResponse(HttpExceptionInterface $exception): Response
     {
         $statusCode = $exception->getStatusCode();
 
@@ -134,7 +163,7 @@ class ExceptionListener
                 $statusCode
             ),
         };
-    }
+    } */
 
 /**
  * Trata qualquer exceção que implemente RedirectableExceptionInterface

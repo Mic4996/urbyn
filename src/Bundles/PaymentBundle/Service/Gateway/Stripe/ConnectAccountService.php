@@ -11,6 +11,7 @@ use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -236,7 +237,6 @@ class ConnectAccountService
         } catch (ApiErrorException $e){
             $this->logger->error('[PaymentBundle] Erro ao obter conta Stripe Connect', [
                 'error' => $e->getMessage(),
-                'workspace_profile' => $profile->getId(),
             ]);
             return null;
         }
@@ -343,14 +343,16 @@ class ConnectAccountService
 
     public function disconnectAccount(StripeConnectAccount $localAccount, ?PaymentMethodSetting $paymentMethodSetting = null): void
     {
-        try {
-            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($localAccount,$paymentMethodSetting) {
+        // Captura o ID antes para o log/exceção
+        $accountId = $localAccount->getAccountId();
 
-                // Quebrar o vínculo com o Profile
+        try {
+            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($localAccount, $paymentMethodSetting) {
                 $profile = $localAccount->getProfile();
+                
                 if ($profile) {
-                    // Se você tiver um método setStripeConnectAccount no Profile, use-o:
-                    $profile->setStripeConnectAccount(null);
+                    // Ao remover da coleção com orphanRemoval=true, o Doctrine já entende o DELETE
+                    $profile->removeConnectedAccountByGateway(Gateway::STRIPE);
                     $em->persist($profile);
                 }
 
@@ -359,17 +361,17 @@ class ConnectAccountService
                     $em->persist($paymentMethodSetting);
                 }
 
-                // Remover entidade local
-                $em->remove($localAccount);
+                // O flush dentro do wrapInTransaction garante a persistência de tudo
                 $em->flush();
             });
 
             $this->logger->info('[PaymentBundle] Conta Stripe removida localmente com sucesso.', [
-                'account_id' => $localAccount->getAccountId(),
+                'account_id' => $accountId,
             ]);
-        } catch (ApiErrorException $e) {
+            
+        } catch (\Exception $e) { // Captura genérica para rollback do wrapInTransaction
             $this->logger->error('[PaymentBundle] Erro ao desconectar conta Stripe.', [
-                'account_id' => $localAccount->getAccountId(),
+                'account_id' => $accountId,
                 'error' => $e->getMessage(),
             ]);
             throw new UserFacingException('Não foi possível desconectar a conta Stripe. Tente novamente.');
@@ -408,7 +410,7 @@ class ConnectAccountService
 
             $this->logger->info('[PaymentBundle] Onboarding pendente cancelado e conta Stripe removida localmente.', [
                 'account_id' => $account->id,
-                'workspace_profile_id' => $localAccount->getProfile()->getId(),
+                'workspace_profile' => $localAccount->getProfile()->getId(),
             ]);
 
         } catch (\Throwable $e) {
@@ -434,7 +436,7 @@ class ConnectAccountService
         string $securityPin
     ): void
     {
-        $localAccount = $profile->getStripeConnectAccount();
+        $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
         if ($localAccount) {
             $this->logger->info('[StripeConnectService] Conta local StripeConnectAccount encontrada para o perfil.', [
                 'profile_id' => $profile->getId(),

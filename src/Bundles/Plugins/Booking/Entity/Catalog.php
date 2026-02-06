@@ -3,7 +3,6 @@
 namespace App\Bundles\Plugins\Booking\Entity;
 
 use App\Bundles\Plugins\Booking\Repository\CatalogRepository;
-use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -20,15 +19,11 @@ class Catalog
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: WorkspaceProfile::class)]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?WorkspaceProfile $workspace = null;
-
-    #[ORM\OneToOne(targetEntity: BookingPluginSettings::class, mappedBy: 'catalog', cascade: ['persist', 'remove'])]
-    private ?BookingPluginSettings $settings = null;
+    #[ORM\OneToOne(targetEntity: Booking::class, mappedBy: 'catalog', cascade: ['persist', 'remove'])]
+    private ?Booking $booking = null;
 
     // Itens do catálogo
-    #[ORM\OneToMany(mappedBy: 'catalog', targetEntity: BookableItem::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(mappedBy: 'catalog', targetEntity: Item::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $items;
 
     public function __construct()
@@ -41,42 +36,23 @@ class Catalog
         return $this->id;
     }
 
-    public function getWorkspace(): ?WorkspaceProfile
-    {
-        return $this->workspace;
-    }
+    public function getBooking(): ?Booking { return $this->booking; }
 
-    public function setWorkspace(?WorkspaceProfile $workspace): self
+    public function setBooking(?Booking $booking): self
     {
-        $this->workspace = $workspace;
-        return $this;
-    }
-
-    public function getSettings(): BookingPluginSettings
-    {
-        return $this->settings ?? new BookingPluginSettings();
-    }
-
-    public function setSettings(?BookingPluginSettings $settings): self
-    {
-        // Define o proprietário do lado inverso da relação se ele existir.
-        if ($settings !== null && $settings->getCatalog() !== $this) {
-            $settings->setCatalog($this);
-        }
-
-        $this->settings = $settings;
+        $this->booking = $booking;
         return $this;
     }
 
     /**
-     * @return Collection<int, BookableItem>
+     * @return Collection<int, Item>
      */
     public function getItems(): Collection
     {
         return $this->items;
     }
 
-    public function addItem(BookableItem $item): self
+    public function addItem(Item $item): self
     {
         if (!$this->items->contains($item)) {
             $this->items->add($item);
@@ -86,7 +62,7 @@ class Catalog
         return $this;
     }
 
-    public function removeItem(BookableItem $item): self
+    public function removeItem(Item $item): self
     {
         if ($this->items->removeElement($item)) {
             // set the owning side to null (unless already changed)

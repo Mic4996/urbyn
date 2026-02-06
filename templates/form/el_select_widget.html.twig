@@ -1,10 +1,20 @@
 {% block el_select_widget %}
-    <el-select {{ block('widget_attributes') }}>
+
+    {% set selected_label = 'Selecione uma opção' %}
+    {% if value is not empty %}
+        {% for choice in choices %}
+            {% if choice.value == value %}
+                {% set selected_label = choice.label %}
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <el-select {{ block('widget_attributes') }} data-value="{{ value }}" value="{{ value }}">
         <button type="button" class="grid w-full cursor-default grid-cols-1 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2.5 text-left 
             text-gray-900 dark:text-gray-200 focus-visible:outline-none focus-visible:ring focus-visible:ring-indigo-300 dark:focus:ring-indigo-300 focus:ring-opacity-40 sm:text-sm">
-            <el-selectedcontent class="col-start-1 row-start-1 flex items-center gap-2 pr-6">
+            <el-selectedcontent class="col-start-1 row-start-1 flex items-center gap-2 pr-6" data-value="{{ value }}">
                 <span class="block truncate">
-                    {{ value is not empty ? value : 'Selecione uma opção' }}
+                    {{ selected_label|trans }}
                 </span>
             </el-selectedcontent>
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" class="col-start-1 row-start-1 size-5 self-center justify-self-end text-gray-500 sm:size-4">
@@ -20,16 +30,17 @@
             data-leave:transition data-leave:duration-100 data-leave:ease-in 
             data-closed:data-leave:opacity-0 sm:text-sm"
         >
-            {% for choice in form.vars.choices %}
-          <el-option 
-            value="{{ choice.value }}" 
-            class="group/option relative block cursor-default py-2.5 pr-9 pl-3 text-gray-900 dark:text-gray-200 select-none 
-              focus:bg-indigo-600 focus:text-white focus:outline-hidden"
-          >
-            <span class="ml-1 block truncate group-aria-selected/option:font-semibold">
-            {{ choice.label }}
-            </span>
-          </el-option>
+            {% for choice in choices %}
+              <el-option 
+                value="{{ choice.value }}" 
+                class="group/option relative block cursor-default py-2.5 pr-9 pl-3 text-gray-900 dark:text-gray-200 select-none 
+                  focus:bg-indigo-600 focus:text-white focus:outline-hidden"
+                  {{ choice.value == value ? 'aria-selected="true"' : '' }}
+              >
+                <span class="ml-1 block truncate group-aria-selected/option:font-semibold">
+                {{ choice.label|trans }}
+                </span>
+              </el-option>
             {% endfor %}
         </el-options>
     </el-select>

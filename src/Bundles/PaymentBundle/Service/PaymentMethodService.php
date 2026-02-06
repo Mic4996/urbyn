@@ -34,8 +34,8 @@ class PaymentMethodService
             $enableOnline = $formData->getEnableOnlinePayment();
 
             // Referências das contas
-            $stripeAccount = $profile->getStripeConnectAccount();
-            $mercadopagoAccount = $profile->getMercadoPagoConnectAccount();
+            $stripeAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
+            $mercadopagoAccount = $profile->getConnectedAccountByGateway(Gateway::MERCADOPAGO);
 
             // Validação de segurança e prontidão
             $preferredGateway = $profile->getPreferredGateway();
@@ -66,7 +66,9 @@ class PaymentMethodService
 
             // Atualiza os dados de configuração
             $settings->setEnableOnlinePayment($enableOnline && $preferredGateway !== null);
-            $settings->setEnableCashOnDelivery($formData->getEnableCashOnDelivery());
+            $settings->setAcceptCardOnDelivery($formData->isAcceptCardOnDelivery());
+            $settings->setAcceptCash($formData->isAcceptCash());
+            $settings->setAcceptPixOnDelivery($formData->isAcceptPixOnDelivery());
 
             // Persistência atômica
             $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($settings, $stripeAccount, $mercadopagoAccount) {

@@ -2,9 +2,13 @@
 
 namespace App\Bundles\Plugins\Booking\Controller\Client;
 
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Plugins\Booking\Provider\BookingClientProvider;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
 use App\Bundles\Plugins\Booking\Service\OrderFormFactory;
 use App\Bundles\Plugins\Booking\Service\OrderService;
+use App\Bundles\Plugins\Booking\Service\ShoppingListItemFormFactory;
+use App\Bundles\Plugins\Booking\Service\ShoppingListService;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Enum\OrderStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -12,32 +16,40 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
-#[Route('/catalog', name: 'catalog.')]
+#[Route('/', name: 'catalog.')]
 class CatalogController extends AbstractController
 {
     public function __construct(
         private readonly CatalogService $catalogService,
+        private readonly ShoppingListItemFormFactory $shoppingListItemFormFactory,
+        private readonly ShoppingListService $shoppingListService
+        /* ,
         private readonly OrderService $orderService,
-        private readonly OrderFormFactory $orderFormFactory
+        private readonly OrderFormFactory $orderFormFactory */
     ) {}
 
-    #[Route('/', name: 'index', methods: ['GET'])]
-    public function index(CommercialAccount $commercialAccount, Request $request): Response
-    {
-        $catalog = $this->catalogService->getCatalog($commercialAccount);
+    #[Route(name: 'index', methods: ['GET'])]
+    public function index(
+        WorkspaceProfile $profile, 
+        BookingClientProvider $bookingProvider,
+        Request $request
+    ): Response {
+
+        $booking = $bookingProvider->getBooking($profile);
+        $catalog = $booking->getCatalog();
 
         // Obter o termo de busca da query string. Use um valor default null.
         $searchQuery = $request->query->get('q');
 
-        // O getOrder retorna ?Order (Order ou null).
-        $order = $this->orderService->getOrder($catalog, OrderStatus::DRAFT, false); 
-        
-        // Passa o termo de busca para o Service
+        // Lista de item do usuario/visitante
+        $list = $this->shoppingListService->getShoppingList($booking);
+
         $paginatedItems = $this->catalogService->getPaginatedItems(
-            $catalog, 
-            $request, 
-            $order,
-            $searchQuery
+            catalog: $catalog, 
+            request: $request,
+            isAvailable: true,
+            list: $list,
+            searchQuery: $searchQuery
         );
 
         $itemsWithForms = [];
@@ -46,19 +58,19 @@ class CatalogController extends AbstractController
             $id = $item->getId();
             $itemsWithForms[$id] = [
                 'item' => $item,
-                'orderForm' => $this->orderFormFactory->createNamedOrderItemForm($id, $item, $catalog)->createView()
+                'form' => $this->shoppingListItemFormFactory->createNamedItemAddForm($id, $item, $booking)->createView()
             ];
         }
 
-        // Contagem de itens no pedido rascunho (se houver)
-        $draftOrderItemsCount = $this->orderService->getOrderItemsCount($catalog, OrderStatus::DRAFT);
+        // Numero de itens na lista
+        $itemsCount = $this->shoppingListService->getItemsCount($booking);
 
         return $this->render('@BookingPlugin/client/index.html.twig', [
             'catalogItems' => $itemsWithForms,
             'pagination' => $paginatedItems['pagination'],
-            'commercialAccount' => $commercialAccount,
+            'workspaceProfile' => $profile,
             'catalog' => $catalog,
-            'draftOrderItemsCount' => $draftOrderItemsCount,
+            'itemsCount' => $itemsCount,
             'searchQuery' => $searchQuery 
         ]);
     }

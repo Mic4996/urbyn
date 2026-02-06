@@ -4,7 +4,7 @@ namespace App\Event\Order;
 
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderStatus;
-use App\Enum\OrderActionSource;
+use App\Enum\ActionSource;
 use Symfony\Contracts\EventDispatcher\Event;
 
 class OrderCanceledEvent extends Event
@@ -15,7 +15,7 @@ class OrderCanceledEvent extends Event
         private readonly AbstractOrder $order,
         private readonly OrderStatus $previousStatus,
         private readonly string $reason = '',
-        private readonly OrderActionSource $source
+        private readonly ActionSource $source
     ) {}
 
     public function getOrder(): AbstractOrder { return $this->order; }
@@ -24,5 +24,5 @@ class OrderCanceledEvent extends Event
     
     public function getPreviousStatus(): OrderStatus { return $this->previousStatus; }
 
-    public function getSource(): OrderActionSource { return $this->source; }
+    public function getSource(): ActionSource { return $this->source; }
 }

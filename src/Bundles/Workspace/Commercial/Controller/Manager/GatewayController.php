@@ -15,9 +15,12 @@ use App\Bundles\PaymentBundle\Provider\GatewayConfigurationProvider;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Provider\SubscriptionProvider;
+use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\GatewayAccessVoter;
+use App\Security\Voter\WorkspaceVoter;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -28,14 +31,17 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/account-gateway', name: 'gateway.')]
-#[IsGranted('WORKSPACE_ACCESS')]
+#[IsGranted(WorkspaceVoter::ACCESS)]
 #[IsGranted(GatewayAccessVoter::ACCESS)]
 class GatewayController extends AbstractController
 {
+    use WorkspaceGuards;
+
     public function __construct(
+        private readonly SubscriptionProvider $subProvider,
+        private readonly WorkspaceProfileProvider $wsProvider,
         private readonly ConnectAccountService $connectService,
         private readonly MercadoPagoConnectService $mercadoPagoConnectService,
-        private readonly SubscriptionProvider $subscriptionProvider,
         private readonly GatewayConfigurationProvider $gatewayConfigProvider,
         private readonly PaymentGatewayRegistry $gatewayRegistry,
         private readonly EntityManagerInterface $em,
@@ -44,28 +50,27 @@ class GatewayController extends AbstractController
     }
 
     #[Route(name: 'index', methods: ['GET', 'POST'])]
-    public function index(WorkspaceProfileInterface $profile, Request $request, PaymentConfigurationGuard $paymentGuard): Response
+    public function index(Request $request, PaymentConfigurationGuard $paymentGuard): Response
     {
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
         $access = $this->getGatewayAccess();
         
         if (!$access[Gateway::STRIPE->value]->isEnabled() && !$access[Gateway::MERCADOPAGO->value]->isEnabled()) {
             $this->addFlash(Toast::INFO, 'Recurso não disponível em sua assinatura.');
-            return $this->redirectToRoute('commercial_manager.profile.index', ['workspace_profile_id' => $profile->getId()]);
+            return $this->redirectToRoute('wpc.index', ['workspace_profile' => $profile->getId()]);
         }
 
         // Obter param da url que permite mudar de preferredGateway
         $changePreferredGateway = $request->query->getBoolean('change_preferred_gateway');
         if ($changePreferredGateway && $paymentGuard->isConfigurationLocked($profile)) {
             $this->addFlash(Toast::WARNING, 'Não é possível alterar o gateway preferido enquanto houver pedidos pendentes.');
-            return $this->redirectToRoute('commercial_manager.gateway.index', [
-                'workspace_profile_id' => $profile->getId()
-            ]);
+            return $this->redirectToRoute('wpc.gateway.index');
         }
 
         $stripeAccount = $this->connectService->getAccount($profile);
         $mercadoPagoConnect = $this->mercadoPagoConnectService->getAccount($profile);
 
-        return $this->render('@WorkspaceCommercial/account_gateway/index.html.twig', [
+        return $this->render('@wpc/gateway.html.twig', [
             'stripe_account'      => $stripeAccount,
             'mercadopago_account' => $mercadoPagoConnect,
             'stripeConnectGatewayAccess' => $access[Gateway::STRIPE->value],
@@ -76,29 +81,26 @@ class GatewayController extends AbstractController
             'platform_fees'       => $this->gatewayConfigProvider->getGlobalFees(),
             'isDefinedEmail'      => $profile->getContact()?->getEmail() !== null,
             // Centralizamos os formulários em um método privado ou serviço
-            ...$this->createStripeForms($access[Gateway::STRIPE->value]->isEnabled(), $profile, $stripeAccount->getAccountInterface()),
-            ...$this->createMercadoPagoForms($access[Gateway::MERCADOPAGO->value]->isEnabled(), $profile, $mercadoPagoConnect->getAccountInterface()),
+            ...$this->createStripeForms($access[Gateway::STRIPE->value]->isEnabled(), $stripeAccount->getAccountInterface()),
+            ...$this->createMercadoPagoForms($access[Gateway::MERCADOPAGO->value]->isEnabled(), $mercadoPagoConnect->getAccountInterface()),
         ]);
     }
 
     #[Route(path: '/select-gateway/{gateway}', name: 'select_gateway', methods: ['POST'])]
-    public function selectGateway(WorkspaceProfileInterface $profile, Gateway $gateway, PaymentConfigurationGuard $paymentGuard): Response
+    public function selectGateway(Gateway $gateway, PaymentConfigurationGuard $paymentGuard): Response
     {
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
         // Verificar se o gateway solicitado esta disponivel
         $access = $this->getGatewayAccess();
         if (!$access[$gateway->value]->isEnabled()) {
             $this->addFlash(Toast::ERROR, "O gateway {$gateway->getLabel()} não está disponível para sua assinatura.");
-            return $this->redirectToRoute('commercial_manager.gateway.index', [
-                'workspace_profile_id' => $profile->getId()
-            ]);
+            return $this->redirectToRoute('wpc.gateway.index');
         }
 
         // Verificar se a alteração está bloqueada
         if ($paymentGuard->isConfigurationLocked($profile)) {
             $this->addFlash(Toast::WARNING, 'Não é possível alterar o gateway preferido enquanto houver pedidos pendentes.');
-            return $this->redirectToRoute('commercial_manager.gateway.index', [
-                'workspace_profile_id' => $profile->getId()
-            ]);
+            return $this->redirectToRoute('wpc.gateway.index');
         }
         
         $profile->setPreferredGateway($gateway);
@@ -106,16 +108,14 @@ class GatewayController extends AbstractController
 
         $this->addFlash(Toast::SUCCESS, "Você selecionou o {$gateway->getLabel()} como seu provedor principal.");
 
-        return $this->redirectToRoute('commercial_manager.gateway.index', [
-            'workspace_profile_id' => $profile->getId()
-        ]);
+        return $this->redirectToRoute('wpc.gateway.index');
     }
 
     private function getGatewayAccess(): array 
     {
         return [
-            Gateway::STRIPE->value => $this->subscriptionProvider->getFeatureAccess('stripe_connect_gateway'),
-            Gateway::MERCADOPAGO->value => $this->subscriptionProvider->getFeatureAccess('mercadopago_gateway'),
+            Gateway::STRIPE->value => $this->subProvider->getFeatureAccess('stripe_connect_gateway'),
+            Gateway::MERCADOPAGO->value => $this->subProvider->getFeatureAccess('mercadopago_gateway'),
         ];
     }
 
@@ -127,7 +127,7 @@ class GatewayController extends AbstractController
         return $actives;
     }
 
-    private function createStripeForms(bool $enabled, WorkspaceProfileInterface $profile, ?ConnectedAccountInterface $account = null): array
+    private function createStripeForms(bool $enabled, ?ConnectedAccountInterface $account = null): array
     {
 
         if (!$enabled) {
@@ -160,16 +160,14 @@ class GatewayController extends AbstractController
             'stripeMethodsForm' => $account ? $this->createForm(GatewayPaymentMethodsType::class, $account, [
                 'action' => $this->generateUrl('payment_bundle.stripe_connect.update_methods', [
                     'id' => $account->getId(),
-                    'return_url' => $this->generateUrl('commercial_manager.gateway.index', [
-                        'workspace_profile_id' => $profile->getId(),
-                    ])
+                    'return_url' => $this->generateUrl('wpc.gateway.index')
                 ]),
                 'gateway_config' => $stripeConfig,
             ])->createView() : null,
         ];
     }
 
-    private function createMercadoPagoForms(bool $enabled, WorkspaceProfileInterface $profile, ?ConnectedAccountInterface $account = null): array
+    private function createMercadoPagoForms(bool $enabled, ?ConnectedAccountInterface $account = null): array
     {
         if (!$enabled) {
             return ['mpDisconnectForm' => null, 'mpMethodsForm' => null];
@@ -186,9 +184,7 @@ class GatewayController extends AbstractController
             'mpMethodsForm' => $account ? $this->createForm(GatewayPaymentMethodsType::class, $account, [
                 'action' => $this->generateUrl('payment_bundle.mercadopago_connect.update_methods', [
                     'id' => $account->getId(),
-                    'return_url' => $this->generateUrl('commercial_manager.gateway.index', [
-                        'workspace_profile_id' => $profile->getId(),
-                    ])
+                    'return_url' => $this->generateUrl('wpc.gateway.index')
                 ]),
                 'gateway_config' => $mercadoPagoConfig,
             ])->createView() : null,
@@ -199,17 +195,16 @@ class GatewayController extends AbstractController
      * Endpoint de callback após o onboarding ser concluído ou cancelado/falhado.
      */
     #[Route(path: '/onboarding-stripe/return', name: 'onboarding_stripe.return_url', methods: ['GET'])]
-    public function onboardingReturn(WorkspaceProfileInterface $profile): Response
+    public function onboardingReturn(): Response
     {
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
         if ($this->isStripeAccountDetailsSubmitted($profile, true)) {
             $this->addFlash(Toast::SUCCESS, 'Conta Stripe Connect configurada com sucesso!');
         } else {
             $this->addFlash(Toast::WARNING, 'Sua conta Stripe está em processo de verificação ou requer informações adicionais. Verifique a seção Recebíveis.');
         }
         
-        return $this->redirectToRoute('commercial_manager.gateway.index', [
-            'workspace_profile_id' => $profile->getId(),
-        ]);
+        return $this->redirectToRoute('wpc.gateway.index');
     }
     
     /**
@@ -217,27 +212,24 @@ class GatewayController extends AbstractController
      * O usuário não concluiu o processo, seja por expiração ou por ter clicado em 'voltar'.
      */
     #[Route(path: '/onboarding-stripe/refresh', name: 'onboarding_stripe.refresh_url', methods: ['GET'])]
-    public function onboardingRefresh(WorkspaceProfileInterface $profile): Response
+    public function onboardingRefresh(): Response
     {
         // A mensagem de expiração/falha é a mais apropriada para a 'refresh_url'.
         $this->addFlash(Toast::WARNING, 'A sessão de configuração da sua conta Stripe expirou ou foi interrompida. Por favor, inicie o processo novamente.');
-        
-        return $this->redirectToRoute('commercial_manager.gateway.index', [
-            'workspace_profile_id' => $profile->getId(),
-        ]);
+        return $this->redirectToRoute('wpc.gateway.index');
     }
 
     /** * Verifica se os detalhes da conta Stripe foram submetidos.
      * Útil para determinar se o onboarding foi concluído.
      *
-     * @param WorkspaceProfileInterface $profile O perfil do Workspace.
+     * @param WorkspaceProfile $profile O perfil do Workspace.
      * @param bool $refresh Se TRUE, força a atualização dos dados da conta no Stripe antes de verificar.
      * @return bool
      */
-    private function isStripeAccountDetailsSubmitted(WorkspaceProfileInterface $profile, bool $refresh = false): bool
+    private function isStripeAccountDetailsSubmitted(WorkspaceProfile $profile, bool $refresh = false): bool
     {
         // Tenta obter a conta localmente.
-        $stripeAccount = $profile->getStripeConnectAccount();
+        $stripeAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
         if (!$stripeAccount) {
             return false;
         }

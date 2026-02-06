@@ -7,14 +7,14 @@ use App\Bundles\Core\Service\NotificationService;
 use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
 use App\Bundles\PaymentBundle\Config\PaymentGatewayRegistry;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
-use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Form\GatewayPaymentMethodsType;
 use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
 use App\Exception\UserFacingException;
+use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
@@ -30,26 +30,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 class MercadoPagoConnectController extends AbstractController
 {
-    private ?WorkspaceProfileInterface $profile = null;
-    private ?string $workspaceUrl = null;
+    use WorkspaceGuards;
 
     public function __construct(
+        private readonly SubscriptionProvider $subProvider,
+        private readonly WorkspaceProfileProvider $wsProvider,
         private readonly MercadoPagoConnectService $connectService,
-        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly NotificationService $notificationService,
         private readonly PaymentGatewayRegistry $gatewayRegistry,
         private readonly WorkspaceUrlResolver $urlResolver,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
     ) {
-        $this->profile = $this->workspaceProfileProvider->getProfile();
-        if (!$this->profile) {
-            throw $this->createNotFoundException('Workspace profile not found.');
-        }
-        $this->workspaceUrl = $this->workspaceProfileProvider->getWorkspaceUrl();
-        if (!$this->workspaceUrl) {
-            throw $this->createNotFoundException('Workspace URL not found.');
-        }
     }
 
     /**
@@ -59,11 +51,12 @@ class MercadoPagoConnectController extends AbstractController
     public function authorize(): Response
     {
         // Fallback de segurança para erros
-        $fallbackUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $this->profile->getId()]) ?? $this->workspaceUrl;
+        $fallbackUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
-            $authorizationUrl = $this->connectService->getAuthorizationUrl($this->profile);
-
+            
+            $authorizationUrl = $this->connectService->getAuthorizationUrl($profile);
             if ($authorizationUrl) {
                 return new RedirectResponse($authorizationUrl);
             }
@@ -73,14 +66,14 @@ class MercadoPagoConnectController extends AbstractController
         } catch (UserFacingException $e) {
             $this->logger->warning('[PaymentBundle] Erro ao gerar link de autorização.', [
                 'exception' => $e,
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, $e->getMessage());
 
         } catch (\Throwable $e) {
             $this->logger->error('[PaymentBundle] Erro fatal na autorização.', [
                 'exception' => $e,
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar iniciar a conexão.');
         }
@@ -95,7 +88,8 @@ class MercadoPagoConnectController extends AbstractController
     #[Route(path: '/callback', name: 'callback', methods: ['GET'])]
     public function callback(Request $request): Response
     {
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $this->profile->getId()]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
             $account = $this->connectService->handleAuthorizationCallback($request);
@@ -112,14 +106,14 @@ class MercadoPagoConnectController extends AbstractController
         } catch (UserFacingException $e) {
             $this->logger->warning('[PaymentBundle] Erro ao processar callback.', [
                 'exception' => $e,
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, $e->getMessage());
 
         } catch (\Throwable $e) {
             $this->logger->error('[PaymentBundle] Erro fatal no callback.', [
                 'exception' => $e,
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar conectar sua conta Mercado Pago.');
         }
@@ -131,16 +125,16 @@ class MercadoPagoConnectController extends AbstractController
     public function disconnectAccount(Request $request): Response 
     {
         // Url de retorno
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $this->profile->getId()]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
 
-        $localAccount = $this->profile->getMercadoPagoConnectAccount();
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+        $localAccount = $profile->getConnectedAccountByGateway(Gateway::MERCADOPAGO);
         if (!$localAccount) {
             $this->addFlash(Toast::WARNING, 'Nenhuma conta Mercado Pago conectada para desconectar.');
             return $this->redirect($returnUrl);
         }
 
-        /** @var PaymentMethodSetting|null $paymentMethodSetting */
-        $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
+        $paymentMethodSetting = $profile->getPaymentMethodSetting();
 
         $form = $this->createForm(MercadoPagoDisconnectType::class);
         $form->handleRequest($request);
@@ -152,13 +146,13 @@ class MercadoPagoConnectController extends AbstractController
             } catch (UserFacingException $e) {
                 $this->logger->warning('[PaymentBundle] Erro ao desconectar conta do Mercado Pago.', [
                     'exception' => $e,
-                    'workspace_profile' => $this->profile->getId(),
+                    'workspace_profile' => $profile->getId(),
                 ]);
                 $this->addFlash(Toast::ERROR, $e->getMessage());
             } catch (\Throwable $e) {
                 $this->logger->error('[PaymentBundle] Erro fatal ao desconectar conta do Mercado Pago.', [
                     'exception' => $e,
-                    'workspace_profile' => $this->profile->getId(),
+                    'workspace_profile' => $profile->getId(),
                 ]);
                 $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar desconectar sua conta Mercado Pago.');
             }
@@ -179,7 +173,7 @@ class MercadoPagoConnectController extends AbstractController
         // Verifica se as configurações estão travadas por causa de pedidos pendentes
         if ($guard->isConfigurationLocked($account->getProfile())) {
             $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes de pagamento usando o Mercado Pago.');
-            return $this->redirect($this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]));
+            return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
         }
 
         // Capturamos o estado inicial antes do formulário alterar a entidade
@@ -195,7 +189,7 @@ class MercadoPagoConnectController extends AbstractController
         $form->handleRequest($request);
 
         // Url de retorno
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->flush();
@@ -205,6 +199,16 @@ class MercadoPagoConnectController extends AbstractController
                            !$account->isAllowCreditCard() && 
                            !$account->isAllowTicket();
 
+            // Desativar opção de pagamentos online do perfil
+            if ($isSilentNow) {
+                $settings = $account->getProfile()->getPaymentMethodSetting();
+                if ($settings !== null && $settings->getEnableOnlinePayment()) {
+                    $settings->setEnableOnlinePayment(false);
+                    $this->em->persist($settings);
+                    $this->em->flush();
+                }
+            }
+            
             // Só notifica se ACABOU de ficar silencioso (mudança de estado)
             if ($isSilentNow && !$wasAlreadySilent) {
                 $this->notificationService->notifyWorkspace(
@@ -219,6 +223,6 @@ class MercadoPagoConnectController extends AbstractController
             $this->addFlash(Toast::SUCCESS, 'Preferências do Mercado Pago atualizadas.');
         }
 
-        return $this->redirect($this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]) ?? $this->workspaceUrl);
+        return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
     }
 }

@@ -1,6 +1,8 @@
 {% extends '@BookingPlugin/layout/backend.html.twig' %}
+{% import "macros/alert.html.twig" as alert %}
+{% set booking = current_booking() %}
 
-{% block title %}Novo Item Reservável - Reserva | {{ parent() }}{% endblock %}
+{% block title %}Novo Item - Reserva | {{ parent() }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -12,12 +14,23 @@
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'booking_manager.catalog.index',
-        title: 'Novo Item Reservável',
+        title: 'Novo Item',
         breadcrumbs: [
             { title: 'Catálogo', route: 'booking_manager.catalog.index'},
             { title: null, route: null }
         ]
     }) }}
+
+    {% if booking.hasColors == false and booking.hasSizes == false %}
+        {{ alert.banner(
+            'Extensões Desativadas',
+            'Ative as extensões de <b>cores</b> e <b>tamanhos</b> nas configurações para adicionar essas opções personalizadas aos seus itens reserváveis.',
+            path('booking_manager.settings.index'),
+            'Configurar Extensões',
+            'lucide:arrow-right',
+            'lucide:settings'
+        ) }}
+    {% endif %}
 
     <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
         <div class="singleCrop mt-12">
@@ -75,8 +88,7 @@
 
             {# Campos do formulário #}
             {% include '@BookingPlugin/partials/_item_form_fields.html.twig' with {
-                'form': form,
-                'settings': settings
+                'form': form
             } only %}
 
             {{ form_end(form) }}

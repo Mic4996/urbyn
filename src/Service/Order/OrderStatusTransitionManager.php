@@ -4,7 +4,7 @@ namespace App\Service\Order;
 
 use App\Enum\OrderStatus;
 use App\Entity\Abstracts\AbstractOrder;
-use App\Enum\OrderActionSource;
+use App\Enum\ActionSource;
 use App\Event\Order\OrderStatusChangedEvent;
 use Stripe\Climate\Order;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -120,7 +120,7 @@ final class OrderStatusTransitionManager
     /**
      * Verifica se a transição de um status atual para outro é válida.
      */
-    public function canTransition(AbstractOrder $order, OrderStatus $from, OrderStatus $to, OrderActionSource $source): bool
+    public function canTransition(AbstractOrder $order, OrderStatus $from, OrderStatus $to, ActionSource $source): bool
     {
         if ($from === $to) {
             return false;
@@ -140,7 +140,7 @@ final class OrderStatusTransitionManager
     public function transition(
         AbstractOrder $order,
         OrderStatus $newStatus,
-        OrderActionSource $source,
+        ActionSource $source,
         ?string $note = null
     ): bool {
         $oldStatus = $order->getStatus();

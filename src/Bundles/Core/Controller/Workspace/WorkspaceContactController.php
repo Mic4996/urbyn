@@ -2,10 +2,12 @@
 
 namespace App\Bundles\Core\Controller\Workspace;
 
+use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
 use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
 use App\Bundles\Core\Form\Workspace\ContactFormType;
 use App\Bundles\Core\Service\Workspace\ContactService;
 use App\Exception\UserFacingException;
+use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\WorkspaceVoter;
 use App\Support\UI\Toast;
@@ -20,8 +22,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(WorkspaceVoter::ACCESS)]
 class WorkspaceContactController extends AbstractController
 {
+    use WorkspaceGuards;
+
     public function __construct(
-        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
+        private readonly SubscriptionProvider $subProvider,
+        private readonly WorkspaceProfileProvider $wsProvider,
         private readonly WorkspaceUrlResolver $urlResolver,
         private readonly ContactService $contactService,
         private readonly LoggerInterface $logger
@@ -30,14 +35,8 @@ class WorkspaceContactController extends AbstractController
     #[Route('/update', name: 'update', methods: ['POST'])]
     public function update(Request $request): Response
     {
-        $profile = $this->workspaceProfileProvider->getProfile();
-        if (!$profile) {
-            throw new UserFacingException('Perfil não encontrado.');
-        }
-
-        $returnUrl = $this->urlResolver->resolveRoute("contact.index", [
-            'workspace_profile_id' => $profile->getId()
-        ]);
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+        $returnUrl = $this->urlResolver->resolveRoute("contact.index");
 
         $form = $this->createForm(ContactFormType::class, $profile->getContact());
         $form->handleRequest($request);

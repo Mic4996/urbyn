@@ -10,7 +10,7 @@ use App\Bundles\PaymentBundle\Form\PaymentInitFormType;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Bundles\PaymentBundle\Service\PaymentStarterService;
 use App\Entity\Abstracts\AbstractOrder;
-use App\Enum\OrderActionSource;
+use App\Enum\ActionSource;
 use App\Enum\OrderStatus;
 use App\Event\Order\OrderCanceledEvent;
 use App\Exception\UserFacingException;
@@ -61,7 +61,7 @@ class PurchasesController extends AbstractController
         }
 
         // Validação de regra de negócio
-        if (!OrderStatus::isCancelable(OrderActionSource::CUSTOMER, $order->getStatus())) {
+        if (!OrderStatus::isCancelable(ActionSource::CUSTOMER, $order->getStatus())) {
             $this->addFlash(Toast::ERROR, 'Este pedido não pode ser cancelado.');
             return $this->redirectToRoute($order->getClientDetailRoute(), ['id' => $id]);
         }
@@ -79,7 +79,7 @@ class PurchasesController extends AbstractController
             }
 
             try {
-                $orderService->cancel($order, $reason, OrderActionSource::CUSTOMER);
+                $orderService->cancel($order, $reason, ActionSource::CUSTOMER);
                 $this->addFlash(Toast::SUCCESS, 'Pedido cancelado com sucesso.');
             } catch (\Exception $e) {
                 $this->addFlash(Toast::ERROR, 'Erro ao cancelar o pedido');
@@ -104,10 +104,14 @@ class PurchasesController extends AbstractController
             throw $this->createNotFoundException('Pedido não encontrado.');
         }
 
-        // Se o pagamento já existe e está pendente, e a URL de checkout foi passada via GET, redireciona.
-        // Isso é útil para re-exibir a página de checkout após um retorno do gateway (ex: cancelamento).
-        if ($order->getPayment() && $order->getPayment()->isPending() && $request->query->get('checkoutUrl')) {
-            return $this->redirect($request->query->get('checkoutUrl'));
+        $activePayment = $order->getPayment();
+
+        if ($activePayment && $activePayment->isPending()) {
+            // Se o usuário já iniciou um pagamento e ele ainda é válido
+            $checkoutUrl = $activePayment->getCheckoutUrl(); 
+            if ($request->query->get('checkoutUrl') || $request->isMethod('POST')) {
+                return $this->redirect($checkoutUrl);
+            }
         }
 
         $form = null;
@@ -160,7 +164,7 @@ class PurchasesController extends AbstractController
             'action' => $this->generateUrl('user.purchases.cancel', ['id' => $order->getId()])
         ]);
 
-        $canCustomerCancel = OrderStatus::isCancelable(OrderActionSource::CUSTOMER, $order->getStatus());
+        $canCustomerCancel = OrderStatus::isCancelable(ActionSource::CUSTOMER, $order->getStatus());
         return $this->render("user/purchases_details.html.twig", [
             'order' => $order,
             'currentPayment' => $order->getPayment(),

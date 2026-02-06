@@ -2,6 +2,7 @@
 
 namespace App\Helper;
 
+use App\Enum\UnitType;
 use NumberFormatter;
 use App\Exception\UserFacingException;
 
@@ -145,5 +146,36 @@ class NumberHelper
     public static function convertFloatToDbString(float $value, int $precision = self::CURRENCY_PRECISION): string
     {
         return number_format($value, $precision, '.', '');
+    }
+
+    /**
+     * @deprecated use QuantityProcessor->formatFromInteger
+     */
+    public static function formatQuantity(int $value, string $type): string
+    {
+        // Criamos o formatador no padrão brasileiro (pt_BR)
+        $formatter = new \NumberFormatter('pt_BR', \NumberFormatter::DECIMAL);
+
+        if ($type === UnitType::UNIT->value) {
+            // Unidades: sem decimais (10.000 un)
+            $formatter->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, 0);
+            $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 0);
+            
+            return $formatter->format($value);
+        }
+
+        if ($type === UnitType::KILOGRAM->value) {
+            // Quilos: convertemos gramas (inteiro) de volta para quilo (float)
+            // 10.000.000 / 1000 = 10000.0
+            $kilos = $value / 1000;
+
+            // Forçamos 3 casas decimais (10.000,000 kg)
+            $formatter->setAttribute(\NumberFormatter::MIN_FRACTION_DIGITS, 3);
+            $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 3);
+
+            return $formatter->format($kilos);
+        }
+
+        return (string) $value;
     }
 }

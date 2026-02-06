@@ -20,3 +20,5 @@ framework:
             
             # Adicione a rota para a sua mensagem de coleta de taxas
             'App\Bundles\PaymentBundle\Message\CollectStripeFeesMessage': async
+            # Desativa workspace e plugins relacionados
+            'App\Bundles\Core\Message\Workspace\DeactivateWorkspaceMessage': async

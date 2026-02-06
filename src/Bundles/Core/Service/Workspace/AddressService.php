@@ -22,25 +22,15 @@ class AddressService
         private readonly EntityManagerInterface $em
     ) {}
 
-    public function getNamedFormAddressEdit(string $id, int $profileId, AddressDTO $addressDTO): FormInterface
+    public function getNamedFormAddressEdit(string $id, AddressDTO $addressDTO): FormInterface
     {
         return $this->formFactory->createNamed('address_form_edit_' . $id, AddressFormType::class, $addressDTO, [
             'action' => $this->urlGenerator->generate('core_bundle.workspace_address.edit', [
-                'workspace_profile_id' => $profileId,
                 'id' => $id
             ]),
             'form_prefix' => 'address_form_edit_' . $id,
         ]);
     }
-
-/*     public function save(AddressDTO $addressDTO, WorkspaceProfile $profile, ?Address $address = null): void {
-
-        if ($address === null) {
-            $this->create($addressDTO, $profile);
-        } else {
-            $this->update($addressDTO, $profile, $address);
-        }
-    } */
 
     public function create(AddressDTO $addressDTO, WorkspaceProfile $profile): void
     {
@@ -151,17 +141,17 @@ class AddressService
                 $isMain = $address->isMainAddress();
                 $totalAddresses = $account->getAddresses()->count();
 
-                // Verifica se é o único endereço
+                /* // Verifica se é o único endereço
                 if ($totalAddresses === 1) {
                     throw new UserFacingException('Não é possível remover o único endereço principal do seu perfil.');
-                }
+                } */
                 
                 // Remove o endereço
                 $em->remove($address);
                 $em->flush();
 
                 // Se o endereço principal foi removido, promove um novo
-                if ($isMain) {
+                if ($isMain && $totalAddresses > 1) {
                     // Após a remoção (no flush), a contagem de endereços será $totalAddresses - 1
                     // Encontra o primeiro endereço restante para promovê-lo
                     $addresses = $account->getAddresses()->filter(

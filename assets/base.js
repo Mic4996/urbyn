@@ -12,6 +12,471 @@ import PushManager from './js/push_manager.min.js';
 import { initializeChatSafely } from './js/chat-loader.min.js';
 import NumericFormat from './js/numeric_format.js'
 
+const Urbyn = {
+    /**
+     * Exibe uma notificação temporária
+     */
+    showToast: function(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `fixed bottom-5 right-5 z-50 animate-in fade-in slide-in-from-right-5 p-4 rounded-2xl shadow-2xl text-white font-bold text-sm transition-all duration-300 ${
+            type === 'error' ? 'bg-red-500' : 'bg-indigo-600'
+        }`;
+        toast.innerHTML = message;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.classList.add('opacity-0', 'translate-x-full');
+            setTimeout(() => toast.remove(), 300);
+        }, 4000);
+    },
+    /**
+     * Formatar valores em centavos para o formato de moeda BRL (R$).
+     */
+    formatCurrency: function(cents) {
+        return new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        }).format(cents / 100);
+    },
+
+    showSmooth: function(el) {
+        if (!el) return;
+        el.classList.remove('hidden');
+        // Força um reflow para o browser notar que o hidden saiu
+        void el.offsetWidth; 
+        el.classList.add('opacity-100', 'translate-y-0');
+        el.classList.remove('opacity-0', 'translate-y-2');
+    },
+
+    hideSmooth: function(el) {
+        if (!el || el.classList.contains('hidden')) return;
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+        
+        // Aguarda a transição do CSS (300ms conforme seu Twig) antes de dar hidden
+        setTimeout(() => {
+            if (el.classList.contains('opacity-0')) {
+                el.classList.add('hidden');
+            }
+        }, 500);
+    },
+
+    /**
+     * Função Auxiliar para limpar inputs escondidos
+     */
+    clearInputsRadios: function(container) {
+        if (!container) return;
+        container.querySelectorAll('input[type="radio"]').forEach(input => {
+            input.checked = false;
+        });
+    },
+    
+    /**
+     * Lógica de checkout
+     */
+    checkout: function() {
+        const checkoutForm = document.querySelector('.js-checkout-form');
+        if (!checkoutForm) return;
+
+        const deliveryOptions = checkoutForm.querySelectorAll('.js-delivery-type-option');
+        const paymentFlowInputs = checkoutForm.querySelectorAll('.js-payment-flow-option');
+        const pickupContainer = document.getElementById('js-pickup-selection-container');
+        const deliveryContainer = document.getElementById('js-delivery-selection-container');
+        const methodsOnline = document.getElementById('js-methods-online');
+        const methodsLocal = document.getElementById('js-methods-local');
+        // Summary
+        const elShippingFee = checkoutForm.querySelector('.js-shipping-fee');
+        const elShippingName = checkoutForm.querySelector('.js-shipping-fee-name');
+        const elDiscount = checkoutForm.querySelector('.js-discount');
+        const elSubtotal = checkoutForm.querySelector('.js-subtotal');
+        const elTotal = checkoutForm.querySelector('.js-total');
+
+        // Dados opcionas no checkout
+        const elScheduleContainer = document.getElementById('js-schedule-container');
+        const hasSchedule = elScheduleContainer !== null;
+        const echeduleSessionTitle = document.querySelector('.js-schedule-session-title');
+        const echeduleDeliveryDesc = document.querySelector('.js-schedule-delivery-desc');
+        const echedulePickupDesc = document.querySelector('.js-schedule-pickup-desc');
+        const scheduleTypeOptions = document.querySelectorAll('.js-schedule-type-option');
+        const scheduleOptionsContainer = document.getElementById('js-schedule-options-container');
+        const dayInputs = document.querySelectorAll('.js-schedule-day');
+        const hourContainer = document.getElementById('js-hour-container');
+
+        const renderHours = () => {
+            const activeDelivery = checkoutForm.querySelector('.js-delivery-type-option:checked');
+            const type = activeDelivery ? activeDelivery.value : 'delivery';
+            const datasetKey = type === 'delivery' ? 'deliveryHours' : 'pickupHours';
+            const template = document.getElementById('js-hour-item-template');
+
+            // FILTRAR VISIBILIDADE DOS DIAS
+            let firstAvailableDay = null;
+            
+            dayInputs.forEach(input => {
+                const hoursForThisDay = JSON.parse(input.dataset[datasetKey] || '[]');
+                const dayCard = input.closest('.card-selector'); // Seleciona o label pai
+
+                if (hoursForThisDay.length === 0) {
+                    dayCard.classList.add('hidden');
+                    if (input.checked) input.checked = false;
+                } else {
+                    dayCard.classList.remove('hidden');
+                    if (!firstAvailableDay) firstAvailableDay = input;
+                }
+            });
+
+            // AUTO-SELEÇÃO
+            let selectedDay = checkoutForm.querySelector('.js-schedule-day:checked');
+            if (!selectedDay && firstAvailableDay) {
+                firstAvailableDay.checked = true;
+                selectedDay = firstAvailableDay;
+            }
+
+            // RENDERIZAÇÃO DO GRID DE HORAS
+            if (!selectedDay || !hourContainer || !template) {
+                hourContainer.innerHTML = '<p class="col-span-full text-xs text-gray-500 text-center py-4 italic">Nenhum horário disponível para esta modalidade.</p>';
+                return;
+            }
+
+            const hoursData = selectedDay.dataset[datasetKey];
+            let hours = [];
+            try {
+                hours = JSON.parse(hoursData || '[]');
+            } catch (e) { console.error("Erro slots:", e); }
+
+            hourContainer.style.opacity = '0';
+
+            setTimeout(() => {
+                hourContainer.innerHTML = '';
+
+                if (hours.length === 0) {
+                    hourContainer.innerHTML = '<p class="col-span-full text-xs text-gray-500 text-center py-4">Nenhum horário disponível.</p>';
+                } else {
+                    const fragment = document.createDocumentFragment();
+                    hours.forEach(hour => {
+                        const clone = template.content.cloneNode(true);
+                        // Substitui o placeholder no template pelo valor real da hora
+                        const html = clone.firstElementChild.outerHTML.replace(/__HOUR__/g, hour);
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = html;
+                        fragment.appendChild(tempDiv.firstElementChild);
+                    });
+                    hourContainer.appendChild(fragment);
+                }
+                hourContainer.style.opacity = '1';
+            }, 150);
+        };
+
+        if (hasSchedule) {
+
+            scheduleTypeOptions.forEach(opt => {
+                // Marcar o primeiro como checado
+                if (opt === scheduleTypeOptions[0]) {
+                    opt.checked = true;
+                }
+
+                opt.addEventListener('change', (e) => {
+                    const radio = e.target;
+                    const type = radio.value; // 'immediate' ou 'scheduled'
+                    if (type === 'immediate') {
+                        this.hideSmooth(scheduleOptionsContainer);
+                        // Limpar seleçoes
+                        this.clearInputsRadios(scheduleOptionsContainer);
+                    } else if (type === 'scheduled') {
+                        this.showSmooth(scheduleOptionsContainer);
+                    }
+                });
+                
+            });
+
+            dayInputs.forEach(input => {
+                if (input === dayInputs[0]) input.checked = true;
+                input.addEventListener('change', renderHours);
+            });
+            
+            // Executa a primeira vez para carregar o grid inicial
+            renderHours();
+        }
+
+        /**
+         * Listener para Opções de Logística
+         */
+        deliveryOptions.forEach(opt => {
+            // Marcar o primeiro como checado
+            if (opt === deliveryOptions[0]) {
+                opt.checked = true;
+            }
+            
+            opt.addEventListener('change', (e) => {
+                const radio = e.target;
+                // Pegamos o valor puro do 'data-cost' que injetamos no Form Symfony
+                const feeCents = parseInt(radio.dataset.cost || 0);
+                const type = radio.value; // 'delivery' ou 'pickup'
+
+                if (elShippingFee) {
+                    // Atualizamos o atributo para o cálculo do total
+                    elShippingFee.dataset.value = feeCents;
+                    // Atualizamos o visual para o usuário
+                    elShippingFee.textContent = this.formatCurrency(feeCents);
+                }
+
+                if (elShippingName) {
+                    elShippingName.textContent = type === 'pickup' ? 'Taxa de Retirada' : 'Taxa de Entrega';
+                    if (hasSchedule){
+                        echeduleSessionTitle.textContent = type === 'pickup' ? 'Quando deseja retirar?' : 'Quando deseja receber?';
+                        if (type === 'pickup') {
+                            this.showSmooth(echedulePickupDesc);
+                            this.hideSmooth(echeduleDeliveryDesc);
+                        } else if (type === 'delivery') {
+                            this.showSmooth(echeduleDeliveryDesc);
+                            this.hideSmooth(echedulePickupDesc);
+                        }
+                    }
+                }
+                
+                // Quando mudar de Entrega para Retirada, precisamos atualizar o grid de horas
+                if (hasSchedule) {
+                    renderHours();
+                }
+
+                updateTotal();
+
+                if (type === 'pickup') {
+                    this.showSmooth(pickupContainer);
+                    this.hideSmooth(deliveryContainer);
+                } else if (type === 'delivery') {
+                    this.showSmooth(deliveryContainer);
+                    this.hideSmooth(pickupContainer);
+                }
+            });
+        });
+
+        /**
+         * Função de Soma (Calcula com base nos data-attributes atuais)
+         */
+        const updateTotal = () => {
+            const subtotal = parseInt(elSubtotal?.dataset.value || 0);
+            const shipping = parseInt(elShippingFee?.dataset.value || 0);
+            const discount = parseInt(elDiscount?.dataset.value || 0);
+
+            const totalCents = (subtotal + shipping) - discount;
+            if (elTotal) {
+                elTotal.dataset.value = totalCents;
+                elTotal.textContent = this.formatCurrency(totalCents);
+            }
+        };
+
+        /**
+         * Gerenciamento de Fluxo de Pagamento (Online vs Local)
+         */
+        paymentFlowInputs.forEach(input => {
+            // Marcar o primeiro como checado
+            if (input === paymentFlowInputs[0]) {
+                input.checked = true;
+            }
+
+            input.addEventListener('change', (e) => {
+                const flow = e.target.dataset.flow; // 'online' ou 'on_delivery'
+
+                if (flow === 'online') {
+                    this.showSmooth(methodsOnline);
+                    this.hideSmooth(methodsLocal);
+                    // Resetamos a seleção do grupo que ficou escondido para evitar conflitos no POST
+                    this.clearInputsRadios(methodsLocal);
+                } else if (flow === 'on_delivery') {
+                    this.showSmooth(methodsLocal);
+                    this.hideSmooth(methodsOnline);
+                    this.clearInputsRadios(methodsOnline);
+                }
+            });
+        });
+
+        const currentDelivery = checkoutForm.querySelector('.js-delivery-type-option:checked');
+        if (currentDelivery) {
+            currentDelivery.dispatchEvent(new Event('change'));
+        }
+
+        const currentFlow = checkoutForm.querySelector('.js-payment-flow-option:checked');
+        if (currentFlow) {
+            currentFlow.dispatchEvent(new Event('change'));
+        }
+
+        if (hasSchedule) {
+            const currentType = document.querySelector('.js-schedule-type-option:checked');
+            if (currentType) {
+                currentType.dispatchEvent(new Event('change'));
+            }
+        }
+
+        /**
+         * Validação de Contexto antes do Submit
+         */
+        checkoutForm.addEventListener('submit', (e) => {
+            let errors = [];
+
+            // --- Validação de Logística ---
+            const deliveryType = checkoutForm.querySelector('.js-delivery-type-option:checked');
+            if (!deliveryType) {
+                errors.push("Selecione uma opção de logística (Entrega ou Retirada).");
+            } else {
+                if (deliveryType.value === 'delivery') {
+                    const address = checkoutForm.querySelector('.js-delivery-address-select');
+                    if (!address || !address.value) errors.push("Por favor, selecione um endereço de entrega.");
+                } else {
+                    const pickup = checkoutForm.querySelector('.js-pickup-location-select');
+                    if (!pickup || !pickup.value) errors.push("Por favor, selecione o local de retirada.");
+                }
+            }
+
+            // --- Validação de Agendamento ---
+            if (hasSchedule) {
+                const scheduleType = checkoutForm.querySelector('.js-schedule-type-option:checked');
+                if (scheduleType && scheduleType.value === 'scheduled') {
+                    const selectedDay = checkoutForm.querySelector('.js-schedule-day:checked');
+                    const selectedHour = checkoutForm.querySelector('.js-scheduled-hour:checked');
+
+                    if (!selectedDay) {
+                        errors.push("Por favor, selecione um dia para o agendamento.");
+                    } else if (!selectedHour) {
+                        errors.push("Por favor, selecione um horário para o agendamento.");
+                    }
+                }
+            }
+
+            // --- Validação de Pagamento ---
+            const paymentFlow = checkoutForm.querySelector('.js-payment-flow-option:checked');
+            if (!paymentFlow) {
+                errors.push("Selecione como deseja pagar (Online ou no Local).");
+            } else {
+                const flowValue = paymentFlow.dataset.flow; // online ou on_delivery
+                const subMethodOnline = checkoutForm.querySelector('.js-online-method-option:checked');
+                const subMethodLocal = checkoutForm.querySelector('.js-local-method-option:checked');
+
+                if (flowValue === 'online' && !subMethodOnline) {
+                    errors.push("Selecione o método de pagamento online (Pix, Cartão...).");
+                }
+                if (flowValue === 'on_delivery' && !subMethodLocal) {
+                    errors.push("Selecione como pagará no local (Dinheiro, Cartão...).");
+                }
+            }
+
+            // --- Execução do Bloqueio ---
+            const submitBtn = checkoutForm.querySelector('button[type="submit"]');
+
+            if (errors.length > 0) {
+                e.preventDefault();
+                this.showToast(errors[0], 'error'); // Usando um toast para não quebrar o layout
+                
+                const firstErrorEl = document.querySelector('.card-selector');
+                firstErrorEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (submitBtn && submitBtn.dataset.originalText) {
+                    submitBtn.innerHTML = submitBtn.dataset.originalText;
+                    submitBtn.classList.remove("pointer-events-none", "opacity-70");
+                }
+            } else {
+                // Feedback visual de carregamento no botão
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                }
+            }
+        });
+    },
+
+    initSlugChecker: function() {
+        const form = document.querySelector('.js-slug-checker-form');
+        if (!form) return;
+
+        const input = form.querySelector('.js-slug-checker-input');
+        const feedback = document.querySelector('.js-slug-checker-help-text');
+        let timeout = null;
+
+        input.addEventListener('input', () => {
+            clearTimeout(timeout);
+            const value = input.value.trim();
+            const url = input.dataset.checkSlugUrl;
+
+            // Reset UI
+            feedback.textContent = 'Verificando disponibilidade...';
+            feedback.className = 'mt-2 text-xs font-medium text-gray-400 js-slug-checker-help-text';
+
+            if (value.length < 3) {
+                feedback.textContent = 'Mínimo de 3 caracteres.';
+                feedback.classList.replace('text-gray-400', 'text-orange-500');
+                return;
+            }
+
+            timeout = setTimeout(() => {
+                fetch(`${url}?slug=${encodeURIComponent(value)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        feedback.textContent = data.message;
+                        feedback.className = 'mt-2 text-xs font-medium js-slug-checker-help-text ' + 
+                            (data.available ? 'text-green-500' : 'text-red-500');
+                    })
+                    .catch(() => {
+                        feedback.textContent = 'Erro ao conectar com o servidor.';
+                        feedback.className = 'mt-2 text-xs font-medium text-gray-500 js-slug-checker-help-text';
+                    });
+            }, 400);
+        });
+    },
+
+    /**
+     * Gerencia globalmente os estados de carregamento dos botões de submit.
+     */
+    initSubmitHandlers: function() {
+        const submitButtons = document.querySelectorAll("form button[type=submit]");
+        
+        submitButtons.forEach(button => {
+            button.addEventListener("click", (e) => {
+                // Se explicitamente definido como falso, ignoramos a lógica de loading
+                if (button.dataset.loading === "false") return;
+
+                const form = button.closest("form");
+                if (!form) return;
+
+                // Se o formulário for inválido, o navegador já mostra os erros nativos
+                if (!form.checkValidity()) return;
+
+                // Lógica de arquivos: detecta se o upload será "pesado"
+                let fileCount = 0;
+                form.querySelectorAll("input[type=file]").forEach(input => {
+                    fileCount += input.files.length;
+                });
+
+                // Se houver muitos arquivos (ex: mais de 3), avisamos o usuário via Toast
+                if (fileCount > 3) {
+                    this.showToast("Enviando vários arquivos... Isso pode levar um momento.", "info");
+                }
+
+                // Preserva o label original para o botão
+                if (!button.dataset.originalText) {
+                    button.dataset.originalText = button.innerHTML;
+                }
+
+                // Estilo Urbyn: Spinner + Texto de Aguarde
+                button.innerHTML = `
+                    <svg class="animate-spin h-4 w-4 text-current inline-block mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Aguarde...
+                `;
+                
+                button.classList.add("pointer-events-none", "opacity-70");
+            });
+        });
+    },
+
+    // auto-executar
+    init: function() {
+        this.initSlugChecker();
+        this.checkout();
+        this.initSubmitHandlers();
+    }
+};
+
+
 // Chama a função no carregamento inicial da página.
 //document.addEventListener('DOMContentLoaded', theme);
 // Isso garante que o listener seja reanexado ao novo DOM.
@@ -19,11 +484,128 @@ document.addEventListener('turbo:load', theme);
 
 function theme() {
 
+    Urbyn.init();
+
     /** Serviço de Notificação Push **/
     const vapidPublicKey = document.body.dataset.vapidPublicKey;
     if (vapidPublicKey) {
         new PushManager(vapidPublicKey);
     }
+
+    // Função global para inicializar máscaras em um elemento ou container
+    window.initNumericMasks = function(container = document) {
+        container.querySelectorAll('[data-price], [data-amount], [data-currency]').forEach(el => {
+            // Evita inicializar duas vezes se o campo já tiver a máscara
+            if (!el.dataset.maskInitialized) {
+                new NumericFormat(el, { prefix: '' });
+                el.dataset.maskInitialized = "true";
+            }
+        });
+        
+        container.querySelectorAll('[data-kilogram]').forEach(el => {
+            if (!el.dataset.maskInitialized) {
+                new NumericFormat(el, {
+                    prefix: '',
+                    suffix: ' kg',
+                    centsSeparator: ',',
+                    thousandsSeparator: '.',
+                    centsLimit: 3
+                });
+                el.dataset.maskInitialized = "true";
+            }
+        });
+
+        container.querySelectorAll('[data-unit]').forEach(el => {
+            if (!el.dataset.maskInitialized) {
+                new NumericFormat(el, {
+                    prefix: '',
+                    suffix: ' un',
+                    centsSeparator: '',
+                    thousandsSeparator: '.',
+                    centsLimit: 0,
+                    leadingZero: false
+                });
+                el.dataset.maskInitialized = "true";
+            }
+        });
+    };
+    window.initNumericMasks();
+    /**
+     * Validação de Inputs (Pattern-based)
+     */
+    window.initPatternValidations = function (container = document) {
+        const inputs = container.querySelectorAll('[data-pattern]');
+
+        inputs.forEach(input => {
+            // Evita duplicar listeners se a função for chamada no container pai
+            if (input.dataset.patternInitialized) return;
+
+            const patternData = JSON.parse(input.getAttribute('data-pattern'));
+            const pattern = new RegExp(patternData.pattern);
+            const message = patternData.message;
+            const feedbackId = patternData['feedback-id'];
+            const feedback = feedbackId ? document.getElementById(feedbackId) : null;
+            const debounceDelay = 1000;
+            let typingTimer = null;
+
+            const showMessage = (text) => {
+                if (feedback) {
+                    feedback.innerText = text;
+                    feedback.classList.remove('hidden');
+                }
+            };
+
+            const hideMessage = () => {
+                if (feedback) {
+                    feedback.innerText = '';
+                    feedback.classList.add('hidden');
+                }
+            };
+
+            const applyValidStyles = (input) => {
+                input.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500', 'dark:border-red-500');
+                input.classList.add('border-slate-200', 'dark:border-slate-700', 'focus:border-indigo-500');
+            };
+
+            const applyInvalidStyles = (input) => {
+                input.classList.remove('border-slate-200', 'dark:border-slate-700', 'focus:border-indigo-500');
+                input.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500', 'dark:border-red-500');
+            };
+
+            const validate = () => {
+                const value = input.value.trim();
+
+                if (value === '') {
+                    input.setCustomValidity('');
+                    hideMessage();
+                    applyValidStyles(input);
+                    return;
+                }
+
+                clearTimeout(typingTimer);
+                typingTimer = setTimeout(() => {
+                    const isValid = pattern.test(value);
+                    if (isValid) {
+                        input.setCustomValidity('');
+                        hideMessage();
+                        applyValidStyles(input);
+                    } else {
+                        input.setCustomValidity(message);
+                        showMessage(message);
+                        applyInvalidStyles(input);
+                    }
+                }, debounceDelay);
+            };
+
+            input.addEventListener('input', validate);
+            input.addEventListener('change', validate);
+            input.addEventListener('focus', hideMessage);
+            
+            // Marca como inicializado
+            input.dataset.patternInitialized = "true";
+        });
+    };
+    window.initPatternValidations();
 
     /**
      * Tenta inicializar o ChatManager.
@@ -267,264 +849,7 @@ function theme() {
         });
     })();
 
-    (() => {
-        'use strict';
 
-        const selectPixKeyType = document.querySelector('.js-pix-key-type-select');
-        const inputPixKeyValue = document.querySelector('.js-pix-key-value-input');
-        const feedbackPixKeyValue = document.querySelector('.js-pix-key-value-feedback');
-
-        if (!selectPixKeyType || !inputPixKeyValue) {
-            return;
-        }
-
-        /**
-         *  Regras de validação para cada tipo de chave Pix.
-         */
-        const pixValidators = {
-            CPF: value => /^\d{11}$/.test(value.replace(/\D/g, '')),
-            CNPJ: value => /^\d{14}$/.test(value.replace(/\D/g, '')),
-            EMAIL: value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
-            PHONE: value => {
-                const digits = value.replace(/\D/g, '');
-                // Aceita com ou sem +55, mas valida o formato (DDD + número com 10 ou 11 dígitos)
-                const localNumber = digits.startsWith('55') ? digits.slice(2) : digits;
-                return /^\d{10,11}$/.test(localNumber);
-            },
-            RANDOM: value => /^[0-9a-f]{32}$/i.test(value),
-        };
-
-        /**
-         * Exibe ou remove feedback abaixo do campo.
-         */
-        const showFeedback = (message) => {
-            if (!feedbackPixKeyValue) return;
-            feedbackPixKeyValue.textContent = message || '';
-            feedbackPixKeyValue.classList.toggle('hidden', !message);
-        };
-
-        /**
-         *  Máscaras dinâmicas para CPF, CNPJ e Telefone.
-         */
-        const applyMask = (type, value) => {
-            const digits = value.replace(/\D/g, '');
-
-            if (type === 'CPF') {
-                return digits
-                    .slice(0, 11)
-                    .replace(/(\d{3})(\d)/, '$1.$2')
-                    .replace(/(\d{3})(\d)/, '$1.$2')
-                    .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-            }
-
-            if (type === 'CNPJ') {
-                return digits
-                    .slice(0, 14)
-                    .replace(/^(\d{2})(\d)/, '$1.$2')
-                    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-                    .replace(/\.(\d{3})(\d)/, '.$1/$2')
-                    .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
-            }
-
-            if (type === 'PHONE') {
-                let localDigits = digits.startsWith('55') ? digits.slice(2) : digits;
-                return localDigits
-                    .slice(0, 11)
-                    .replace(/^(\d{2})(\d)/, '($1) $2')
-                    .replace(/(\d{5})(\d{4})$/, '$1-$2');
-            }
-
-            return value;
-        };
-
-        /**
-         *  Valida o valor da chave Pix com base no tipo selecionado.
-         */
-        const validatePixKey = () => {
-            const type = selectPixKeyType.value;
-            const value = inputPixKeyValue.value.trim();
-
-            if (!type) {
-                showFeedback('Selecione o tipo de chave Pix.');
-                return false;
-            }
-
-            if (!value) {
-                showFeedback('Informe a chave Pix.');
-                return false;
-            }
-
-            const validator = pixValidators[type];
-            const isValid = validator ? validator(value) : true;
-
-            if (!isValid) {
-                showFeedback(`O valor informado não é válido para o tipo ${type}.`);
-                return false;
-            }
-
-            showFeedback('');
-            return true;
-        };
-
-        /**
-         *  Evento para aplicar máscara dinamicamente conforme digita.
-         */
-        const handleInput = (event) => {
-            const type = selectPixKeyType.value;
-            if (!type) return;
-
-            const masked = applyMask(type, event.target.value);
-            event.target.value = masked;
-            validatePixKey();
-        };
-
-        /**
-         * Inicialização automática (caso o form já tenha dados).
-         */
-        const initialize = () => {
-            if (selectPixKeyType.value || inputPixKeyValue.value) {
-                inputPixKeyValue.value = applyMask(selectPixKeyType.value, inputPixKeyValue.value);
-                validatePixKey();
-            }
-        };
-
-        /**
-         * Eventos principais
-         */
-        selectPixKeyType.addEventListener('change', () => {
-            //inputPixKeyValue.value = '';
-            showFeedback('');
-        });
-
-        inputPixKeyValue.addEventListener('input', handleInput);
-
-        initialize();
-    })();
-
-
-    (function () {
-        // Seletores dos elementos do resumo do pedido
-        const totalContainer = document.querySelector('.js-order-shipping-cost-container');
-        if (!totalContainer) return;
-
-        const costLabelEl = totalContainer ? totalContainer.querySelector('.js-cost-label') : null;
-        const costValueEl = totalContainer ? totalContainer.querySelector('.js-cost-value') : null;
-        const orderTotalEl = document.querySelector('.js-order-total');
-        // Seletores das opções de envio/retirada
-        const shippingOptions = document.querySelectorAll('.js-shipping-option');
-        if (!shippingOptions || shippingOptions.length === 0) {
-            console.error('Nenhuma opção de envio/retirada encontrada. Verifique as classes JS.');
-            return;
-        }
-
-        const pickupLocationSelect = document.querySelector('.js-pickup-location-select');
-        if (pickupLocationSelect) {
-             pickupLocationSelect.addEventListener('change', (e) => {
-                // Checar o .js-shipping-option com valeu pickup
-                const pickupOption = document.querySelector('.js-shipping-option[value="pickup"]');
-                if (pickupOption) {
-                    // Atualiza o data-pickup-address-id do radio button "pickup"
-                    pickupOption.dataset.pickupAddressId = e.target.value;
-                    // Força a seleção do radio button de pickup se ele não estiver selecionado
-                    if (!pickupOption.checked) {
-                        pickupOption.checked = true;
-                    }
-                }
-                updateOrderSummary(pickupOption);
-            });
-        }
-
-        shippingOptions.forEach(option => {
-            option.addEventListener('change', (e) => {
-                updateOrderSummary(e.target);
-            });
-        });
-
-        // Configurar o estado inicial na carga da página (usa a opção que veio checked do servidor)
-        const checkedOption = document.querySelector('.js-shipping-option:checked');
-        if (checkedOption) {
-            updateOrderSummary(checkedOption);
-        }
-
-        /**
-         * Formata um valor numérico para o formato BRL (R$ X,XX).
-         * @param {number|string} value O valor numérico a ser formatado.
-         * @returns {string} O valor formatado como moeda brasileira.
-         */
-        function formatBRL(value) {
-            const numericValue = parseFloat(value);
-            if (isNaN(numericValue)) return 'R$ 0,00';
-            
-            // Usando Intl.NumberFormat para formatação correta de moeda
-            return new Intl.NumberFormat('pt-BR', {
-                style: 'currency',
-                currency: 'BRL',
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-            }).format(numericValue);
-        }
-
-        /**
-         * Determina o texto de custo (GRÁTIS ou R$) e aplica a estilização de cor.
-         *
-         * @param {number} numericCostValue O valor numérico do custo logístico.
-         * @returns {string} O valor formatado para exibição ("GRÁTIS" ou o valor em BRL).
-         */
-        function updateCostDisplay(numericCostValue) {
-            // Reset classes para a coloração dinâmica
-            costValueEl.classList.remove('text-green-600', 'dark:text-green-400', 'text-gray-600', 'dark:text-gray-400');
-            
-            // Aplica a cor com base no custo
-            if (numericCostValue === 0) {
-                costValueEl.classList.add('text-green-600', 'dark:text-green-400', 'font-semibold');
-                return 'GRÁTIS';
-            } else {
-                costValueEl.classList.add('text-gray-600', 'dark:text-gray-400', 'font-semibold');
-                return formatBRL(numericCostValue); 
-            }
-        }
-
-        /**
-         * Atualiza o resumo do pedido no sidebar com base na opção de logística selecionada.
-         * @param {HTMLElement} selectedOption O input radio button selecionado.
-         */
-        function updateOrderSummary(selectedOption) {
-            if (!selectedOption || !costLabelEl || !costValueEl || !orderTotalEl) {
-                console.error('Um ou mais elementos de resumo ou opção de envio não foram encontrados. Verifique as classes JS.');
-                return;
-            }
-            
-            // ASSUMIMOS que os data-attributes agora contêm valores numéricos com ponto decimal (e.g., "8.00")
-            const costLabel = selectedOption.dataset.costLabel || 'Custo Logístico';
-            
-            // Parseando os valores como float diretamente (sem conversão de R$ para número)
-            const numericCostValue = parseFloat(selectedOption.dataset.costValue) || 0.00;
-            const numericTotalAfterCost = parseFloat(selectedOption.dataset.totalAfterCost) || parseFloat(selectedOption.dataset.totalBeforeCost) || 0.00;
-            
-            // Atualizar o Label e o Valor do Custo Logístico
-            costLabelEl.textContent = costLabel;
-            costValueEl.textContent = updateCostDisplay(numericCostValue); // Passa o valor numérico
-            
-            // Atualizar o Total Final do Pedido (Formatando o total para exibição)
-            orderTotalEl.textContent = formatBRL(numericTotalAfterCost);
-            
-            // Destacar a opção selecionada (Ajuste a borda da label)
-            shippingOptions.forEach(radio => {
-                const label = radio.closest('label');
-                // As classes 'js-shipping-option-label' devem ser aplicadas no seu Twig!
-                if (radio.checked) {
-                    // Estilo para o radio button marcado (Classes Indigo de destaque)
-                    label.classList.add('border-indigo-400', 'dark:border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-900/30');
-                    label.classList.remove('border-gray-200', 'dark:border-gray-700', 'hover:bg-gray-50', 'dark:hover:bg-gray-700');
-                } else {
-                    // Estilo para radio buttons desmarcados
-                    label.classList.remove('border-indigo-400', 'dark:border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-900/30');
-                    label.classList.add('border-gray-200', 'dark:border-gray-700', 'hover:bg-gray-50', 'dark:hover:bg-gray-700');
-                }
-            });
-        }
-
-    })();
 
     (function() {
 
@@ -755,6 +1080,16 @@ function theme() {
                 } else {
                     list.appendChild(newElement);
                 }
+
+                // Inicializa as máscaras de centavos
+                if (window.initNumericMasks) {
+                    window.initNumericMasks(newElement);
+                }
+
+                // Inicializa as validações de Regex (Pattern)
+                if (window.initPatternValidations) {
+                    window.initPatternValidations(newElement);
+                }
                 
                 // botão remover
                 const removeBtn = newElement.querySelector(".js-collection-remove");
@@ -776,37 +1111,6 @@ function theme() {
             updateAddButtonState();
         });
     })();
-
-    (function () {
-        // Formata campos monetários e numéricos
-        document.querySelectorAll('[data-price], [data-amount], [data-currency]').forEach(el => {
-            new NumericFormat(el, {
-                prefix: '',
-            });
-        });
-        // Campos em quilos
-        document.querySelectorAll('[data-kilogram]').forEach(el => {
-            new NumericFormat(el, {
-                prefix: '',
-                suffix: ' kg',
-                centsSeparator: ',',
-                thousandsSeparator: '.',
-                centsLimit: 3
-            });
-        });
-        // Campos em Uni
-        document.querySelectorAll('[data-unit]').forEach(el => {
-            new NumericFormat(el, {
-                prefix: '',
-                suffix: ' un',
-                centsSeparator: '',   // sem separador de decimais
-                thousandsSeparator: '.', // ainda pode usar separador de milhar
-                centsLimit: 0,        // sem casas decimais
-                leadingZero: false
-            });
-        });
-    })();
-
 
     /**
      * Analisa uma string de número formatada para um valor float, 
@@ -840,11 +1144,14 @@ function theme() {
 
         //const id = select.id.replace('quantity-select-', '');
         const customQuantityContainer = container.querySelector(`.js-custom-quantity-container`);
-        const quantitySelect = container.querySelector(`.js-quantity-select`);
+        const quantitySelect = container.querySelector(`el-select.js-quantity-select`);
 
         // Pega os elementos relacionados
         const customQuantityInput = customQuantityContainer.querySelector(`.js-custom-quantity-input`);
         const feedbackDiv = customQuantityContainer.querySelector(`.js-custom-quantity-feedback`);
+
+        // Pega o botão de envio
+        const submitBtn = container.closest('form').querySelector('button[type="submit"]');
 
         // Verifica se todos os elementos necessários existem
         if (!customQuantityContainer || !customQuantityInput || !feedbackDiv || !quantitySelect) {
@@ -859,16 +1166,35 @@ function theme() {
         const isKilogram = customQuantityInput.getAttribute('data-unit-type') === 'kilogram';
         const unitLabel = isKilogram ? 'kg' : 'unidades';
 
-        // Lógica para mostrar/esconder o input customizável
-        quantitySelect.addEventListener('change', e => {
-            const value = e.target.value;
+        const getValue = () => {
+            // Tenta pegar do componente raiz, se não, pega do seu selectedcontent
+            return quantitySelect.value || quantitySelect.getAttribute('data-value') || 
+                quantitySelect.querySelector('el-selectedcontent').getAttribute('data-value');
+        };
+
+        const syncCustomVisibility = () => {
+            const value = getValue();
             if (value === 'custom') {
                 customQuantityContainer.classList.remove('hidden');
-                customQuantityInput.focus();
             } else {
                 customQuantityContainer.classList.add('hidden');
             }
+        };
+
+        quantitySelect.addEventListener('change', e => {
+            setTimeout(syncCustomVisibility, 10);
+            if (e.target.value === 'custom') {
+                customQuantityInput.focus();
+            } else {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-50');
+                    customQuantityInput.value = min.toLocaleString('pt-BR');
+                }
+            }
         });
+
+        syncCustomVisibility();
 
         var numericFormat = null;
 
@@ -890,20 +1216,28 @@ function theme() {
                 leadingZero: false,
             });
         }
-        
+
         customQuantityInput.addEventListener('numberformatchange', () => {
-            const value = parseLocaleFloat(numericFormat.get());
+            let rawValue = numericFormat.get(); 
+            const value = parseLocaleFloat(rawValue);
             // Limpa erros anteriores
             feedbackDiv.textContent = '';
             
             let errorMessage = '';
 
-            if (isNaN(value)) {
+            if (isNaN(value) || rawValue === '') {
                 errorMessage = `Por favor, digite um número válido.`;
-            } else if (value < min) {
-                errorMessage = `A quantidade mínima é de ${min} ${unitLabel}.`;
-            } else if (value > max) {
-                errorMessage = `A quantidade máxima é de ${max} ${unitLabel}.`;
+            } else {
+                // Arredondamento para evitar imprecisão de float no JS (ex: 0.1 + 0.2)
+                const roundedValue = isKilogram ? parseFloat(value.toFixed(3)) : Math.floor(value);
+                
+                if (roundedValue < min) {
+                    errorMessage = `A quantidade mínima é de ${min.toLocaleString('pt-BR')} ${unitLabel}.`;
+                } else if (roundedValue > max) {
+                    errorMessage = `A quantidade máxima é de ${max.toLocaleString('pt-BR')} ${unitLabel}.`;
+                }else{
+                    errorMessage = '';
+                }
             }
 
             if (errorMessage) {
@@ -914,106 +1248,117 @@ function theme() {
                 customQuantityInput.classList.remove('!border-red-500', '!focus:ring-red-500');
                 customQuantityInput.classList.add('!focus:ring-indigo-300');
             }
-        });
 
-        // Configura o estado inicial do contêiner
-        if (quantitySelect.value !== 'custom') {
-            customQuantityContainer.classList.add('hidden');
-        }
+            if (submitBtn) {
+                submitBtn.disabled = !!errorMessage;
+                submitBtn.classList.toggle('opacity-50', !!errorMessage);
+            }
+        });
     });
     })();
-
 
 (function () {
   const unitTypeSelect = document.querySelector(".js-unit-type-select");
   if (!unitTypeSelect) return;
 
-  const labels = [
-    document.querySelector(".js-quantity-available-label"),
-    document.querySelector(".js-min-quantity-label"),
-    document.querySelector(".js-max-quantity-label"),
-  ].filter(Boolean);
+  const labels = document.querySelectorAll(
+    ".js-quantity-available-label, .js-min-quantity-label, .js-max-quantity-label"
+  );
 
-  const inputs = [
-    document.querySelector(".js-min-quantity-input"),
-    document.querySelector(".js-max-quantity-input"),
-    document.querySelector(".js-quantity-available-input"),
-  ].filter(Boolean);
+  const inputs = document.querySelectorAll(
+    ".js-min-quantity-input, .js-max-quantity-input, .js-quantity-available-input"
+  );
 
-  // guarda texto original
+  // Salva o texto original das labels
   labels.forEach(label => {
     if (!label.dataset.original) {
       label.dataset.original = label.textContent.trim();
     }
   });
 
-  // função para criar NumericFormat de acordo com data-*
-  function initNumericFormat(input, type) {
-    if (!input) return null;
+  /**
+   * Converte valor formatado para número puro
+   * "1.000,500 kg" -> 1000.5
+   * "10 un" -> 10
+   */
+  function parseNumericValue(value) {
+    if (!value) return 0;
 
-    // zera valores antigos
-    //input.value = '';
+    let clean = value
+      .replace(/[^\d.,]/g, '') // remove tudo exceto números, ponto e vírgula
+      .replace(/\./g, '')      // remove separador de milhar
+      .replace(',', '.');      // vírgula vira decimal
 
-    if (type === "unit") {
-      return new NumericFormat(input, {
-        prefix: '',
-        suffix: ' un',
-        centsSeparator: '',
-        thousandsSeparator: '.',
-        centsLimit: 0
-      });
-    }
-
-    if (type === "kilogram") {
-      return new NumericFormat(input, {
-        prefix: '',
-        suffix: ' kg',
-        centsSeparator: ',',
-        thousandsSeparator: '.',
-        centsLimit: 3
-      });
-    }
-
-    return null;
+    return parseFloat(clean) || 0;
   }
 
-  let activeFormatters = [];
+  function applyNumericFormat(input, type) {
+    if (!input) return;
 
-  function updateLabelsAndInputs() {
-    const unitType = unitTypeSelect?.value || "unit";
+    const config =
+      type === "unit"
+        ? { suffix: " un", thousandsSeparator: ".", centsLimit: 0 }
+        : { suffix: " kg", thousandsSeparator: ".", centsSeparator: ",", centsLimit: 3 };
 
-    // limpa instâncias antigas
-    activeFormatters = [];
+    new NumericFormat(input, { prefix: "", ...config });
 
-    // recria instâncias
-    inputs.forEach(input => {
-      if (!input) return;
+    const feedbackEl = document.getElementById(input.id + "_feedback");
 
-      // garante que apenas um data-* fica ativo
-      input.removeAttribute("data-unit");
-      input.removeAttribute("data-kilogram");
-      input.setAttribute(`data-${unitType === "unit" ? "unit" : "kilogram"}`, "");
+    input.addEventListener("blur", () => {
+      if (!feedbackEl) return;
 
-      const formatter = initNumericFormat(input, unitType);
-      if (formatter) {
-        activeFormatters.push(formatter);
+      const limits = JSON.parse(input.dataset.limit || "{}");
+      const currentLimits = type === "unit" ? limits.unit : limits.kilogram;
+      if (!currentLimits) return;
+
+      const rawValue = parseNumericValue(input.value);
+
+      // Para kg, converte para gramas antes de comparar
+      const valueToCompare =
+        type === "kilogram" ? Math.round(rawValue * 1000) : rawValue;
+
+      let error = "";
+
+        if (valueToCompare > currentLimits.max) {
+        error =
+            type === "kilogram"
+            ? `O valor não deve ser maior que ${(currentLimits.max / 1000).toLocaleString("pt-BR")} kg.`
+            : `O valor não deve ser maior que ${currentLimits.max} un.`;
+        } else if (valueToCompare < currentLimits.min) {
+        error =
+            type === "kilogram"
+            ? `O valor mínimo é ${(currentLimits.min / 1000).toLocaleString("pt-BR")} kg.`
+            : `O valor mínimo é ${currentLimits.min} un.`;
+        }
+
+      if (error) {
+        feedbackEl.textContent = error;
+        input.classList.add("!border-red-500", "focus:ring-red-500/20");
+        input.classList.remove("focus:border-indigo-500", "focus:ring-indigo-500/20");
+      } else {
+        feedbackEl.textContent = "";
+        input.classList.remove("!border-red-500", "focus:ring-red-500/20");
+        input.classList.add("focus:border-indigo-500", "focus:ring-indigo-500/20");
       }
-        
-    });
-
-    // ajusta labels
-    const suffix = unitType === "unit" ? " (un)" : " (kg)";
-    labels.forEach(label => {
-      label.textContent = label.dataset.original + suffix;
     });
   }
 
-  // inicializa
-  updateLabelsAndInputs();
+  function updateUI() {
+    const unitType = unitTypeSelect.value;
 
-  // observa mudanças
-  unitTypeSelect?.addEventListener("change", updateLabelsAndInputs);
+    // Atualiza labels
+    labels.forEach(label => {
+      label.textContent = label.dataset.original + (unitType === "unit" ? " (un)" : " (kg)");
+    });
+
+    // Aplica formatação e validação
+    inputs.forEach(input => applyNumericFormat(input, unitType));
+  }
+
+  updateUI();
+  unitTypeSelect.addEventListener("change", updateUI);
 })();
+
 
     (function() {
   const textareas = document.querySelectorAll("textarea[data-autoresize]");
@@ -1689,62 +2034,7 @@ var dataCopy = (function () {
         });
     })();
 
-    /**
-     * Gerencia o comportamento de botões de envio em formulários.
-     *
-     * Esta função adiciona eventos de clique a botões de envio em formulários para:
-     * - Verificar se o formulário é válido antes de prosseguir.
-     * - Identificar inputs do tipo "file" e contabilizar os arquivos anexados por tipo.
-     * - Exibir uma mensagem de aviso caso o envio inclua muitos arquivos, indicando que pode demorar.
-     * - Atualizar o botão de envio com um indicador de carregamento e desativá-lo temporariamente.
-     *
-     * Requisitos:
-     * - Cada botão deve estar dentro de um formulário válido.
-     * - Inputs do tipo "file" devem ser utilizados para que a mensagem de aviso seja exibida.
-     * - O botão de envio deve possuir o atributo "data-loading" com o valor "true".
-     *
-     * Classes CSS necessárias:
-     * - "alert-danger", "fw-500", "disabled-pointer-events" e outras para estilo do aviso e botão.
-     *
-     * @returns {void}
-     */
-    var submits = (function() {
-        var submitButtons = document.querySelectorAll("form button[type=submit]");
-        if (submitButtons.length) {
-            
-            // Adiciona evento de clique a cada botão de submit
-            submitButtons.forEach(function(button) {
-                button.addEventListener("click", function(e) {
-                    if(button.dataset.loading === "false") {
-                        return;
-                    }
-                    var form = button.closest("form");
-                    
-                    if (!form.checkValidity()) return;
-                    
-                    // Verifica se há algum input do tipo file que não esteja vazio
-                    var fileInfo = {};
-                    var hasFiles = false;
-                    
-                    form.querySelectorAll("input[type=file]").forEach(function(fileInput) {
-                        if (fileInput.files.length > 0) {
-                            hasFiles = true;
-                            for (var i = 0; i < fileInput.files.length; i++) {
-                                var fileType = fileInput.files[i].type.split('/')[0]; // Obtém o tipo do arquivo (imagem, vídeo, etc.)
-                                fileInfo[fileType] = (fileInfo[fileType] || 0) + 1; // Conta a quantidade de arquivos por tipo
-                            }
-                        }
-                    });
-                    
-                    button.innerHTML = `
-                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Aguarde...
-                    `;
-                    button.classList.add("disabled-pointer-events");
-                    return true;
-                });
-            });
-        }
-    })();
+
 
     /**
      * Validação de Inputs com Regex e Exibição de Tooltips
@@ -1753,7 +2043,7 @@ var dataCopy = (function () {
      * A validação é feita utilizando uma expressão regular definida no atributo `data-pattern` e exibe 
      * feedback ao usuário durante a digitação.
      */
-    (function () {
+/*     (function () {
         const inputs = document.querySelectorAll('[data-pattern]');
 
         if (inputs.length === 0) {
@@ -1825,6 +2115,9 @@ var dataCopy = (function () {
             input.addEventListener('focus', hideMessage);
         });
 
-    })();
+    })(); */
+
+
+
 }
 

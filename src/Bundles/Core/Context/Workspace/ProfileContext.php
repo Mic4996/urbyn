@@ -19,17 +19,13 @@ class ProfileContext
         if ($this->cachedContext !== null) {
             return $this->cachedContext;
         }
-
-        $profile = $this->workspaceProfileProvider->getProfile();
-
+        
         $this->cachedContext = [
             'workspace' => [
-                'url' => $this->workspaceProfileProvider->getWorkspaceUrl(),
-                'profile' => $profile,
+                'url' => $this->workspaceProfileProvider->getUrl(),
+                'profile' => $this->workspaceProfileProvider->getProfile(),
                 'subscription' => [
-                    'product_type' => $this->subscriptionProvider->getProfileType()?->value,
-                    'is_active' => $this->subscriptionProvider->allowsUsage(),
-                    'is_blocked' => $this->subscriptionProvider->isConfigurationBlocked(),
+                    'is_valid' => $this->subscriptionProvider->getDto()->isValid(),
                 ],
             ],
         ];

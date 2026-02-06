@@ -6,6 +6,7 @@ use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use Symfony\Contracts\EventDispatcher\Event;
 
+/** @deprecated */
 final class PaymentStatusChangedEvent extends Event
 {
     public function __construct(

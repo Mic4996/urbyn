@@ -4,7 +4,7 @@ namespace App\Event\Order;
 
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderStatus;
-use App\Enum\OrderActionSource;
+use App\Enum\ActionSource;
 use Symfony\Contracts\EventDispatcher\Event;
 
 class OrderStatusChangedEvent extends Event
@@ -15,7 +15,7 @@ class OrderStatusChangedEvent extends Event
         private readonly AbstractOrder $order,
         private readonly OrderStatus $oldStatus,
         private readonly OrderStatus $newStatus,
-        private readonly OrderActionSource $source,
+        private readonly ActionSource $source,
         private readonly ?string $reason = null,
     ) {}
 
@@ -23,5 +23,5 @@ class OrderStatusChangedEvent extends Event
     public function getOldStatus(): OrderStatus { return $this->oldStatus; }
     public function getNewStatus(): OrderStatus { return $this->newStatus; }
     public function getReason(): ?string { return $this->reason; }
-    public function getSource(): OrderActionSource { return $this->source; }
+    public function getSource(): ActionSource { return $this->source; }
 }

@@ -30,8 +30,8 @@ class ColorSelectType extends AbstractType
                     'aria-label' => $choice->getName()
                 ];
             },
-            'choice_value' => fn ($choice) => $choice->getId(),
-            'choice_label' => fn ($choice) => $choice->getName(),
+            'choice_value' => fn ($choice) => $choice?->getId(),
+            'choice_label' => fn ($choice) => $choice?->getName(),
         ]);
     }
 

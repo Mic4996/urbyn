@@ -1,5 +1,13 @@
 # config/packages/booking_plugin.yaml
 booking_plugin:
+
+    # -------------------------------------------------------------------------
+    # CONFIGURAÇÕES COMERCIAIS
+    # -------------------------------------------------------------------------
+    # Valor unitário da mensalidade do plugin (em centavos)
+    # Ex: 2500 = R$ 25,00
+    unit_amount: 2500
+    
     # -------------------------------------------------------------------------
     # LIMITES DE USO (QUOTAS)
     # -------------------------------------------------------------------------
@@ -12,12 +20,14 @@ booking_plugin:
     # Limite total de itens ativos no catálogo do Workspace
     catalog_max_items: 15
 
-    # -------------------------------------------------------------------------
-    # CONFIGURAÇÕES COMERCIAIS
-    # -------------------------------------------------------------------------
-    # Valor unitário da mensalidade do plugin (em centavos)
-    # Ex: 2500 = R$ 25,00
-    unit_amount: 2500
+    # Limite máximo de quantidade por item (Estoque)
+    stock_limits:
+        unit:
+            min: 1
+            max: 10000
+        kilogram:
+            min: 100      # 100 gramas (mínimo reservável)
+            max: 10000000 # 10.000.000 gramas (10 mil kg)
 
     # -------------------------------------------------------------------------
     # GESTÃO DE MÍDIA (UPLOAD)

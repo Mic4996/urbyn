@@ -7,24 +7,28 @@ use Symfony\Component\Validator\Constraint;
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::IS_REPEATABLE)]
 class MaxQuantityForKilogram extends Constraint
 {
-    public float $max;
+    public int $max;
+    public int $min;
     public string $maxMessage;
-    
-    public function __construct(
-        float $max, 
-        string $maxMessage = 'A quantidade max. reservável não deve ser maior que {{ max }}.', 
-        ?array $groups = null, 
-        $payload = null)
-    {
-        // passa como opção para o parent (o parent popula as propriedades públicas do objeto)
-        parent::__construct([
-            'max' => $max, 
-            'maxMessage' => $maxMessage
-        ], $groups, $payload);
+    public string $minMessage;
 
-        // garante que a propriedade também existe localmente
+    public function __construct(
+        int $max,
+        int $min,
+        string $maxMessage = 'A quantidade Máx. não deve ser maior que {{ limit }}',
+        string $minMessage = 'A quantidade Máx. não deve ser menor que {{ limit }}',
+        ?array $groups = null,
+        mixed $payload = null
+    ) {
+        parent::__construct([], $groups, $payload);
+
         $this->max = $max;
-        $this->maxMessage = $maxMessage;
+        $this->min = $min;
+        
+        $maxSuffix = ($max >= 1000) ? ' kg' : ' g';
+        $this->maxMessage = $maxMessage . $maxSuffix;
+        $minSuffix = ($min >= 1000) ? ' kg' : ' g';
+        $this->minMessage = $minMessage . $minSuffix;
     }
 
     public function getTargets(): string

@@ -15,7 +15,6 @@ use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPaymentMethodsResolver;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
-use App\Bundles\PaymentBundle\Event\PaymentStatusChangedEvent;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Stripe\StripeClient;
@@ -95,7 +94,7 @@ class PaymentStarterService
         if ($payments->count() >= $maxAttempts) {
             $this->logger->warning('[Checkout] Limite de tentativas atingido', ['order_id' => $order->getId()]);
 
-            // Pegamos o último pagamento para disparar o evento de mudança de status
+            /* // Pegamos o último pagamento para disparar o evento de mudança de status
             $lastPayment = $order->getPayment();
 
             if ($lastPayment) {
@@ -108,7 +107,7 @@ class PaymentStarterService
                     PaymentStatus::FAILED, 
                     $lastPayment->getGatewayName()
                 ));
-            }
+            } */
 
             throw new UserFacingException(
                 "Você atingiu o limite de {$maxAttempts} tentativas de pagamento. " .
@@ -148,23 +147,69 @@ class PaymentStarterService
         return $paymentCreated->getCheckoutUrl();
     }
 
+    /**
+     * CALCULA A TAXA EM CENTAVOS (Sempre Inteiro)
+     * Esta é a "Fonte da Verdade" para evitar dízimas.
+     */
+    private function calculatePlatformFeeInCents(int $amountCents): int
+    {
+        $percent = $this->stripeGatewayConfig->getPlatformFeePercent(); // 1.80
+        $fixed = $this->stripeGatewayConfig->getPlatformFeeFixed();     // 0.95
+
+        $variablePart = $amountCents * ($percent / 100);
+        $fixedPart = $fixed * 100;
+
+        return (int) round($variablePart + $fixedPart);
+    }
+
+    /**
+     * FORMATA PARA O BANCO (Float / Reais)
+     * Ex: Retorna 0.97
+     */
+    public function getPlatformFeeForStorage(int $amountCents): float
+    {
+        return round($this->calculatePlatformFeeInCents($amountCents) / 100, 2);
+    }
+
+    /**
+     * FORMATA PARA O GATEWAY (Int / Centavos)
+     * Ex: Retorna 97
+     */
+    public function getPlatformFeeForGateway(int $amountCents): int
+    {
+        return $this->calculatePlatformFeeInCents($amountCents);
+    }
+
     private function initStripePayment(AbstractOrder $order, WorkspaceProfile $seller, string $successUrl, string $cancelUrl): Payment
     {
         // Obter conta conectada do vendedor
-        $connectAccount = $seller->getStripeConnectAccount();
+        $connectAccount = $seller->getConnectedAccountByGateway(Gateway::STRIPE);
         if (!$connectAccount || !$connectAccount->isFullyEnabled()) {
             throw new UserFacingException('O vendedor ainda não configurou os pagamentos online. Por favor, entre em contato com ele.');
         }
 
         $user = $order->getUser();
+        $currency = 'brl';
+        $description = sprintf('Pagamento do pedido #%d', $order->getId());
+
+        // 1. CÁLCULO DE VALORES EM CENTAVOS (A base de tudo)
+        $deliveryFeeCents = (int) round($order->getDeliveryTypeFee() * 100);
+        $totalAmountCents = (int) round($order->getTotal() * 100);
+        
+        // 2. CÁLCULO DA TAXA DA PLATAFORMA (Usando sua nova lógica de centavos)
+        // Importante: Decida se a comissão incide sobre o total (com frete) ou apenas produtos.
+        // Aqui estamos usando o total como base.
+        //$platformFeeCents = $this->getPlatformFeeInCents($totalAmountCents);
+
+        //$user = $order->getUser();
         $session = null;
 
-        $description = sprintf('Pagamento do pedido #%d', $order->getId());
-        $amount = (int) round($order->getTotal() * 100);
-        $platformFee = $this->calculatePlatformFee($amount);
+        //$description = sprintf('Pagamento do pedido #%d', $order->getId());
+        //$amount = (int) round($order->getTotal() * 100);
+        //$platformFee = $this->calculatePlatformFee($amount);
 
         $items = $order->getItems();
-        $currency = 'brl';
+        //$currency = 'brl';
 
         // --- Criação inicial do registro de pagamento local ---
         $payment = (new Payment())
@@ -174,9 +219,10 @@ class PaymentStarterService
             ->setCurrency($currency)
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
-            ->setPlatformFee($this->getPlatformFeeInCents($amount))
+            ->setPlatformFee($this->getPlatformFeeForStorage($totalAmountCents))
             ->setRequiresFeeCollection(true)
             ->setFeeCollectionStatus(PaymentFeeCollectionStatus::PENDING)
+            ->setConnectedAccount($connectAccount)
             ->setOrder($order);
 
         $this->em->persist($payment);
@@ -184,7 +230,7 @@ class PaymentStarterService
 
         // --- Normalização e limitação dos itens ---
         $items = $this->normalizeItems($items);
-        $items = $this->limitItems($items, 25);
+        $items = $this->limitItems($items, 24);
 
         // --- Conversão para o formato do Stripe ---
         $lineItems = array_map(fn(PaymentItem $item) => [
@@ -199,6 +245,21 @@ class PaymentStarterService
             'quantity' => $item->getQuantity(),
         ], $items);
 
+        // ADIÇÃO DA TAXA DE ENTREGA NOS LINE ITEMS
+        if ($deliveryFeeCents > 0) {
+            $lineItems[] = [
+                'price_data' => [
+                    'currency' => $currency,
+                    'unit_amount' => $deliveryFeeCents,
+                    'product_data' => [
+                        'name' => 'Taxa de Entrega',
+                        'description' => 'Custo de envio do pedido',
+                    ],
+                ],
+                'quantity' => 1,
+            ];
+        }
+
         $minutes = $this->globalConfig->getSessionExpirationMinutes();
         $expiresAt = (new \DateTimeImmutable())->modify("+{$minutes} minutes");
         $sendReceipts = $this->stripeGatewayConfig->isSendReceiptsEnabled();
@@ -210,7 +271,7 @@ class PaymentStarterService
                 'client_reference_id' => $payment->getId(),
                 'line_items' => $lineItems,
                 'payment_intent_data' => array_filter([
-                    'application_fee_amount' => $platformFee,
+                    'application_fee_amount' => $this->getPlatformFeeForGateway($totalAmountCents),
                     'description' => $description,
                     'metadata' => [
                         'local_payment_id' => $payment->getId(), // Vinculamos o ID do banco aqui também
@@ -262,7 +323,7 @@ class PaymentStarterService
     private function initMercadoPagoPayment(AbstractOrder $order, WorkspaceProfile $seller, string $successUrl, string $cancelUrl): Payment
     {
         // Obter conta  do vendedor
-        $mpAccount = $seller->getMercadoPagoConnectAccount();
+        $mpAccount = $seller->getConnectedAccountByGateway(Gateway::MERCADOPAGO);
         if (!$mpAccount || !$mpAccount->isFullyEnabled()) {
             throw new UserFacingException(
                 'O vendedor ainda não configurou os pagamentos online. Por favor, entre em contato com ele.'
@@ -284,6 +345,7 @@ class PaymentStarterService
             ->setContextType(PaymentContextType::ORDER)
             ->setPlatformFee($this->getPlatformFeeInCents($totalAmount))
             ->setRequiresFeeCollection(false)
+            ->setConnectedAccount($mpAccount)
             ->setOrder($order);
 
         $this->em->persist($payment);

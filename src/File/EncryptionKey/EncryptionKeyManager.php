@@ -2,9 +2,9 @@
 
 namespace App\File\EncryptionKey;
 
-use App\Context\UserContext;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\UserStorageInterface;
+use App\Provider\UserProvider;
 use Symfony\Component\Filesystem\Filesystem;
 use Psr\Log\LoggerInterface;
 
@@ -16,11 +16,11 @@ final class EncryptionKeyManager extends AbstractUploadManager implements UserSt
     public function __construct(
         string $baseUploadsDir,
         string $baseInternalFilesDir,
-        UserContext $userContext,
+        UserProvider $userProvider,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
-        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userContext, $filesystem, $logger);
+        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userProvider, $filesystem, $logger);
     }
 
     public function generateAndStore(int $userId): string

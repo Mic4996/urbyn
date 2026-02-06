@@ -18,17 +18,17 @@ interface PayableItemInterface
     /**
      * Retorna a quantidade (ex: 1 unidade, 2 horas, etc).
      */
-    public function getQuantity(): float;
+    public function getQuantity(): int;
 
     /**
      * Retorna o preço unitário em BRL.
      */
-    public function getUnitPrice(): float;
+    public function getUnitPriceCents(): int;
 
     /**
      * Retorna o subtotal (quantidade × preço unitário).
      */
-    public function getSubtotal(): float;
+    public function getSubtotalCents(): int;
 
     /**
      * Retorna uma breve descrição do item (opcional, usado em gateways que aceitam descrição).

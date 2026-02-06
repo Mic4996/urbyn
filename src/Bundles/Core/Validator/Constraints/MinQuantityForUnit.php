@@ -7,25 +7,25 @@ use Symfony\Component\Validator\Constraint;
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::IS_REPEATABLE)]
 class MinQuantityForUnit extends Constraint
 {
-    public ?float $min = null;
-    public ?string $minMessage = null;
-    public ?string $maxMessage = null;
-    
-    public function __construct(
-        ?float $min = null, 
-        ?string $minMessage = 'A quantidade min. reservavel deve ser maior ou igual a {{ min }}.',
-        ?string $maxMessage = 'A quantidade min. reservavel não deve ser maior que {{ max }}.',
-        ?array $groups = null, $payload = null)
-    {
-        // passa como opção para o parent (o parent popula as propriedades públicas do objeto)
-        parent::__construct([
-            'min' => $min,
-            'minMessage' => $minMessage, 
-            'maxMessage' => $maxMessage
-        ], $groups, $payload);
+    // Usamos int para representar unidades inteiras
+    public int $min;
+    public int $max;
+    public string $minMessage;
+    public string $maxMessage;
 
-        // garante que a propriedade também existe localmente
+    public function __construct(
+        int $min,
+        int $max,
+        ?string $minMessage = 'A quantidade Min. deve ser maior ou igual a {{ limit }} un',
+        ?string $maxMessage = 'A quantidade Min. não deve ser maior que {{ limit }} un',
+        ?array $groups = null,
+        mixed $payload = null
+    ) {
+        parent::__construct([], $groups, $payload);
+
         $this->min = $min;
+        $this->max = $max;
+
         $this->minMessage = $minMessage;
         $this->maxMessage = $maxMessage;
     }

@@ -2,30 +2,31 @@
 
 namespace App\Bundles\Plugins\Booking\Entity;
 
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Plugins\Booking\Repository\OrderRepository;
-use App\Contracts\HasOrderItemsInterface;
 use App\Entity\Abstracts\AbstractOrder;
-use App\Traits\HasOrderItemsTrait;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
 #[ORM\Table(name: 'plugins_booking__orders')]
-class BookingOrder extends AbstractOrder implements HasOrderItemsInterface
+class BookingOrder extends AbstractOrder
 {
-    use HasOrderItemsTrait;
-
-    // Catalog
     #[ORM\ManyToOne(inversedBy: 'orders')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Catalog $catalog = null;
 
-    #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    /**
+     * Definimos a coleção aqui. A AbstractOrder já exige o método getItems()
+     */
+    #[ORM\OneToMany(mappedBy: 'order', targetEntity: OrderItem::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected Collection $items;
 
     public function __construct()
     {
-        $this->initializeItems();
+        parent::__construct(); // Importante para inicializar logs e pagamentos da AbstractOrder
+        $this->items = new ArrayCollection();
     }
 
     public function getCatalog(): ?Catalog
@@ -36,34 +37,41 @@ class BookingOrder extends AbstractOrder implements HasOrderItemsInterface
     public function setCatalog(?Catalog $catalog): static
     {
         $this->catalog = $catalog;
-
         return $this;
     }
 
-    // AddItem e RemoveItem
+    /**
+     * Implementação obrigatória da OrderInterface
+     */
+    public function getItems(): Collection
+    {
+        return $this->items;
+    }
+
     public function addItem(OrderItem $item): static
     {
         if (!$this->items->contains($item)) {
             $this->items->add($item);
             $item->setOrder($this);
         }
-
         return $this;
     }
 
     public function removeItem(OrderItem $item): static
     {
         if ($this->items->removeElement($item)) {
-            // set the owning side to null (unless already changed)
             if ($item->getOrder() === $this) {
                 $item->setOrder(null);
             }
         }
-
         return $this;
     }
-    
-    // --- Rota de gerenciamento da interface ---
+
+    public function getWorkspace(): WorkspaceProfile
+    {
+        return $this->catalog->getBooking()->getWorkspace();
+    }
+
     public function getManagerDetailRoute(): string
     {
         return 'booking_manager.orders.details';

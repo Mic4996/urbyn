@@ -21,6 +21,6 @@ class WorkspaceVoter extends Voter
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
     {
-        return $this->subscriptionProvider->allowsUsage();
+        return $this->subscriptionProvider->getDto()->isValid();
     }
 }

@@ -1,6 +1,7 @@
-{% extends '@WorkspaceCommercial/base.html.twig' %}
+{% extends '@wpc/base.html.twig' %}
 {% import 'macros/form_macros.html.twig' as macros %}
 {% import '@PaymentBundle/macros/configure_payment_settings.html.twig' as configure_payment_settings %}
+{% import 'macros/textarea_field.html.twig' as textarea %}
 
 {% set pageTitle = 'Perfil Comercial - Configurações' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
@@ -8,11 +9,10 @@
 {% block content %}
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'commercial_manager.profile.index',
-        params: { workspace_profile_id: workspace.profile.id },
+        route_name: 'wpc.index',
         title: 'Configurações',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
+            { title: 'Perfil Comercial', route: 'wpc.index'},
             { title: null, route: null }
         ]
     }) }}
@@ -40,12 +40,13 @@
             <div class="w-full">
                 {{ form_start(formSettings, {
                     'attr': {
-                        'action': path('commercial_manager.settings.update', { workspace_profile_id: workspace.profile.id }),
+                        'action': path('wpc.settings.update'),
                         'class': 'space-y-6 mt-4'
                     }
                 }) }}
                     
                     {{ macros.switch_field(formSettings.isActive) }}
+                    {{ textarea.textarea_field(formSettings.absenceMessage, style: 'resize: none;') }}
 
                     <div class="flex justify-end pt-4">
                         {{ form_widget(formSettings.submit, { 'attr':{ class: ui_button_primary_classes() }}) }}
@@ -75,8 +76,7 @@
             <div class="w-full">
                 <div class="space-y-4 mt-4">
                      {{ configure_payment_settings.payment_methods_form(
-                        formPaymentMethods,
-                        path('commercial_manager.settings.index', { 'workspace_profile_id': workspace.profile.id })
+                        formPaymentMethods
                     ) }}
                 </div>
             </div>

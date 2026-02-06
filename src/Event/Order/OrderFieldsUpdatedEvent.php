@@ -3,7 +3,7 @@
 namespace App\Event\Order;
 
 use App\Entity\Abstracts\AbstractOrder;
-use App\Enum\OrderActionSource;
+use App\Enum\ActionSource;
 use App\Enum\OrderChangeField;
 use Symfony\Contracts\EventDispatcher\Event;
 
@@ -18,13 +18,13 @@ class OrderFieldsUpdatedEvent extends Event
     public function __construct(
         private readonly AbstractOrder $order,
         private readonly array $changedFields,
-        private readonly OrderActionSource $source,
+        private readonly ActionSource $source,
         private readonly ?string $note = null
     ) {}
 
     public function getOrder(): AbstractOrder { return $this->order; }
     
-    public function getSource(): OrderActionSource { return $this->source; }
+    public function getSource(): ActionSource { return $this->source; }
 
     public function getChangedFields(): array { return $this->changedFields; }
 

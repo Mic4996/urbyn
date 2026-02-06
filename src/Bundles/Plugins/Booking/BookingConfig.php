@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Bundles\Plugins\Booking;
 
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -34,6 +35,33 @@ class BookingConfig
         return (int) $this->get('catalog_max_items');
     }
 
+    /**
+     * Retorna o array completo para o data-limit do JS
+     */
+    public function getStockLimits(): array
+    {
+        return $this->get('stock_limits');
+    }
+
+    public function getItemMaxQuantityUnit(): int
+    {
+        return (int) $this->get('stock_limits.unit.max');
+    }
+
+    public function getItemMinQuantityUnit(): int
+    {
+        return (int) $this->get('stock_limits.unit.min');
+    }
+
+    public function getItemMaxQuantityKilogram(): int
+    {
+        return (int) $this->get('stock_limits.kilogram.max');
+    }
+
+    public function getItemMinQuantityKilogram(): int
+    {
+        return (int) $this->get('stock_limits.kilogram.min');
+    }
     // --- Configurações Comerciais ---
 
     public function getUnitAmount(): int

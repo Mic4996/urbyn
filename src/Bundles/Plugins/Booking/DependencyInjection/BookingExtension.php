@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Bundles\Plugins\Booking\DependencyInjection;
 
 use Symfony\Component\Config\FileLocator;
@@ -17,6 +18,13 @@ class BookingExtension extends Extension
         $container->setParameter('booking_plugin.item_max_colors', $config['item_max_colors']);
         $container->setParameter('booking_plugin.item_max_sizes', $config['item_max_sizes']);
         $container->setParameter('booking_plugin.catalog_max_items', $config['catalog_max_items']);
+
+        // Stoque
+        $container->setParameter('booking_plugin.stock_limits', $config['stock_limits']);
+        $container->setParameter('booking_plugin.stock_limits.unit.min', $config['stock_limits']['unit']['min']);
+        $container->setParameter('booking_plugin.stock_limits.unit.max', $config['stock_limits']['unit']['max']);
+        $container->setParameter('booking_plugin.stock_limits.kilogram.min', $config['stock_limits']['kilogram']['min']);
+        $container->setParameter('booking_plugin.stock_limits.kilogram.max', $config['stock_limits']['kilogram']['max']);
 
         // Atribuição Manual de Parâmetros (Comercial e Mídia)
         $container->setParameter('booking_plugin.unit_amount', $config['unit_amount']);

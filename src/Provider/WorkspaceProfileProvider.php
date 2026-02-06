@@ -3,64 +3,75 @@
 namespace App\Provider;
 
 use App\Bundles\Workspace\Commercial\Exception\CommercialAccountNotFoundException;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use  App\Bundles\Core\Registry\Workspace\WorkspaceProfileResolverRegistry;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Routing\RouterInterface;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Registry\Workspace\WorkspaceProfileResolverRegistry;
+use App\Bundles\Core\Repository\Platform\PluginInstallationRepository;
 
 class WorkspaceProfileProvider
 {
-    private ?WorkspaceProfileInterface $profile = null;
+    private const DEFAULT_URL = '/app/me';
+    private ?WorkspaceProfile $profile = null;
+    private array $pluginCache = [];
 
     public function __construct(
         private readonly SubscriptionProvider $subscriptionProvider,
         private readonly WorkspaceProfileResolverRegistry $profileResolver,
-        private readonly RouterInterface $router,
-        private readonly Security $security,
+        private readonly PluginInstallationRepository $pluginInstallationRepository,
     ) {}
 
-    public function getProfile(): ?WorkspaceProfileInterface
+    public function getUrl(): string 
+    {
+        $type = $this->subscriptionProvider->getDto()->getType();
+
+        // Se não houver tipo ou o resolver não retornar URL, usamos o fallback constante
+        return ($type ? $this->profileResolver->resolveUrl($type) : null) ?? self::DEFAULT_URL;
+    }
+
+    public function getWizardUrl(): string
+    {
+        $type = $this->subscriptionProvider->getDto()->getType();
+
+        // Se não houver tipo ou o resolver não retornar URL, usamos o fallback constante
+        return ($type ? $this->profileResolver->resolveWizardUrl($type) : null) ?? self::DEFAULT_URL;
+    }
+
+    public function getProfile(): ?WorkspaceProfile
     {
         if ($this->profile !== null) {
             return $this->profile;
         }
 
-        $profileType = $this->subscriptionProvider->getProfileType();
-        if (!$profileType || !$this->profileResolver->supportsType($profileType)) {
-            return null;
-        }
-
-        $user = $this->security->getUser();
-        if (!$user) {
+        $type = $this->subscriptionProvider->getDto()->getType();
+        if (!$type) {
             return null;
         }
 
         try {
-            $this->profile = $this->profileResolver->resolve($user, $profileType);
+            $this->profile = $this->profileResolver->resolve($type);
             return $this->profile;
         } catch (CommercialAccountNotFoundException) {
             return null;
         }
     }
 
-    public function getWorkspaceUrl(): ?string
+    public function isPluginActive(string $pluginSlug): bool
     {
-        $profileType = $this->subscriptionProvider->getProfileType();
-        if (!$profileType) {
-            return null;
-        }
-
         $profile = $this->getProfile();
-
-        if ($profile === null) {
-            $creationRoute = $this->profileResolver->getCreationRouteName($profileType);
-            return $this->router->generate($creationRoute);
+        if (!$profile) {
+            return false;
         }
 
-        $managerRoute = $this->profileResolver->getManagerRouteName($profileType);
-        $managerParams = $this->profileResolver->getManagerRouteParams($profileType, $profile);
+        // Cache para evitar múltiplas queries no mesmo request
+        $cacheKey = $profile->getId() . '_' . $pluginSlug;
+        if (isset($this->pluginCache[$cacheKey])) {
+            return $this->pluginCache[$cacheKey];
+        }
 
-        return $this->router->generate($managerRoute, $managerParams);
+        $active = $this->pluginInstallationRepository->isPluginActiveForProfile(
+            $pluginSlug, 
+            $profile
+        );
+
+        return $this->pluginCache[$cacheKey] = $active;
     }
-
 }

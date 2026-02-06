@@ -1,0 +1,275 @@
+{# @wpc/index.html.twig #}
+{% extends '@wpc/base.html.twig' %}
+{% import 'macros/drawer.html.twig' as drawer %}
+{% import 'macros/alert.html.twig' as alerts %}
+
+{% set pageTitle = workspace.profile.name %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+     <link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
+{% endblock %}
+
+{% block content %}
+  
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'app_user.hub',
+        title: workspace.profile.name, 
+        breadcrumbs: [
+            { title: 'Inicio', route: 'app_user.hub' },
+            { title: 'Área de Trabalho', route: null },
+            { title: null, route: null }
+        ]
+    }) }}
+
+    <div class="space-y-4">
+
+       <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+            <div class="md:col-span-2 space-y-4">
+                {# Perfil sem endereço #}
+                {% if workspace.profile.getAddresses() is empty %}
+                    {{ alerts.banner(
+                        title: 'Endereço Pendente',
+                        description: 'Seu perfil comercial precisa de um endereço para ser visível aos visitantes.',
+                        linkUrl: path('wpc.address.index'),
+                        linkText: 'Adicionar Endereço Agora',
+                        linkIcon: 'lucide:arrow-right',
+                        icon: 'lucide:map-pin'
+                    ) }}
+                {% endif %}
+
+                {# Perfil inativo e pode ser ativado #}
+                {% if not workspace.profile.isActive() %}
+                    {{ alerts.banner(
+                        title: 'Perfil Inativo',
+                        description: 'Para o seu perfil comercial ser visível aos visitantes, você precisa ativá-lo.',
+                        linkUrl: path('wpc.settings.index'),
+                        linkText: 'Ativar Perfil Agora',
+                        linkIcon: 'lucide:arrow-right',
+                        icon: 'lucide:check-circle-2'
+                    ) }}
+                {% endif %}
+
+                {# orários não definidos #}
+                {% if workspace.profile.getWeekdayHour() is null %}
+                    {{ alerts.banner(
+                        title: 'Horários de Funcionamento Pendentes',
+                        description: 'Defina seus horários para que os clientes saibam quando o seu negócio está disponível.',
+                        linkUrl: path('wpc.weekday_hours.index'),
+                        linkText: 'Configurar Horários Agora',
+                        linkIcon: 'lucide:arrow-right',
+                        icon: 'lucide:clock'
+                    ) }}
+                {% endif %}
+
+            </div>
+        </div>
+
+    
+    <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
+        <!-- Seção Unificada: Perfil e Segurança -->
+        <div class="grid grid-cols-1 gap-x-8 gap-y-10 pt-10 md:grid-cols-3">
+            <div class="singleCrop md:col-span-2">
+                {{ form_start(logoForm, {
+                    'action': path('wpc.logo.update'),
+                    'method': 'post',
+                    'attr': {
+                        'class': 'js-form-image fieldCrop flex items-center gap-x-6 mb-8' 
+                    }
+                }) }}
+
+                    {% set widgetLogo = logoForm.logo %}
+                    {% set attrs = widgetLogo.vars.attr %}
+
+                    {# Modal de recorte - Definições #}
+                    {% set definitions = {
+                        maxFileUploads: 1,
+                        maxSize: attrs['data-max-size'],
+                        maxSizeText: attrs['data-max-size-text'],
+                        allowedFilesFormats: attrs['data-formats'],
+                        allowedFilesFormatsText: attrs['data-formats-text'],
+                        viewPorts: attrs['data-view-ports'],
+                        viewPortDefault: attrs['data-view-port-default']
+                    } %}
+
+                    {% include 'partials/_modal_image_crop.html.twig' with { definitions: definitions } only %}
+
+                    {{ form_widget(widgetLogo) }}
+                    {{ form_widget(logoForm.delete_logo) }}
+
+                    <div class="flex items-center gap-x-6">
+                        <div class="relative">
+                            <img
+                                class="bg-white fileUploadPreview border-gray-200 object-contain rounded-lg"
+                                src="{{ logo_business_path(workspace.profile) }}"
+                                alt="Logo do negócio" data-proportion="{{ workspace.profile.getLogoType().value }}">
+
+                            <el-dropdown class="inline-block">
+                                <button 
+                                    type="button"
+                                    class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4" id="camera-button">
+                                    {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
+                                </button>
+
+                                <el-menu
+                                    anchor="top start"
+                                    popover
+                                    class="w-56 rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-100 dark:border-gray-700 p-1"
+                                >
+                                    <div class="flex flex-col gap-1">
+                                        <button command="show-modal" commandfor="crop-image-modal" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                                            {{ ux_icon('lucide:upload', { class: 'size-4' }) }}
+                                            <span class="mx-1">Nova foto</span>
+                                        </button>
+                                        {% if workspace.profile.getLogoPath() != null and asset(workspace.profile.getLogoPath()) != asset(attrs['data-default-logo-path']) %}
+                                            <div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
+                                            <button type="button" class="js-delete-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
+                                                {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
+                                                <span class="mx-1">Remover foto</span>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </el-menu>
+                            </el-dropdown>
+
+                        </div>
+                        <div>
+                            {{ form_widget(logoForm.submit, { 'attr':{ class: ui_button_secondary_classes('js-submit-btn'), 'disabled': 'disabled' }}) }}
+                            <p class="mt-2 text-xs leading-5 text-gray-400">{{ definitions.allowedFilesFormatsText|raw }}. Máx {{ definitions.maxSizeText }}.</p>
+                        </div>
+                    </div>
+
+                {{ form_end(logoForm) }}
+
+                <div>
+                    
+                    <!-- Seção: Informações Básicas -->
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-4">
+                        {{ ux_icon('lucide:store', { class: 'size-6 mr-1 text-indigo-500'}) }}
+                        Informações Básicas
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <!-- Nome -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Nome</dt>
+                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ workspace.profile.getName() }}</dd>
+                        </div>
+                        
+                        <!-- Slogan -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Slogan</dt>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ workspace.profile.getSlogan() ?: 'Não informado' }}</dd>
+                        </div>
+                        
+                        <!-- Slug -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">
+                                Slug
+                                <a href="{{ path('wpc.client.index', { workspace_profile_slug: workspace.profile.getSlug() }) }}" target="_blank" class="ml-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                                    {{ ux_icon('lucide:external-link', { class: 'size-4 inline-block' }) }}
+                                </a>
+                            </dt>
+                            <dd class="mt-1 text-sm font-semibold">
+                                <a href="{{ path('wpc.slug.index') }}" class="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors duration-300">
+                                    {{ workspace.profile.getSlug() }}
+                                </a>
+                            </dd>
+                        </div>
+                    </div>
+
+                    <!-- Seção: Categoria -->
+                    <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-4">
+                        {{ ux_icon('lucide:tags', { class: 'size-6 mr-1 text-indigo-500'}) }}Categoria
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Categoria -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Categoria</dt>
+                            <dd class="mt-1 text-sm font-semibold text-gray-900 dark:text-white">{{ workspace.profile.getCategoryLabel() }}</dd>
+                        </div>
+                        
+                        <!-- Subcategoria -->
+                        <div class="bg-gray-50 dark:bg-gray-700 p-4 rounded-xl">
+                            <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Subcategoria</dt>
+                            <dd class="mt-1 text-sm text-gray-700 dark:text-gray-300">{{ workspace.profile.getSubcategoryLabel() ? workspace.profile.getSubcategoryLabel() : 'Não informado' }}</dd>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end mt-6">
+                    {% set titleDrawer %}
+                        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Atualizar perfil de negócio</h2>
+                    {% endset %}
+
+                    {% set drawerId = 'pf_drawer'%}
+                    {% set contentDrawer %}
+                        {{ form_start(formProfile, {
+                            'attr': {
+                                'action': path('wpc.update'),
+                                'method': 'post',
+                            }
+                        }) }}
+                        
+                        <div class="mb-4">
+                            {{ form_label(formProfile.name, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(formProfile.name, { attr: { class: ui_input_classes() } }) }}
+                            <div id="{{ feedback_id(formProfile.name) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                {{ form_errors(formProfile.name) }}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            {{ form_label(formProfile.slogan, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(formProfile.slogan, { attr: { class: ui_textarea_classes() } }) }}
+                            <div id="{{ feedback_id(formProfile.slogan) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                {{ form_errors(formProfile.slogan) }}
+                            </div>
+                            {{ form_help(formProfile.slogan, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                        </div>
+                        
+                        <div class="mb-4">
+                            {{ form_row(formProfile.category, {
+                                label_attr: { class: ui_label_classes() },
+                                attr: { class: ui_select_classes('form_category') }
+                            }) }}
+                            <div id="{{ feedback_id(formProfile.category) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                {{ form_errors(formProfile.category) }}
+                            </div>
+                            <p class="{{ ui_help_text_classes() }}">Selecione a categoria que melhor descreve seu negócio.</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            {{ form_row(formProfile.subcategory, {
+                                label_attr: { class: ui_label_classes() },
+                                attr: { class: ui_select_classes('form_subcategory') }
+                            }) }}
+                            <div id="{{ feedback_id(formProfile.subcategory) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                {{ form_errors(formProfile.subcategory) }}
+                            </div>
+                            <p class="{{ ui_help_text_classes() }}">Opcional, mas recomendado para maior precisão.</p>
+                        </div>
+                        
+                        <div class="mt-6 flex justify-end">
+                            <button type="button"  command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }} mr-2">Cancelar</button>
+                            <button class="{{ ui_button_primary_classes() }}" type="submit">Salvar Alterações</button>
+                        </div>
+                        {{ form_end(formProfile) }}
+                    {% endset %}
+                    
+                    <button command="show-modal" commandfor="{{ drawerId }}" type="button" class="{{ ui_button_secondary_classes() }}">
+                        {{ ux_icon('lucide:pen', { class: 'size-4 mr-1' }) }}Editar
+                    </button>
+                    
+                    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    </div>
+{% endblock %}
+

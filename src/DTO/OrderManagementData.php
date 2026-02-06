@@ -4,7 +4,7 @@ namespace App\DTO;
 
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Entity\Abstracts\AbstractOrder;
-use App\Enum\DeliveryType;
+use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Enum\OrderStatus;
 use Symfony\Component\Validator\Constraints as Assert;
 

@@ -24,10 +24,22 @@ class PaymentMethodSetting
     private bool $enableOnlinePayment = false; // Stripe / MercadoPago
 
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
-    private bool $enableCashOnDelivery = false; // Pagamento na entrega/retirada
+    private bool $acceptCash = false;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $acceptCardOnDelivery = false;
+
+    #[ORM\Column(type: 'boolean', options: ['default' => false])]
+    private bool $acceptPixOnDelivery = false;
 
     public function getEnableOnlinePayment(): bool { return $this->enableOnlinePayment; }
-    public function getEnableCashOnDelivery(): bool { return $this->enableCashOnDelivery; }
+    public function getEnableCashOnDelivery(): bool 
+    {
+        return $this->acceptCash || $this->acceptCardOnDelivery || $this->acceptPixOnDelivery;
+    }
+    public function isAcceptCash(): bool { return $this->acceptCash; }
+    public function isAcceptCardOnDelivery(): bool { return $this->acceptCardOnDelivery; }
+    public function isAcceptPixOnDelivery(): bool { return $this->acceptPixOnDelivery; }
 
     public function getId(): ?int
     {
@@ -51,9 +63,21 @@ class PaymentMethodSetting
         return $this;
     }
 
-    public function setEnableCashOnDelivery(bool $enableCashOnDelivery): self
+    public function setAcceptCash(bool $acceptCash): self
     {
-        $this->enableCashOnDelivery = $enableCashOnDelivery;
+        $this->acceptCash = $acceptCash;
+        return $this;
+    }
+
+    public function setAcceptCardOnDelivery(bool $acceptCardOnDelivery): self
+    {
+        $this->acceptCardOnDelivery = $acceptCardOnDelivery;
+        return $this;
+    }
+
+    public function setAcceptPixOnDelivery(bool $acceptPixOnDelivery): self
+    {
+        $this->acceptPixOnDelivery = $acceptPixOnDelivery;
         return $this;
     }
     
@@ -61,10 +85,10 @@ class PaymentMethodSetting
     {
         $methods = [];
 
-        if ($this->enableOnlinePayment) {
+        if ($this->getEnableOnlinePayment()) {
             $methods[] = PaymentFlow::ONLINE;
         }
-        if ($this->enableCashOnDelivery) {
+        if ($this->getEnableCashOnDelivery()) {
             $methods[] = PaymentFlow::ON_DELIVERY;
         }
 

@@ -29,8 +29,8 @@ class SizeSelectType extends AbstractType
                     'data-option-description' => (!empty($choice->getName()) ? '(' . $choice->getName() . ')' : ''),
                 ];
             },
-            'choice_value' => fn ($choice) => $choice->getId(),
-            'choice_label' => fn ($choice) => $choice->getAbbreviation(),
+            'choice_value' => fn ($choice) => $choice?->getId(),
+            'choice_label' => fn ($choice) => $choice?->getAbbreviation(),
         ]);
     }
 

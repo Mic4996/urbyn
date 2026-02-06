@@ -12,6 +12,17 @@ class PaymentConfigurationGuard
         private readonly AbstractOrderRepository $orderRepository
     ) {}
 
+    public function isConfiguredCateway(WorkspaceProfile $seller): bool 
+    {
+        $preferedGateway = $seller->getPreferredGateway();
+        if ($preferedGateway !== null){
+            $connectedAccount = $seller->getConnectedAccountByGateway($preferedGateway);
+            return $connectedAccount !== null && $connectedAccount->isFullyEnabled();
+        } 
+
+        return false;
+    }
+
     /**
      * Verifica se possui pedidos pendentes que impedem a alteração
      */

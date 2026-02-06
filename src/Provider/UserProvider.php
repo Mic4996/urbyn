@@ -4,7 +4,8 @@ namespace App\Provider;
 
 use App\Bundles\Core\Entity\Notification;
 use App\Bundles\Core\Repository\NotificationRepository;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\DTO\SubscriptionDto;
+//use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Entity\ExternalId;
 use App\Entity\Subscription;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -12,26 +13,20 @@ use App\Entity\User;
 use App\Repository\ExternalIdRepository;
 use App\Repository\UserRepository;
 use App\Security\Exception\UserNotFoundException;
+use App\Service\GuestIdentifier;
 use Psr\Log\LoggerInterface;
 
 class UserProvider
 {
     public function __construct(
         private readonly Security $security,
+        private readonly GuestIdentifier $guestIdentifier,
         private readonly ExternalIdRepository $externalIdRepository,
         private readonly UserRepository $userRepository,
         private readonly NotificationRepository $notificationRepository,
-        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
+        //private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly LoggerInterface $logger
     ) {
-    }
-
-    /**
-     * Helper para obter o profile de forma segura e apenas uma vez.
-     */
-    public function getWorkspaceProfile(): ?WorkspaceProfileInterface
-    {
-        return $this->workspaceProfileProvider->getProfile();
     }
 
     public function getUser(): ?User
@@ -41,10 +36,21 @@ class UserProvider
     }
 
     /**
-     * Obtem a assinatura do usuário.
-     * 
-     * @return Subscription|null
+     * Obtém o identificador do visitante (guest) da sessão atual.
      */
+    public function getGuestId(): ?string
+    {
+        return $this->guestIdentifier->getOrCreateId();
+    }
+
+    /**
+     * Limpa o identificador do visitante (guest) da sessão atual.
+     */
+    public function clearGuestId(): void
+    {
+        $this->guestIdentifier->clear();
+    }
+
     public function getSubscription(): ?Subscription
     {
         $user = $this->getUser();
@@ -138,7 +144,7 @@ class UserProvider
         // Contagem de notificações do Usuário
         $count = $this->notificationRepository->countUnread($user->getId(), Notification::OWNER_USER);
 
-        // Notificações do Workspace (Carregamento sob demanda)
+        /* // Notificações do Workspace (Carregamento sob demanda)
         $profile = $this->getWorkspaceProfile();
         // Contagem de notificações do Workspace (se ele tiver um perfil ativo)
         if ($profile !== null) {
@@ -146,7 +152,7 @@ class UserProvider
                 $profile->getId(), 
                 Notification::OWNER_WORKSPACE
             );
-        }
+        } */
 
         return $count;
     }
@@ -164,11 +170,21 @@ class UserProvider
             ['type' => Notification::OWNER_USER, 'id' => $user->getId()]
         ];
 
-        $profile = $this->getWorkspaceProfile();
+        /* $profile = $this->getWorkspaceProfile();
         if ($profile !== null) {
             $owners[] = ['type' => Notification::OWNER_WORKSPACE, 'id' => $profile->getId()];
-        }
+        } */
 
         return $this->notificationRepository->findRecentForOwners($owners, false, $limit);
     }
+
+
+    /**
+     * Helper para obter o profile de forma segura e apenas uma vez.
+     */
+/*     public function getWorkspaceProfile(): ?WorkspaceProfileInterface
+    {
+        return $this->workspaceProfileProvider->getProfile();
+    } */
+
 }

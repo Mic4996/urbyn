@@ -7,7 +7,6 @@ use App\Helper\NumberHelper;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
-use NumberFormatter;
 
 class QuantityAvailableValidator extends ConstraintValidator
 {
@@ -17,51 +16,46 @@ class QuantityAvailableValidator extends ConstraintValidator
             return;
         }
 
+        // Se o valor for nulo ou vazio, o NotBlank (se houver) cuida disso
         if ($value === null || $value === '') {
             return;
         }
 
-        $formatter = new NumberFormatter('pt_BR', NumberFormatter::DECIMAL);
-        $numeric = $formatter->parse($value);
-        if ($numeric === false) {
-            $this->context->buildViolation('A quantidade informada não é um número válido.')
-                ->addViolation();
-            return;
-        }
-        
-        // Tenta obter unitType do form root
+        /** @var int $value O valor aqui já é o inteiro (gramas ou un) processado pelo Transformer */
         $unitType = null;
         $root = $this->context->getRoot();
+        
         if ($root instanceof FormInterface && $root->has('unitType')) {
             $unitType = $root->get('unitType')->getData();
         }
 
-        // Normaliza enum para string se necessário
-        $unitValue = $unitType instanceof UnitType ? $unitType->value : $unitType;
-
-        if ($unitValue === UnitType::KILOGRAM->value) {
-            // Valida apenas para KILOGRAM
-            if ($numeric < $constraint->minKg) {
+        // Se for KILOGRAM, comparamos Gramas
+        if ($unitType === UnitType::KILOGRAM) {
+            if ($value < $constraint->minGrams) {
                 $this->context->buildViolation($constraint->minKgMessage)
-                    ->setParameter('{{ minKg }}', NumberHelper::formatDecimalForDisplay($constraint->minKg, 3))
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->minGrams, UnitType::KILOGRAM->value))
                     ->addViolation();
+                return;
             }
-            if ($numeric > $constraint->maxKg) {
+            if ($value > $constraint->maxGrams) {
                 $this->context->buildViolation($constraint->maxKgMessage)
-                    ->setParameter('{{ maxKg }}', NumberHelper::formatDecimalForDisplay($constraint->maxKg, 3))
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->maxGrams, UnitType::KILOGRAM->value))
                     ->addViolation();
+                return;
             }
-        } elseif ($unitValue === UnitType::UNIT->value) {
-            // Valida apenas para UNIT
-            if ($numeric < $constraint->minUnit) {
+        } else {
+            // Caso contrário, tratamos como UNIT
+            if ($value < $constraint->minUnit) {
                 $this->context->buildViolation($constraint->minUnitMessage)
-                    ->setParameter('{{ minUnit }}', NumberHelper::formatDecimalForDisplay($constraint->minKg, 0))
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->minUnit, UnitType::UNIT->value))
                     ->addViolation();
+                return;
             }
-            if ($numeric > $constraint->maxUnit) {
+            if ($value > $constraint->maxUnit) {
                 $this->context->buildViolation($constraint->maxUnitMessage)
-                    ->setParameter('{{ maxUnit }}', NumberHelper::formatDecimalForDisplay($constraint->maxKg, 0))
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->maxUnit, UnitType::UNIT->value))
                     ->addViolation();
+                return;
             }
         }
     }

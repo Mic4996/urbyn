@@ -1,0 +1,46 @@
+{# 
+   Componente de Resumo de Checkout
+   Params: subtotalCents, itemsCount, discountCents (optional), shippingCents (optional)
+#}
+<div class="space-y-3">
+    {# Contagem de Itens #}
+    <div class="flex justify-between text-gray-600 dark:text-gray-400">
+        <span>Item(ns)</span>
+        <span class="font-semibold js-items-count">{{ itemsCount|default(0) }}</span>
+    </div>
+
+    {# Taxa Dinâmica (Entrega/Retirada) #}
+    <div class="flex justify-between text-gray-600 dark:text-gray-400">
+        <span class="js-shipping-fee-name">Logística</span>
+        <span class="font-semibold js-shipping-fee" data-value="{{ shippingCents|default(0) }}">
+            {{ (shippingCents|default(0) / 100)|brl }}
+        </span>
+    </div>
+
+    {# Descontos #}
+    <div class="flex justify-between text-emerald-600 dark:text-emerald-400">
+        <span>Descontos</span>
+        <span class="font-semibold js-discount" data-value="{{ discountCents|default(0) }}">
+            - {{ (discountCents|default(0) / 100)|brl }}
+        </span>
+    </div>
+
+    {# Subtotal (Soma dos itens sem taxas) #}
+    <div class="flex justify-between text-gray-800 dark:text-gray-200">
+        <span class="font-medium text-lg">Subtotal</span>
+        <span class="font-medium js-subtotal text-lg" data-value="{{ subtotalCents }}">
+            {{ (subtotalCents|default(0) / 100)|brl }}
+        </span>
+    </div>
+
+    {# Separador Style #}
+    <div class="border-t border-dashed border-gray-300 dark:border-gray-700 pt-3"></div>
+
+    {# Total Final (Calculado dinamicamente pelo JS) #}
+    <div class="flex justify-between items-center text-xl font-extrabold text-indigo-700 dark:text-indigo-400">
+        <span>Total Final</span>
+        <span class="js-total" data-value="{{ totalCents|default(0) }}">
+            {{ (totalCents|default(0) / 100)|brl }}
+        </span>
+    </div>
+</div>

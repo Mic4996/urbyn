@@ -2,6 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\Entity;
 
+use App\Bundles\PaymentBundle\Entity\Abstracts\AbstractConnectedAccount;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
 use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
@@ -120,6 +121,15 @@ class Payment
     #[ORM\ManyToOne(targetEntity: AbstractOrder::class, inversedBy: 'payments')]
     #[ORM\JoinColumn(name: 'order_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private ?AbstractOrder $order = null;
+
+    /**
+     * Conta conectada usada para processar este pagamento (se aplicável).
+     * Pode ser nulo se o pagamento não usar uma conta conectada.
+     * Muitos pagamentos podem estar associados a uma única conta conectada.
+     */
+    #[ORM\ManyToOne(targetEntity: AbstractConnectedAccount::class, inversedBy: 'payments')]
+    #[ORM\JoinColumn(name: 'connected_account_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
+    private ?AbstractConnectedAccount $connectedAccount = null;
 
     /**
      * @var Collection<int, PaymentRefund>
@@ -304,6 +314,17 @@ class Payment
         return $this;
     }
 
+    public function getConnectedAccount(): ?AbstractConnectedAccount
+    {
+        return $this->connectedAccount;
+    }
+
+    public function setConnectedAccount(?AbstractConnectedAccount $connectedAccount): self
+    {
+        $this->connectedAccount = $connectedAccount;
+        return $this;
+    }
+    
     public function isPaid(): bool
     {
         return $this->status === PaymentStatus::PAID;
@@ -317,6 +338,14 @@ class Payment
     public function isFailed(): bool
     {
         return $this->status === PaymentStatus::FAILED;
+    }
+
+    /**
+     * Verifica se o pagamento está expirado (considerando a data de expiração, se houver).
+     * esse dado e salvo no momento da criação do pagamento e deve ter a mesma definição do gateway.
+     */
+    public function isExpired(): bool {
+        return $this->getExpiresAt() && $this->getExpiresAt() < new \DateTimeImmutable();
     }
 
     public function isActive(): bool

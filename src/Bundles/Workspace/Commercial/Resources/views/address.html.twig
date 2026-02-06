@@ -1,11 +1,11 @@
-{# @WorkspaceCommercial/address.html.twig #}
-{% extends '@WorkspaceCommercial/base.html.twig' %}
+{# @wpc/address.html.twig #}
+{% extends '@wpc/base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
 {% import 'macros/switch_field.html.twig' as switch %}
 {% import 'macros/alert.html.twig' as alert %}
-{% import '@WorkspaceCommercial/macros/_address_form_macro.html.twig' as addressForm %}
+{% import '@wpc/macros/_address_form_macro.html.twig' as addressForm %}
 
-{% block title %}Endereço - Perfil Comercial | {{ parent() }}{% endblock %}
+{% block title %} Endereço(s) - {{ workspace.profile.name }} - {{ parent() }}{% endblock %}
 
 {% block body_javascript %}
 <script>
@@ -18,11 +18,10 @@
 <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
 
     {{ include('partials/_page_header.html.twig', {
-        route_name: 'commercial_manager.profile.index',
-        params: { workspace_profile_id: workspace.profile.id },
-        title: 'Endereço',
+        route_name: 'wpc.index',
+        title: 'Endereço(s)',
         breadcrumbs: [
-            { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id } },
+            { title: workspace.profile.name, route: 'wpc.index' },
             { title: null, route: null }
         ]
     }) }}

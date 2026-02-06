@@ -1,6 +1,8 @@
 {% extends '@BookingPlugin/layout/backend.html.twig' %}
+{% import "macros/alert.html.twig" as alert %}
+{% set booking = current_booking() %}
 
-{% block title %}{{ item.name }} - Editar Item Reservável | {{ parent() }}{% endblock %}
+{% block title %}{{ item.name }} - Editar Item | {{ parent() }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -12,35 +14,28 @@
 
     {{ include('partials/_page_header.html.twig', {
         route_name: 'booking_manager.catalog.index',
-        title: 'Editar Item Reservável',
+        title: 'Editar Item',
         breadcrumbs: [
             { title: 'Catálogo', route: 'booking_manager.catalog.index'},
             { title: null, route: null }
         ]
     }) }}
 
-    {% if settings is defined and settings.hasColors == false and settings.hasSizes == false %}
-        {% set alert = {
-            'message': 'Ative as extensões de cores e tamanhos nas configurações para adicionar essas opções aos seus itens.',
-            'link': { 'url': path('booking_manager.settings.index'), 'label': 'Ativar Extensões' }
-        } %}
-        <div class="flex items-center p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-800 dark:text-indigo-300">
-            <span class="flex-shrink-0 mr-3">
-                {{ ux_icon('lucide:settings', { class: 'size-5' }) }}
-            </span>
-            <span class="text-sm">
-                {{ alert.message }}
-                <a href="{{ alert.link.url }}" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200">
-                    {{ alert.link.label }}
-                </a>
-            </span>
-        </div>
+    {% if booking.hasColors == false and booking.hasSizes == false %}
+        {{ alert.banner(
+            'Extensões Desativadas',
+            'Ative as extensões de <b>cores</b> e <b>tamanhos</b> nas configurações para adicionar essas opções personalizadas aos seus itens reserváveis.',
+            path('booking_manager.settings.index'),
+            'Configurar Extensões',
+            'lucide:arrow-right',
+            'lucide:settings'
+        ) }}
     {% endif %}
 
     <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
         <div class="singleCrop mt-12">
             {{ form_start(form, {
-                'action': path('booking_manager.catalog.edit_item', { item_id: item.id }),
+                'action': path('booking_manager.catalog.edit_item', { item: item.id }),
                 'method': 'post',
                 'attr': {
                     'class': 'js-form-image fieldCrop',
@@ -86,15 +81,16 @@
                         <el-menu
                             anchor="top start"
                             popover
-                            class="w-56 origin-bottom-left rounded-md bg-white dark:bg-slate-700 shadow-lg outline outline-1 outline-black/5 transition [--anchor-gap:--spacing(2)] data-closed:scale-95 data-closed:transform data-closed:opacity-0 data-enter:duration-100 data-enter:ease-out data-leave:duration-75 data-leave:ease-in"
+                            class="w-56 rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-100 dark:border-gray-700 p-1"
                         >
-                            <div class="divide-y divide-gray-200 dark:divide-white/10">
-                                <button command="show-modal" commandfor="crop-image-modal" type="button" class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white">
+                            <div class="flex flex-col gap-1">
+                                <button command="show-modal" commandfor="crop-image-modal" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
                                     {{ ux_icon('lucide:upload', { class: 'size-4' }) }}
                                     <span class="mx-1">Nova foto</span>
                                 </button>
                                 {% if item.getImagePath() != null and asset(item.getImagePath()) != asset(attrs['data-default-image-path']) %}
-                                    <button type="button" class="js-delete-btn cursor-pointer w-full flex items-center px-3 py-3 text-sm text-red-600 dark:text-red-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-red-400">
+                                    <div class="my-1 border-t border-gray-100 dark:border-slate-700"></div>
+                                    <button type="button" class="js-delete-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
                                         {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
                                         <span class="mx-1">Remover foto</span>
                                     </button>
@@ -113,8 +109,7 @@
 
             {# Campos do formulário #}
             {% include '@BookingPlugin/partials/_item_form_fields.html.twig' with {
-                'form': form,
-                'settings': settings
+                'form': form
             } only %}
 
             {{ form_end(form) }}

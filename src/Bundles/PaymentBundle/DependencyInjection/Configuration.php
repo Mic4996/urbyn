@@ -60,6 +60,10 @@ class Configuration implements ConfigurationInterface
                             ->defaultValue(60)
                             ->info('Duração em minutos antes que a sessão de checkout expire.')
                         ->end()
+                        ->integerNode('min_order_value_cents')
+                            ->defaultValue(200)
+                            ->info('Valor mnimo do pedido em centavos. Pedidos com valor total abaixo deste não serão processados.')
+                        ->end()
                     ->end()
                 ->end()
 

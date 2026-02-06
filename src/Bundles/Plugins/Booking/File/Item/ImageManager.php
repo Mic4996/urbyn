@@ -4,10 +4,10 @@ namespace App\Bundles\Plugins\Booking\File\Item;
 
 use App\Bundles\Plugins\Booking\Booking;
 use App\Bundles\Workspace\Commercial\Enum\LogoType;
-use App\Context\UserContext;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;
 use App\Core\Storage\UserStorageInterface;
+use App\Provider\UserProvider;
 use phpDocumentor\Reflection\DocBlock\Tags\Throws;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -27,11 +27,11 @@ final class ImageManager extends AbstractUploadManager implements UserStorageInt
         string $baseInternalFilesDir,
         ImageConfiguration $imageConfig,
         Booking $plugin,
-        UserContext $userContext,
+        UserProvider $userProvider,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
-        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userContext, $filesystem, $logger);
+        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userProvider, $filesystem, $logger);
         $this->imageSquare = $imageConfig->getSquare();
         $this->imageRectangle = $imageConfig->getRectangle();
         $this->plugin = $plugin;
@@ -66,7 +66,7 @@ final class ImageManager extends AbstractUploadManager implements UserStorageInt
     public function saveCroppedImage(UploadedFile $file, array $cropData): string
     {
         try {
-            $userId = $this->userContext->getUser()->getId();
+            $userId = $this->userProvider->getUser()->getId();
 
             // Validação dos dados de corte, zoom e dimensões
             $requiredCropKeys = ['topLeftX', 'topLeftY', 'bottomRightX', 'bottomRightY', 'zoom', 'width', 'height'];

@@ -2,13 +2,12 @@
 
 namespace App\Bundles\Core\Entity\Workspace;
 
-use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
-use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Repository\Workspace\WorkspaceProfileRepository;
+use App\Bundles\PaymentBundle\Entity\Abstracts\AbstractConnectedAccount;
 use App\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -29,15 +28,15 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\Column(type: 'integer')]
     protected ?int $id = null;
 
+    /**
+     * Identificador único do perfil na plataforma (URL e Menções).
+     */
+    #[ORM\Column(type: 'string', length: 30, unique: true)]
+    protected string $slug;
+
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'workspaceProfiles', cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     protected User $user;
-
-    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: StripeConnectAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    protected ?StripeConnectAccount $stripeConnectAccount = null;
-
-    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: MercadoPagoConnectAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    protected ?MercadoPagoConnectAccount $mercadoPagoConnectAccount = null;
 
     #[ORM\Column(type: 'string', length: 20, nullable: true, enumType: Gateway::class)]
     protected ?Gateway $preferredGateway = null;
@@ -57,14 +56,38 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\Column(type: 'string', name: 'name', length: 120)]
     protected string $name;
 
+    #[ORM\Column(type: 'boolean', name: 'isActive', options: ['default' => false])]
+    protected bool $isActive = false;
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $absenceMessage = null;
+
+    /**
+     * @var Collection<int, AbstractConnectedAccount>
+     */
+    #[ORM\OneToMany(mappedBy: 'profile', targetEntity: AbstractConnectedAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    protected Collection $connectedAccounts;
+
     public function __construct()
     {
         $this->addresses = new ArrayCollection();
+        $this->connectedAccounts = new ArrayCollection();
     }
 
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getSlug(): string
+    {
+        return $this->slug;
+    }
+
+    public function setSlug(string $slug): self
+    {
+        $this->slug = $slug;
+        return $this;
     }
 
     public function getUser(): User
@@ -89,36 +112,65 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         return $this;
     }
 
-    public function getStripeConnectAccount(): ?StripeConnectAccount
+    public function isActive(): bool
     {
-        return $this->stripeConnectAccount;
+        return $this->isActive;
     }
 
-    public function setStripeConnectAccount(?StripeConnectAccount $stripeConnectAccount): static
+    public function setIsActive(bool $isActive): self
     {
-        // set the owning side of the relation if necessary
-        if ($stripeConnectAccount !== null && $stripeConnectAccount->getProfile() !== $this) {
-            $stripeConnectAccount->setProfile($this);
-        }
-
-        $this->stripeConnectAccount = $stripeConnectAccount;
-
+        $this->isActive = $isActive;
         return $this;
     }
 
-    public function getMercadoPagoConnectAccount(): ?MercadoPagoConnectAccount
+    public function getAbsenceMessage(): ?string
     {
-        return $this->mercadoPagoConnectAccount;
+        return $this->absenceMessage;
     }
 
-    public function setMercadoPagoConnectAccount(?MercadoPagoConnectAccount $mercadoPagoConnectAccount): static
+    public function setAbsenceMessage(?string $absenceMessage): self
     {
-        // set the owning side of the relation if necessary
-        if ($mercadoPagoConnectAccount !== null && $mercadoPagoConnectAccount->getProfile() !== $this) {
-            $mercadoPagoConnectAccount->setProfile($this);
+        $this->absenceMessage = $absenceMessage;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, AbstractConnectedAccount>
+     */
+    public function getConnectedAccounts(): Collection
+    {
+        return $this->connectedAccounts;
+    }
+
+    public function addConnectedAccount(AbstractConnectedAccount $connectedAccount): self
+    {
+        if (!$this->connectedAccounts->contains($connectedAccount)) {
+            $this->connectedAccounts->add($connectedAccount);
+            $connectedAccount->setProfile($this);
         }
 
-        $this->mercadoPagoConnectAccount = $mercadoPagoConnectAccount;
+        return $this;
+    }
+    
+    public function getConnectedAccountByGateway(Gateway $gateway): ?AbstractConnectedAccount
+    {
+        return $this->connectedAccounts->filter(function(AbstractConnectedAccount $account) use ($gateway) {
+            return $account->getGateway() === $gateway;
+        })->first() ?: null;
+    }
+
+    /**
+     * Remove a conta conectada de um gateway específico
+     */
+    public function removeConnectedAccountByGateway(Gateway $gateway): self
+    {
+        foreach ($this->connectedAccounts as $account) {
+            if ($account->getGateway() === $gateway) {
+                $this->connectedAccounts->removeElement($account);
+                // Com orphanRemoval: true, o Doctrine deleta o registro automaticamente
+                break; 
+            }
+        }
 
         return $this;
     }
@@ -178,7 +230,7 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     
     /**
      * Obtém os endereços do perfil, ordenados pelo endereço principal primeiro.
-     * @return Collection
+     * @return Collection<int, Address>
      */
     public function getAddresses(): Collection
     {
@@ -258,4 +310,7 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         $this->weekdayHour = $weekdayHour;
         return $this;
     }
+
+    abstract public function getType(): string;
+    abstract public function getRoutePrefix(): string;
 }

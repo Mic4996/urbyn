@@ -1,0 +1,167 @@
+<?php
+
+namespace App\Bundles\Plugins\Booking\Service;
+
+use App\Bundles\Core\Enum\Order\DeliveryType;
+use App\Bundles\Plugins\Booking\Entity\BookingOrder;
+use App\Bundles\Plugins\Booking\Entity\OrderItem;
+use App\Bundles\Plugins\Booking\Dto\BookingOrderCheckoutDto;
+use App\Bundles\Plugins\Booking\Entity\ShoppingList;
+use App\Enum\OrderStatus;
+use App\Event\Order\OrderCreatedEvent;
+use App\Exception\UserFacingException;
+use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+
+class CheckoutProcessor
+{
+    public function __construct(
+        private readonly SchedulerService $schedulerService,
+        private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly EntityManagerInterface $em,
+        private readonly LoggerInterface $logger
+    ) {}
+
+    public function process(ShoppingList $cart, BookingOrderCheckoutDto $dto, array $dayOptions): BookingOrder
+    {
+        return $this->em->wrapInTransaction(function() use ($cart, $dto, $dayOptions) {
+            try {
+                $order = new BookingOrder();
+                $user = $cart->getCustomer();
+                $catalog = $cart->getBooking()->getCatalog();
+
+                $deliveryType = $dto->getDeliveryType();
+                $booking = $cart->getBooking();
+
+                $logisticFee = 0;
+                if ($deliveryType === DeliveryType::DELIVERY) {
+                    $logisticFee = $booking->getDeliveryFeeCents();
+                } elseif ($deliveryType === DeliveryType::PICKUP) {
+                    $logisticFee = $booking->getPickupFeeCents();
+                }
+
+                // Status inicial do pedido
+                $order->setStatus(OrderStatus::AWAITING_CONFIRMATION);
+
+                // Identidade e Origem
+                $order->setUser($user);
+                $order->setCatalog($catalog);
+                $order->setSeller($cart->getBooking()->getWorkspace());
+                $order->setSellerName($cart->getBooking()->getWorkspace()->getName());
+                
+                // Snapshots do Cliente (Dados imutáveis para o histórico)
+                $order->setCustomerName($user->getFullName());
+                $order->setCustomerEmail($user->getEmail());
+                $order->setCustomerPhone($user->getPhone());
+                
+                // Detalhes da Operação
+                $order->setDeliveryType($dto->getDeliveryType());
+                $order->setPaymentFlow($dto->getPaymentFlow());
+                $order->setPaymentMethod($dto->getPaymentFlow()?->isOnline() ? $dto->getOnlineMethod() : $dto->getLocalMethod());
+                $order->setNotes($dto->getNotes());
+                
+                // Endereço (Snapshot se for entrega)
+                if ($dto->getDeliveryType()->isDelivery() && $dto->getUserDeliveryAddress()) {
+                    $order->setDeliveryAddressText($dto->getUserDeliveryAddress()->getFormattedAddress());
+                }
+
+                // Endereço (Snapshot se for retirada)
+                if ($dto->getDeliveryType()->isPickup() && $dto->getPickupLocation()) {
+                    $order->setPickupAddressText($dto->getPickupLocation()->getFormattedAddress());
+                }
+
+                if ($dto->getSchedule() === 'scheduled') {
+                    // Localizar o DayOption correspondente ao dia enviado
+                    $selectedDay = null;
+                    foreach ($dayOptions as $dayOption) {
+                        if ($dayOption->getDate() === $dto->getScheduledDay()) {
+                            $selectedDay = $dayOption;
+                            break;
+                        }
+                    }
+
+                    // Pegar a lista de horas permitidas baseada no tipo de entrega
+                    $allowedHours = [];
+                    if ($selectedDay) {
+                        $allowedHours = ($dto->getDeliveryType() === DeliveryType::PICKUP)
+                            ? $selectedDay->getPickupHours()
+                            : $selectedDay->getDeliveryHours();
+                    }
+
+                    // Confrontar o que veio no POST com a lista oficial
+                    if (!in_array($dto->getScheduledHour(), $allowedHours)) {
+                        throw new UserFacingException("O horário selecionado é inválido para este dia.");
+                    }
+
+                    $parts = explode('-', $dto->getScheduledHour());
+                    $scheduledAt = new \DateTime($dto->getScheduledDay() . ' ' . trim($parts[0]));
+                    $scheduledEndAt = new \DateTime($dto->getScheduledDay() . ' ' . trim($parts[1]));
+                    
+                    $order->setScheduledAt($scheduledAt);
+                    $order->setScheduledEndAt($scheduledEndAt);  
+                } else {
+                    // IMMEDIATE:
+                    // Recalculamos o tempo estimado exato para AGORA baseado no tipo de entrega escolhido
+                    $estimatedTime = $this->schedulerService->calculateScheduledTime(
+                        $cart->getBooking()->getWorkspace(), // O perfil do lojista
+                        $dto->getDeliveryType(),             // Delivery ou Pickup
+                        $cart->getBooking(),                 // A entidade Booking
+                        true                                 // flag para cálculo imediato (ASAP)
+                    );
+
+                    // O início é a estimativa calculada
+                    $order->setScheduledAt($estimatedTime);
+
+                    // Adicionamos 30 min para criar uma janela visual no painel.
+                    $endAt = clone $estimatedTime;
+                    $endAt->modify('+30 minutes');
+                    $order->setScheduledEndAt($endAt);
+                }
+
+                // Conversão de Itens
+                foreach ($cart->getItems() as $cartItem) {
+                    $orderItem = new OrderItem();
+                    $orderItem->setItem($cartItem->getItem());
+                    $orderItem->setQuantity($cartItem->getQuantity());
+                    $orderItem->setUnitPriceCents($cartItem->getEffectiveUnitPrice());
+                    $orderItem->setItemColor($cartItem->getItemColor());
+                    $orderItem->setItemSize($cartItem->getItemSize());
+                    
+                    $order->addItem($orderItem);
+                }
+
+                // Financeiro (Centavos)
+                $order->setSubtotalCents($cart->getSubtotal());
+                $order->setShippingFeeCents($logisticFee);
+                $order->setTotalCents($order->getSubtotalCents() + $order->getShippingFeeCents());
+
+                if ($dto->getSchedule() === 'immediate') {
+                    if (!$this->schedulerService->isBusinessOpenAt($cart->getBooking()->getWorkspace(), $order->getScheduledAt())) {
+                        throw new UserFacingException("O estabelecimento acabou de fechar e não aceita mais pedidos imediatos.");
+                    }
+                }
+
+                $this->em->persist($order);
+                
+                // Remover a lista de compras
+                $this->em->remove($cart);
+                $this->em->flush();
+
+                // Notifica que um novo pedido "nasceu" (Gatilhos de comunicação/notificação)
+                $this->eventDispatcher->dispatch(
+                    new OrderCreatedEvent($order),
+                    OrderCreatedEvent::NAME
+                );
+
+                $this->logger->info('Checkout Booking finalizado.', ['order_id' => $order->getId()]);
+
+                return $order;
+
+            } catch (\Exception $e) {
+                $this->logger->error('Erro no processamento do checkout: ' . $e->getMessage());
+                throw $e;
+            }
+        });
+    }
+}

@@ -12,6 +12,8 @@ class TailwindUiFunctions extends AbstractExtension
     {
         return [
             new TwigFunction('ui_input_classes', [$this, 'getInputClasses']),
+            new TwigFunction('ui_mini_input_classes', [$this, 'getMiniInputClasses']),
+            new TwigFunction('ui_mini_input_slot_classes', [$this, 'getMiniInputSlotClasses']),
             new TwigFunction('ui_textarea_classes', [$this, 'getTextareaClasses']),
             new TwigFunction('ui_select_classes', [$this, 'getSelectClasses']),
             new TwigFunction('ui_label_classes', [$this, 'getLabelClasses']),
@@ -30,6 +32,16 @@ class TailwindUiFunctions extends AbstractExtension
             $classes = TailwindForms::combineClasses($classes, TailwindForms::INPUT_DISABLED_CLASSES);
         } */
         return TailwindForms::combineClasses($classes, $additionalClasses);
+    }
+
+    public function getMiniInputClasses(?string $additionalClasses = null): string
+    {
+        return TailwindForms::combineClasses(TailwindForms::MINI_INPUT_BASE_CLASSES, $additionalClasses);
+    }
+
+    public function getMiniInputSlotClasses(?string $additionalClasses = null): string
+    {
+        return TailwindForms::combineClasses(TailwindForms::MINI_INPUT_SLOT_CLASSES, $additionalClasses);
     }
 
     public function getTextareaClasses(?string $additionalClasses = null): string

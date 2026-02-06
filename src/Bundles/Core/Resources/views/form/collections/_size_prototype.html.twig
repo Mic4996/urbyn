@@ -1,36 +1,47 @@
+{# src/Bundles/Core/Resources/views/form/collection/_size_prototype.html.twig #}
 <div class="relative flex flex-col items-center js-collection-item group animate-in fade-in zoom-in duration-200">
-    <div class="w-24">
-        {# Campo de Abreviação (Ex: PP, GG, 44) #}
+    <div class="w-25">
         <div class="relative">
             {{ form_widget(form.abbreviation, {
                 'attr': {
-                    'class': 'w-full h-10 text-center uppercase font-black text-sm rounded-xl border-slate-200 bg-white shadow-sm px-2 text-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-200',
+                    'class': ui_mini_input_slot_classes(),
                     'placeholder': 'GG'
                 }
             }) }}
+            <div id="{{ feedback_id(form.abbreviation) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                {{ form_errors(form.abbreviation) }}
+            </div>
 
-            {# Botão Remover (Trash) #}
-            <button type="button"
-                    class="absolute -top-2 -right-2 bg-white dark:bg-slate-700 text-red-500 rounded-full p-1 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50 hover:text-red-600 js-collection-remove">
+            <button type="button" class="absolute -top-2 -right-2 bg-white dark:bg-slate-700 text-red-500 rounded-full p-1 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50 js-collection-remove">
                 {{ ux_icon('lucide:trash-2', { class: 'w-3 h-3' }) }}
             </button>
         </div>
 
-        {# Campo de Nome Completo #}
-        <div class="mt-2">
+        <div class="mt-2 space-y-1">
+            {# Descrição #}
             {{ form_widget(form.name, {
                 'attr': {
-                    'class': 'w-full text-center text-[9px] uppercase font-bold tracking-tighter rounded-lg border-transparent bg-slate-100/50 px-1 py-0.5 text-slate-500 placeholder-slate-400 focus:bg-white focus:border-slate-200 dark:bg-slate-800/50 dark:text-slate-400',
+                    'class': ui_mini_input_classes(),
                     'placeholder': 'Descrição'
                 }
             }) }}
+            <div id="{{ feedback_id(form.name) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                {{ form_errors(form.name) }}
+            </div>
+
+            {# PREÇO ADICIONAL (Centavos) #}
+            <div class="relative">
+                <span class="absolute left-1 top-1/2 -translate-y-1/2 text-[8px] mt-0.5 font-bold text-slate-400">+ R$</span>
+                {{ form_widget(form.priceModifierCents, {
+                    'attr': {
+                        'class': ui_mini_input_classes('!placeholder-indigo-300 !text-[9px] !font-mono !font-bold'),
+                        'placeholder': '0,00',
+                    }
+                }) }}
+            </div>
+            <div id="{{ feedback_id(form.priceModifierCents) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                {{ form_errors(form.priceModifierCents) }}
+            </div>
         </div>
     </div>
-
-    {# Erros centralizados #}
-    {% if form_errors(form.abbreviation) or form_errors(form.name) %}
-        <div class="text-[9px] text-red-500 mt-1 text-center font-medium max-w-[96px] leading-tight">
-            {{ form_errors(form.abbreviation) ?: form_errors(form.name) }}
-        </div>
-    {% endif %}
 </div>

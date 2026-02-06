@@ -7,6 +7,25 @@ enum UnitType: string
     case KILOGRAM = 'kilogram';
     case UNIT = 'unit';
 
+    /**
+     * Extrai o UnitType a partir de uma string (ex: "2,000 kg" ou "10un")
+     */
+    public static function extractFromDisplayString(string $value): ?self
+    {
+        $value = strtolower($value);
+
+        // Procura por 'kg' ou 'kilogram'
+        if (preg_match('/(kg|kilogram)/', $value)) {
+            return self::KILOGRAM;
+        }
+
+        // Procura por 'un', 'unit' ou 'unidade'
+        if (preg_match('/(un|unit|unidade)/', $value)) {
+            return self::UNIT;
+        }
+        return null;
+    }
+
     public function getTranslatedName(): string
     {
         return match ($this) {

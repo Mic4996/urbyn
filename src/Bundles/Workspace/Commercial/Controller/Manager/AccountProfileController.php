@@ -2,11 +2,15 @@
 
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
-use App\Bundles\Workspace\Commercial\Action\ProfileUpdateAction;
 use App\Bundles\Workspace\Commercial\Form\BusinessLogoFormType;
-use App\Bundles\Workspace\Commercial\Form\BusinessProfileFormType;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
+use App\Bundles\Core\Traits\Http\HttpResponderTrait;
+use App\Bundles\Workspace\Commercial\Form\ProfileFormType;
+use App\Provider\SubscriptionProvider;
+use App\Provider\WorkspaceProfileProvider;
+use App\Security\Voter\WorkspaceVoter;
 use App\Support\UI\Toast;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,27 +18,29 @@ use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Psr\Log\LoggerInterface;
 
-#[Route(name: 'profile.')]
-#[IsGranted('WORKSPACE_ACCESS')]
+#[IsGranted(WorkspaceVoter::ACCESS)]
 class AccountProfileController extends AbstractController
 {
+    use WorkspaceGuards;
+    use HttpResponderTrait;
+
     public function __construct(
-        private readonly ProfileUpdateAction $profileUpdateAction,
+        private readonly SubscriptionProvider $subProvider,
+        private readonly WorkspaceProfileProvider $wsProvider,
         private readonly LoggerInterface $logger
     ) {}
 
-    /**
-     * Exibe a página do perfil comercial com todos os dados e formulários.
-     */
     #[Route('/', name: 'index', methods: ['GET'])]
-    public function index(WorkspaceProfileInterface $profile): Response
+    public function index(): Response
     {
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+
         $logoForm = $this->createForm(BusinessLogoFormType::class, null, [
             'current_logo_proportion' => $profile->getLogoType()->value
         ]);
-        $formProfile = $this->createForm(BusinessProfileFormType::class, $profile);
+        $formProfile = $this->createForm(ProfileFormType::class, $profile);
         
-        return $this->render('@WorkspaceCommercial/profile_index.html.twig', [
+        return $this->render('@wpc/index.html.twig', [
             'logoForm' => $logoForm->createView(),
             'formProfile' => $formProfile->createView()
         ]);
@@ -43,26 +49,24 @@ class AccountProfileController extends AbstractController
     /**
      * Atualiza o perfil comercial via formulário.
      */
-    #[Route('/profile/update', name: 'update', methods: ['POST'])]
-    public function updateProfile(WorkspaceProfileInterface $profile, Request $request): Response
+    #[Route('/update', name: 'update', methods: ['POST'])]
+    public function update(Request $request, EntityManagerInterface $em): Response
     {
-        $form = $this->createForm(BusinessProfileFormType::class, $profile);
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+        
+        $form = $this->createForm(ProfileFormType::class, $profile);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            return $this->profileUpdateAction->execute($request, ["form" => $form, "commercial_account" => $profile]);
-        } elseif ($form->isSubmitted() && !$form->isValid()) {
-            // Lógica para obter a primeira mensagem de erro e exibir como toast
-            $errors = $form->getErrors(true);
-            $firstError = $errors->current();
-            $errorMessage = $firstError ? $firstError->getMessage() : 'O formulário contém erros.';
-            $this->addFlash(Toast::ERROR, $errorMessage);
-            $this->logger->error('Formulário de perfil inválido.', ['errors' => $errors]);
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                $em->flush();
+                $this->addFlash(Toast::SUCCESS, "Perfil atualizado com sucesso!");
+            } else {
+                $errorMessage = $this->getFirstFormError($form);
+                $this->addFlash(Toast::ERROR, $errorMessage ?? "Por favor, corrija os erros no formulário.");
+            }
         }
-
-        return $this->redirectToRoute('commercial_manager.profile.index', [
-            'workspace_profile_id' => $profile->getId()
-        ]);
+        return $this->redirectToRoute('wpc.index');
     }
     
 }

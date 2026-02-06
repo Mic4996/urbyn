@@ -3,12 +3,17 @@
 namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 
 use App\Bundles\PaymentBundle\Builder\PaymentMethodSettingsBuilder;
-use App\Bundles\Workspace\Commercial\Form\ProfileSettingsFormType;
-use App\Bundles\Workspace\Commercial\Service\BusinessProfile\CommercialSettingsService;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use App\Exception\UserFacingException;
+use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Form\Workspace\WorkspaceProfileSettingsFormType;
+use App\Bundles\Core\Service\Workspace\WorkspaceStateManager;
+use App\Bundles\Core\Traits\Http\HttpResponderTrait;
+use App\Bundles\Core\Validator\Workspace\Guard\WorkspaceStateGuard;
 use App\Provider\SubscriptionProvider;
+use App\Provider\WorkspaceProfileProvider;
+use App\Security\Voter\WorkspaceVoter;
 use App\Support\UI\Toast;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -19,142 +24,86 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route(path: '/settings', name: 'settings.')]
-#[IsGranted('WORKSPACE_ACCESS')]
+#[IsGranted(WorkspaceVoter::ACCESS)]
 class SettingsController extends AbstractController
 {
+    use WorkspaceGuards;
+    use HttpResponderTrait;
+
     public function __construct(
-        private readonly SubscriptionProvider $subscriptionProvider,
+        private readonly SubscriptionProvider $subProvider,
+        private readonly WorkspaceProfileProvider $wsProvider,
         private readonly PaymentMethodSettingsBuilder $paymentMethodSettingsBuilder,
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly CommercialSettingsService $settingsService,
         private readonly LoggerInterface $logger
     ) {}
 
     #[Route(name: "index", methods: ["GET"])]
-    public function index(WorkspaceProfileInterface $profile): Response
+    public function index(): Response
     {
-        // Criação dos formulários
-        $formSettings = $this->createFormSettings($profile, ['isActive']);
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+        
+        $form = $this->createForm(WorkspaceProfileSettingsFormType::class, $profile);
         $formPaymentMethods = $this->createFormPaymentMethods($profile);
 
-        return $this->render('@WorkspaceCommercial/settings.html.twig', [
-            'formSettings' => $formSettings->createView(),
+        return $this->render('@wpc/settings.html.twig', [
+            'formSettings' => $form->createView(),
             'formPaymentMethods' => $formPaymentMethods->createView()
         ]);
     }
 
     #[Route('/update', name: "update", methods: ["POST"])]
-    public function update(WorkspaceProfileInterface $profile, Request $request): Response
+    public function update(Request $request, EntityManagerInterface $em, WorkspaceStateGuard $guard): Response
     {
-        $visibleFields = ['isActive'];
-        $formSettings = $this->createFormSettings($profile, $visibleFields);
-        $formSettings->handleRequest($request);
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+        $oldState = $profile->isActive();
 
-        if ($formSettings->isSubmitted()) {
-            if ($formSettings->isValid()) {
+        $form = $this->createForm(WorkspaceProfileSettingsFormType::class, $profile);
+        $form->handleRequest($request);
 
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
                 try {
-                    $settings = $profile->getSettings();
-                    $this->settingsService->updateSettings(
-                        $formSettings, $profile,
-                        $settings,
-                        ['visible_fields' => $visibleFields]
-                    );
-                    
+                    // Se o gestor tentou mudar o isActive
+                    if ($profile->isActive() !== $oldState) {
+                        $guard->toggleState($profile, $profile->isActive());
+                    }
+                    $em->flush();
                     $this->addFlash(Toast::SUCCESS, 'Configurações salvas com sucesso.');
-                    
-                    return $this->redirectToRoute('commercial_manager.settings.index', [
-                        'workspace_profile_id' => $profile->getId()
-                    ]);
-                
-                } catch (UserFacingException $ufe) {
-                    $this->addFlash(Toast::WARNING, $ufe->getMessage());
-                } catch (\Throwable $th) {
+                    return $this->redirectToRoute('wpc.settings.index');
+                } catch (\DomainException $e) {
+                    // Captura as mensagens dos validadores
+                    $this->addFlash(Toast::WARNING, $e->getMessage());
+                    // Fazemos o detach para não salvar a alteração no flush se houver erro
+                    $em->refresh($profile); 
+                } catch (\Exception $e) {
                     $this->addFlash(Toast::ERROR, 'Algo deu errado, não foi possível atualizar as configurações do perfil.');
                     $this->logger->error('Não foi possivel atualizar as configurações de um perfil.',[
-                        'error' => $th->getMessage()
+                        'exception' => $e->getMessage()
                     ]);
                 }
-
             }else{
-                $errors = $formSettings->getErrors(true);
-                $firstError = $errors->current();
-                $errorMessage = $firstError ? $firstError->getMessage() : 'O formulário contém erros.';
-                $this->addFlash(Toast::ERROR, $errorMessage);
+                $errorMessage = $this->getFirstFormError($form);
+                $this->addFlash(Toast::ERROR, $errorMessage ?? "Erro ao atualizar as configurações.");
             }
         }
 
-        return $this->redirectToRoute('commercial_manager.settings.index', [
-            'workspace_profile_id' => $profile->getId()
-        ]);
+        return $this->redirectToRoute('wpc.settings.index');
     }
 
-    /**
-     * Cria o formulário de configurações do perfil comercial.
-     * @param WorkspaceProfileInterface $profile O perfil comercial.
-     */
-    private function createFormSettings(WorkspaceProfileInterface $profile, array $visibleFields = []): FormInterface
-    {
-        $settings = $profile->getSettings();
-        $formOptions = [
-            'visible_fields' => $visibleFields,
-            'commercial_account' => $profile,
-            'disabled' => $this->subscriptionProvider->isConfigurationBlocked()
-        ];
-
-        // Criação do formulário
-        $form = $this->createForm(ProfileSettingsFormType::class, $settings, $formOptions);
-        return $form;
-    }
-
-    private function createFormPaymentMethods(WorkspaceProfileInterface $profile): FormInterface
+    private function createFormPaymentMethods(WorkspaceProfile $profile): FormInterface
     {
         // Criação do formulário
         $urlConfigureGateway = $this->urlGenerator->generate(
-            'commercial_manager.gateway.index',
-            ['workspace_profile_id' => $profile->getId()]
+            'wpc.gateway.index'
         );
         
         $formOptions = $this->paymentMethodSettingsBuilder->buildOptions(
-            $this->subscriptionProvider->isConfigurationBlocked(),
+            !$this->subProvider->getDto()->isValid(),
             $urlConfigureGateway
         );
         $form = $this->paymentMethodSettingsBuilder->buildForm($profile, $formOptions);
         return $form;
     }
 
-    #[Route("/absence-message", name: "absence_message", methods: ["POST", "GET"])]
-    public function absenceMessage(WorkspaceProfileInterface $profile, Request $request): Response
-    {
-        $visibleFields = ['absenceMessage'];
-        $formSettings = $this->createFormSettings($profile, $visibleFields);
-        $formSettings->handleRequest($request);
-
-        if ($formSettings->isSubmitted() && $formSettings->isValid()) {
-            try {
-                $settings = $profile->getSettings();
-                $this->settingsService->updateSettings(
-                    $formSettings,
-                    $profile,
-                    $settings,
-                    ['visible_fields' => $visibleFields]
-                );
-
-                $this->addFlash(Toast::SUCCESS, 'Mensagem de ausência alterada com sucesso.');
-
-                return $this->redirectToRoute('commercial_manager.settings.absence_message', [
-                    'workspace_profile_id' => $profile->getId()
-                ]);
-            } catch (\Throwable $th) {
-                $this->addFlash(Toast::ERROR, 'Algo deu errado, não foi possível atualizar a mensagem de ausência.');
-                $this->logger->error('Não foi possível atualizar a mensagem de ausência de um perfil.', [
-                    'error' => $th->getMessage()
-                ]);
-            }
-        }
-        
-        return $this->render('@WorkspaceCommercial/absence_message.html.twig', [
-            'formSettings' => $formSettings->createView()
-        ]);
-    }
 }

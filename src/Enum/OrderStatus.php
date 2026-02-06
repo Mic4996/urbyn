@@ -2,8 +2,6 @@
 
 namespace App\Enum;
 
-use Stripe\Climate\Order;
-
 enum OrderStatus: string
 {
     // Fluxo inicial do cliente
@@ -190,23 +188,23 @@ enum OrderStatus: string
         return $options;
     }
 
-    public static function cancelableStatuses(OrderActionSource $source): array
+    public static function cancelableStatuses(ActionSource $source): array
     {
         return match ($source) {
-            OrderActionSource::CUSTOMER => [
+            ActionSource::CUSTOMER => [
                 self::AWAITING_CONFIRMATION,
                 self::AWAITING_PAYMENT,
                 self::CONFIRMED,
                 self::PAID,
             ],
-            OrderActionSource::SELLER => [
+            ActionSource::SELLER => [
                 self::DRAFT,
                 self::AWAITING_CONFIRMATION,
                 self::AWAITING_PAYMENT,
                 self::CONFIRMED,
                 self::PAID,
             ],
-            OrderActionSource::PAYMENT_GATEWAY => [
+            ActionSource::PAYMENT_GATEWAY => [
                 self::AWAITING_PAYMENT,
                 self::PAID,
             ],
@@ -214,7 +212,7 @@ enum OrderStatus: string
         };
     }
 
-    public static function isCancelable(OrderActionSource $source, self $status): bool
+    public static function isCancelable(ActionSource $source, self $status): bool
     {
         return in_array($status, self::cancelableStatuses($source), true);
     }

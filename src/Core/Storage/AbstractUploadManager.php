@@ -2,7 +2,7 @@
 
 namespace App\Core\Storage;
 
-use App\Context\UserContext;
+use App\Provider\UserProvider;
 use Symfony\Component\Filesystem\Filesystem;
 use Psr\Log\LoggerInterface;
 
@@ -14,7 +14,7 @@ abstract class AbstractUploadManager
     public function __construct(
         protected string $baseUploadsDir,
         protected string $baseInternalFilesDir,
-        protected UserContext $userContext,
+        protected UserProvider $userProvider,
         protected Filesystem $filesystem,
         protected LoggerInterface $logger
     ) {
@@ -31,12 +31,12 @@ abstract class AbstractUploadManager
 
     public function getUserUploadsDir(?int $userId = null): string
     {
-        return rtrim($this->baseUploadsDir, '/') . '/' . ($userId ?? $this->userContext->getUser()->getId());
+        return rtrim($this->baseUploadsDir, '/') . '/' . ($userId ?? $this->userProvider->getUser()->getId());
     }
 
     public function getUserInternalFilesDir(?int $userId = null): string
     {
-        return rtrim($this->baseInternalFilesDir, '/') . '/' . ($userId ?? $this->userContext->getUser()->getId());
+        return rtrim($this->baseInternalFilesDir, '/') . '/' . ($userId ?? $this->userProvider->getUser()->getId());
     }
 
     public function deleteFile(?string $relativePath): void

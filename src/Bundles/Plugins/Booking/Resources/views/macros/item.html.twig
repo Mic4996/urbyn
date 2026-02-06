@@ -1,5 +1,67 @@
 {# @BookingPlugin/macros/item.html.twig #}
-{% macro item_details_add(modalId, item, orderForm, catalog) %}
+
+{% macro item_details_edit(modalId, listItem, form, booking) %}
+<el-dialog>
+  <dialog id="{{ modalId }}" class="relative z-10 backdrop:bg-transparent">
+    <el-dialog-backdrop class="fixed inset-0 bg-gray-900/80 dark:bg-gray-900/90 transition-opacity"></el-dialog-backdrop>
+
+    <div class="fixed inset-0 z-10 w-screen overflow-y-auto">
+      <div class="flex min-h-full items-center justify-center p-4">
+        <el-dialog-panel class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-md p-6 relative">
+          
+          <button type="button" command="close" commandfor="{{ modalId }}" class="absolute top-4 right-4 text-gray-400 hover:text-gray-500">
+            {{ ux_icon('lucide:x', { class: 'size-6' }) }}
+          </button>
+
+          <div class="text-center mb-6">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white">{{ listItem.item.name }}</h2>
+            <p class="text-sm text-gray-500">Ajuste as opções do seu item</p>
+          </div>
+
+          {{ form_start(form, {'method': 'POST'}) }}
+            
+            {% if booking.hasColors() and not listItem.item.colors.isEmpty() %}
+                <div class="mb-4 text-left">{{ form_row(form.color) }}</div>
+            {% endif %}
+
+            {% if booking.hasSizes() and not listItem.item.sizes.isEmpty() %}
+                <div class="mb-4 text-left">{{ form_row(form.size) }}</div>
+            {% endif %}
+            <div class="mt-4 mb-4 text-left">
+                <div class="js-order-item-quantity-container">
+                    <div>
+                      {{ form_label(form.quantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                      {{ form_widget(form.quantity) }}
+                      {{ form_help(form.quantity, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                      <div id="{{ feedback_id(form.quantity) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                          {{ form_errors(form.quantity) }}
+                      </div>
+                    </div>
+                    <div class="js-custom-quantity-container {{ listItem.isCustomQuantity ?: 'hidden' }} mt-2 w-1/2">
+                      {{ form_label(form.customQuantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                      {{ form_widget(form.customQuantity, { attr: { class: ui_input_classes('js-custom-quantity-input') } }) }}
+                      {{ form_help(form.customQuantity, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                      <div id="{{ feedback_id(form.customQuantity) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 js-custom-quantity-feedback') }}">
+                          {{ form_errors(form.customQuantity) }}
+                      </div>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="w-full flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-6 py-3 text-base font-medium text-white hover:bg-indigo-700 transition-colors">
+                Atualizar item
+            </button>
+          {{ form_end(form) }}
+          
+        </el-dialog-panel>
+      </div>
+    </div>
+  </dialog>
+</el-dialog>
+{% endmacro %}
+
+
+
+{% macro item_details_add(modalId, item, form, catalog) %}
 
 <el-dialog>
   <dialog id="{{ modalId }}" class="relative z-10 backdrop:bg-transparent">
@@ -31,7 +93,7 @@
 
                   <p class="mt-2 font-medium text-gray-900 dark:text-white">
                       <span class="text-sm">R$</span>
-                      <span class="text-2xl">{{ item.formattedUnitAmount }}</span>
+                      <span class="text-2xl">{{ item.getUnitAmountAsFloat()|brl(false) }}</span>
                   </p>
                   <p class="mt-6 text-base text-gray-500 dark:text-gray-400">{{ item.description }}</p>
                 </section>
@@ -39,59 +101,52 @@
                 <section aria-labelledby="options-heading" class="mt-10">
                   {# <h3 id="options-heading">Product options</h3> #}
 
-                      {{ form_start(orderForm,
+                      {{ form_start(form,
                           {
                               'method': 'POST',
                               'attr' : {
-                                  'id': orderForm.vars.id
+                                  'id': form.vars.id
                               }
                           }
                       ) }}
 
                           {# Verifica se o catálogo tem a opção de cores habilitada e se o item tem cores cadastradas #}
-                          {% set settings = catalog.settings %}
-                          {% if settings is not null and settings.getHasColors() and not item.getColors().isEmpty() %}
-                              {{ form_row(orderForm.bookableItemColor) }}
+                          {% set settings = catalog.getBooking() %}
+                          {% if settings is not null and settings.hasColors() and not item.getColors().isEmpty() %}
+                              {{ form_row(form.color) }}
                           {% endif %}
 
                           {# Verifica se o catálogo tem a opção de tamanhos habilitada e se o item tem tamanhos cadastrados #}
-                          {% if settings is not null and settings.getHasSizes() and not item.getSizes().isEmpty() %}
-                              {{ form_row(orderForm.bookableItemSize) }}
+                          {% if settings is not null and settings.hasSizes() and not item.getSizes().isEmpty() %}
+                              {{ form_row(form.size) }}
                           {% endif %}
 
                           <div class="mt-4">
                               <div class="js-order-item-quantity-container">
-                                  {# {{ form_row(orderForm.quantity) }} #}
+                                  {# {{ form_row(form.quantity) }} #}
                                   <div>
-                                    {{ form_label(orderForm.quantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                                    {{ form_widget(orderForm.quantity) }}
-                                    {{ form_help(orderForm.quantity, { 'help_attr': { class: ui_help_text_classes() }}) }}
-                                    <div id="{{ feedback_id(orderForm.quantity) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                                        {{ form_errors(orderForm.quantity) }}
+                                    {{ form_label(form.quantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                    {{ form_widget(form.quantity) }}
+                                    {{ form_help(form.quantity, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                                    <div id="{{ feedback_id(form.quantity) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                        {{ form_errors(form.quantity) }}
                                     </div>
                                   </div>
                                   <div class="js-custom-quantity-container hidden mt-2 w-1/2">
-                                    {{ form_label(orderForm.customQuantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                                    {{ form_widget(orderForm.customQuantity, { attr: { class: ui_input_classes('js-custom-quantity-input') } }) }}
-                                    {{ form_help(orderForm.customQuantity, { 'help_attr': { class: ui_help_text_classes() }}) }}
-                                    <div id="{{ feedback_id(orderForm.customQuantity) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 js-custom-quantity-feedback') }}">
-                                        {{ form_errors(orderForm.customQuantity) }}
+                                    {{ form_label(form.customQuantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                    {{ form_widget(form.customQuantity, { attr: { class: ui_input_classes('js-custom-quantity-input') } }) }}
+                                    {{ form_help(form.customQuantity, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                                    <div id="{{ feedback_id(form.customQuantity) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 js-custom-quantity-feedback') }}">
+                                        {{ form_errors(form.customQuantity) }}
                                     </div>
                                   </div>
                               </div>
                           </div>
-                          {# {% if app.user %} #}
-                              <button type="submit"
-                                  class="mt-6 cursor-pointer flex w-full items-center justify-center rounded-md border border-transparent bg-indigo-600 px-8 py-3 text-base font-medium text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden">
-                                  Adicionar à lista
-                              </button>
-                          {# {% else %}
-                              <a href="{{ path('app_login', { redirect: app.request.pathInfo }) }}"
-                                class="mt-6 cursor-pointer flex w-full items-center justify-center rounded-md border border-transparent bg-gray-200 dark:bg-gray-700 px-8 py-3 text-base font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600 transition">
-                                  Entrar para adicionar à lista
-                              </a>
-                          {% endif %} #}
-                      {{ form_end(orderForm) }}
+                          <button type="submit"
+                              class="mt-6 cursor-pointer flex w-full items-center justify-center rounded-md border border-transparent bg-indigo-600 px-8 py-3 text-base font-medium text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden">
+                              Adicionar à lista
+                          </button>
+                      {{ form_end(form) }}
                 </section>
               </div>
             </div>

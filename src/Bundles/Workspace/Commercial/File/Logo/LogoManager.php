@@ -4,10 +4,10 @@ namespace App\Bundles\Workspace\Commercial\File\Logo;
 
 use App\Bundles\Workspace\Commercial\Enum\LogoType;
 use App\Bundles\Workspace\Commercial\Service\LogoConfiguration;
-use App\Context\UserContext;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;
 use App\Core\Storage\UserStorageInterface;
+use App\Provider\UserProvider;
 use phpDocumentor\Reflection\DocBlock\Tags\Throws;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -26,11 +26,11 @@ final class LogoManager extends AbstractUploadManager implements UserStorageInte
         string $baseUploadsDir,
         string $baseInternalFilesDir,
         LogoConfiguration $logoConfig,
-        UserContext $userContext,
+        UserProvider $userProvider,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
-        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userContext, $filesystem, $logger);
+        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userProvider, $filesystem, $logger);
         $this->logoSquare = $logoConfig->getSquare();
         $this->logoRectangle = $logoConfig->getRectangle();
     }
@@ -64,7 +64,7 @@ final class LogoManager extends AbstractUploadManager implements UserStorageInte
     public function saveCroppedLogo(UploadedFile $file, array $cropData): string
     {
         try {
-            $userId = $this->userContext->getUser()->getId();
+            $userId = $this->userProvider->getUser()->getId();
 
             // Validação dos dados de corte, zoom e dimensões
             $requiredCropKeys = ['topLeftX', 'topLeftY', 'bottomRightX', 'bottomRightY', 'zoom', 'width', 'height'];

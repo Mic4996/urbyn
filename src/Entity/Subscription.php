@@ -119,6 +119,14 @@ class Subscription
     }
 
     /**
+     * Obtem o tipo de perfil da assinatura
+     */
+    public function getType(): ?string
+    {
+        return $this->product->getMetadataValue('profile_type');
+    }
+
+    /**
      * Obtem o status da assinatura do usuário.
      * @return SubscriptionStatus
      */

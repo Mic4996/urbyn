@@ -1,0 +1,104 @@
+{# Seção de Logística #}
+<div class="space-y-4 mb-4">
+    <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300">
+        {{ form.deliveryType.vars.label }}
+    </h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for child in form.deliveryType %}
+            {% set attr = child.vars.attr %}
+            {% set cost = attr['data-cost'] %}
+            {% set icon = attr['data-icon'] %}
+
+            <label class="group cursor-pointer block card-selector">
+                {{ form_widget(child) }}
+                
+                <div class="relative flex items-start gap-4 bg-white dark:bg-gray-800 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-2xl shadow-sm transition-all duration-200 group-hover:border-indigo-300 dark:group-hover:border-indigo-700">
+                    
+                    <div class="flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
+                        {{ ux_icon('lucide:' ~ icon, {class: 'w-6 h-6'}) }}
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between items-start">
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white truncate">
+                                {{ child.vars.label }}
+                            </h4>
+                            
+                            <span class="text-xs font-bold px-2 py-1 rounded-lg {{ cost == 0 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300' }}">
+                                {{ cost == 0 ? 'Grátis' :  (cost / 100)|brl }}
+                            </span>
+                        </div>
+                        
+                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-2">
+                            {{ attr['data-description'] }}
+                        </p>
+                    </div>
+
+                    <div class="check-icon absolute -top-1 -right-1 opacity-0 transition-opacity">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 shadow-sm">
+                            {{ ux_icon('lucide:check', {class: 'w-3 h-3 text-white'}) }}
+                        </span>
+                    </div>
+                </div>
+            </label>
+        {% endfor %}
+    </div>
+
+    {# Container de Retirada #}
+    <div id="js-pickup-selection-container" class="hidden opacity-0 translate-y-4 transition-all duration-500 ease-out">
+        <div class="bg-white dark:bg-gray-800 border border-indigo-100 dark:border-indigo-900/30 p-6 rounded-2xl shadow-sm">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="p-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-indigo-600">
+                    {{ ux_icon('lucide:map-pin', {class: 'w-5 h-5'}) }}
+                </div>
+                <label class="font-bold text-gray-900 dark:text-white">{{ form.pickupLocation.vars.label }}</label>
+            </div>
+            
+            {{ form_widget(form.pickupLocation, {
+                'attr': {'class': ui_select_classes('js-pickup-location-select') }
+            }) }}
+        </div>
+    </div>
+
+    {# Container de Entrega #}
+    <div id="js-delivery-selection-container" class="hidden opacity-0 translate-y-4 transition-all duration-500 ease-out">
+        <div class="bg-white dark:bg-gray-800 border border-indigo-100 dark:border-indigo-900/30 p-6 rounded-2xl shadow-sm">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="p-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-indigo-600">
+                    {{ ux_icon('lucide:home', {class: 'w-5 h-5'}) }}
+                </div>
+                <label class="font-bold text-gray-900 dark:text-white">{{ form.userDeliveryAddress.vars.label }}</label>
+            </div>
+
+            {{ form_widget(form.userDeliveryAddress, {
+                'attr': {'class': ui_select_classes('js-delivery-address-select') }
+            }) }}
+            
+            <button
+                type="button" 
+                command="show-modal" 
+                commandfor="confirm-to-redirect-address-modal" 
+                class="cursor-pointer text-sm text-indigo-600 hover:underline dark:text-indigo-400 font-medium flex items-center mt-3"
+            >
+                {{ ux_icon('lucide:edit', { class: 'w-4 h-4 mr-2' }) }}
+                Editar meu endereço
+            </button>
+        </div>
+
+        {# ----------------------------------------------------------- #}
+        {# MODAL DE CONFIRMAÇÃO DE REDIRECIONAMENTO #}
+        {# ----------------------------------------------------------- #}
+        {% import "components/dialog_macros.html.twig" as dialogs %}
+
+        {{ dialogs.confirm_dialog(
+            'confirm-to-redirect-address-modal',
+            'Aviso',
+            'Após a atualização dos seus dados você voltará automaticamente a esta página. Deseja continuar?',
+            path('app_user.address', { redirect: app.request.pathInfo }),
+            'Sim',
+            'Cancelar',
+            'lucide:bell'
+        ) }}
+    </div>
+</div>

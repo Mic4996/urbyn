@@ -19,7 +19,7 @@ class WorkspaceUrlResolver
      * Resolve a rota dinamicamente com base no prefixo do perfil.
      * Caso a rota não exista, retorna a URL base do workspace.
      */
-    public function resolveRoute(string $suffix, array $params = []): ?string
+    public function resolveRoute(string $suffix, array $params = []): string
     {
         $context = $this->profileContext->getContext();
         $workspaceData = $context['workspace'] ?? [];
@@ -32,13 +32,13 @@ class WorkspaceUrlResolver
         }
 
         try {
-            // Tenta gerar a rota: prefixo_do_perfil.sufixo (ex: commercial_manager.gateway.index)
+            // Tenta gerar a rota: prefixo_do_perfil.sufixo (ex: wpc.gateway.index)
             $routeName = sprintf('%s.%s', $profile->getRoutePrefix(), $suffix);
             
             return $this->urlGenerator->generate($routeName, $params);
         } catch (RouteNotFoundException|MissingMandatoryParametersException $e) { 
             // Fallback: Se a rota específica falhar, retornamos para a base do workspace
-            return null;
+            return $baseUrl;
         }
     }
 }

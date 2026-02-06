@@ -14,7 +14,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: CommercialAccountRepository::class)]
 #[ORM\Table(name: 'commercial__accounts')]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\UniqueConstraint(name: 'UNIQUE_HANDLE', columns: ['handle'])]
 class CommercialAccount extends WorkspaceProfile
 {
     /**
@@ -27,14 +26,6 @@ class CommercialAccount extends WorkspaceProfile
 
     #[ORM\Column(type: Types::STRING, enumType: LogoType::class, name: 'logoType', length: 10, options: ['default' => LogoType::SQUARE])]
     private LogoType $type = LogoType::SQUARE;
-
-    /**
-     * Handle do perfil.
-     * 
-     * @var string
-     */
-    #[ORM\Column(type: 'string', name: 'handle', length: 20)]
-    private string $handle;
 
     /**
      * Slogan do negócio.
@@ -68,12 +59,6 @@ class CommercialAccount extends WorkspaceProfile
     #[ORM\Column(type: 'datetime', name: 'modifiedAt')]
     private \DateTimeInterface $modifiedAt;
 
-    /**
-     * Obter as configurações do perfil.
-     */
-    #[ORM\OneToOne(targetEntity: CommercialSettings::class, mappedBy: 'commercialAccount', cascade: ['persist'], orphanRemoval: true)]
-    private ?CommercialSettings $settings = null;
-
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
@@ -85,31 +70,6 @@ class CommercialAccount extends WorkspaceProfile
     public function onPreUpdate(): void
     {
         $this->modifiedAt = new \DateTime();
-    }
-
-    /**
-     * Obtém o handle do perfil.
-     * 
-     * @param bool $at Se deve retornar com o @.
-     * @return string
-     */
-    public function getHandle(bool $at = false): string
-    {
-        if ($at) {
-            return '@' . $this->handle;
-        }
-        return $this->handle;
-    }
-
-    /**
-     * Define o handle do perfil.
-     * @param string $handle
-     * @return self
-     */
-    public function setHandle(string $handle): self
-    {
-        $this->handle = $handle;
-        return $this;
     }
 
     /**
@@ -261,30 +221,6 @@ class CommercialAccount extends WorkspaceProfile
         return $this->logoPath ? '/uploads/' . $this->logoPath : $this->logoPath;
     }
 
-    /**
-     * Recupera as configurações do perfil.
-     * @return CommercialSettings|null
-     */
-    public function getSettings(): ?CommercialSettings
-    {
-        return $this->settings;
-    }
-
-    /**
-     * Define as configurações do perfil.
-     * @param CommercialAccountSettings|null $settings
-     * @return self
-     */
-    public function setSettings(?CommercialSettings $settings): self
-    {
-        // Garante a relação bidirecional
-        if ($settings && $settings->getProfile() !== $this) {
-            $settings->setProfile($this);
-        }
-        $this->settings = $settings;
-        return $this;
-    }
-
     // --- interface WorkspaceProfileInterface ---
     public function getType(): string
     {
@@ -292,6 +228,6 @@ class CommercialAccount extends WorkspaceProfile
     }
 
     public function getRoutePrefix(): string {
-        return 'commercial_manager';
+        return 'wpc';
     }
 }

@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Validator\Constraints;
 
 use App\Enum\UnitType;
-use NumberFormatter;
+use App\Helper\NumberHelper;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -16,69 +16,46 @@ class MinQuantityForKilogramValidator extends ConstraintValidator
             return;
         }
 
+        // O valor agora chega como INT (gramas) do Transformer
         if ($value === null || $value === '') {
             return;
         }
 
-        $numeric = (new NumberFormatter('pt_BR', NumberFormatter::DECIMAL))->parse($value);
-        if ($numeric === false) {
-            $this->context->buildViolation('A quantidade informada não é um número válido.')
-                ->addViolation();
+        $root = $this->context->getRoot();
+        if (!$root instanceof FormInterface) {
             return;
         }
 
-        // Tenta obter unitType do form root
-        $unitType = null;
-        $root = $this->context->getRoot();
-        if ($root instanceof FormInterface && $root->has('unitType')) {
-            $unitType = $root->get('unitType')->getData();
-        }
+        $unitType = $root->get('unitType')->getData();
 
-        // Normaliza enum para string se necessário
-        $unitValue = $unitType instanceof UnitType ? $unitType->value : $unitType;
+        if ($unitType === UnitType::KILOGRAM) {
 
-        if ($unitValue === UnitType::KILOGRAM->value) {
+            // Mínimo não pode ser maior que o estoque disponível
+            if ($root->has('quantityAvailable')) {
+                $stock = $root->get('quantityAvailable')->getData();
+                if ($stock !== null && $value > $stock) {
+                    $this->context->buildViolation($constraint->maxMessage)
+                        ->setParameter('{{ limit }}', sprintf("%s do (estoque disponível)", NumberHelper::formatQuantity($stock, UnitType::KILOGRAM->value)))
+                        ->addViolation();
+                    return;
+                }
+            }
 
-            if($constraint->min !== null && $numeric < $constraint->min) {
+            // Minimo
+            if ($value < $constraint->minGrams) {
                 $this->context->buildViolation($constraint->minMessage)
-                    ->setParameter('{{ min }}', $this->formatValueForDisplay($constraint->min))
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->minGrams, UnitType::KILOGRAM->value))
                     ->addViolation();
-            }
-
-            // Tenta obter quantityAvailable do form root
-            $quantityAvailable = null;
-            if ($root instanceof FormInterface && $root->has('displayQuantityAvailable')) {
-                $quantityAvailable = $root->get('displayQuantityAvailable')->getData();
-            }
-            
-            $quantityAvailable = (new NumberFormatter('pt_BR', NumberFormatter::DECIMAL))->parse($quantityAvailable);
-            if ($quantityAvailable === false) {
                 return;
             }
-            if($numeric > $quantityAvailable) {
+
+            // Maximo
+            if ($value > $constraint->maxGrams) {
                 $this->context->buildViolation($constraint->maxMessage)
-                    ->setParameter('{{ max }}', sprintf("(%s kg) da quantidade disponível", $this->formatValueForDisplay($quantityAvailable)))
+                    ->setParameter('{{ limit }}', NumberHelper::formatQuantity($constraint->maxGrams, UnitType::KILOGRAM->value))
                     ->addViolation();
+                return;
             }
-
         }
-    }
-
-    /**
-     * Converte um valor float para uma string formatada para exibição em pt_BR.
-     *
-     * @param float $value O valor float a ser formatado.
-     * @return string A string formatada.
-     */
-    private function formatValueForDisplay(float $value): string
-    {
-        // Cria um formatador para a localidade 'pt_BR' (português do Brasil)
-        $formatter = new NumberFormatter('pt_BR', NumberFormatter::DECIMAL);
-        
-        // Define o número de casas decimais para 3 para garantir a exibição de 0,100
-        $formatter->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 3);
-        $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 3);
-        
-        return $formatter->format($value);
     }
 }

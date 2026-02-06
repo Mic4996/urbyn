@@ -3,7 +3,6 @@
 namespace App\Twig;
 
 use App\Bundles\Core\Twig\Runtime\PluginsRuntime;
-use App\Bundles\Plugins\Booking\Runtime\BookingPluginRuntime;
 use App\Helper\FormIdHelper;
 use App\Provider\UserProvider;
 use App\Twig\Runtime\AssetExtensionRuntime;
@@ -33,7 +32,6 @@ class Functions extends AbstractExtension
             // Asset
             new TwigFunction('avatar_path', [AssetExtensionRuntime::class, 'getAvatarPath']),
             new TwigFunction('logo_business_path', [AssetExtensionRuntime::class, 'getLogoBusinessPath']),
-            new TwigFunction('booking_item_image_path', [BookingPluginRuntime::class, 'getBookingItemImage']),
 
             // Plugins
             new TwigFunction('plugin_notifications', [PluginsRuntime::class, 'getPluginNotificationCount']),

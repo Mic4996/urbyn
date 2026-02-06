@@ -16,8 +16,9 @@ use App\Bundles\PaymentBundle\Form\StripeConnectDisconnectType;
 use App\Bundles\PaymentBundle\Form\StripeConnectManualType;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
 use App\Exception\UserFacingException;
+use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,26 +34,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 class StripeConnectController extends AbstractController
 {
-    private ?WorkspaceProfileInterface $profile = null;
-    private ?string $workspaceUrl = null;
+    use WorkspaceGuards;
 
     public function __construct(
+        private readonly SubscriptionProvider $subProvider,
+        private readonly WorkspaceProfileProvider $wsProvider,
         private readonly ConnectAccountService $connectService,
-        private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly NotificationService $notificationService,
         private readonly PaymentGatewayRegistry $gatewayRegistry,
         private readonly WorkspaceUrlResolver $urlResolver,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
     ) {
-        $this->profile = $this->workspaceProfileProvider->getProfile();
-        if (!$this->profile) {
-            throw $this->createNotFoundException('Workspace profile not found.');
-        }
-        $this->workspaceUrl = $this->workspaceProfileProvider->getWorkspaceUrl();
-        if (!$this->workspaceUrl) {
-            throw $this->createNotFoundException('Workspace URL not found.');
-        }
     }
 
     /**
@@ -62,9 +55,8 @@ class StripeConnectController extends AbstractController
     public function onboarding(Request $request): Response
     {
         // Define o destino de retorno dinâmico para erros ou cancelamentos
-        $fallbackUrl = $this->urlResolver->resolveRoute('gateway.index', [
-            'workspace_profile_id' => $this->profile->getId()
-        ]) ?? $this->workspaceUrl;
+        $fallbackUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
             $refreshUrlParam = $request->query->getString('refresh_url');
@@ -84,7 +76,7 @@ class StripeConnectController extends AbstractController
             }
 
             $onboardingUrl = $this->connectService->createOnboardingLink(
-                $this->profile, 
+                $profile, 
                 $refreshUrl, 
                 $returnUrl
             );
@@ -98,14 +90,14 @@ class StripeConnectController extends AbstractController
         } catch (UserFacingException|\InvalidArgumentException $e) {
             $this->logger->warning('[PaymentBundle] Falha controlada no onboarding Stripe.', [
                 'message' => $e->getMessage(),
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, $e->getMessage());
 
         } catch (\Throwable $e) {
             $this->logger->error('[PaymentBundle] Erro crítico no onboarding Stripe.', [
                 'exception' => $e,
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, 'Erro ao iniciar configuração da conta de pagamentos.');
         }
@@ -120,15 +112,18 @@ class StripeConnectController extends AbstractController
     #[Route(path: '/login-express-dashboard', name: 'login_link', methods: ['GET'])]
     public function loginLink(): Response
     {
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+        $workspaceUrl = $this->workspaceUrl($this->wsProvider);
+
         try {
 
             $updateUrl = $this->connectService->createLoginLink(
-                $this->profile
+                $profile
             );
 
             if (!$updateUrl) {
                 $this->addFlash(Toast::ERROR, 'Não foi possível gerar o link de login do Express Dashboard do Stripe.');
-                return $this->redirect($this->workspaceUrl);
+                return $this->redirect($workspaceUrl);
             }
 
             return new RedirectResponse($updateUrl);
@@ -136,19 +131,19 @@ class StripeConnectController extends AbstractController
         } catch (UserFacingException $e) {
             $this->logger->warning('[PaymentBundle] Erro ao gerar link de login do Express Dashboard do Stripe.', [
                 'exception' => $e,
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
 
             $this->addFlash(Toast::ERROR, $e->getMessage());
-            return $this->redirect($this->workspaceUrl);
+            return $this->redirect($workspaceUrl);
         } catch (\Throwable $e) {
             $this->logger->error('[PaymentBundle] Erro fatal ao gerar link de login do Express Dashboard do Stripe.', [
                 'exception' => $e,
-                'worksapce_profile' => $this->profile->getId(),
+                'worksapce_profile' => $profile->getId(),
             ]);
 
             $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar iniciar o acesso ao painel de controle da sua conta de pagamentos.');
-            return $this->redirect($this->workspaceUrl);
+            return $this->redirect($workspaceUrl);
         }
     }
 
@@ -158,12 +153,11 @@ class StripeConnectController extends AbstractController
     #[Route(path: '/account-stripe/refresh', name: 'account_stripe_refresh', methods: ['GET'])]
     public function accountStripeRefresh(): Response 
     {
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
         // Define o destino fixo baseado no gateway index do workspace
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
-            'workspace_profile_id' => $this->profile->getId()
-        ]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
 
-        $localAccount = $this->profile->getStripeConnectAccount();
+        $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
 
         // Validação de existência da conta local
         if (!$localAccount) {
@@ -184,14 +178,14 @@ class StripeConnectController extends AbstractController
         } catch (UserFacingException $e) {
             $this->logger->warning('[StripeRefresh] Falha controlada ao sincronizar conta.', [
                 'message' => $e->getMessage(),
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, $e->getMessage());
 
         } catch (\Throwable $e) {
             $this->logger->error('[StripeRefresh] Falha crítica ao sincronizar conta.', [
                 'exception' => $e,
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, 'Não foi possível comunicar com o Stripe no momento.');
         }
@@ -207,11 +201,10 @@ class StripeConnectController extends AbstractController
     public function disconnectAccount(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
-            'workspace_profile_id' => $this->profile->getId()
-        ]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
 
-        $localAccount = $this->profile->getStripeConnectAccount();
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+        $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
 
         // Validação de existência
         if (!$localAccount) {
@@ -228,8 +221,7 @@ class StripeConnectController extends AbstractController
                 throw new \RuntimeException('Falha de segurança na desconexão (CSRF). Por favor, tente novamente.');
             }
 
-            /** @var \App\Bundles\PaymentBundle\Entity\PaymentMethodSetting|null $paymentMethodSetting */
-            $paymentMethodSetting = $this->profile->getPaymentMethodSetting();
+            $paymentMethodSetting = $profile->getPaymentMethodSetting();
 
             $this->connectService->disconnectAccount($localAccount, $paymentMethodSetting);
             $this->addFlash(Toast::SUCCESS, 'A conta Stripe foi desconectada com sucesso.');
@@ -237,14 +229,14 @@ class StripeConnectController extends AbstractController
         } catch (UserFacingException|\RuntimeException $e) {
             $this->logger->warning('[StripeConnect] Falha ao desconectar conta.', [
                 'message' => $e->getMessage(),
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, $e->getMessage());
 
         } catch (\Throwable $e) {
             $this->logger->error('[StripeConnect] Erro fatal ao desconectar conta.', [
                 'exception' => $e,
-                'workspace_profile' => $this->profile->getId(),
+                'workspace_profile' => $profile->getId(),
             ]);
             $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar desconectar a conta.');
         }
@@ -261,13 +253,10 @@ class StripeConnectController extends AbstractController
     public function cancelOnboarding(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
-            'workspace_profile_id' => $this->profile->getId()
-        ]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
 
-        /** @var StripeConnectAccount|null $localAccount */
-        $localAccount = $this->profile->getStripeConnectAccount();
-
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
+        $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
         if (!$localAccount) {
             $this->addFlash(Toast::WARNING, 'Nenhuma conta Stripe pendente para cancelar.');
             return $this->redirect($returnUrl);
@@ -293,13 +282,13 @@ class StripeConnectController extends AbstractController
             } catch (UserFacingException $e) {
                 $this->logger->warning('[StripeConnect] Falha ao cancelar onboarding: ' . $e->getMessage(), [
                     'exception' => $e,
-                    'workspace_profile' => $this->profile->getId(),
+                    'workspace_profile' => $profile->getId(),
                 ]);
                 $this->addFlash(Toast::ERROR, $e->getMessage());
             } catch (\Throwable $e) {
                 $this->logger->error('[StripeConnect] Erro fatal ao cancelar onboarding.', [
                     'exception' => $e,
-                    'worksapce_profile' => $this->profile->getId(),
+                    'worksapce_profile' => $profile->getId(),
                 ]);
                 $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar cancelar a conexão de pagamentos.');
             }
@@ -317,10 +306,9 @@ class StripeConnectController extends AbstractController
     #[Route(path: '/manual-connect', name: 'manual_connect', methods: ['POST'])]
     public function manualConnect(Request $request): Response
     {
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
-            'workspace_profile_id' => $this->profile->getId()
-        ]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
 
         // O DTO mapeará accountId e securityPin
         $dto = new StripeConnectManualDTO(); 
@@ -337,7 +325,7 @@ class StripeConnectController extends AbstractController
                 // Tenta conectar ou reconectar a conta usando o ID e o PIN fornecidos.
                 // O service ConnectAccountService precisará de um novo método: handleManualConnect.
                 $this->connectService->handleManualConnect(
-                    $this->profile, 
+                    $profile, 
                     $dto->accountId, 
                     $dto->securityPin
                 );
@@ -347,7 +335,7 @@ class StripeConnectController extends AbstractController
             } catch (UserFacingException $e) {
                 $this->logger->warning('[StripeConnect] Falha na conexão manual: ' . $e->getMessage(), [
                     'account_id_attempt' => $dto->accountId,
-                    'workspace_profile' => $this->profile->getId(),
+                    'workspace_profile' => $profile->getId(),
                 ]);
                 $this->addFlash(Toast::ERROR, $e->getMessage());
                 
@@ -355,7 +343,7 @@ class StripeConnectController extends AbstractController
                 $this->logger->error('[StripeConnect] Erro fatal na conexão manual.', [
                     'account_id_attempt' => $dto->accountId,
                     'exception' => $e,
-                    'workspace_profile' => $this->profile->getId(),
+                    'workspace_profile' => $profile->getId(),
                 ]);
                 $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar conectar sua conta Stripe manualmente.');
             }
@@ -371,9 +359,8 @@ class StripeConnectController extends AbstractController
     public function saveSecurityPin(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', [
-            'workspace_profile_id' => $this->profile->getId()
-        ]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         // Criar o formulário para salvar o PIN de segurança
         $form = $this->createForm(SaveSecurityPinType::class);
@@ -384,7 +371,7 @@ class StripeConnectController extends AbstractController
             $securityPin = $data['securityPin'] ?? null;
 
             try {
-                $localAccount = $this->profile->getStripeConnectAccount();
+                $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
                 if (!$localAccount) {
                     throw new UserFacingException('Nenhuma conta Stripe conectada para definir o PIN de segurança.');
                 }
@@ -395,13 +382,13 @@ class StripeConnectController extends AbstractController
             } catch (UserFacingException $e) {
                 $this->logger->warning('[StripeConnect] Falha ao salvar PIN de segurança: ' . $e->getMessage(), [
                     'exception' => $e,
-                    'workspace_profile' => $this->profile->getId(),
+                    'workspace_profile' => $profile->getId(),
                 ]);
                 $this->addFlash(Toast::ERROR, $e->getMessage());
             } catch (\Throwable $e) {
                 $this->logger->error('[StripeConnect] Erro fatal ao salvar PIN de segurança.', [
                     'exception' => $e,
-                    'worksapce_profile' => $this->profile->getId(),
+                    'worksapce_profile' => $profile->getId(),
                 ]);
                 $this->addFlash(Toast::ERROR, 'Ocorreu um erro inesperado ao tentar salvar o PIN de segurança.');
             }
@@ -423,7 +410,7 @@ class StripeConnectController extends AbstractController
         // Verifica se as configurações estão travadas por causa de pedidos pendentes
         if ($guard->isConfigurationLocked($account->getProfile())) {
             $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes de pagamento usando o Stripe.');
-            return $this->redirect($this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]));
+            return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
         }
 
         // Capturamos o estado inicial antes do formulário alterar a entidade
@@ -439,7 +426,7 @@ class StripeConnectController extends AbstractController
         $form->handleRequest($request);
 
         // Url de retorno
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]) ?? $this->workspaceUrl;
+        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
 
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->flush();
@@ -449,6 +436,16 @@ class StripeConnectController extends AbstractController
                            !$account->isAllowCreditCard() && 
                            !$account->isAllowTicket();
 
+            // Desativar opção de pagamentos online do perfil
+            if ($isSilentNow) {
+                $settings = $account->getProfile()->getPaymentMethodSetting();
+                if ($settings !== null && $settings->getEnableOnlinePayment()) {
+                    $settings->setEnableOnlinePayment(false);
+                    $this->em->persist($settings);
+                    $this->em->flush();
+                }
+            }
+            
             // Só notifica se ACABOU de ficar silencioso (mudança de estado)
             if ($isSilentNow && !$wasAlreadySilent) {
                 $this->notificationService->notifyWorkspace(
@@ -463,6 +460,6 @@ class StripeConnectController extends AbstractController
             $this->addFlash(Toast::SUCCESS, 'Preferências do Stripe atualizadas.');
         }
 
-        return $this->redirect($this->urlResolver->resolveRoute('gateway.index', ['workspace_profile_id' => $account->getProfile()->getId()]) ?? $this->workspaceUrl);
+        return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
     }
 }

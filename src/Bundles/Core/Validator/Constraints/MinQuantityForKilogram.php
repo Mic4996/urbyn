@@ -7,27 +7,29 @@ use Symfony\Component\Validator\Constraint;
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::IS_REPEATABLE)]
 class MinQuantityForKilogram extends Constraint
 {
-    public ?float $min = null;
-    public ?string $minMessage = null;
-    public ?string $maxMessage = null;
-    
-    public function __construct(
-        ?float $min = null,
-        ?string $minMessage = 'A quantidade min. reservavel deve ser maior ou igual a {{ min }}.',
-        ?string $maxMessage = 'A quantidade min. reservavel não deve ser maior que {{ max }}.',
-        ?array $groups = null, $payload = null)
-    {
-        // passa como opção para o parent (o parent popula as propriedades públicas do objeto)
-        parent::__construct([
-            'min' => $min,
-            'minMessage' => $minMessage, 
-            'maxMessage' => $maxMessage
-        ], $groups, $payload);
+    public int $minGrams;
+    public int $maxGrams;
+    public string $minMessage;
+    public string $maxMessage;
 
-        // garante que a propriedade também existe localmente
-        $this->min = $min;
-        $this->minMessage = $minMessage;
-        $this->maxMessage = $maxMessage;
+    public function __construct(
+        int $min,
+        int $max,
+        ?string $minMessage = 'A quantidade Min. deve ser maior ou igual a {{ limit }}',
+        ?string $maxMessage = 'A quantidade Min. não deve ser maior que {{ limit }}',
+        ?array $groups = null,
+        mixed $payload = null
+    ) {
+        parent::__construct([], $groups, $payload);
+
+        $suffix = ($min >= 1000) ? ' kg' : ' g';
+        $this->minGrams = $min !== null ? (int)$min : $this->minGrams;
+
+        $maxSufix = ($max >= 1000) ? ' kg' : ' g';  
+        $this->maxGrams = $max !== null ? (int)$max : $this->maxGrams;
+
+        $this->minMessage = $minMessage . $suffix;
+        $this->maxMessage = $maxMessage . $maxSufix;
     }
 
     public function getTargets(): string

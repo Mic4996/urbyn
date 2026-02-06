@@ -8,19 +8,27 @@ namespace App\Support\UI;
  */
 class TailwindForms
 {
+    
     // Classes base para INPUTS (Text, Email, Password, Number, etc.)
-    public const INPUT_BASE_CLASSES = 'block w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 placeholder-slate-400 transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed';
+    public const INPUT_BASE_CLASSES = 'block w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 placeholder-slate-400 transition-all focus:bg-white focus:border-indigo-500 focus:ring focus:ring-indigo-500/20 focus:outline-none dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed';
+    public const INPUT_ERROR_CLASSES = 'border-red-500 focus:border-red-500 focus:ring-red-500 dark:border-red-500';
     //public const INPUT_BASE_CLASSES = 'block w-full mt-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 placeholder-gray-400/70 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 dark:bg-gray-900 dark:text-gray-300 dark:border-gray-600 dark:focus:border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed';
     //public const INPUT_DISABLED_CLASSES = 'disabled:opacity-50 bg-gray-100 dark:bg-slate-700'; // Para inputs readonly/disabled
-
+    public const MINI_INPUT_BASE_CLASSES = 'w-full text-center text-[10px] uppercase font-bold tracking-tight rounded-lg border border-slate-200 bg-white/80 px-2 py-1 text-slate-600 transition-all focus:bg-white dark:focus:bg-slate-900 focus:border-indigo-500 focus:ring focus:ring-indigo-500/20 focus:outline-none dark:bg-slate-900/50 dark:border-slate-700 dark:text-slate-300';
+    public const MINI_INPUT_ERROR_CLASSES = 'border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500';
+    /**
+     * MINI INPUT SLOT
+     * Foco em aparência de "Card" com altura fixa e sombra sutil.
+     */
+    public const MINI_INPUT_SLOT_CLASSES = 'w-full h-10 text-center uppercase font-black text-sm rounded-xl border border-slate-200 bg-white shadow-sm text-slate-700 transition-all focus:bg-white focus:border-indigo-500 focus:ring focus:ring-indigo-500/20 focus:outline-none dark:bg-slate-900/50 dark:border-slate-700 dark:focus:bg-slate-900 dark:text-slate-200';
     // Classes base para TEXTAREAS
     //public const TEXTAREA_BASE_CLASSES = 'block w-full mt-1 rounded-lg border border-gray-200 bg-white px-3 h-32 py-2 text-gray-700 placeholder-gray-400/70 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-300 dark:focus:border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed';
-    public const TEXTAREA_BASE_CLASSES = 'block w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 placeholder-slate-400 transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 min-h-[120px] disabled:opacity-50 disabled:cursor-not-allowed';
-    
+    //public const TEXTAREA_BASE_CLASSES = 'block w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 placeholder-slate-400 transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 min-h-[120px] disabled:opacity-50 disabled:cursor-not-allowed';
+    public const TEXTAREA_BASE_CLASSES = 'block w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 placeholder-slate-400 transition-all focus:bg-white focus:border-indigo-500 focus:ring focus:ring-indigo-500/20 focus:outline-none dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 min-h-[120px] disabled:opacity-50 disabled:cursor-not-allowed';
     // Classes base para SELECTS
     //public const SELECT_BASE_CLASSES = 'bg-white block border border-gray-200 dark:bg-gray-900 dark:border-gray-600 dark:focus:border-indigo-300 dark:text-gray-300 focus:border-indigo-400 focus:outline-none focus:ring focus:ring-indigo-300 focus:ring-opacity-40 mt-1 placeholder-gray-400/70 px-3 py-2 rounded-lg text-gray-700 w-full disabled:opacity-50 disabled:cursor-not-allowed';
-    public const SELECT_BASE_CLASSES = 'block w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
-    
+    //public const SELECT_BASE_CLASSES = 'block w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 transition-all focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
+    public const SELECT_BASE_CLASSES = 'block w-full rounded-2xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-slate-700 transition-all focus:bg-white focus:border-indigo-500 focus:ring focus:ring-indigo-500/20 focus:outline-none dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700 dark:focus:bg-slate-900 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
     // Label Urbyn: Black/Condensed style
     //public const LABEL_BASE_CLASSES = 'block text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-2 ml-1';
     // Classes base para LABELS

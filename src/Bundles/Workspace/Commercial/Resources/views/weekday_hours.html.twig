@@ -1,11 +1,10 @@
-{# @WorkspaceCommercial/weekday_hours.html.twig #}
-{% extends '@WorkspaceCommercial/base.html.twig' %}
+{# @wpc/weekday_hours.html.twig #}
+{% extends '@wpc/base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
 {% import 'macros/switch_field.html.twig' as switch %}
 {% import 'macros/alert.html.twig' as alert %}
 
-{% set pageTitle = 'Perfil Comercial - Horários' %}
-{% block title %}{{ pageTitle ~ ' - '}}{{ parent() }}{% endblock %}
+{% block title %} Horários - {{ workspace.profile.name }} - {{ parent() }}{% endblock %}
 
 {% block content %}
     
@@ -13,11 +12,10 @@
 
         {# Crie o page header correto #}
         {{ include('partials/_page_header.html.twig', {
-            route_name: 'commercial_manager.profile.index',
-            params: { workspace_profile_id: workspace.profile.id },
+            route_name: 'wpc.index',
             title: 'Horários',
             breadcrumbs: [
-                { title: 'Perfil Comercial', route: 'commercial_manager.profile.index', params: { workspace_profile_id: workspace.profile.id }},
+                { title: workspace.profile.name, route: 'wpc.index'},
                 { title: null, route: null }
             ]
         }) }}
