@@ -4,6 +4,7 @@ namespace App\Bundles\PaymentBundle\Entity;
 
 use App\Bundles\PaymentBundle\Enum\RefundStatus;
 use App\Bundles\PaymentBundle\Repository\PaymentRefundRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
 
@@ -15,35 +16,35 @@ class PaymentRefund
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: Payment::class, inversedBy: 'refunds')]
     #[ORM\JoinColumn(name: 'payment_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     private Payment $payment;
 
-    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
-    private float $amount;
+    #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
+    private int $amount = 0;
 
     #[ORM\Column(enumType: RefundStatus::class)]
     private RefundStatus $status = RefundStatus::PENDING;
 
-    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $gatewayRefundId = null;
 
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
     private int $attempts = 0;
 
-    #[ORM\Column(type: 'datetime', nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $nextAttemptAt = null;
 
-    #[ORM\Column(type: 'json', nullable: true)]
+    #[ORM\Column(type: Types::JSON, nullable: true)]
     private ?array $errorLogs = [];
 
-    public function __construct(Payment $payment, float $amount)
+    public function __construct(Payment $payment, int $amount)
     {
         $this->payment = $payment;
-        $this->amount = round($amount, 2);
+        $this->amount = $amount;
         $this->status = RefundStatus::PENDING;
         $this->attempts = 0;
         $this->errorLogs = [];
@@ -59,16 +60,15 @@ class PaymentRefund
         return $this->payment;
     }
 
-    public function getAmount(): float
-    {
-        return (float) $this->amount;
-    }
+    /**
+     * @return int valor em centavos
+     */
+    public function getAmount(): int { return $this->amount; }
 
-    public function setAmount(float $amount): self
-    {
-        $this->amount = round($amount, 2);
-        return $this;
-    }
+    /**
+     * @param int $amount valor em centavos
+     */
+    public function setAmount(int $amount): self { $this->amount = $amount; return $this; }
 
     public function getStatus(): RefundStatus
     {

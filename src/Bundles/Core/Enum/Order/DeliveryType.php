@@ -15,6 +15,15 @@ enum DeliveryType: string
         };
     }
 
+    // Icon
+    public function getIcon(): string
+    {
+        return match($this) {
+            self::DELIVERY => 'lucide:truck',
+            self::PICKUP => 'lucide:store',
+        };
+    }
+
     public function isPickup(): bool
     {
         return $this === self::PICKUP;

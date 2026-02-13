@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
@@ -33,12 +34,18 @@ class StripePaymentService
             $this->logger->error('[StripePaymentService] Intent não encontrado ou não aprovado.', ['id' => $gatewayId]);
             throw new \RuntimeException('Pagamento não confirmado no Stripe.');
         }
-
+        
+        // ID do pagemanto local que enviamos no metadado
+        $localPaymentId = $paymentIntent->metadata->local_payment_id ?? null;
+        if (!$localPaymentId) {
+            $this->logger->error('[StripePaymentService] PaymentIntent sem local_payment_id nos metadados.', ['pi' => $paymentIntent->id]);
+            throw new \RuntimeException('Pagamento local não identificado.');
+        }
+            
         /** @var Payment|null $payment */
-        $payment = $this->paymentRepository->findByStripeId($gatewayId);
-
+        $payment = $this->paymentRepository->findOneBy(['id' => $localPaymentId, 'gateway' => Gateway::STRIPE->value]);
         if (!$payment) {
-            $this->logger->error('[StripePaymentService] Pagamento não encontrado no banco local.', ['id' => $gatewayId]);
+            $this->logger->error('[StripePaymentService] Pagamento não encontrado no banco local.', ['id' => $localPaymentId]);
             throw new \RuntimeException('Pagamento local não encontrado.');
         }
 

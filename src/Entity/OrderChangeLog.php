@@ -123,19 +123,8 @@ class OrderChangeLog
     }
     public function getNote(): ?string { return $this->note; }
 
-    // Fábricas de conveniência
     public static function forStatus(AbstractOrder $order, OrderStatus $old, OrderStatus $new, ActionSource $source, ?string $note = null): self
     {
         return new self($order, OrderChangeField::STATUS, $old, $new, $source, $note);
-    }
-
-    public static function forPaymentFlow(AbstractOrder $order, string $old, string $new, ActionSource $source, ?string $note = null): self
-    {
-        return new self($order, OrderChangeField::PAYMENT_FLOW, $old, $new, $source, $note);
-    }
-
-    public static function forDeliveryType(AbstractOrder $order, string $old, string $new, ActionSource $source, ?string $note = null): self
-    {
-        return new self($order, OrderChangeField::DELIVERY_TYPE, $old, $new, $source, $note);
     }
 }

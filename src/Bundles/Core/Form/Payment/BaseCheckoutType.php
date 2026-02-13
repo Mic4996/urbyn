@@ -4,14 +4,15 @@ namespace App\Bundles\Core\Form\Payment;
 
 use App\Bundles\Core\Dto\Order\DeliveryOption;
 use App\Bundles\Core\Dto\Order\OrderCheckoutConfigurationDto;
-use App\Bundles\Core\Dto\Order\PaymentMethodDto;
 use App\Bundles\Core\Dto\Order\PaymentOption;
 use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
+use App\Bundles\Core\Enum\Payment\PaymentMethod;
 use App\Helper\FormIdHelper;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
@@ -89,68 +90,38 @@ abstract class BaseCheckoutType extends AbstractType
                 return $optionFromForm?->getFlow();
             }
         ));
-        $builder->add('onlineMethod', ChoiceType::class, [
+        $builder->add('onlineMethod', EnumType::class, [
             'required' => false,
             'expanded' => true,
             'placeholder' => false,
+            'class' => PaymentMethod::class,
             'choices' => !empty($config->enabledPaymentOnlineMethods) 
-                ? $config->enabledPaymentOnlineMethods[0]->getMethods() 
+                ? $config->enabledPaymentOnlineMethods[0]->getMethods()
                 : [],
-            'choice_label' => fn(PaymentMethodDto $m) => $m->label,
-            'choice_value' => fn(?PaymentMethodDto $m) => $m?->id,
-            'choice_attr' => fn(PaymentMethodDto $m) => [
+            'choice_label' => fn(PaymentMethod $m) => $m->getLabel(),
+            'choice_value' => fn(?PaymentMethod $m) => $m?->value,
+            'choice_attr' => fn(PaymentMethod $m) => [
                 'class' => 'js-online-method-option hidden',
-                'data-icon' => $m->icon
+                'data-icon' => $m->getIcon(),
+                'data-color' => $m->getColorClass()
             ],
         ])
-        ->add('localMethod', ChoiceType::class, [
+        ->add('localMethod', EnumType::class, [
             'required' => false,
             'expanded' => true,
             'placeholder' => false,
+            'class' => PaymentMethod::class,
             'choices' => !empty($config->enabledPaymentLocalMethods) 
                 ? $config->enabledPaymentLocalMethods[0]->getMethods() 
                 : [],
-            'choice_label' => fn(PaymentMethodDto $m) => $m->label,
-            'choice_value' => fn(?PaymentMethodDto $m) => $m?->id,
-            'choice_attr' => fn(PaymentMethodDto $m) => [
+            'choice_label' => fn(PaymentMethod $m) => $m->getLabel(),
+            'choice_value' => fn(?PaymentMethod $m) => $m?->value,
+            'choice_attr' => fn(PaymentMethod $m) => [
                 'class' => 'js-local-method-option hidden',
-                'data-icon' => $m->icon
+                'data-icon' => $m->getIcon(),
+                'data-color' => $m->getColorClass(),
             ],
         ]);
-
-        // --- Transformer para Online Method ---
-        $onlineMethods = !empty($config->enabledPaymentOnlineMethods) 
-            ? $config->enabledPaymentOnlineMethods[0]->getMethods() 
-            : [];
-
-        $builder->get('onlineMethod')->addModelTransformer(new CallbackTransformer(
-            // Do DTO (string) para o Form (Objeto DTO do método)
-            function (?string $idFromDto) use ($onlineMethods): ?PaymentMethodDto {
-                if (!$idFromDto) return null;
-                foreach ($onlineMethods as $method) {
-                    if ($method->id === $idFromDto) return $method;
-                }
-                return null;
-            },
-            // Do Form (Objeto DTO do método) para o DTO (string ID)
-            fn(?PaymentMethodDto $m) => $m?->id
-        ));
-
-        // --- Transformer para Local Method ---
-        $localMethods = !empty($config->enabledPaymentLocalMethods) 
-            ? $config->enabledPaymentLocalMethods[0]->getMethods() 
-            : [];
-
-        $builder->get('localMethod')->addModelTransformer(new CallbackTransformer(
-            function (?string $idFromDto) use ($localMethods): ?PaymentMethodDto {
-                if (!$idFromDto) return null;
-                foreach ($localMethods as $method) {
-                    if ($method->id === $idFromDto) return $method;
-                }
-                return null;
-            },
-            fn(?PaymentMethodDto $m) => $m?->id
-        ));
 
         $builder->add('notes', TextareaType::class, [
             'required' => false,

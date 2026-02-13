@@ -5,8 +5,11 @@ namespace App\Bundles\Plugins\Booking\Validator;
 use App\Bundles\PaymentBundle\Contract\CheckoutValidatorInterface;
 use App\Bundles\PaymentBundle\Service\CheckoutValidationResult;
 use App\Bundles\Core\Contracts\Platform\ShoppingCartInterface;
+use App\Bundles\Core\Enum\Order\DeliveryType;
+use App\Bundles\Core\Service\Workspace\CheckoutPolicy;
 use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Plugins\Booking\Entity\ShoppingList;
+use App\Bundles\Plugins\Booking\Service\SchedulerService;
 use App\Enum\OrderStatus;
 use App\Helper\NumberHelper;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,6 +21,8 @@ class BookingRulesValidator implements CheckoutValidatorInterface
 {
     public function __construct(
         private readonly Security $security,
+        private readonly SchedulerService $schedulerService,
+        private readonly CheckoutPolicy $checkoutPolicy,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -30,9 +35,20 @@ class BookingRulesValidator implements CheckoutValidatorInterface
             return CheckoutValidationResult::allow();
         }
 
+        $booking = $shoppingCart->getBooking();
+        $workspace = $booking->getWorkspace();
+
+        $availableSlots = $this->schedulerService->getAvailableSlots($workspace, $booking);
+        $scheduleOptions = $this->checkoutPolicy->getAvailableScheduleOptions($workspace, $booking, DeliveryType::DELIVERY);
+        if (empty($availableSlots) && empty($scheduleOptions)) {
+            return CheckoutValidationResult::deny(
+                'No momento, não há horários disponíveis para entrega ou retirada deste pedido. Por favor, verifique os horários de funcionamento deste estabelecimento e tente novamente mais tarde.'
+            );
+        }
+
         // --- VALIDAÇÃO DE SELF-CHECKOUT ---
         $currentUser = $this->security->getUser();
-        $owner = $shoppingCart->getBooking()->getWorkspace()->getUser();
+        $owner = $workspace->getUser();
         if ($currentUser && $owner && $currentUser->getId() === $owner->getId()) {
             return CheckoutValidationResult::deny(
                 'Você não pode realizar pedidos no seu próprio estabelecimento. Remova os items para que eles voltem ao estoque.'

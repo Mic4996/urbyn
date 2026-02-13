@@ -6,10 +6,12 @@ use App\Bundles\PaymentBundle\Contract\GatewaySyncInterface;
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
+use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Event\PaymentApprovedEvent;
 use App\Bundles\PaymentBundle\Event\PaymentCanceledEvent;
 use App\Bundles\PaymentBundle\Event\PaymentExpiredEvent;
+use App\Bundles\PaymentBundle\Event\PaymentFeeCollectionRequiredEvent;
 use App\Bundles\PaymentBundle\Event\PaymentRefundedEvent;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\ActionSource;
@@ -42,7 +44,7 @@ class PaymentService
         }
 
         foreach ($this->syncers as $syncer) {
-            if ($syncer->supports($payment->getGatewayName())) {
+            if ($syncer->supports($payment->getGateway())) {
                 $newStatus = $syncer->getRemoteStatus($payment);
                 
                 if ($newStatus && $newStatus !== $payment->getStatus()) {
@@ -73,6 +75,26 @@ class PaymentService
                 
                 $payment->setStatus($newStatus);
                 $payment->setUpdatedAt(new \DateTime());
+
+                // Lógica de Coleta de Taxas (Safety Net para Sincronização Manual)
+                if ($newStatus->isPaid() && $payment->requiresFeeCollection()) {
+                    // Verificamos se já não está coletado ou em processo
+                    if ($payment->getFeeCollectionStatus() === PaymentFeeCollectionStatus::PENDING) {
+                        
+                        $this->logger->info('[PaymentService] Disparando coleta de taxas via Sincronização.', [
+                            'payment_id' => $payment->getId()
+                        ]);
+
+                        $this->eventDispatcher->dispatch(new PaymentFeeCollectionRequiredEvent(
+                            $payment->getGateway(),
+                            $payment->getGatewayTransactionId() ?? $payment->getGatewaySessionId(),
+                            $payment->getContextType(),
+                            $oldStatus,
+                            $newStatus,
+                            $payment->getId()
+                        ));
+                    }
+                }
 
                 // Criamos o evento específico com base no novo status
                 $event = $this->createStatusSpecificEvent($payment, $oldStatus, $newStatus, $contextType);
@@ -106,7 +128,7 @@ class PaymentService
     private function createStatusSpecificEvent(Payment $payment, PaymentStatus $old, PaymentStatus $new, PaymentContextType $type): ?object
     {
         // Mapeamos o Gateway através do Enum para o Evento
-        $gateway = Gateway::from($payment->getGatewayName());
+        $gateway = $payment->getGateway();
         $gatewayId = $payment->getGatewayTransactionId() ?? $payment->getGatewaySessionId();
 
         return match(true) {
@@ -117,8 +139,6 @@ class PaymentService
             default => null
         };
     }
-
-
 
     /**
      * Adiciona um pagamento a um pedido.
@@ -159,7 +179,6 @@ class PaymentService
         }
 
         // Tenta sincronizar com o gateway para garantir que não foi pago nos últimos segundos
-        // Isso usa a infraestrutura de Syncers que acabamos de criar.
         $realStatus = $this->syncWithGateway($payment);
 
         /**
@@ -185,5 +204,34 @@ class PaymentService
         }
 
         return !$isBlocked;
+    }
+
+    /**
+     * Consulta a validade de um pagamento
+     * o pagamento tambem e considerado valido caso esteja em processamento, pendente ou ainda aguardando ação do pagador
+     */
+    public function isValidPayment(?Payment $payment = null): bool 
+    {
+        if (!$payment) {
+            return false;
+        }
+
+        if ($payment->getStatus()->isPaid()) {
+            return true;
+        }
+
+        // Tenta sincronizar com o gateway para garantir que não foi pago nos últimos segundos
+        $realStatus = $this->syncWithGateway($payment);
+        if ($realStatus->isFinal() && !$realStatus->isPaid()) {
+            return false;
+        }
+
+        $validStatuses = [
+            PaymentStatus::PROCESSING,
+            PaymentStatus::PENDING,
+            PaymentStatus::REQUIRES_ACTION,
+        ];
+
+        return in_array($realStatus, $validStatuses, true);
     }
 }

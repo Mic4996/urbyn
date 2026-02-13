@@ -6,15 +6,12 @@ enum OrderChangeField: string
 {
     case STATUS = 'status';
     case PAYMENT_FLOW = 'payment_flow';
-    case DELIVERY_TYPE = 'delivery_type';
-    case ADDRESS = 'address';
-    case SCHEDULED_AT_DELIVERY = 'scheduled_at_delivery';
-    case SCHEDULED_AT_PICKUP = 'scheduled_at_pickup';
-    case DELIVERY_ADDRESS = 'delivery_address';
-    case PICKUP_ADDRESS = 'pickup_address';
-    case COUPON = 'coupon';
+    case PAYMENT_METHOD = 'payment_method';
+    case LOGISTICS = 'logistics';
+    case SCHEDULE = 'schedule';
+    case ADJUSTMENTS = 'adjustments';
 
-/**
+    /**
      * Retorna o nome amigável para exibição no histórico.
      */
     public function label(): string
@@ -22,13 +19,10 @@ enum OrderChangeField: string
         return match ($this) {
             self::STATUS => 'Status do pedido',
             self::PAYMENT_FLOW => 'Fluxo de pagamento',
-            self::DELIVERY_TYPE => 'Tipo de entrega',
-            self::ADDRESS => 'Endereço',
-            self::SCHEDULED_AT_DELIVERY => 'Data de entrega',
-            self::SCHEDULED_AT_PICKUP => 'Data de retirada',
-            self::DELIVERY_ADDRESS => 'Endereço de entrega',
-            self::PICKUP_ADDRESS => 'Endereço de retirada',
-            self::COUPON => 'Cupom de desconto',
+            self::PAYMENT_METHOD => 'Método de pagamento',
+            self::LOGISTICS => 'Logística',
+            self::SCHEDULE => 'Agendamento',
+            self::ADJUSTMENTS => 'Ajustes',
         };
     }
 
@@ -40,57 +34,21 @@ enum OrderChangeField: string
         return match ($this) {
             self::STATUS => 'lucide:refresh-cw',
             self::PAYMENT_FLOW => 'lucide:credit-card',
-            self::DELIVERY_TYPE => 'lucide:truck',
-            self::SCHEDULED_AT_DELIVERY, self::SCHEDULED_AT_PICKUP => 'lucide:calendar',
-            self::DELIVERY_ADDRESS, self::PICKUP_ADDRESS, self::ADDRESS => 'lucide:map-pin',
-            self::COUPON => 'lucide:ticket',
+            self::PAYMENT_METHOD => 'lucide:credit-card',
+            self::LOGISTICS => 'lucide:truck',
+            self::SCHEDULE => 'lucide:calendar-range',
+            self::ADJUSTMENTS => 'lucide:sliders-horizontal',
         };
     }
 
-    // methodos is para cada value
     public function isStatus(): bool
     {
         return $this === self::STATUS;
     }
 
-    public function isPaymentFlow(): bool
+    public function isAdjustment(): bool
     {
-        return $this === self::PAYMENT_FLOW;
+        return $this === self::ADJUSTMENTS;
     }
 
-    public function isDeliveryType(): bool
-    {
-        return $this === self::DELIVERY_TYPE;
-    }
-
-    public function isAddress(): bool
-    {
-        return $this === self::ADDRESS;
-    }
-
-    public function isScheduledAtDelivery(): bool
-    {
-        return $this === self::SCHEDULED_AT_DELIVERY;
-    }
-
-    public function isScheduledAtPickup(): bool
-    {
-        return $this === self::SCHEDULED_AT_PICKUP;
-    }
-
-    public function isCoupon(): bool
-    {
-        return $this === self::COUPON;
-    }
-
-    public function isDeliveryAddress(): bool
-    {
-        return $this === self::DELIVERY_ADDRESS;
-    }
-
-    public function isPickupAddress(): bool
-    {
-        return $this === self::PICKUP_ADDRESS;
-    }
-    
 }

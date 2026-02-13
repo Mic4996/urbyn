@@ -19,9 +19,9 @@ class StripeSyncService implements GatewaySyncInterface
     ) {
     }
 
-    public function supports(string $gatewayName): bool
+    public function supports(Gateway $gateway): bool
     {
-        return $gatewayName === Gateway::STRIPE->value;
+        return $gateway === Gateway::STRIPE;
     }
 
     public function getRemoteStatus(Payment $payment): ?PaymentStatus
@@ -39,6 +39,14 @@ class StripeSyncService implements GatewaySyncInterface
         try {
 
             $intent = $this->stripePaymentService->getPaymentIntent($id);
+            if ($intent) {
+                if (!$payment->getGatewayTransactionId() && $intent->id) {
+                    $payment->setGatewayTransactionId($intent->id);
+                }
+
+                return $this->mapStripeStatus($intent->status);
+            }
+
             if ($intent === null && $payment->isExpired()) {
                 return PaymentStatus::EXPIRED;
             }

@@ -40,7 +40,7 @@ class PaymentRepository extends ServiceEntityRepository
             return null;
         }
 
-        return $this->findOneBy([$field => $stripeId, 'gatewayName' => Gateway::STRIPE->value]);
+        return $this->findOneBy([$field => $stripeId, 'gateway' => Gateway::STRIPE->value]);
     }
 
     /**
@@ -49,7 +49,7 @@ class PaymentRepository extends ServiceEntityRepository
     public function findOneByGatewayId(string $id, Gateway $gateway): ?Payment
     {
         return $this->createQueryBuilder('p')
-            ->where('p.gatewayName = :gateway')
+            ->where('p.gateway = :gateway')
             ->andWhere('p.gatewayPaymentId = :id OR p.gatewaySessionId = :id OR p.id = :id')
             ->setParameter('gateway', $gateway->value)
             ->setParameter('id', $id)
@@ -80,7 +80,7 @@ class PaymentRepository extends ServiceEntityRepository
     {
         return (float) $this->createQueryBuilder('p')
             ->select('COALESCE(SUM(p.amount), 0)')
-            ->andWhere('p.gatewayName = :gateway')
+            ->andWhere('p.gateway = :gateway')
             ->andWhere('p.status = :paid')
             ->setParameters(new ArrayCollection([
                 'gateway' => $gatewayName,

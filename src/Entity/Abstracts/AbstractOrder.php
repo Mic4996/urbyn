@@ -9,6 +9,8 @@ use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Enum\OrderStatus;
 use App\Entity\User;
 use App\Bundles\Core\Enum\Order\DeliveryType;
+use App\Bundles\Core\Enum\Order\ScheduleType;
+use App\Bundles\Core\Enum\Payment\PaymentMethod;
 use App\Repository\AbstractOrderRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -18,6 +20,7 @@ use App\Entity\Abstracts\Traits\{
     OrderPaymentTrait, 
     OrderPricingTrait
 };
+
 #[ORM\Entity(repositoryClass: AbstractOrderRepository::class)]
 #[ORM\Table(name: 'orders')]
 #[ORM\InheritanceType('JOINED')]
@@ -61,11 +64,11 @@ abstract class AbstractOrder implements OrderInterface
     #[ORM\Column(type: 'string', length: 50, enumType: PaymentFlow::class, nullable: true)]
     protected ?PaymentFlow $paymentFlow = null;
 
-    /**
-     * Nome do metodo de pagamento que sera usado no fluxo seja online ou delivery (ex: pix, dinheiro)
-     */
-    #[ORM\Column(type: 'string', length: 50, nullable: true)]
-    protected ?string $paymentMethod = null;
+    #[ORM\Column(type: 'string', length: 50, nullable: true, enumType: PaymentMethod::class, options: ['comment' => 'Payment Method Enum'])]
+    protected ?PaymentMethod $paymentMethod = null;
+
+    #[ORM\Column(type: 'string', length: 20, enumType: ScheduleType::class, nullable: true)]
+    protected ?ScheduleType $scheduleType = null;
 
     /**
      * Data/Hora de INÍCIO do agendamento ou prevista para entrega ou retirada do pedido.
@@ -85,12 +88,10 @@ abstract class AbstractOrder implements OrderInterface
     #[ORM\Column(type: 'text', nullable: true)]
     protected ?string $notes = null;
 
-    #[ORM\Column(type: 'integer', options: ['default' => 0])]
-    protected int $itemsCount = 0;
-
     public function __construct()
     {
-        $this->initializeOrderPayments(); // Inicializa as coleções da Trait
+        $this->initializeOrderAdjustments();
+        $this->initializeOrderPayments();
     }
 
     #[ORM\PrePersist]
@@ -177,16 +178,19 @@ abstract class AbstractOrder implements OrderInterface
         return $this;
     }
 
-    public function getPaymentMethod(): ?string
+    public function getPaymentMethod(): ?PaymentMethod
     {
         return $this->paymentMethod;
     }
 
-    public function setPaymentMethod(?string $paymentMethod): self
+    public function setPaymentMethod(?PaymentMethod $paymentMethod): self
     {
         $this->paymentMethod = $paymentMethod;
         return $this;
     }
+
+    public function getScheduleType(): ?ScheduleType { return $this->scheduleType; }
+    public function setScheduleType(?ScheduleType $type): self { $this->scheduleType = $type; return $this; }
 
     public function getScheduledAt(): ?\DateTimeInterface
     {
@@ -223,7 +227,7 @@ abstract class AbstractOrder implements OrderInterface
 
         return $this;
     }
-
+    
     // Forçamos as classes filhas a dizerem suas rotas
     abstract public function getManagerDetailRoute(): string;
 

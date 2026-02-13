@@ -2,7 +2,6 @@
 
 namespace App\Entity\Abstracts\Traits;
 
-use App\Bundles\Core\Entity\Workspace\Address;
 use Doctrine\ORM\Mapping as ORM;
 
 trait OrderCustomerTrait
@@ -13,6 +12,9 @@ trait OrderCustomerTrait
 
     #[ORM\Column(type: 'string', length: 25)]
     protected ?string $customerPhone = null;
+
+    #[ORM\Column(type: 'string', length: 180)]
+    protected ?string $customerEmail = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
     protected ?string $deliveryAddressText = null;
@@ -34,7 +36,7 @@ trait OrderCustomerTrait
     public function setDeliveryAddressText(?string $address): self { $this->deliveryAddressText = $address; return $this; }
 
     public function getPickupAddressText(): ?string { return $this->pickupAddressText; }
-    public function setPickupAddressText(string $pickupAddressText): static
+    public function setPickupAddressText(?string $pickupAddressText): static
     {
         $this->pickupAddressText = $pickupAddressText;
         return $this;

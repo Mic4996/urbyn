@@ -27,7 +27,7 @@ enum PaymentFlow: string
     public function getIcon(): string
     {
         return match($this) {
-            self::ONLINE => 'lucide:credit-card',
+            self::ONLINE => 'lucide:shield-check',
             self::ON_DELIVERY => 'lucide:hand-coins', // Hand-coins combina bem com entrega/retirada
         };
     }

@@ -20,8 +20,8 @@ class MercadoPagoSyncService implements GatewaySyncInterface
         private readonly LoggerInterface $logger
     ) {}
 
-    public function supports(string $gatewayName): bool {
-        return $gatewayName === Gateway::MERCADOPAGO->value;
+    public function supports(Gateway $gateway): bool {
+        return $gateway === Gateway::MERCADOPAGO;
     }
 
     public function getRemoteStatus(Payment $payment): ?PaymentStatus

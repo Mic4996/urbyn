@@ -78,7 +78,7 @@ class CleanupPaymentsModule extends AbstractSetupModule
                 $payment->getContextType(),
                 $oldStatus,
                 PaymentStatus::EXPIRED,
-                $payment->getGatewayName() ?? 'system'
+                $payment->getGateway()->getLabel() ?? 'system'
             ));
 
             $io->text(sprintf(' - Pagamento ID <info>%d</info> marcado como expirado.', $payment->getId()));

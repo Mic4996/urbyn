@@ -44,6 +44,43 @@ enum OrderStatus: string
     }
 
     /**
+     * Retorna o ícone Lucide correspondente ao status
+     */
+    public function icon(): string
+    {
+        return match($this) {
+            self::DRAFT => 'lucide:pencil-line',
+            self::AWAITING_CONFIRMATION => 'lucide:clock-4',
+            self::CONFIRMED => 'lucide:check-circle-2',
+            self::AWAITING_PAYMENT => 'lucide:wallet',
+            self::PAID => 'lucide:banknote',
+            self::PROCESSING => 'lucide:timer',
+            self::READY => 'lucide:package-check',
+            self::DELIVERING => 'lucide:truck',
+            self::COMPLETED => 'lucide:party-popper',
+            self::REJECTED_NO_STOCK, self::REJECTED_END_ESPEDIENT, self::CANCELED => 'lucide:ban',
+        };
+    }
+
+    /**
+     * Retorna a cor Tailwind para badges ou círculos
+     */
+    public function color(): string
+    {
+        return match($this) {
+            self::DRAFT => 'gray',
+            self::AWAITING_CONFIRMATION => 'amber',
+            self::CONFIRMED, self::PAID => 'emerald',
+            self::AWAITING_PAYMENT => 'orange',
+            self::PROCESSING => 'blue',
+            self::READY => 'indigo',
+            self::DELIVERING => 'purple',
+            self::COMPLETED => 'green',
+            self::REJECTED_NO_STOCK, self::REJECTED_END_ESPEDIENT, self::CANCELED => 'red',
+        };
+    }
+
+    /**
      * Label alternativo para visão do gestor (dashboard/admin).
      */
     public function managerLabel(): string
@@ -122,28 +159,6 @@ enum OrderStatus: string
         };
     }
 
-    public function isAwaitingPayment(): bool
-    {
-        return $this === self::AWAITING_PAYMENT;
-    }
-
-    public static function forManager(): array
-    {
-        return [
-            self::AWAITING_CONFIRMATION,
-            self::CONFIRMED,
-            self::AWAITING_PAYMENT,
-            self::PAID,
-            self::PROCESSING,
-            self::READY,
-            self::DELIVERING,
-            self::COMPLETED,
-            self::CANCELED,
-            self::REJECTED_NO_STOCK,
-            self::REJECTED_END_ESPEDIENT,
-        ];
-    }
-
     public function isPaid(): bool
     {
         return $this === self::PAID;
@@ -168,6 +183,35 @@ enum OrderStatus: string
     {
         return $this === self::REJECTED_END_ESPEDIENT;
     }
+
+    public function isAwaitingPayment(): bool
+    {
+        return $this === self::AWAITING_PAYMENT;
+    }
+
+    public function isSuccess(): bool
+    {
+        return $this === self::COMPLETED;
+    }
+
+    public static function forManager(): array
+    {
+        return [
+            self::AWAITING_CONFIRMATION,
+            self::CONFIRMED,
+            self::AWAITING_PAYMENT,
+            self::PAID,
+            self::PROCESSING,
+            self::READY,
+            self::DELIVERING,
+            self::COMPLETED,
+            self::CANCELED,
+            self::REJECTED_NO_STOCK,
+            self::REJECTED_END_ESPEDIENT,
+        ];
+    }
+
+
 
     /**
      * Retorna opções formatadas para o FormType (label => value),
@@ -217,4 +261,35 @@ enum OrderStatus: string
         return in_array($status, self::cancelableStatuses($source), true);
     }
     
+    public function getActionLabel(): string
+    {
+        return match($this) {
+            self::AWAITING_CONFIRMATION => 'Enviar p/ Confirmação',
+            self::CONFIRMED             => 'Confirmar Pedido',
+            self::AWAITING_PAYMENT      => 'Aguardar Pagamento',
+            self::PAID                  => 'Confirmar Recebimento',
+            self::PROCESSING            => 'Iniciar Preparo',
+            self::READY                 => 'Marcar como Pronto',
+            self::DELIVERING            => 'Sair para Entrega',
+            self::COMPLETED             => 'Finalizar Pedido',
+            self::CANCELED              => 'Cancelar Pedido',
+            default                     => 'Avançar Status',
+        };
+    }
+
+    public function getActionIcon(): string
+    {
+        return match($this) {
+            self::AWAITING_CONFIRMATION => 'lucide:send',
+            self::CONFIRMED             => 'lucide:check-circle',
+            self::AWAITING_PAYMENT      => 'lucide:clock',
+            self::PAID                  => 'lucide:dollar-sign',
+            self::PROCESSING            => 'lucide:utensils',
+            self::READY                 => 'lucide:package-check',
+            self::DELIVERING            => 'lucide:truck',
+            self::COMPLETED             => 'lucide:flag',
+            self::CANCELED              => 'lucide:x-circle',
+            default                     => 'lucide:chevron-right',
+        };
+    }
 }

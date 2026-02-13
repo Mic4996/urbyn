@@ -13,6 +13,85 @@ import { initializeChatSafely } from './js/chat-loader.min.js';
 import NumericFormat from './js/numeric_format.js'
 
 const Urbyn = {
+    // Armazenamos o momento exato em que o script carregou
+    pageLoadTimestamp: Date.now(),
+
+    /**
+     * Live Time Update
+     */
+    updateLivePrevision: function() {
+        const hourElements = document.querySelectorAll('.js-hour-up');
+        if (hourElements.length === 0) return;
+
+        // Calculamos quantos minutos se passaram desde Date.now() inicial
+        const now = Date.now();
+        const minutesElapsed = Math.floor((now - this.pageLoadTimestamp) / 60000);
+
+        hourElements.forEach(el => {
+            const baseTime = el.dataset.time; // Ex: "14:00"
+            if (!baseTime) return;
+
+            const [hours, minutes] = baseTime.split(':').map(Number);
+            
+            // Criamos a nova previsão somando os minutos decorridos
+            const previsionDate = new Date();
+            previsionDate.setHours(hours, minutes + minutesElapsed, 0);
+
+            const formattedTime = previsionDate.toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            });
+
+            // Só atualiza o DOM se a hora realmente mudou
+            if (el.textContent !== formattedTime) {
+                el.textContent = formattedTime;
+            }
+        });
+    },
+
+    /**
+     * Inicializador dos timers do projeto
+     */
+    initTimers: function() {
+        this.updateLivePrevision();
+        // Roda a cada 30 segundos para precisão na virada do minuto
+        setInterval(() => this.updateLivePrevision(), 30000);
+    },
+
+    /**
+     * Insere uma mensagem de erro DENTRO de um container específico
+     */
+    showInternalMessage: function(container, message, type = 'error') {
+        // 1. Remove mensagens anteriores dentro deste container para não duplicar
+        const existingMsg = container.querySelector('.js-field-error');
+        if (existingMsg) existingMsg.remove();
+
+        // 2. Cria o elemento da mensagem
+        const msg = document.createElement('div');
+        msg.className = `js-field-error w-full text-[10px] font-bold py-2 px-3 rounded-lg animate-in fade-in slide-in-from-top-1 ${
+            type === 'error' 
+                ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400' 
+                : 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400'
+        }`;
+        
+        // Adicionei um ícone pequeno para combinar com o estilo do Urbyn
+        msg.innerHTML = `
+            <div class="flex items-center gap-2">
+                <span class="flex-shrink-0 w-1 h-1 rounded-full bg-current"></span>
+                ${message}
+            </div>
+        `;
+
+        // 3. Insere como ÚLTIMO filho do container
+        container.appendChild(msg);
+
+        // 4. Auto-destruição
+        setTimeout(() => {
+            msg.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => msg.remove(), 300);
+        }, 5000);
+    },
     /**
      * Exibe uma notificação temporária
      */
@@ -70,6 +149,284 @@ const Urbyn = {
         container.querySelectorAll('input[type="radio"]').forEach(input => {
             input.checked = false;
         });
+    },
+
+    /**
+     * Lógica de Edição de Agendamento (Admin/Order Details)
+     */
+    editSchedule: function() {
+        const editForm = document.querySelector('.js-edit-schedule-form');
+        if (!editForm) return;
+
+        const elScheduleContainer = document.getElementById('js-schedule-container');
+        const scheduleTypeOptions = editForm.querySelectorAll('.js-schedule-type-option');
+        const scheduleOptionsContainer = document.getElementById('js-schedule-options-container');
+        const dayInputs = editForm.querySelectorAll('.js-schedule-day');
+        const hourContainer = document.getElementById('js-hour-container');
+        const template = editForm.querySelector('#js-hour-item-template');
+
+        /**
+         * Renderiza o Grid de Horas baseado no dia selecionado
+         */
+        const renderHours = () => {
+            if (!hourContainer || !template) return;
+
+            const datasetKey = elScheduleContainer.dataset.defaultType === 'delivery' ? 'deliveryHours' : 'pickupHours';
+
+            var selectedDay = editForm.querySelector('.js-schedule-day:checked');
+            if (!selectedDay) {
+                if (dayInputs[0]) {
+                    dayInputs[0].checked = true;
+                    selectedDay = dayInputs[0];
+                }else{
+                    hourContainer.innerHTML = '<p class="col-span-full text-[10px] text-gray-400 text-center py-4 italic uppercase font-black">Selecione um dia para ver horários</p>';
+                    return;
+                }
+            }
+
+            const hoursData = selectedDay.dataset[datasetKey] || '[]';
+            let hours = [];
+            try {
+                hours = JSON.parse(hoursData);
+            } catch (e) { console.error("Erro slots:", e); }
+
+            hourContainer.style.opacity = '0';
+
+            setTimeout(() => {
+                hourContainer.innerHTML = '';
+                if (hours.length === 0) {
+                    hourContainer.innerHTML = '<p class="col-span-full text-[10px] text-amber-500 text-center py-4 font-black uppercase">Nenhum horário disponível para este dia.</p>';
+                } else {
+                    const fragment = document.createDocumentFragment();
+                    
+                    hours.forEach(hour => {
+                        const clone = template.content.cloneNode(true);
+                        const input = clone.querySelector('.js-scheduled-hour');
+                        if (
+                            hourContainer.dataset.currentHour &&
+                            hour === hourContainer.dataset.currentHour
+                        ) {
+                            input.setAttribute('checked', '');
+                            input.setAttribute('aria-checked', 'true');
+                        }
+                        // Faz as substituições
+                        const html = clone.firstElementChild.outerHTML
+                            .replace(/__HOUR__/g, hour);
+
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = html;
+                        
+                        fragment.appendChild(tempDiv.firstElementChild);
+                    });
+                    
+                    hourContainer.appendChild(fragment);
+                }
+                hourContainer.style.opacity = '1';
+            }, 150);
+        };
+
+        // --- Listeners de Tipo (Imediato vs Agendado) ---
+        scheduleTypeOptions.forEach(opt => {
+            opt.addEventListener('change', (e) => {
+                if (e.target.value === 'immediate') {
+                    this.hideSmooth(scheduleOptionsContainer);
+                    this.clearInputsRadios(scheduleOptionsContainer);
+                } else {
+                    this.showSmooth(scheduleOptionsContainer);
+                    renderHours(); // Garante que renderize ao mostrar
+                }
+            });
+        });
+
+        // --- Listeners de Dia ---
+        dayInputs.forEach(input => {
+            if (input === dayInputs[0] && !editForm.querySelector('.js-schedule-day:checked')) {
+                input.checked = true;
+            }
+            input.addEventListener('change', renderHours);
+        });
+
+        // --- Validação antes do Submit ---
+        editForm.addEventListener('submit', (e) => {
+            let errors = [];
+            const scheduleType = editForm.querySelector('.js-schedule-type-option:checked');
+            
+            if (!scheduleType) {
+                errors.push("Selecione o tipo de agendamento.");
+            } else if (scheduleType.value === 'scheduled') {
+                const selectedDay = editForm.querySelector('.js-schedule-day:checked');
+                const selectedHour = editForm.querySelector('.js-scheduled-hour:checked');
+
+                if (!selectedDay) errors.push("Selecione o dia desejado.");
+                else if (!selectedHour) errors.push("Selecione um horário disponível.");
+            }
+
+            const submitBtn = editForm.querySelector('button[type="submit"]');
+
+            if (errors.length > 0) {
+                e.preventDefault();
+                this.showInternalMessage(editForm, errors[0], 'error');
+                
+                if (submitBtn && submitBtn.dataset.originalText) {
+                    submitBtn.innerHTML = submitBtn.dataset.originalText;
+                    submitBtn.classList.remove("pointer-events-none", "opacity-70");
+                }
+            } else {
+                if (submitBtn) submitBtn.disabled = true;
+            }
+        });
+
+        // --- Estado Inicial ---
+        const activeType = editForm.querySelector('.js-schedule-type-option:checked');
+        if (activeType) {
+            // Pequeno delay para a animação smooth funcionar na abertura do modal
+            setTimeout(() => {
+                if (activeType.value === 'scheduled') {
+                    this.showSmooth(scheduleOptionsContainer);
+                    renderHours();
+                }
+            }, 100);
+        }
+    },
+
+/**
+ * Gerencia a troca de logística
+ */
+editLogistics: function() {
+    const editForm = document.querySelector('.js-edit-logistics-form');
+    if (!editForm) return;
+
+    const deliveryTypeInputs = editForm.querySelectorAll('.js-delivery-type-option');
+    const pickupContainer = editForm.querySelector('#js-pickup-selection-container');
+    const deliveryContainer = editForm.querySelector('#js-delivery-selection-container');
+
+    const toggleLogistics = (input) => {
+        const type = input.value; // 'delivery' ou 'pickup' (baseado no Enum value)
+
+        if (type === 'delivery') {
+            this.showSmooth(deliveryContainer);
+            this.hideSmooth(pickupContainer);
+        } else if (type === 'pickup') {
+            this.showSmooth(pickupContainer);
+            this.hideSmooth(deliveryContainer);
+        }
+    };
+
+    deliveryTypeInputs.forEach(input => {
+        input.addEventListener('change', () => toggleLogistics(input));
+    });
+
+    // Validação no Submit do Modal
+    editForm.addEventListener('submit', (e) => {
+        let errors = [];
+        const selectedType = editForm.querySelector('.js-delivery-type-option:checked');
+
+        if (!selectedType) {
+            errors.push("Selecione o tipo de logística.");
+        } else {
+            const typeValue = selectedType.value;
+            if (typeValue === 'delivery') {
+                const addressSelect = editForm.querySelector('.js-delivery-address-select');
+                if (!addressSelect.value) errors.push("Selecione o endereço de entrega.");
+            } else if (typeValue === 'pickup') {
+                const pickupSelect = editForm.querySelector('.js-pickup-location-select');
+                if (!pickupSelect.value) errors.push("Selecione o local de retirada.");
+            }
+        }
+
+        if (errors.length > 0) {
+            e.preventDefault();
+            this.showInternalMessage(editForm, errors[0], 'error');
+            
+            // Reabilita o botão caso o seu componente de dialog o bloqueie no click
+            const submitBtn = editForm.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove("pointer-events-none", "opacity-70");
+            }
+        }
+    });
+
+    // Estado inicial
+    const currentType = editForm.querySelector('.js-delivery-type-option:checked');
+    if (currentType) {
+        setTimeout(() => toggleLogistics(currentType), 150);
+    }
+},
+
+    editPayment: function() {
+        const editForm = document.querySelector('.js-edit-payment-form');
+        if (!editForm) return;
+
+        const paymentFlowInputs = editForm.querySelectorAll('.js-payment-flow-option');
+        const methodsOnline = editForm.querySelector('#js-methods-online');
+        const methodsLocal = editForm.querySelector('#js-methods-local');
+
+        const togglePaymentFlow = (input) => {
+            const flow = input.dataset.flow; // 'online' ou 'on_delivery'
+
+            if (flow === 'online') {
+                this.showSmooth(methodsOnline);
+                this.hideSmooth(methodsLocal);
+                this.clearInputsRadios(methodsLocal);
+            } else if (flow === 'on_delivery') {
+                this.showSmooth(methodsLocal);
+                this.hideSmooth(methodsOnline);
+                this.clearInputsRadios(methodsOnline);
+            }
+        };
+
+        paymentFlowInputs.forEach(input => {
+            input.addEventListener('change', () => togglePaymentFlow(input));
+        });
+    
+        // --- Validação de Contexto antes do Submit ---
+        editForm.addEventListener('submit', (e) => {
+            let errors = [];
+
+            // Validar Fluxo Principal
+            const selectedFlow = editForm.querySelector('.js-payment-flow-option:checked');
+            
+            if (!selectedFlow) {
+                errors.push("Selecione como o pagamento será processado (Online ou no Local).");
+            } else {
+                const flowValue = selectedFlow.dataset.flow; // online ou on_delivery
+                
+                // Validar Sub-métodos baseados no fluxo
+                const subMethodOnline = editForm.querySelector('.js-online-method-option:checked');
+                const subMethodLocal = editForm.querySelector('.js-local-method-option:checked');
+
+                if (flowValue === 'online' && !subMethodOnline) {
+                    errors.push("Selecione o método de pagamento online (Pix, Cartão...).");
+                }
+                
+                if (flowValue === 'on_delivery' && !subMethodLocal) {
+                    errors.push("Selecione como será o pagamento no local (Dinheiro, Cartão...).");
+                }
+            }
+
+            // --- Execução do Bloqueio ---
+            const submitBtn = editForm.querySelector('button[type="submit"]');
+            if (errors.length > 0) {
+                e.preventDefault();
+                this.showInternalMessage(editForm, errors[0], 'error');
+                if (submitBtn && submitBtn.dataset.originalText) {
+                    submitBtn.innerHTML = submitBtn.dataset.originalText;
+                    submitBtn.classList.remove("pointer-events-none", "opacity-70");
+                }
+            } else {
+                // Feedback visual de carregamento no botão
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                }
+            }
+        });
+
+        // Estado Inicial ao abrir o modal
+        const currentFlow = editForm.querySelector('.js-payment-flow-option:checked');
+        if (currentFlow) {
+            setTimeout(() => togglePaymentFlow(currentFlow), 100);
+        }
     },
     
     /**
@@ -473,6 +830,10 @@ const Urbyn = {
         this.initSlugChecker();
         this.checkout();
         this.initSubmitHandlers();
+        this.editPayment();
+        this.editLogistics();
+        this.editSchedule();
+        this.initTimers();
     }
 };
 

@@ -62,7 +62,7 @@ class MercadoPagoPaymentHandler implements EventHandlerInterface
             // Localiza o pagamento local (External Reference costuma ser o nosso ID de pagamento)
             $payment = $this->paymentRepository->findOneBy([
                 'id' => $mpPayment->external_reference,
-                'gatewayName' => Gateway::MERCADOPAGO->value
+                'gateway' => Gateway::MERCADOPAGO->value
             ]);
 
             if (!$payment) {

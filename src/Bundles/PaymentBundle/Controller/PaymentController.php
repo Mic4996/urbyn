@@ -32,7 +32,8 @@ class PaymentController extends AbstractController
         } elseif ($previousStatus !== $status) {
             $this->addFlash(Toast::INFO, 'O status do seu pagamento foi atualizado.');
         } else {
-            $this->addFlash(Toast::WARNING, 'O pagamento ainda consta como não confirmado em ' . ucfirst($payment->getGatewayName()) . '.');
+            $label = $payment->getGateway()->getLabel();
+            $this->addFlash(Toast::WARNING, 'O pagamento ainda consta como não confirmado em ' . $label . '.');
         }
 
         // Gerencia o redirecionamento

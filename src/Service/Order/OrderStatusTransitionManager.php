@@ -6,7 +6,6 @@ use App\Enum\OrderStatus;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\ActionSource;
 use App\Event\Order\OrderStatusChangedEvent;
-use Stripe\Climate\Order;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class OrderStatusTransitionManager
@@ -17,8 +16,75 @@ final class OrderStatusTransitionManager
 
     /**
      * Retorna os status permitidos para transição a partir de um status atual.
+     * retornamos o próximo passo e opções de cancelamento.
      */
     public function getAllowedTransitions(AbstractOrder $order, OrderStatus $current): array
+    {
+        return match ($current) {
+            // ----------------------
+            // FLUXO INICIAL
+            // ----------------------
+            OrderStatus::DRAFT => [
+                OrderStatus::AWAITING_CONFIRMATION,
+            ],
+
+            OrderStatus::AWAITING_CONFIRMATION => [
+                OrderStatus::CONFIRMED,
+                OrderStatus::CANCELED,
+            ],
+
+            OrderStatus::CONFIRMED => (function() use ($order) {
+                $next = match ($order->getPaymentFlow()?->isOnline()) {
+                    true => OrderStatus::AWAITING_PAYMENT,
+                    false => OrderStatus::PROCESSING,
+                };
+
+                return [$next, OrderStatus::CANCELED];
+            })(),
+
+            // ----------------------
+            // PAGAMENTO
+            // ----------------------
+            OrderStatus::AWAITING_PAYMENT => [
+                OrderStatus::PAID,
+                OrderStatus::CANCELED,
+            ],
+
+            OrderStatus::PAID => [
+                OrderStatus::PROCESSING,
+                OrderStatus::CANCELED,
+            ],
+
+            // ----------------------
+            // EXECUÇÃO
+            // ----------------------
+            OrderStatus::PROCESSING => (function() use ($order) {
+                $next = $order->getDeliveryType()?->isPickup() 
+                    ? OrderStatus::READY 
+                    : OrderStatus::DELIVERING;
+
+                return [$next, OrderStatus::CANCELED];
+            })(),
+
+            OrderStatus::READY => [
+                OrderStatus::COMPLETED,
+                OrderStatus::CANCELED,
+            ],
+
+            OrderStatus::DELIVERING => [
+                OrderStatus::COMPLETED,
+                OrderStatus::CANCELED,
+            ],
+
+            // Status finais não permitem transição
+            default => [],
+        };
+    }
+
+    /**
+     * Retorna os status permitidos para transição a partir de um status atual.
+     */
+    /* public function getAllowedTransitions(AbstractOrder $order, OrderStatus $current): array
     {
         return match ($current) {
             // ----------------------
@@ -30,8 +96,8 @@ final class OrderStatusTransitionManager
             ],
             OrderStatus::AWAITING_CONFIRMATION => [
                     OrderStatus::CONFIRMED,
-                    OrderStatus::REJECTED_NO_STOCK,
-                    OrderStatus::REJECTED_END_ESPEDIENT,
+                    //OrderStatus::REJECTED_NO_STOCK,
+                    //OrderStatus::REJECTED_END_ESPEDIENT,
                     //OrderStatus::CANCELED,
             ],
 
@@ -88,10 +154,10 @@ final class OrderStatusTransitionManager
                     $transitions
                 );
             })(),
-            /*  [
+             [
                 OrderStatus::READY,
                 OrderStatus::CANCELED,
-            ], */
+            ], 
 
             OrderStatus::READY => [
                 //OrderStatus::DELIVERING,
@@ -108,17 +174,23 @@ final class OrderStatusTransitionManager
             // FINAIS
             // ----------------------
             OrderStatus::COMPLETED,
-            OrderStatus::REJECTED_NO_STOCK,
-            OrderStatus::REJECTED_END_ESPEDIENT,
+            //OrderStatus::REJECTED_NO_STOCK,
+            //OrderStatus::REJECTED_END_ESPEDIENT,
             OrderStatus::CANCELED => [
             ],
 
             default => [],
         };
-    }
+    } */
 
     /**
      * Verifica se a transição de um status atual para outro é válida.
+     * 
+     * @param AbstractOrder $order
+     * @param OrderStatus $from status anterior
+     * @param OrderStatus $to novo status para o pedido
+     * @param ActionSource $source quem executou a ação
+     * @return bool
      */
     public function canTransition(AbstractOrder $order, OrderStatus $from, OrderStatus $to, ActionSource $source): bool
     {
@@ -127,7 +199,28 @@ final class OrderStatusTransitionManager
         }
         
         if ($to === OrderStatus::CANCELED) {
-            return OrderStatus::isCancelable($source, $from);
+            $list = match ($source) {
+                ActionSource::CUSTOMER => [
+                    OrderStatus::AWAITING_CONFIRMATION,
+                    OrderStatus::AWAITING_PAYMENT,
+                    OrderStatus::CONFIRMED,
+                    OrderStatus::PAID,
+                ],
+                ActionSource::SELLER => [
+                    OrderStatus::DRAFT,
+                    OrderStatus::AWAITING_CONFIRMATION,
+                    OrderStatus::AWAITING_PAYMENT,
+                    OrderStatus::CONFIRMED,
+                    OrderStatus::PAID,
+                    OrderStatus::PROCESSING
+                ],
+                ActionSource::PAYMENT_GATEWAY => [
+                    OrderStatus::AWAITING_PAYMENT,
+                    OrderStatus::PAID,
+                ],
+                default => [],
+            };
+            return in_array($from, $list, true);
         }
 
         // Para outras transições, mantemos a lógica de permissões padrão

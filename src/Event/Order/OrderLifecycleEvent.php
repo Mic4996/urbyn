@@ -7,6 +7,7 @@ use Symfony\Contracts\EventDispatcher\Event;
 
 /**
  * Evento genérico para transições de ciclo de vida de pedidos no Urbyn.
+ * @deprecated
  */
 class OrderLifecycleEvent extends Event
 {

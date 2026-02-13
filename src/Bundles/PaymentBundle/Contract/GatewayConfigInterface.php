@@ -18,11 +18,11 @@ interface GatewayConfigInterface
     public function getMode(): string;
 
     public function getCreditCardPercentageFee(): float;
-    public function getCreditCardFixedFee(): float;
+    public function getCreditCardFixedFee(): int;
     public function getCreditCardInternationalExtra(): float;
 
     public function getPixPercentageFee(): float;
-    public function getPixFixedFee(): float;
+    public function getPixFixedFee(): int;
 
     public function isCreditCardEnabled(): bool;
     public function isPixEnabled(): bool;
@@ -30,7 +30,7 @@ interface GatewayConfigInterface
 
     public function getPlatformFeePercent(): float;
 
-    public function getPlatformFeeFixed(): float;
+    public function getPlatformFeeFixed(): int;
 
     public function getWebhookUrl(): ?string;
 }

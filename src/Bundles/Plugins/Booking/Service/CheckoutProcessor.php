@@ -3,6 +3,7 @@
 namespace App\Bundles\Plugins\Booking\Service;
 
 use App\Bundles\Core\Enum\Order\DeliveryType;
+use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Plugins\Booking\Entity\OrderItem;
 use App\Bundles\Plugins\Booking\Dto\BookingOrderCheckoutDto;
@@ -71,7 +72,7 @@ class CheckoutProcessor
                     $order->setPickupAddressText($dto->getPickupLocation()->getFormattedAddress());
                 }
 
-                if ($dto->getSchedule() === 'scheduled') {
+                if ($dto->getSchedule()->isScheduled()) {
                     // Localizar o DayOption correspondente ao dia enviado
                     $selectedDay = null;
                     foreach ($dayOptions as $dayOption) {
@@ -98,8 +99,10 @@ class CheckoutProcessor
                     $scheduledAt = new \DateTime($dto->getScheduledDay() . ' ' . trim($parts[0]));
                     $scheduledEndAt = new \DateTime($dto->getScheduledDay() . ' ' . trim($parts[1]));
                     
-                    $order->setScheduledAt($scheduledAt);
-                    $order->setScheduledEndAt($scheduledEndAt);  
+                    $order->setScheduledAt($scheduledAt)
+                          ->setScheduledEndAt($scheduledEndAt)
+                          ->setScheduleType(ScheduleType::SCHEDULED);
+                    
                 } else {
                     // IMMEDIATE:
                     // Recalculamos o tempo estimado exato para AGORA baseado no tipo de entrega escolhido
@@ -109,14 +112,12 @@ class CheckoutProcessor
                         $cart->getBooking(),                 // A entidade Booking
                         true                                 // flag para cálculo imediato (ASAP)
                     );
-
-                    // O início é a estimativa calculada
-                    $order->setScheduledAt($estimatedTime);
-
                     // Adicionamos 30 min para criar uma janela visual no painel.
                     $endAt = clone $estimatedTime;
                     $endAt->modify('+30 minutes');
-                    $order->setScheduledEndAt($endAt);
+                    $order->setScheduledAt($estimatedTime)
+                          ->setScheduledEndAt($endAt)
+                          ->setScheduleType(ScheduleType::IMMEDIATE);
                 }
 
                 // Conversão de Itens
@@ -136,7 +137,7 @@ class CheckoutProcessor
                 $order->setShippingFeeCents($logisticFee);
                 $order->setTotalCents($order->getSubtotalCents() + $order->getShippingFeeCents());
 
-                if ($dto->getSchedule() === 'immediate') {
+                if ($dto->getSchedule()->isImmediate()) {
                     if (!$this->schedulerService->isBusinessOpenAt($cart->getBooking()->getWorkspace(), $order->getScheduledAt())) {
                         throw new UserFacingException("O estabelecimento acabou de fechar e não aceita mais pedidos imediatos.");
                     }

@@ -100,7 +100,7 @@ class MercadoPagoPaymentService
     {
         try {
             $client = new PaymentClient();
-            return $client->get($mpPaymentId, new RequestOptions(
+            return $client->get((int)$mpPaymentId, new RequestOptions(
                 access_token: $accessToken
             ));
         } catch (MPApiException $e) {

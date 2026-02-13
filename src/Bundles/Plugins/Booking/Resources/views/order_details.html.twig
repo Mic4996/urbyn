@@ -1,0 +1,800 @@
+{# @BookingPlugin/order_details.html.twig #}
+{% extends '@BookingPlugin/layout/backend.html.twig' %}
+{% import "components/dialog_macros.html.twig" as dialogs %}
+{% import 'macros/alert.html.twig' as alerts %}
+
+{% set pageTitle = 'Pedido #' ~ order.id %}
+{% block title %}{{ pageTitle }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+
+    {# Mapeia o array de Enums para um array de strings (values) #}
+    {% set allowedValues = allowedFields|map(f => f.value) %}
+    {% set canEditPayment = 'payment_flow' in allowedValues %}
+    {% set canEditLogistics = 'logistics' in allowedValues %}
+    {% set canEditSchedule = 'schedule' in allowedValues %}
+    {% set canEditAdjustments = 'adjustments' in allowedValues %}
+
+    <div class="w-full pt-4 pb-10 text-left">
+
+        {# Cabeçalho Compacto #}
+        {{ include('partials/_page_header.html.twig', {
+            route_name: 'booking_manager.orders.index',
+            title: pageTitle,
+            breadcrumbs: [
+                { title: 'Início', route: 'booking_manager.catalog.index'},
+                { title: 'Pedidos', route: 'booking_manager.orders.index'},
+                { title: 'Detalhes', route: null }
+            ]
+        }) }}
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="col-span-full space-y-5">
+
+               {# Historico de atividade #}
+               {% if order is defined and order.changeLogs|length > 0 %}
+                    <div class="pt-2">
+                        <div class="scale-95 origin-left">
+                            {{ include('partials/_order_timeline.html.twig', { order: order }) }}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="flex items-center gap-3 shrink-0">
+                    {# BOTÃO DE AVANÇO #}
+                    {% if statusForm is defined and statusForm is not null %}
+                        {% set next = transitions[0] %}
+                        {% set statusDialogId = 'confirm-status-' ~ order.id %}
+                        
+                        <button type="button" 
+                                command="show-modal" 
+                                commandfor="{{ statusDialogId }}"
+                                class="{{ ui_button_primary_classes() }} !bg-indigo-600 hover:!bg-indigo-700 shadow-sm transition-all group">
+                            <div class="flex items-center gap-2.5">
+                                {{ ux_icon(next.getActionIcon(), { class: 'w-4 h-4 group-hover:scale-110 transition-transform' }) }}
+                                <span class="text-sm font-bold tracking-tight">
+                                    {{ next.getActionLabel() }}
+                                </span>
+                            </div>
+                        </button>
+
+                        {{ dialogs.form_confirm_dialog(
+                            statusDialogId,
+                            'Confirmar Alteração',
+                            'Você deseja alterar o status do pedido para <strong>' ~ next.label() ~ '</strong>?',
+                            statusForm,
+                            'Sim, Avançar Status',
+                            'Voltar',
+                            next.getActionIcon(),
+                            'indigo'
+                        ) }}
+                    {% endif %}
+
+                    {# BOTÃO DE CANCELAMENTO (DEDICADO) #}
+                    {% if cancelForm is defined and cancelForm is not null %}
+                        {% set cancelDialogId = 'dialog-cancel-order-' ~ order.id %}
+                        
+                        <button type="button" 
+                                command="show-modal" 
+                                commandfor="{{ cancelDialogId }}"
+                                class="px-4 py-2 text-xs font-bold text-red-500 hover:bg-red-50 rounded-xl transition-all flex items-center gap-2">
+                            {{ ux_icon('lucide:ban', { class: 'w-4 h-4' }) }}
+                            Cancelar
+                        </button>
+
+                        {# Corpo do Modal de Cancelamento Administrativo #}
+                        {% set cancelModalBody %}
+                        <div class="text-left">
+                            <p class="text-[13px] text-slate-500 mb-6 leading-relaxed">
+                                Se o pagamento e online e já foi aprovado, o reembolso será processado automaticamente conforme as regras da plataforma.
+                            </p>   
+                            {{ form_start(cancelForm, {'attr': {'data-turbo': 'false'}}) }}
+                                <div class="space-y-4">
+                                    {# Campo: Motivo #}
+                                    <div>
+                                        {{ form_label(cancelForm.reason, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                        {{ form_widget(cancelForm.reason, { attr: { class: ui_select_classes() } }) }}
+                                        <div class="text-red-500 text-[11px] mt-1 italic">
+                                            {{ form_errors(cancelForm.reason) }}
+                                        </div>
+                                    </div>
+
+                                    {# Campo: Detalhes #}
+                                    <div>
+                                        {{ form_label(cancelForm.details, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                        {{ form_widget(cancelForm.details, { attr: { class: ui_textarea_classes()} }) }}
+                                        <div id="{{ feedback_id(cancelForm.details) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                            {{ form_errors(cancelForm.details) }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {# Ações do Formulário #}
+                                <div class="mt-8 flex flex-col gap-3">
+                                    <button type="submit" class="{{ ui_button_primary_classes() }} !bg-red-600 hover:!bg-red-700 w-full justify-center shadow-md">
+                                        {{ ux_icon('lucide:check-circle', { class: 'w-4 h-4 mr-2' }) }}
+                                        Confirmar Cancelamento
+                                    </button>
+                                    
+                                    <button type="button"
+                                            command="close"
+                                            commandfor="{{ cancelDialogId }}"
+                                            class="w-full py-2 text-slate-400 hover:text-slate-600 text-xs font-bold uppercase tracking-wider transition-colors">
+                                        Desistir e Voltar
+                                    </button>
+                                </div>
+                            {{ form_end(cancelForm) }}
+                        </div>
+                        {% endset %}
+
+                        {{ dialogs.note_dialog(
+                            cancelDialogId,
+                            'Cancelamento Administrativo',
+                            'lucide:alert-circle',
+                            cancelModalBody,
+                            null
+                        ) }}
+                    {% endif %}
+                </div>
+
+                {# Historico de transaçoes #}
+                {% if order.paymentFlow.isOnline() or order.getPayments()|length > 0 %} 
+                    {% if order.getPayments()|length > 0 %}
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+                            {{ ux_icon('lucide:history', { class: 'w-5 h-5 text-indigo-500 inline mr-2' }) }}
+                            Histórico de Transações
+                        </h3>
+                        <div class="mt-4 space-y-1 border-b border-gray-100 dark:border-gray-800">
+                            <div class="relative before:absolute before:inset-0 before:ml-[11px] before:h-full before:w-0.5 before:bg-gray-100 dark:before:bg-gray-700">
+                                {% for entry in order.getPayments() %}
+                                    <div class="relative flex items-start gap-4 py-4 px-0 bg-white dark:bg-transparent">
+                                        <div class="z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-white dark:ring-gray-900 
+                                            {% if entry.isPaid() %} bg-green-100 text-green-600 
+                                            {% elseif entry.isFailed() %} bg-red-100 text-red-600 
+                                            {% else %} bg-indigo-50 text-indigo-600 dark:bg-gray-700 dark:text-indigo-400 {% endif %}">
+                                            
+                                            {% if entry.isPaid() %}
+                                                {{ ux_icon('lucide:check', { class: 'w-3 h-3' }) }}
+                                            {% elseif entry.isFailed() %}
+                                                {{ ux_icon('lucide:x', { class: 'w-3 h-3' }) }}
+                                            {% else %}
+                                                {{ ux_icon('lucide:clock', { class: 'w-3 h-3' }) }}
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="flex flex-1 flex-col pb-2">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-xs font-bold text-gray-900 dark:text-white flex items-center gap-1">
+                                                    {% if entry.getMethodType() %}
+                                                        {% if entry.getMethodType().isPix() %}
+                                                            {{ ux_icon('lucide:scan-line', { class: 'w-3 h-3 text-indigo-500 mr-1' }) }}
+                                                        {% elseif entry.getMethodType().isCard() %}
+                                                            {{ ux_icon('lucide:credit-card', { class: 'w-3 h-3 text-indigo-500 mr-1' }) }}
+                                                        {% elseif entry.getMethodType().isBoleto() %}
+                                                            {{ ux_icon('lucide:ticket', { class: 'w-3 h-3 text-indigo-500 mr-1' }) }}
+                                                        {% endif %}
+                                                    {% endif %}
+                                                    
+                                                    {{ entry.getGateway().label|capitalize }}
+                                                    <span class="mx-1 font-normal text-gray-400">•</span>
+                                                    <span class="text-[10px] font-medium">{{ (entry.getAmount() / 100)|brl }}</span>
+                                                </span>
+                                                <time class="text-[10px] text-gray-400 whitespace-nowrap">
+                                                    {{ entry.createdAt|date('d/m/Y H:i') }}
+                                                </time>
+                                            </div>
+                                            
+                                            <div class="flex items-center gap-2 mt-0.5">
+                                                <span class="text-[11px] leading-relaxed text-gray-500 dark:text-gray-400 flex items-center">
+                                                    {{ entry.status.label() }}
+
+                                                    {% if currentPayment is not null and currentPayment.id == entry.id and not currentPayment.status.isFinal() %}
+                                                        <span class="ml-2 text-[9px] font-mono text-gray-400 bg-gray-50 dark:bg-gray-800 px-1 rounded" title="Data de Expiração">
+                                                            (expira em {{ currentPayment.getExpiresAt()|date('d/m H:i') }})
+                                                        </span>
+                                                    {% endif %}
+                                                    
+                                                    {% if entry.getGatewayTransactionId() %}
+                                                        <span class="text-gray-400 dark:text-gray-500 ml-2 font-mono bg-gray-50 dark:bg-gray-800 px-1 rounded" title="ID da Transação">
+                                                            #{{ entry.getGatewayTransactionId() }}
+                                                        </span>
+                                                    {% endif %}
+                                                </span>
+                                            </div>
+                                            {% if order.paymentFlow.isOnline() and currentPayment is not null and currentPayment.id == entry.id and not currentPayment.status.isFinal() %}
+                                                <div class="flex items-center gap-3 mt-2">
+                                                    <a href="{{ path('payment_bundle.payment.sync', {'id': currentPayment.id, 'redirect': app.request.uri }) }}"
+                                                    class="group inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                                                        {{ ux_icon('lucide:refresh-cw', { class: 'w-3 h-3 group-hover:rotate-180 transition-transform duration-500' }) }}
+                                                        Forçar Atualização
+                                                    </a>
+                                                </div>
+                                            {% endif %}
+
+                                            {% set refund = entry.getLatestRefund() %}
+                                            {% if refund %}
+                                                <div class="mt-2 p-2 rounded-lg border border-dashed border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+                                                    <div class="flex items-center justify-between gap-2">
+                                                        <div class="flex items-center gap-2">
+                                                            <div class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></div>
+                                                            <span class="text-[10px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">Solicitação de Estorno</span>
+                                                        </div>
+                                                        <span class="text-[10px] font-bold text-gray-900 dark:text-white">{{ refund.getAmount()|brl }}</span>
+                                                    </div>
+                                                    
+                                                    <div class="mt-1 flex items-center justify-between">
+                                                        <span class="text-[11px] px-2 py-0.5 rounded-full {{ refund.status.getColor() }}">
+                                                            {{ refund.status.getLabel() }}
+                                                        </span>
+                                                        
+                                                        {% if refund.status.value == 'retry_scheduled' %}
+                                                            <span class="text-[9px] text-amber-600 italic">Nova tentativa automática agendada</span>
+                                                        {% endif %}
+                                                    </div>
+
+                                                    {% if refund.status.value == 'completed' and refund.gatewayRefundId %}
+                                                        <div class="mt-1.5 pt-1.5 border-t border-gray-100 dark:border-gray-700">
+                                                            <span class="text-[9px] text-gray-400 flex items-center gap-1">
+                                                                {{ ux_icon('lucide:info', { class: 'w-2.5 h-2.5' }) }}
+                                                                Comprovante: <span class="font-mono">{{ refund.gatewayRefundId }}</span>
+                                                            </span>
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                {% endif %}
+
+                {# INFO DE LOGÍSTICA E PAGAMENTO #}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 py-6">
+
+                    {# INFORMAÇÕES DO CLIENTE #}
+                    <div class="flex items-start gap-4 lg:col-span-2">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center shrink-0 border border-indigo-100/50 dark:border-indigo-500/10">
+                            {{ ux_icon('lucide:user', { class: 'w-5 h-5 text-indigo-600 dark:text-indigo-400' }) }}
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                            <span class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
+                                Cliente
+                            </span>
+                            
+                            <div class="flex flex-col">
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white truncate mb-1">
+                                    {{ order.customerName }}
+                                </h4>
+                                
+                                <div class="space-y-1.5">
+                                    {# WhatsApp / Telefone #}
+                                    <a href="https://wa.me/{{ order.customerPhone|replace({'-': '', '(': '', ')': '', ' ': '', '+': ''}) }}" 
+                                    target="_blank"
+                                    class="flex items-center gap-2 w-fit group/phone">
+                                        <div class="p-1 rounded-md bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-500 group-hover/phone:bg-emerald-500 group-hover/phone:text-white transition-all">
+                                            {{ ux_icon('lucide:phone', { class: 'w-2.5 h-2.5' }) }}
+                                        </div>
+                                        <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400 group-hover/phone:text-emerald-600 dark:group-hover/phone:text-emerald-400 transition-colors">
+                                            {{ order.customerPhone }}
+                                        </span>
+                                    </a>
+
+                                    {# E-mail com mailto: #}
+                                    <a href="mailto:{{ order.customerEmail }}" 
+                                    class="flex items-center gap-2 w-fit group/email">
+                                        <div class="p-1 rounded-md bg-gray-50 dark:bg-gray-800 text-gray-400 dark:text-gray-500 group-hover/email:bg-indigo-500 group-hover/email:text-white transition-all">
+                                            {{ ux_icon('lucide:mail', { class: 'w-2.5 h-2.5' }) }}
+                                        </div>
+                                        <span class="text-[11px] font-medium text-gray-500 dark:text-gray-400 group-hover/email:text-indigo-600 dark:group-hover/email:text-indigo-400 truncate max-w-[180px] transition-colors" title="{{ order.customerEmail }}">
+                                            {{ order.customerEmail }}
+                                        </span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center shrink-0 border border-indigo-100/50 dark:border-indigo-500/10">
+                            {{ ux_icon(order.paymentFlow.getIcon(), { class: 'w-5 h-5 text-indigo-600 dark:text-indigo-400' }) }}
+                        </div>
+                        
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
+                                Fluxo de Pagamento
+                            </span>
+                            <button type="button" 
+                                    command="show-modal" 
+                                    commandfor="modal-edit-payment"
+                                    class="flex items-center gap-2 group/btn focus:outline-none text-left">
+                                
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white group-hover/btn:text-indigo-600 dark:group-hover/btn:text-indigo-400 transition-colors">
+                                    Pagamento {{ order.paymentFlow.isOnDelivery() ? 'na Entrega' : 'Online' }}
+                                </h4>
+
+                                {# Ícone Discreto de Indicação de Troca #}
+                                <div class="text-gray-300 dark:text-gray-600 group-hover/btn:text-indigo-500 transition-colors">
+                                    {{ ux_icon('lucide:chevrons-up-down', { class: 'w-3.5 h-3.5' }) }}
+                                </div>
+                            </button>
+                            {% if order.paymentMethod %}
+                                <div class="flex items-center gap-1.5 mt-1.5 py-1 px-2 w-fit rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700">
+                                    {{ ux_icon(order.paymentMethod.getIcon(), { class: 'w-3 h-3 text-gray-500 dark:text-gray-400' }) }}
+                                    <span class="text-[11px] font-bold text-gray-600 dark:text-gray-300">
+                                        {{ order.paymentMethod.getLabel() }}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {# Renderização do Dialog #}
+                        {% set paymentFlowFormBody %}
+                            <div class="space-y-6 mb-8">
+                                <div class="mt-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/30 p-4 rounded-2xl flex gap-3 items-start">
+                                    <div class="p-1.5 bg-amber-100 dark:bg-amber-900/40 rounded-lg shrink-0">
+                                        {{ ux_icon('lucide:shield-alert', {class: 'w-4 h-4 text-amber-600 dark:text-amber-500'}) }}
+                                    </div>
+                                    <div class="space-y-1">
+                                        <p class="text-xs font-bold text-amber-800 dark:text-amber-300 tracking-tight">Restrição de Faturamento</p>
+                                        <p class="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
+                                            A transição de <b>Pagamento Online</b> para <b>Presencial</b> permanece bloqueada enquanto houver uma intenção de pagamento ativa, processando ou já aprovada pelo cliente no gateway.
+                                        </p>
+                                    </div>
+                                </div>
+                                {% include '@Core/components/checkout/_payment_section.html.twig' with {
+                                    label: 'Fluxo de Pagamento',
+                                    order: order,
+                                    form: paymentFlowForm,
+                                    cols: 1,
+                                    sub_cols: 2
+                                } only %}
+                            </div>
+                        {% endset %}
+
+                        {{ dialogs.form_dialog(
+                            'modal-edit-payment', 
+                            'Alterar Fluxo de Pagamento', 
+                            paymentFlowForm,
+                            paymentFlowFormBody,
+                            'Confirmar',
+                            'Voltar',
+                            'lucide:hand-coins',
+                            form_class: 'js-edit-payment-form',
+                            submit_disabled: not canEditPayment
+                        ) }}
+                    </div>
+
+                    {# Logística / Entrega #}
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center shrink-0 border border-emerald-100/50 dark:border-emerald-500/10">
+                            {{ ux_icon(order.deliveryType.icon, { class: 'w-5 h-5 text-emerald-600 dark:text-emerald-400' }) }}
+                        </div>
+
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
+                                Logística
+                            </span>
+                            
+                            <button type="button" 
+                                    command="show-modal" 
+                                    commandfor="modal-edit-logistics"
+                                    class="flex items-center gap-2 group/btn focus:outline-none text-left">
+                                
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white group-hover/btn:text-indigo-600 dark:group-hover/btn:text-indigo-400 transition-colors">
+                                    {{ order.deliveryType.label }}
+                                </h4>
+
+                                <div class="text-gray-300 dark:text-gray-600 group-hover/btn:text-indigo-500 transition-colors">
+                                    {{ ux_icon('lucide:chevrons-up-down', { class: 'w-3.5 h-3.5' }) }}
+                                </div>
+                            </button>
+
+                            {# Endereço com estilo clean #}
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-1 line-clamp-2 leading-snug font-medium">
+                                {{ order.deliveryType.isPickup() ? order.pickupAddressText : order.deliveryAddressText }}
+                            </p>
+
+                            {# Botão de Horário (Janela de Tempo / Agendamento) #}
+                            {% if order.scheduledAt %}
+                                <div class="mt-2.5">
+                                    {% set status = order.getStatus() %}
+                                    {% set isScheduled = order.scheduleType.isScheduled() %}
+
+                                    {# PEDIDO ATIVO (Mostra botão de edição) #}
+                                    {% if status.isActive() %}
+                                        <button type="button" 
+                                                command="show-modal" 
+                                                commandfor="modal-edit-schedule"
+                                                class="group/sched flex items-center gap-2 py-1 px-2.5 rounded-lg border transition-all focus:outline-none
+                                                    {{ isScheduled 
+                                                        ? 'bg-indigo-50 dark:bg-indigo-900/20 border-indigo-100 dark:border-indigo-800/50 hover:border-indigo-300 dark:hover:border-indigo-700' 
+                                                        : 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-800/50 hover:border-emerald-300 dark:hover:border-emerald-700' 
+                                                    }}">
+                                            
+                                            <span class="relative flex h-2 w-2">
+                                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 {{ isScheduled ? 'bg-indigo-400' : 'bg-emerald-400' }}"></span>
+                                                <span class="relative inline-flex rounded-full h-2 w-2 {{ isScheduled ? 'bg-indigo-500' : 'bg-emerald-500' }}"></span>
+                                            </span>
+                                            
+                                            <span class="text-[10px] font-black uppercase tracking-tight {{ isScheduled ? 'text-indigo-700 dark:text-indigo-300' : 'text-emerald-700 dark:text-emerald-300' }}">
+                                                {% if isScheduled %}
+                                                    Agendado: {{ order.scheduledAt|date('d/m') == "now"|date('d/m') ? 'Hoje' : order.scheduledAt|date('d/m') }}
+                                                    às {{ order.scheduledAt|date('H:i') }}{% if order.scheduledEndAt %}—{{ order.scheduledEndAt|date('H:i') }}{% endif %}
+                                                {% else %}
+                                                    Imediato: Previsão {{ order.scheduledAt|date('H:i') }}
+                                                {% endif %}
+                                            </span>
+
+                                            <div class="transition-colors {{ isScheduled ? 'text-indigo-300 dark:text-indigo-700 group-hover/sched:text-indigo-500' : 'text-emerald-300 dark:text-emerald-700 group-hover/sched:text-emerald-500' }}">
+                                                {{ ux_icon('lucide:chevrons-up-down', { class: 'w-3 h-3' }) }}
+                                            </div>
+                                        </button>
+
+                                    {# PEDIDO CONCLUÍDO (Mostra apenas informação estática) #}
+                                    {% elseif status.isSuccess() %}
+                                        <div class="flex items-center gap-2 py-1 px-2.5 rounded-lg border border-slate-100 bg-slate-50 dark:bg-slate-800/50 dark:border-slate-700 opacity-70">
+                                            {{ ux_icon('lucide:check-circle-2', { class: 'w-3 h-3 text-slate-500' }) }}
+                                            <span class="text-[10px] font-bold uppercase tracking-tight text-slate-600 dark:text-slate-400">
+                                                {{ order.deliveryType.isPickup() ? 'Retirado em' : 'Entregue em' }}: {{ order.scheduledAt|date('d/m H:i') }}
+                                            </span>
+                                        </div>
+
+                                    {# CANCELADO OU REJEITADO (Opcional: Ocultar ou mostrar riscado) #}
+                                    {% elseif status.isCanceled() or status.isRejected() %}
+                                        <div class="flex items-center gap-2 py-1 px-2.5 opacity-50 italic">
+                                            <span class="text-[10px] font-medium text-slate-400 line-through">
+                                                Previsão era: {{ order.scheduledAt|date('d/m H:i') }}
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                {# O Modal de Edição só renderiza se o status for editável #}
+                                {% if status.isActive() %}
+                                    {% set scheduleFormBody %}
+                                        <div class="mt-3 space-y-6">
+                                            {% include '@Core/components/checkout/_schedule_section.html.twig' with {
+                                                label: 'Quando o cliente vai receber?',
+                                                order: order,
+                                                form: scheduleForm,
+                                                default_type: order.deliveryType.isPickup() ? 'pickup' : 'delivery',
+                                                cols: 1,
+                                                sub_cols: 2
+                                            } only %}
+                                        </div>
+                                    {% endset %}
+
+                                    {{ dialogs.form_dialog(
+                                        'modal-edit-schedule', 
+                                        'Alterar Horário', 
+                                        scheduleForm,
+                                        scheduleFormBody,
+                                        'Confirmar',
+                                        'Voltar',
+                                        'lucide:calendar-range',
+                                        form_class: 'js-edit-schedule-form',
+                                        submit_disabled: not canEditSchedule
+                                    ) }}
+                                {% endif %}
+                            {% endif %}
+
+                            {% set logisticsFormBody %}
+                                <div class="space-y-6">
+                                    <div class="mt-8 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/30 p-4 rounded-2xl flex gap-3 items-start">
+                                        <div class="p-1.5 bg-amber-100 dark:bg-amber-900/40 rounded-lg shrink-0">
+                                            {{ ux_icon('lucide:shield-alert', {class: 'w-4 h-4 text-amber-600 dark:text-amber-500'}) }}
+                                        </div>
+                                        <div class="space-y-1">
+                                            <p class="text-xs font-bold text-amber-800 dark:text-amber-300">Regra de Integridade</p>
+                                            <p class="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
+                                                A logística só pode ser editada se o pagamento for <b>presencial</b> (Entrega/Retirada) ou se a transação <b>online</b> ainda não tiver sido capturada (pendente, expirada ou cancelada).
+                                            </p>
+                                        </div>
+                                    </div>
+                                    {# Seção de Logística #}
+                                    <div class="px-1">
+                                        {% include '@Core/components/checkout/_delivery_section.html.twig' with {
+                                            label: 'Logística',
+                                            pickup_label: 'Retirada no Local',
+                                            user_delivery_label: 'Entrega no Endereço',
+                                            change_user_address: false,
+                                            order: order,
+                                            form: logisticsForm,
+                                            cols: 1,
+                                            sub_cols: 2
+                                        } only %}
+                                    </div>
+                                </div>
+                            {% endset %}
+
+                            {{ dialogs.form_dialog(
+                                'modal-edit-logistics', 
+                                'Alterar Logística', 
+                                logisticsForm,
+                                logisticsFormBody,
+                                'Confirmar',
+                                'Voltar',
+                                'lucide:map-pin',
+                                form_class: 'js-edit-logistics-form',
+                                submit_disabled: not canEditLogistics
+                            ) }}
+                        </div>
+                    </div>
+
+                    {# Observações #}
+                    {% if order.notes %}
+                        <div class="flex items-start gap-4 lg:col-span-2">
+                            {# Círculo do Ícone em Amber (Destaque para atenção) #}
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center shrink-0 border border-amber-100/50 dark:border-amber-500/10">
+                                {{ ux_icon('lucide:message-square-quote', { class: 'w-5 h-5 text-amber-600 dark:text-amber-400' }) }}
+                            </div>
+                            
+                            <div class="min-w-0 flex-1">
+                                <span class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
+                                    Observações
+                                </span>
+                                
+                                {# Container da nota com estilo de balão discreto #}
+                                <div class="relative mt-1">
+                                    <p class="text-xs font-bold leading-relaxed text-gray-700 dark:text-gray-300 bg-amber-50/50 dark:bg-amber-900/10 border-l-2 border-amber-400 py-1 px-3 rounded-r-lg italic">
+                                        "{{ order.notes }}"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>   
+
+                {# LISTA DE ITENS #}
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
+                            {{ ux_icon('lucide:shopping-bag', { class: 'w-5 h-5 text-indigo-500 inline mr-2' }) }}
+                            Itens do Pedido
+                        </h3>
+                        <span class="px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-[10px] font-bold text-gray-500 uppercase tracking-tight">
+                            {{ order.items|length }} {{ order.items|length > 1 ? 'itens' : 'item' }}
+                        </span>
+                    </div>
+                    
+                    {% for item in order.items %}
+                        <div class="flex items-center justify-between gap-4 py-4 {% if not loop.last %}border-b border-gray-100 dark:border-gray-800{% endif %}">
+                            <div class="flex items-center gap-4 flex-1 min-w-0">
+                                {# Thumbnail minimalista #}
+                                <div class="h-16 w-16 shrink-0 rounded-xl bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 flex items-center justify-center">
+                                    {{ ux_icon('lucide:package', { class: 'w-6 h-6 text-gray-300' }) }}
+                                </div>
+
+                                <div class="min-w-0">
+                                    <h4 class="font-bold text-gray-900 dark:text-white text-base truncate">
+                                        {{ item.itemName }}
+                                    </h4>
+                                    
+                                    <div class="flex flex-wrap items-center gap-y-1 gap-x-3 mt-1">
+                                        {# Quantidade e Preço Unitário #}
+                                        <span class="text-xs text-gray-500 font-medium">
+                                            {{ item.quantity|format_quantity(item.unitType) }} 
+                                            <span class="lowercase">{{ item.unitType.isKilogram() ? 'kg' : 'un' }}</span> 
+                                            <span class="mx-1">×</span> 
+                                            {{ (item.getUnitPriceCents() / 100)|brl }}
+                                        </span>
+
+                                        {# Atributos (Cor/Tamanho) #}
+                                        {% if item.itemColor or item.itemSize %}
+                                            <div class="flex items-center gap-2">
+                                                {% if item.itemColor %}
+                                                    <span class="flex items-center gap-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-tight">
+                                                        <span class="w-2.5 h-2.5 rounded-full border border-gray-200 shadow-sm" style="background-color: {{ item.itemColor.hex }}"></span>
+                                                        {{ item.itemColor.name }}
+                                                    </span>
+                                                {% endif %}
+                                                
+                                                {% if item.itemSize %}
+                                                    <span class="text-[10px] font-black text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/30 px-1.5 py-0.5 rounded">
+                                                        {{ item.itemSize.abbreviation }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {# Subtotal do Item #}
+                            <div class="text-right">
+                                <span class="block text-base font-extrabold text-gray-900 dark:text-white tracking-tight">
+                                    {{ (item.getSubtotalCents() / 100)|brl }}
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    {# RESUMO FINANCEIRO #}
+                    <div class="pt-6 border-t border-gray-100 dark:border-gray-800">
+                        <div class="flex flex-col md:items-end">
+                            <div class="w-full md:w-80 space-y-3">
+                                
+                                {# Subtotal #}
+                                <div class="flex justify-between items-center text-sm">
+                                    <span class="text-gray-400 dark:text-gray-500 font-medium">Subtotal</span>
+                                    <span class="text-gray-700 dark:text-gray-300 font-bold">
+                                        {{ (order.getSubtotalCents() / 100)|brl }}
+                                    </span>
+                                </div>
+
+                                {# Taxa de Logistica #}
+                                {% if order.getShippingFeeCents() > 0 %}
+                                    <div class="flex justify-between items-center text-sm">
+                                        <span class="text-gray-400 dark:text-gray-500 font-medium">Taxa de {{ order.deliveryType.isDelivery() ? 'Entrega' : 'Retirada' }}</span>
+                                        <span class="text-gray-700 dark:text-gray-300 font-bold">
+                                            + {{ (order.getShippingFeeCents() / 100)|brl }}
+                                        </span>
+                                    </div>
+                                {% endif %}
+
+                                <div class="space-y-3 mt-3">
+                                    {% for adj in order.adjustments %}
+                                    {% set adjId = adj.id %}
+                                    {% set deleteForm = deleteForms[adjId] %}
+                                    
+                                    {% set adjustmentRemoveFormBody %}
+                                        <div class="space-y-6">
+                                            {# Alerta Minimalista #}
+                                            <div class="mt-4 bg-rose-50/50 dark:bg-rose-900/10 border border-rose-100 dark:border-rose-900/20 p-4 rounded-2xl flex gap-3 items-center">
+                                                <div class="p-2 bg-white dark:bg-rose-900/40 rounded-full shadow-sm">
+                                                    {{ ux_icon('lucide:trash-2', {class: 'w-4 h-4 text-rose-500'}) }}
+                                                </div>
+                                                <p class="text-[11px] text-rose-700 dark:text-rose-400 font-medium leading-relaxed">
+                                                    Confirma a remoção deste ajuste? O total do pedido voltará a ser 
+                                                    <b class="text-rose-800 dark:text-rose-300">{{ ((order.totalCents - adj.calculatedAmount) / 100)|brl }}</b>.
+                                                </p>
+                                            </div>
+
+                                            {# Informação Centralizada e Limpa #}
+                                            <div class="text-center py-4">
+                                                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 block mb-2">Valor a ser removido</span>
+                                                <div class="flex items-center justify-center gap-2">
+                                                    <span class="text-3xl font-black {{ adj.type.value == 'add' ? 'text-emerald-600' : 'text-rose-600' }} tracking-tighter">
+                                                        {{ adj.type.value == 'add' ? '+' : '-' }} {{ (adj.amount / 100)|brl }}
+                                                    </span>
+                                                    <span class="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-widest">
+                                                        Ajuste
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            {# Justificativa como um 'Quote' discreto #}
+                                            {% if adj.description %}
+                                                <div class="relative p-4 bg-gray-50 dark:bg-gray-800/40 rounded-2xl border border-dashed border-gray-200 dark:border-gray-700">
+                                                    <span class="absolute -top-2 left-4 bg-white dark:bg-gray-900 px-2 text-[9px] font-black uppercase tracking-widest text-gray-400">Motivo</span>
+                                                    <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed text-center italic">
+                                                        "{{ adj.description }}"
+                                                    </p>
+                                                </div>
+                                            {% endif %}
+                                            
+                                            {{ form_widget(deleteForm.id, { 'value': adjId }) }}
+                                        </div>
+                                    {% endset %}
+
+                                    {{ dialogs.form_dialog(
+                                        'modal-delete-adjustment-' ~ adjId, 
+                                        'Remover Ajuste', 
+                                        deleteForm,
+                                        adjustmentRemoveFormBody,
+                                        'Excluir Ajuste',
+                                        'Cancelar',
+                                        'lucide:trash-2',
+                                        form_class: 'js-delete-adjustment-form',
+                                        submit_disabled: not canEditAdjustments
+                                    ) }}
+
+                                        <button
+                                            type="button"
+                                            command="show-modal"
+                                            commandfor="modal-delete-adjustment-{{ adj.id }}"
+                                            class="w-full flex justify-between items-center text-sm group"
+                                        >
+
+                                            <div class="flex justify-between items-center gap-2.5">
+                                                <span class="text-gray-400 dark:text-gray-500 font-medium text-[10px] uppercase tracking-tight">
+                                                    Ajuste
+                                                </span>
+                                                <span class="bg-indigo-50 border border-indigo-100 
+                                                            dark:bg-indigo-900/30 dark:border-indigo-800 dark:text-indigo-400 
+                                                            font-black px-2.5 py-0.5 rounded-full text-[8px] 
+                                                            text-indigo-600 tracking-widest uppercase" 
+                                                    title="{{ adj.description }}">
+                                                    {{ adj.type.value == 'add' ? 'Acréscimo' : 'Desconto' }}
+                                                </span>
+                                            </div>
+
+                                            <div class="flex items-center gap-3">
+
+                                                {# Valor #}
+                                                <span class="text-gray-700 dark:text-gray-300 font-bold">
+                                                    {{ adj.type.value == 'add' ? '+' : '-' }}
+                                                    {{ (adj.amount / 100)|brl }}
+                                                </span>
+
+                                                {# Chevron Right #}
+                                                {{ ux_icon('lucide:trash-2', { 
+                                                    class: 'w-3.5 h-3.5 text-gray-300 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition-all' 
+                                                }) }}
+
+                                            </div>
+                                        </button>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="pt-4 mt-2 border-t border-gray-100 dark:border-gray-800">
+                                    <div class="flex justify-between items-center">
+                                        {# Rótulo Estático #}
+                                        <span class="text-xs font-black uppercase tracking-widest text-gray-900 dark:text-white mt-2">
+                                            Total
+                                        </span>
+
+                                        {# Botão focado apenas no valor #}
+                                        <button type="button" 
+                                                command="show-modal" 
+                                                commandfor="modal-adjust-total"
+                                                class="group flex items-center gap-2 p-2 -mr-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all focus:outline-none">
+                                            
+                                            <div class="text-right">
+                                                <span class="block text-2xl font-black text-indigo-600 dark:text-indigo-400 tracking-tighter leading-none group-hover:scale-105 transition-transform">
+                                                    {{ (order.getTotalWithAdjustments() / 100)|brl }}</br>
+                                                </span>
+                                            </div>
+
+                                            <div class="flex flex-col text-indigo-300 group-hover:text-indigo-500 transition-colors">
+                                                {{ ux_icon('lucide:chevron-up', { class: 'w-2.5 h-2.5 mb-[-2px]' }) }}
+                                                {{ ux_icon('lucide:chevron-down', { class: 'w-2.5 h-2.5 mt-[-2px]' }) }}
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {% set adjustmentFormBody %}
+                                    <div class="space-y-6">
+                                        <div class="mt-8 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/30 p-4 rounded-2xl flex gap-3 items-start">
+                                            <div class="p-1.5 bg-amber-100 dark:bg-amber-900/40 rounded-lg shrink-0">
+                                                {{ ux_icon('lucide:info', {class: 'w-4 h-4 text-amber-600 dark:text-amber-500'}) }}
+                                            </div>
+                                            <div class="space-y-1">
+                                                <p class="text-xs font-bold text-amber-800 dark:text-amber-300">Atenção</p>
+                                                <p class="text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
+                                                    O valor total só pode ser ajustado se o pagamento for <b>presencial</b> (Entrega/Retirada) ou se a transação <b>online</b> ainda não tiver sido capturada (pendente, expirada ou cancelada).
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="px-1">
+                                            {% include '@Core/components/_modal_adjust_total.html.twig' with {
+                                                adjustmentForm: adjustmentForm
+                                            } only %}
+                                        </div>
+                                    </div>
+                                {% endset %}
+
+                                {{ dialogs.form_dialog(
+                                    'modal-adjust-total', 
+                                    'Ajuste de Valor Total', 
+                                    adjustmentForm,
+                                    adjustmentFormBody,
+                                    'Confirmar Ajuste',
+                                    'Cancelar',
+                                    'lucide:dollar-sign',
+                                    form_class: 'js-form-order-adjustment',
+                                    submit_disabled: not canEditAdjustments
+                                ) }}
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

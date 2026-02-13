@@ -5,6 +5,7 @@ namespace App\Bundles\Plugins\Booking\Form;
 use App\Bundles\Core\Dto\Order\DayOption;
 use App\Bundles\Core\Dto\Order\ScheduleOption;
 use App\Bundles\Core\Entity\Workspace\Address;
+use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Core\Form\Payment\BaseCheckoutType;
 use App\Bundles\Plugins\Booking\Dto\BookingCheckoutConfigurationDto;
 use App\Bundles\Plugins\Booking\Dto\BookingOrderCheckoutDto;
@@ -42,7 +43,7 @@ class BookingCheckoutType extends BaseCheckoutType
             'choices' => $config->enabledUserDeliveryAddresses,
             'choice_label' => fn(UserAddress $addr) => $addr->getFormattedAddress(),
             'choice_value' => fn(?UserAddress $addr) => $addr ? (string) $addr->getId() : '',
-            'placeholder' => 'Selecione seu endereço',
+            'placeholder' => 'Selecione o endereço',
             'required' => false
         ])
         ->add('schedule', ChoiceType::class, [
@@ -66,6 +67,24 @@ class BookingCheckoutType extends BaseCheckoutType
         ]);
 
         $builder->get('schedule')->addModelTransformer(new CallbackTransformer(
+            // Transform: Do DTO (Enum) para o Form (Objeto ScheduleOption)
+            function (?ScheduleType $enumFromDto) use ($config): ?ScheduleOption {
+                if (!$enumFromDto) return null;
+                
+                foreach ($config->enabledScheduleOptions as $option) {
+                    if ($option->getType() === $enumFromDto) {
+                        return $option;
+                    }
+                }
+                return null;
+            },
+            // Reverse Transform: Do Form (Objeto ScheduleOption) para o DTO (Enum)
+            function (?ScheduleOption $optionFromForm): ?ScheduleType {
+                return $optionFromForm?->getType(); // Retorna o Enum diretamente!
+            }
+        ));
+
+/*         $builder->get('schedule')->addModelTransformer(new CallbackTransformer(
             // Transform: Do DTO (string/enum) para o Form (Objeto ScheduleOption)
             function ($valueFromDto) use ($config): ?ScheduleOption {
                 if (!$valueFromDto) return null;
@@ -84,7 +103,7 @@ class BookingCheckoutType extends BaseCheckoutType
             function (?ScheduleOption $optionFromForm): ?string {
                 return $optionFromForm?->getType()->value;
             }
-        ));
+        )); */
 
         $builder->add('scheduled_day', ChoiceType::class, [
             'label' => 'Selecione o dia',

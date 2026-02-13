@@ -14,22 +14,19 @@ use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPaymentMethodsResolver;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Order\AdjustmentType;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
-use Stripe\StripeClient;
 use Doctrine\ORM\EntityManagerInterface;
 use MercadoPago\Client\Common\RequestOptions;
 use MercadoPago\Client\Preference\PreferenceClient;
 use MercadoPago\Exceptions\MPApiException;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class PaymentStarterService
 {
-    private StripeClient $stripeClient;
-
     public function __construct(
         private readonly StripeClientFactory $stripeClientFactory,
         private readonly StripeGatewayConfig $stripeGatewayConfig,
@@ -38,12 +35,9 @@ class PaymentStarterService
         private readonly MercadoPagoPaymentMethodsResolver $mpPaymentMethodsResolver,
         private readonly PaymentService $paymentService,
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly EventDispatcherInterface $eventDispatcher,
         private readonly EntityManagerInterface $em,
-        private readonly LoggerInterface $logger,
+        private readonly LoggerInterface $logger
     ) {
-        // Stripe
-        $this->stripeClient = $this->stripeClientFactory->create();
     }
 
     /**
@@ -105,7 +99,7 @@ class PaymentStarterService
                     $lastPayment->getContextType(),
                     $lastPayment->getStatus(),
                     PaymentStatus::FAILED, 
-                    $lastPayment->getGatewayName()
+                    $lastPayment->getGateway()
                 ));
             } */
 
@@ -148,39 +142,170 @@ class PaymentStarterService
     }
 
     /**
-     * CALCULA A TAXA EM CENTAVOS (Sempre Inteiro)
-     * Esta é a "Fonte da Verdade" para evitar dízimas.
+     * Calcula a taxa da plataforma.
+     * @return int taxa em centavos
      */
-    private function calculatePlatformFeeInCents(int $amountCents): int
+    private function resolvePlatformFee(int $amount): int
     {
         $percent = $this->stripeGatewayConfig->getPlatformFeePercent(); // 1.80
-        $fixed = $this->stripeGatewayConfig->getPlatformFeeFixed();     // 0.95
+        $fixed = $this->stripeGatewayConfig->getPlatformFeeFixed();     // 95
 
-        $variablePart = $amountCents * ($percent / 100);
-        $fixedPart = $fixed * 100;
+        $variablePart = $amount * ($percent / 100);
 
-        return (int) round($variablePart + $fixedPart);
+        return (int) round($variablePart + $fixed);
+    }
+
+/*     private function normalizeItems(AbstractOrder $order): array
+    {
+        $normalized = [];
+        
+        //@var PayableItemInterface $item
+         
+        foreach ($order->getItems() as $item) {
+            $name = $item->getItemName();
+            $unitAmount = $item->getUnitPriceCents();
+            $quantity = $item->getQuantity();
+
+            // Lógica para itens pesáveis no checkout
+            if ($item->getUnitType()->isKilogram()) {
+                $name .= ' (' . ($quantity / 1000) . 'kg)';
+                $unitAmount = $item->getSubtotalCents(); // O preço vira o valor total do peso
+                $quantity = 1; // Para o gateway, é "1 bloco" de peso
+            }
+
+            $normalized[] = new PaymentItem(
+                $name,
+                $item->getItemDescription(),
+                $unitAmount,
+                $quantity
+            );
+        }
+
+        // Adiciona o frete como um item normalizado
+        if ($order->getShippingFeeCents() > 0) {
+
+            $isDelivery = $order->getDeliveryType()->isDelivery();
+            $label = $isDelivery ? 'Entrega' : 'Retirada';
+
+            $normalized[] = new PaymentItem(
+                $label,
+                "Custo de movimentação do pedido",
+                $order->getShippingFeeCents(),
+                1
+            );
+        }
+
+        return $this->limitItems($normalized, 24);
+    } */
+
+    private function limitItems(array $items, int $limit = 24): array
+    {
+        if (count($items) <= $limit) {
+            return $items;
+        }
+
+        // Itens que serão exibidos individualmente
+        $displayed = array_slice($items, 0, $limit - 1);
+        
+        // Itens que serão agrupados
+        $remainingItems = array_slice($items, $limit - 1);
+        
+        $remainingAmount = 0;
+        $remainingCount = 0;
+
+        foreach ($remainingItems as $item) {
+            if ($item instanceof PaymentItem) {
+                $remainingAmount += $item->getTotalAmount();
+                $remainingCount += $item->getQuantity();
+            }
+        }
+
+        $displayed[] = new PaymentItem(
+            'Outros itens',
+            sprintf(
+                'Agrupamento de %d produto%s excedente%s deste pedido.',
+                $remainingCount,
+                $remainingCount > 1 ? 's' : '',
+                $remainingCount > 1 ? 's' : ''
+            ),
+            $remainingAmount, // Valor total dos itens agrupados
+            1                 // Quantidade 1 para representar o grupo
+        );
+
+        return $displayed;
+    }
+
+    private function normalizeItems(AbstractOrder $order): array
+    {
+        $normalized = [];
+        
+        // Consolidamos todos os PRODUTOS em um único item para evitar erros de soma
+        $productsTotal = 0;
+        foreach ($order->getItems() as $item) {
+            $productsTotal += $item->getSubtotalCents();
+        }
+
+        $normalized[] = new PaymentItem(
+            "Produtos do Pedido #{$order->getId()}",
+            "Resumo de itens adquiridos",
+            $productsTotal,
+            1
+        );
+
+        // Adiciona o frete como um item normalizado
+        if ($order->getShippingFeeCents() > 0) {
+            $isDelivery = $order->getDeliveryType()->isDelivery();
+            $label = $isDelivery ? 'Entrega' : 'Retirada';
+
+            $normalized[] = new PaymentItem(
+                $label,
+                "Custo de movimentação do pedido",
+                $order->getShippingFeeCents(),
+                1
+            );
+        }
+
+        // Agrupar TODOS os acréscimos em um único item
+        $totalAdditions = 0;
+        foreach ($order->getAdjustments() as $adjustment) {
+            if ($adjustment->getType() === AdjustmentType::ADD) {
+                $totalAdditions += $adjustment->getAmount();
+            }
+        }
+
+        if ($totalAdditions > 0) {
+            $normalized[] = new PaymentItem(
+                "Ajustes e Acréscimos",
+                "Taxas ou serviços adicionais aplicados ao pedido",
+                $totalAdditions,
+                1
+            );
+        }
+
+        return $normalized;
     }
 
     /**
-     * FORMATA PARA O BANCO (Float / Reais)
-     * Ex: Retorna 0.97
+     * Soma todos os ajustes do tipo SUBTRACT (descontos) em centavos.
      */
-    public function getPlatformFeeForStorage(int $amountCents): float
+    private function getTotalDiscountCents(AbstractOrder $order): int
     {
-        return round($this->calculatePlatformFeeInCents($amountCents) / 100, 2);
+        $totalDiscount = 0;
+
+        foreach ($order->getAdjustments() as $adjustment) {
+            if ($adjustment->getType() === AdjustmentType::SUBTRACT) {
+                $totalDiscount += $adjustment->getAmount();
+            }
+        }
+
+        return $totalDiscount;
     }
 
-    /**
-     * FORMATA PARA O GATEWAY (Int / Centavos)
-     * Ex: Retorna 97
-     */
-    public function getPlatformFeeForGateway(int $amountCents): int
-    {
-        return $this->calculatePlatformFeeInCents($amountCents);
-    }
-
-    private function initStripePayment(AbstractOrder $order, WorkspaceProfile $seller, string $successUrl, string $cancelUrl): Payment
+    private function initStripePayment(
+        AbstractOrder $order, 
+        WorkspaceProfile $seller, 
+        string $successUrl, 
+        string $cancelUrl): Payment
     {
         // Obter conta conectada do vendedor
         $connectAccount = $seller->getConnectedAccountByGateway(Gateway::STRIPE);
@@ -192,34 +317,42 @@ class PaymentStarterService
         $currency = 'brl';
         $description = sprintf('Pagamento do pedido #%d', $order->getId());
 
-        // 1. CÁLCULO DE VALORES EM CENTAVOS (A base de tudo)
-        $deliveryFeeCents = (int) round($order->getDeliveryTypeFee() * 100);
-        $totalAmountCents = (int) round($order->getTotal() * 100);
-        
-        // 2. CÁLCULO DA TAXA DA PLATAFORMA (Usando sua nova lógica de centavos)
-        // Importante: Decida se a comissão incide sobre o total (com frete) ou apenas produtos.
-        // Aqui estamos usando o total como base.
-        //$platformFeeCents = $this->getPlatformFeeInCents($totalAmountCents);
+        // Pegamos o valor REAL final, já com frete, acréscimos e descontos.
+        $finalAmount = $order->getTotalWithAdjustments();
+        // Comição da plataforma
+        $platformFee = $this->resolvePlatformFee($finalAmount);
 
-        //$user = $order->getUser();
-        $session = null;
+        $stripeClient = $this->stripeClientFactory->create();
+        $totalDiscount = $this->getTotalDiscountCents($order);
+        $stripeCouponId = null;
 
-        //$description = sprintf('Pagamento do pedido #%d', $order->getId());
-        //$amount = (int) round($order->getTotal() * 100);
-        //$platformFee = $this->calculatePlatformFee($amount);
-
-        $items = $order->getItems();
-        //$currency = 'brl';
-
+        // --- Criação do Cupom Ad-hoc no Stripe ---
+        if ($totalDiscount > 0) {
+            try {
+                $coupon = $stripeClient->coupons->create([
+                    'id' => 'desconto_' . $order->getId() . '_' . uniqid(),
+                    'amount_off' => $totalDiscount, // Valor em centavos
+                    'currency' => 'brl',
+                    'duration' => 'once',
+                    'name' => mb_strimwidth("Desc. Pedido #{$order->getId()}", 0, 40, '...'),
+                ]);
+                $stripeCouponId = $coupon->id;
+            } catch (\Exception $e) {
+                $this->logger->error('[Stripe] Falha ao criar cupom', ['error' => $e->getMessage()]);
+                throw new \Exception("Erro ao processar desconto no gateway.");
+            }
+        }
+       
         // --- Criação inicial do registro de pagamento local ---
         $payment = (new Payment())
-            ->setGatewayName(Gateway::STRIPE->value)
+            ->setGateway(Gateway::STRIPE)
             ->setDescription($description)
-            ->setAmount($order->getTotal())
+            ->setAmount($finalAmount)
+            ->setGatewayCouponId($stripeCouponId)
             ->setCurrency($currency)
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
-            ->setPlatformFee($this->getPlatformFeeForStorage($totalAmountCents))
+            ->setPlatformFee($platformFee)
             ->setRequiresFeeCollection(true)
             ->setFeeCollectionStatus(PaymentFeeCollectionStatus::PENDING)
             ->setConnectedAccount($connectAccount)
@@ -229,8 +362,8 @@ class PaymentStarterService
         $this->em->flush();
 
         // --- Normalização e limitação dos itens ---
-        $items = $this->normalizeItems($items);
-        $items = $this->limitItems($items, 24);
+        $items = $order->getItems();
+        $items = $this->normalizeItems($order);
 
         // --- Conversão para o formato do Stripe ---
         $lineItems = array_map(fn(PaymentItem $item) => [
@@ -245,36 +378,21 @@ class PaymentStarterService
             'quantity' => $item->getQuantity(),
         ], $items);
 
-        // ADIÇÃO DA TAXA DE ENTREGA NOS LINE ITEMS
-        if ($deliveryFeeCents > 0) {
-            $lineItems[] = [
-                'price_data' => [
-                    'currency' => $currency,
-                    'unit_amount' => $deliveryFeeCents,
-                    'product_data' => [
-                        'name' => 'Taxa de Entrega',
-                        'description' => 'Custo de envio do pedido',
-                    ],
-                ],
-                'quantity' => 1,
-            ];
-        }
-
         $minutes = $this->globalConfig->getSessionExpirationMinutes();
         $expiresAt = (new \DateTimeImmutable())->modify("+{$minutes} minutes");
         $sendReceipts = $this->stripeGatewayConfig->isSendReceiptsEnabled();
-
+        $session = null;
         try {
-            // --- Criação da sessão de checkout ---
-            $session = $this->stripeClient->checkout->sessions->create([
+
+            $sessionParams = [
                 'mode' => 'payment',
                 'client_reference_id' => $payment->getId(),
                 'line_items' => $lineItems,
                 'payment_intent_data' => array_filter([
-                    'application_fee_amount' => $this->getPlatformFeeForGateway($totalAmountCents),
+                    'application_fee_amount' => $platformFee,
                     'description' => $description,
                     'metadata' => [
-                        'local_payment_id' => $payment->getId(), // Vinculamos o ID do banco aqui também
+                        'local_payment_id' => $payment->getId(), // Vinculamos o ID do banco
                     ],
                     'transfer_data' => [
                         'destination' => $connectAccount->getAccountId(),
@@ -282,12 +400,20 @@ class PaymentStarterService
                     'receipt_email' => $sendReceipts ? $user->getEmail() : null,
                 ]),
                 'payment_method_types' => array_filter([
-                    $this->stripeGatewayConfig->isCreditCardEnabled() ? 'card' : null,
-                    $this->stripeGatewayConfig->isPixEnabled() ? 'pix' : null
+                    $order->getPaymentMethod()?->toStripeIdentifier() ?? 'card'
                 ]),
                 'success_url' => $successUrl,
                 'cancel_url' => $cancelUrl,
                 'expires_at' => $expiresAt->getTimestamp(),
+            ];
+
+            if ($stripeCouponId) {
+                $sessionParams['discounts'] = [['coupon' => $stripeCouponId]];
+            }
+
+            // --- Criação da sessão de checkout ---
+            $session = $stripeClient->checkout->sessions->create($sessionParams, [
+                'idempotency_key' => sprintf('stripe_order_%d_pay_%d', $order->getId(), $payment->getId()),
             ]);
         } catch (\Exception $e) {
 
@@ -331,19 +457,18 @@ class PaymentStarterService
         }
 
         $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
-        $totalAmount = (int) round($order->getTotal() * 100);
         // Calcula a taxa da plataforma em centavos e converte para float (MP usa float)
-        $platformFee = (float) ($this->calculatePlatformFee($totalAmount) / 100);
+        $platformFee = (float) ($this->resolvePlatformFee($order->getTotalCents()) / 100);
             
         // Criar o registro de pagamento local
         $payment = (new Payment())
-            ->setGatewayName(Gateway::MERCADOPAGO->value)
+            ->setGateway(Gateway::MERCADOPAGO)
             ->setDescription($description)
-            ->setAmount($order->getTotal())
+            ->setAmount($order->getTotalCents())
             ->setCurrency('brl')
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
-            ->setPlatformFee($this->getPlatformFeeInCents($totalAmount))
+            ->setPlatformFee($platformFee)
             ->setRequiresFeeCollection(false)
             ->setConnectedAccount($mpAccount)
             ->setOrder($order);
@@ -356,7 +481,7 @@ class PaymentStarterService
 
             // Preparar os itens para o MP (Mercado Pago usa valor float direto)
             $items = [];
-            foreach ($this->normalizeItems($order->getItems()) as $item) {
+            foreach ($this->normalizeItems($order) as $item) {
                 $items[] = [
                     "id" => (string) $order->getId(),
                     "title" => mb_substr($item->getName(), 0, 255),
@@ -402,14 +527,16 @@ class PaymentStarterService
                 "items" => $items,
                 "marketplace" => strtoupper($this->globalConfig->getMarketplaceName()),
                 "marketplace_fee" => $platformFee,
-                "payment_methods" => $this->mpPaymentMethodsResolver->resolve(),
+                "payment_methods" => $this->mpPaymentMethodsResolver->resolve(
+                    $order->getPaymentMethod()?->toMercadoPagoIdentifier()
+                ),
                 "back_urls" => [
                     "success" => $successUrl,
                     "failure" => $cancelUrl,
                     "pending" => $successUrl,
                 ],
                 "binary_mode" => true,
-                "auto_return" => "all",
+                /* "auto_return" => "approved", */
                 "notification_url" => $this->mercadoPagoGatewayConfig->getWebhookUrl(),
                 "statement_descriptor" => $descriptor,
                 "expires" => true,
@@ -457,106 +584,5 @@ class PaymentStarterService
 
             throw new \Exception("Não foi possível gerar a sessão com Mercado Pago.");
         }
-    }
-
-    /**
-     * Calcula todas as taxas aplicáveis (plataforma + Stripe) para um pagamento.
-     *
-     * @param int $totalAmount Valor total da compra em centavos (ex: 1000 = R$10,00)
-     * @param bool $isInternational Indica se o cartão é internacional (default: false)
-     * @return int Valor total das taxas (application_fee_amount) em centavos
-     */
-    private function calculateTotalFeesForStripeCard(int $totalAmount, bool $isInternational = false): int
-    {
-        // --- Taxa da plataforma ---
-        $platformFee = $this->calculatePlatformFee($totalAmount);
-
-        // --- Taxas do Stripe ---
-        $stripePercentage = $this->stripeGatewayConfig->getCreditCardPercentageFee();
-        $stripeFixedFee = $this->stripeGatewayConfig->getCreditCardFixedFee();
-
-        // Acréscimo para cartões internacionais
-        if ($isInternational) {
-            $stripePercentage += $this->stripeGatewayConfig->getCreditCardInternationalExtra();
-        }
-
-        // Cálculo da taxa Stripe total (em centavos)
-        $stripeFee = round(($totalAmount * ($stripePercentage / 100)) + ($stripeFixedFee * 100));
-
-        // --- Soma total das taxas (Stripe + Plataforma) ---
-        $totalFees = $stripeFee + $platformFee;
-
-        return (int) $totalFees;
-    }
-
-    private function calculatePlatformFee(int $amountCents): int
-    {
-        $percent = $this->stripeGatewayConfig->getPlatformFeePercent();
-        $fixed = $this->stripeGatewayConfig->getPlatformFeeFixed();
-
-        // Ex: 1% + 0.30 = (10000 * 0.01) + (0.30 * 100)
-        return (int) round(($amountCents * ($percent / 100)) + ($fixed * 100));
-    }
-
-    private function getPlatformFeeInCents(int $amountCents): float
-    {
-        $percent = $this->stripeGatewayConfig->getPlatformFeePercent(); // 1.80
-        $fixed = $this->stripeGatewayConfig->getPlatformFeeFixed();     // 0.95
-
-        // Calcula a parte variável (resultado em centavos)
-        // Ex: 1000 centavos * (1.8 / 100) = 18 centavos
-        $variablePartCents = $amountCents * ($percent / 100);
-
-        // Transforma o fixo em centavos
-        // Ex: 0.95 * 100 = 95 centavos
-        $fixedPartCents = $fixed * 100;
-
-        // Soma tudo e transforma de volta para REAIS (float)
-        // (18 + 95) / 100 = 1.13
-        return round(($variablePartCents + $fixedPartCents) / 100, 2);
-    }
-
-    private function normalizeItems(iterable $items): array
-    {
-        $normalized = [];
-
-        foreach ($items as $item) {
-            if ($item instanceof PaymentItem) {
-                $normalized[] = $item;
-            } elseif ($item instanceof PayableItemInterface) {
-                $normalized[] = new PaymentItem(
-                    $item->getItemName(),
-                    $item->getItemDescription(),
-                    (int) round($item->getUnitPrice() * 100), // Stripe usa centavos
-                    (int) $item->getQuantity()
-                );
-            }
-        }
-
-        return $normalized;
-    }
-
-    private function limitItems(array $items, int $limit = 25): array
-    {
-        if (count($items) <= $limit) {
-            return $items;
-        }
-
-        $displayed = array_slice($items, 0, $limit);
-        $remainingCount = count($items) - $limit;
-
-        $displayed[] = new PaymentItem(
-            'Outros itens',
-            sprintf(
-                'Mais %d produto%s incluído%s neste pagamento.',
-                $remainingCount,
-                $remainingCount > 1 ? 's' : '',
-                $remainingCount > 1 ? 's' : ''
-            ),
-            0,
-            1
-        );
-
-        return $displayed;
     }
 }

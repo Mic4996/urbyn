@@ -181,22 +181,54 @@ img.fileUploadPreview[data-proportion="square"] {
     opacity: 1;
 }
 
-/* Quando a label contiver um input selecionado */
-.card-selector:has(input:checked) > div {
+/* --- ESTADO SELECIONADO (CHECKED) --- */
+/* Mantemos a lógica para quando está habilitado */
+.card-selector:has(input:checked:not(:disabled)) > div {
     border-color: var(--color-indigo-500) !important;
     border-width: 2px;
-    background-color: rgba(99, 102, 241, 0.05); /* Um leve tom de indigo no fundo */
+    background-color: rgba(99, 102, 241, 0.05);
 }
 
-/* Mostrar a bolinha de check */
+/* --- ESTADO SELECIONADO E DESABILITADO --- */
+/* Aqui garantimos que o check continue aparecendo, mas com estilo "ghost" */
+.card-selector:has(input:checked:disabled) > div {
+    border-color: rgb(209, 213, 219) !important; /* border-gray-300 */
+    border-width: 2px;
+    background-color: rgb(243, 244, 246); /* bg-gray-100 */
+    opacity: 0.8;
+}
+
+/* Forçamos a exibição da bolinha de check no estado disabled */
 .card-selector:has(input:checked) .check-icon {
     opacity: 1 !important;
     transform: scale(1);
 }
 
-/* Dark mode manual se necessário */
-.dark .card-selector:has(input:checked) > div {
-    border-color: var(--color-indigo-400);
-    background-color: rgba(99, 102, 241, 0.1);
+/* Se estiver desabilitado, mudamos a cor da bolinha de check para cinza */
+.card-selector:has(input:disabled) .check-icon span {
+    @apply bg-gray-400 shadow-none; /* Usando utility do tailwind para simplificar */
 }
 
+/* --- ESTADO DESABILITADO GERAL --- */
+.card-selector:has(input:disabled) {
+    cursor: not-allowed;
+}
+
+.card-selector:has(input:disabled) > div {
+    filter: grayscale(0.8);
+    pointer-events: none;
+}
+
+/* Dark Mode */
+.dark .card-selector:has(input:checked:disabled) > div {
+    border-color: rgb(75, 85, 99) !important; /* border-gray-600 */
+    background-color: rgba(55, 65, 81, 0.5);
+}
+
+.dark .card-selector:has(input:disabled) .check-icon span {
+    @apply bg-gray-600;
+}
+
+.js-hour-up {
+    transition: color 0.3s ease;
+}

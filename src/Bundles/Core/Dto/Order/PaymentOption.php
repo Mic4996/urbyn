@@ -3,10 +3,11 @@
 namespace App\Bundles\Core\Dto\Order;
 
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
+use App\Bundles\Core\Enum\Payment\PaymentMethod;
 
 class PaymentOption
 {
-    /** @param PaymentMethodDto[] $methods */
+    /** @param PaymentMethod[] $methods */
     public function __construct(
         private readonly PaymentFlow $flow,
         private readonly string $label,

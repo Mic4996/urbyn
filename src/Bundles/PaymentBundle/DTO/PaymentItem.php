@@ -36,26 +36,11 @@ class PaymentItem
     {
         return $this->quantity;
     }
-
-    /**
-     * Retorna o valor total do item (unitAmount * quantity)
-     */
+    
     public function getTotalAmount(): int
     {
+        // Como já passamos o valor calculado para o unitAmount
+        // em itens complexos, o total segue sendo a multiplicação.
         return $this->unitAmount * $this->quantity;
-    }
-
-    /**
-     * Cria uma representação simplificada (útil para log, debug ou JSON)
-     */
-    public function toArray(): array
-    {
-        return [
-            'name' => $this->name,
-            'description' => $this->description,
-            'unitAmount' => $this->unitAmount,
-            'quantity' => $this->quantity,
-            'totalAmount' => $this->getTotalAmount(),
-        ];
     }
 }

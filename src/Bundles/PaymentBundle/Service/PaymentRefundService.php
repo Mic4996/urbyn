@@ -74,9 +74,9 @@ class PaymentRefundService
         $this->em->flush();
 
         try {
-            $success = match ($payment->getGatewayName()) {
-                Gateway::STRIPE->value => $this->refundStripe($refund, $reason, $source),
-                Gateway::MERCADOPAGO->value => $this->refundMercadoPago($refund, $reason),
+            $success = match ($payment->getGateway()) {
+                Gateway::STRIPE => $this->refundStripe($refund, $reason, $source),
+                Gateway::MERCADOPAGO => $this->refundMercadoPago($refund, $reason),
                 default => throw new \InvalidArgumentException("Gateway não suportado."),
             };
 
@@ -166,7 +166,7 @@ class PaymentRefundService
         // usamos o valor exato da entidade convertido para centavos.
         $params = [
             'payment_intent' => $payment->getGatewayTransactionId(),
-            'amount' => (int) round($refund->getAmount() * 100), 
+            'amount' => (int) $refund->getAmount(), 
             'reason' => 'requested_by_customer',
             'refund_application_fee' => false, // Mantemos seu lucro e taxa coletada
             'reverse_transfer' => true,        // Puxa o saldo do lojista

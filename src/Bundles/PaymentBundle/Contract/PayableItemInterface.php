@@ -2,6 +2,8 @@
 
 namespace App\Bundles\PaymentBundle\Contract;
 
+use App\Enum\UnitType;
+
 /**
  * Interface para entidades que representam itens pagáveis.
  * 
@@ -34,4 +36,5 @@ interface PayableItemInterface
      * Retorna uma breve descrição do item (opcional, usado em gateways que aceitam descrição).
      */
     public function getItemDescription(): ?string;
+    public function getUnitType(): UnitType;
 }

@@ -23,9 +23,9 @@ class PaymentBundleGlobalConfig
         return (float) $this->params->get('payment_bundle.fees.platform_fee_percent');
     }
 
-    public function getPlatformFeeFixed(): float
+    public function getPlatformFeeFixed(): int
     {
-        return (float) $this->params->get('payment_bundle.fees.platform_fee_fixed');
+        return (int) $this->params->get('payment_bundle.fees.platform_fee_fixed');
     }
 
     public function getCurrency(): string

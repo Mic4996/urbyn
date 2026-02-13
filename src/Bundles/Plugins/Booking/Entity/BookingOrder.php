@@ -41,7 +41,7 @@ class BookingOrder extends AbstractOrder
     }
 
     /**
-     * Implementação obrigatória da OrderInterface
+     * @return Collection<int, OrderItem>
      */
     public function getItems(): Collection
     {

@@ -6,6 +6,7 @@ use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Entity\User;
 use App\Bundles\Core\Enum\Order\DeliveryType;
+use App\Bundles\PaymentBundle\Contract\PayableItemInterface;
 use Doctrine\Common\Collections\Collection;
 
 interface OrderInterface
@@ -22,6 +23,9 @@ interface OrderInterface
     public function getClientDetailRoute(): string;
 
     // Itens e Totais
+    /**
+     * @return Collection<int, PayableItemInterface>
+     */
     public function getItems(): Collection;
     public function getSubtotalCents(): int;
     public function getTotalCents(): int;

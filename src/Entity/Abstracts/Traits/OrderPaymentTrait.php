@@ -45,4 +45,12 @@ trait OrderPaymentTrait
     }
 
     public function getChangeLogs(): Collection { return $this->changeLogs; }
+    public function addChangeLog(OrderChangeLog $changeLog): self
+    {
+        if (!$this->changeLogs->contains($changeLog)) {
+            $this->changeLogs->add($changeLog);
+            $changeLog->setOrder($this);
+        }
+        return $this;
+    }
 }

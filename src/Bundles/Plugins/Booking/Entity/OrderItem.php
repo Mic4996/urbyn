@@ -38,11 +38,11 @@ class OrderItem implements PayableItemInterface
     private int $unitPriceCents = 0;
 
     #[ORM\ManyToOne(targetEntity: ItemColor::class)]
-    #[ORM\JoinColumn(nullable: true)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?ItemColor $itemColor = null;
 
     #[ORM\ManyToOne(targetEntity: ItemSize::class)]
-    #[ORM\JoinColumn(nullable: true)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?ItemSize $itemSize = null;
 
     public function getId(): ?int
@@ -117,8 +117,11 @@ class OrderItem implements PayableItemInterface
 
     public function getSubtotalCents(): int
     {
-        // Cálculo: (Preço em Centavos) * (Quantidade)
-        return (int) round($this->unitPriceCents * $this->quantity);
+        if ($this->unitType === UnitType::KILOGRAM) {
+            return round($this->unitPriceCents * ($this->quantity / 1000));
+        }
+
+        return $this->unitPriceCents * $this->quantity;
     }
 
     public function getItemColor(): ?ItemColor
@@ -143,7 +146,6 @@ class OrderItem implements PayableItemInterface
         return $this;
     }
 
-    // --- Interface PayableItemInterface ---
     public function getItemDescription(): ?string
     {
         $parts = [];

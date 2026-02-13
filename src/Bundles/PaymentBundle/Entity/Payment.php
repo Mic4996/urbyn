@@ -3,6 +3,7 @@
 namespace App\Bundles\PaymentBundle\Entity;
 
 use App\Bundles\PaymentBundle\Entity\Abstracts\AbstractConnectedAccount;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
 use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
@@ -23,7 +24,7 @@ class Payment
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
+    #[ORM\Column(type: Types::INTEGER)]
     private ?int $id = null;
 
     /**
@@ -40,11 +41,15 @@ class Payment
     #[ORM\Column(type: Types::STRING, length: 180, nullable: true)]
     private ?string $gatewayTransactionId = null;
 
+    // Criar coluna gateway_coupon_id (string, nullable) para armazenar o ID do cupom usado no gateway (ex: Stripe Coupon ID, MP Campaign ID)
+    #[ORM\Column(type: Types::STRING, length: 180, nullable: true)]
+    private ?string $gatewayCouponId = null;
+
     /**
-     * Nome do gateway (ex: stripe, mercadopago)
+     * Gateway (ex: stripe, mercadopago)
      */
-    #[ORM\Column(type: Types::STRING, length: 60)]
-    private string $gatewayName;
+    #[ORM\Column(enumType: Gateway::class)]
+    private Gateway $gateway;
 
     /**
      * Status do pagamento.
@@ -57,22 +62,22 @@ class Payment
     private PaymentContextType $contextType;
 
     /**
-     * Valor total do pagamento.
+     * Valor total do pagamento (em centavos).
      */
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    private float $amount = 0.0;
+    #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
+    private int $amount = 0;
 
     /**
-     * Lucro da plataforma (Sua comissão fixa/percentual).
+     * Lucro da plataforma (em centavos).
      */
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, options: ['default' => '0.00'])]
-    private float $platformFee = 0.0;
+    #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
+    private int $platformFee = 0;
 
     /**
-     * Custo de processamento do Gateway (O que o Stripe/MP cobrou de custo técnico).
+     * Custo de processamento do Gateway (em centavos).
      */
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, options: ['default' => '0.00'])]
-    private float $gatewayFee = 0.0;
+    #[ORM\Column(type: Types::INTEGER, options: ['default' => 0])]
+    private int $gatewayFee = 0;
 
     /**
      * Indica se este pagamento requer a coleta de taxas de processamento (Stripe Reversal).
@@ -170,14 +175,25 @@ class Payment
         return $this;
     }
 
-    public function getGatewayName(): string
+    public function getGatewayCouponId(): ?string
     {
-        return $this->gatewayName;
+        return $this->gatewayCouponId;
     }
 
-    public function setGatewayName(string $gatewayName): self
+    public function setGatewayCouponId(?string $gatewayCouponId): self
     {
-        $this->gatewayName = $gatewayName;
+        $this->gatewayCouponId = $gatewayCouponId;
+        return $this;
+    }
+    
+    public function getGateway(): Gateway
+    {
+        return $this->gateway;
+    }
+
+    public function setGateway(Gateway $gateway): self
+    {
+        $this->gateway = $gateway;
         return $this;
     }
 
@@ -203,30 +219,43 @@ class Payment
         return $this;
     }
 
-    public function getAmount(): float
-    {
-        return $this->amount;
-    }
+    /**
+     * @return int valor em centavos
+     */
+    public function getAmount(): int { return $this->amount; }
 
-    public function setAmount(float $amount): self
-    {
-        $this->amount = $amount;
-        return $this;
-    }
+    /**
+     * @param int $amount valor em centavos
+     */
+    public function setAmount(int $amount): self { $this->amount = $amount; return $this; }
 
-    public function getPlatformFee(): float { return $this->platformFee; }
-    public function setPlatformFee(float $platformFee): self { $this->platformFee = $platformFee; return $this; }
+    /**
+     * @return int valor em centavos
+     */
+    public function getPlatformFee(): int { return $this->platformFee; }
 
-    public function getGatewayFee(): float { return $this->gatewayFee; }
-    public function setGatewayFee(float $gatewayFee): self { $this->gatewayFee = $gatewayFee; return $this; }
+    /**
+     * @param int $platformFee valor em centavos
+     */
+    public function setPlatformFee(int $platformFee): self { $this->platformFee = $platformFee; return $this; }
+
+    /**
+     * @return int valor em centavos
+     */
+    public function getGatewayFee(): int { return $this->gatewayFee; }
+
+    /**
+     * @param int $gatewayFee valor em centavos
+     */
+    public function setGatewayFee(int $gatewayFee): self { $this->gatewayFee = $gatewayFee; return $this; }
 
     /**
      * Calcula o valor líquido final
+     * @return int valor em centavos
      */
-    public function getNetAmount(): float
+    public function getNetAmount(): int
     {
-        // Arredondamos para 2 casas decimais para garantir precisão monetária
-        return round($this->amount - ($this->platformFee + $this->gatewayFee), 2);
+        return $this->amount - ($this->platformFee + $this->gatewayFee);
     }
 
     public function requiresFeeCollection(): bool { return $this->requiresFeeCollection; }

@@ -69,7 +69,7 @@ class StripeGatewayConfig implements GatewayConfigInterface
         return (float) $this->params->get('payment_bundle.gateways.stripe.gateway_fees.credit_card.percentage');
     }
 
-    public function getCreditCardFixedFee(): float
+    public function getCreditCardFixedFee(): int
     {
         return (float) $this->params->get('payment_bundle.gateways.stripe.gateway_fees.credit_card.fixed_fee');
     }
@@ -86,9 +86,9 @@ class StripeGatewayConfig implements GatewayConfigInterface
         return (float) $this->params->get('payment_bundle.gateways.stripe.gateway_fees.pix.percentage');
     }
 
-    public function getPixFixedFee(): float
+    public function getPixFixedFee(): int
     {
-        return (float) $this->params->get('payment_bundle.gateways.stripe.gateway_fees.pix.fixed_fee');
+        return (int) $this->params->get('payment_bundle.gateways.stripe.gateway_fees.pix.fixed_fee');
     }
 
     // --- Taxas de (Boleto) ---
@@ -97,9 +97,9 @@ class StripeGatewayConfig implements GatewayConfigInterface
         return (float) $this->params->get('payment_bundle.gateways.stripe.gateway_fees.ticket.percentage');
     }
 
-    public function getTicketFixedFee(): float
+    public function getTicketFixedFee(): int
     {
-        return (float) $this->params->get('payment_bundle.gateways.stripe.gateway_fees.ticket.fixed_fee');
+        return (int) $this->params->get('payment_bundle.gateways.stripe.gateway_fees.ticket.fixed_fee');
     }
 
     // --- Taxas da Plataforma (Globais) ---
@@ -109,7 +109,7 @@ class StripeGatewayConfig implements GatewayConfigInterface
         return $this->global->getPlatformFeePercent();
     }
 
-    public function getPlatformFeeFixed(): float
+    public function getPlatformFeeFixed(): int
     {
         return $this->global->getPlatformFeeFixed();
     }

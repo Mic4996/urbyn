@@ -176,7 +176,7 @@ class OrderPaymentProcessor
             $order->getSeller()->getId(),
             'Novo Pagamento Confirmado! 💸',
             sprintf('O pedido #%d (%s) foi pago via %s. Inicie a preparação.',
-                $order->getId(), NumberHelper::formatToBRL($order->getTotal()), ucfirst($gatewayName)),
+                $order->getId(), NumberHelper::formatToBRL($order->getTotalCents() / 100), ucfirst($gatewayName)),
             Notification::TYPE_SUCCESS,
             $this->generateManagerLink($order)
         );
