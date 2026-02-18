@@ -8,14 +8,14 @@
     <div class="w-full pt-4 pb-2 sm:pb-4">
 
         {% set breadcrumbs = [
-            { 'title': workspaceProfile.name, 'route': 'booking_client.catalog.index', 'params': { 
+            { 'title': workspaceProfile.name, 'route': 'booking_client.shopping_list.index', 'params': { 
                 'workspace_profile_slug': workspaceProfile.getSlug() 
                 } 
             }
         ] %}
 
         {% set page_header_data = {
-            'back_route_name': 'booking_client.catalog.index',
+            'back_route_name': 'booking_client.shopping_list.index',
             'back_route_params': { 'workspace_profile_slug': workspaceProfile.getSlug() },
             'urlLogo': logo_business_path(workspaceProfile),
             'breadcrumbs': breadcrumbs,

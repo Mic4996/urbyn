@@ -38,3 +38,7 @@ plugin_booking:
     resource: ../src/Bundles/Plugins/Booking/Resources/config/routes.yaml
     type: yaml
 
+order_bundle:
+    resource: ../src/Bundles/OrderBundle/Resources/config/routes.yaml
+    type: yaml
+

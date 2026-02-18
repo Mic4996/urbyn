@@ -160,4 +160,9 @@ class OrderItem implements PayableItemInterface
 
         return $parts ? implode(', ', $parts) : null;
     }
+
+    public function getStockReferenceId(): ?int
+    {
+        return $this->item?->getId();
+    }
 }

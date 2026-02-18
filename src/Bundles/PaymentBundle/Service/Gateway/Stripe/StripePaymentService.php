@@ -5,6 +5,7 @@ namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
+use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Bundles\PaymentBundle\Util\StripeIdHelper;
@@ -51,10 +52,19 @@ class StripePaymentService
 
         // Enriquecemos os dados
         $methodType = PaymentMethodType::tryFrom($paymentIntent->payment_method_types[0] ?? '') ?? PaymentMethodType::UNKNOWN;
+       
+        // O Stripe retorna o timestamp em segundos. 
+        $stripeTimestamp = $paymentIntent->created; 
+        // Se houver charges (cobranças), a primeira costuma ter o timestamp mais preciso da transação
+        if (!empty($paymentIntent->charges->data)) {
+            $stripeTimestamp = $paymentIntent->charges->data[0]->created;
+        }
 
+        $paidAt = (new \DateTimeImmutable())->setTimestamp($stripeTimestamp);
         $payment->setGatewayTransactionId($paymentIntent->id)
                 ->setMethodType($methodType)
-                ->setPaidAt(new \DateTimeImmutable());
+                ->setStatus(PaymentStatus::PAID)
+                ->setPaidAt($paidAt);
 
         return $payment;
     }
@@ -87,6 +97,8 @@ class StripePaymentService
 
             if ($intent) {
                 $this->logger->debug('[StripePaymentService] PaymentIntent recuperado com sucesso.', ['pi' => $intent->id]);
+            }else{
+                $this->logger->debug('[StripePaymentService] PaymentIntent não encontrado.', ['id' => $paymentId]);
             }
 
             return $intent;

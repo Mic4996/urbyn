@@ -3,10 +3,12 @@
 namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago;
 
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
+use App\Bundles\PaymentBundle\DTO\MercadoPagoRemoteResult;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
+use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use MercadoPago\Client\Common\RequestOptions;
 use MercadoPago\Client\Payment\PaymentClient;
@@ -24,24 +26,8 @@ class MercadoPagoPaymentService
         private readonly LoggerInterface $logger
     ) {}
 
-    /**
-     * Sincroniza o pagamento local com o estado atual do Mercado Pago e valida se está aprovado.
-     *
-     * @throws \RuntimeException se o pagamento não estiver aprovado ou não for encontrado.
-     */
-    public function syncAndValidatePayment(string $gatewayId): Payment
+    public function getSellerAccessToken(Payment $payment): string
     {
-        $this->logger->debug('[MercadoPagoPaymentService] Iniciando sincronização via ID Local/Gateway.', ['id' => $gatewayId]);
-
-        // Busca entidade local
-         /** @var Payment|null $payment */
-        $payment = $this->paymentRepository->findOneByGatewayId($gatewayId, Gateway::MERCADOPAGO);
-
-        if (!$payment) {
-            $this->logger->error('[MercadoPagoPaymentService] Pagamento local não encontrado para o ID fornecido.', ['id' => $gatewayId]);
-            throw new \RuntimeException("Pagamento local não encontrado para o ID: $gatewayId");
-        }
-
         try {
             // Tenta obter a conta conectada
             $sellerAccount = $payment->getConnectedAccount();
@@ -62,24 +48,51 @@ class MercadoPagoPaymentService
             if (empty($accessToken)) {
                 throw new \RuntimeException("Nenhum Access Token disponível para processar o pagamento MP.");
             }
+            return $accessToken;
+        } catch (\RuntimeException $e) {
+            $this->logger->error('[MercadoPagoPaymentService] Erro ao obter o Access Token.', [
+                'payment_id' => $payment->getId(),
+                'error' => $e->getMessage()
+            ]);
+            throw $e;
+        }  
+    }
 
-            // Obter o pagamento do Mercado Pago
-            $mpPayment = $this->getRemotePayment($payment->getGatewayTransactionId() ?? $gatewayId, $accessToken);
+    /**
+     * Sincroniza o pagamento local com o estado atual do Mercado Pago e valida se está aprovado.
+     *
+     * @throws \RuntimeException se o pagamento não estiver aprovado ou não for encontrado.
+     */
+    public function syncAndValidatePayment(string $gatewayId): Payment
+    {
+        $this->logger->debug('[MercadoPagoPaymentService] Iniciando sincronização via ID Local/Gateway.', ['id' => $gatewayId]);
 
-            if (!$mpPayment || $mpPayment->status !== 'approved') {
-                throw new \RuntimeException("O pagamento ainda não consta como aprovado no Mercado Pago. Status: " . ($mpPayment->status ?? 'n/a'));
+        // Busca entidade local
+         /** @var Payment|null $payment */
+        $payment = $this->paymentRepository->findOneByGatewayId($gatewayId, Gateway::MERCADOPAGO);
+
+        if (!$payment) {
+            $this->logger->error('[MercadoPagoPaymentService] Pagamento local não encontrado para o ID fornecido.', ['id' => $gatewayId]);
+            throw new \RuntimeException("Pagamento local não encontrado para o ID: $gatewayId");
+        }
+
+        try {
+            // Obter token
+            $accessToken = $this->getSellerAccessToken($payment);
+            $remotePayment = $this->getRemotePayment($accessToken, (string)$payment->getId());
+
+            if (!$remotePayment) {
+                throw new \RuntimeException("Pagamento não encontrado no Mercado Pago.");
             }
 
-            // Atualização dos dados do pagamento local
-            $methodType = $this->mapPaymentMethod($mpPayment->payment_type_id);
-            
-            $payment->setMethodType($methodType)
-                    ->setPaidAt(new \DateTimeImmutable($mpPayment->date_approved));
-
-            // Se o ID que veio agora gravamos o ID de transação real
-            if ($mpPayment->id) {
-                $payment->setGatewayTransactionId((string)$mpPayment->id);
+            if (!$remotePayment->isApproved()) {
+                throw new \RuntimeException("O pagamento ainda não consta como aprovado no Mercado Pago. Status: " . ($remotePayment->status ?? 'n/a'));
             }
+
+            $payment->setStatus(PaymentStatus::PAID)
+                    ->setPaidAt($remotePayment->dateApproved)
+                    ->setGatewayTransactionId($remotePayment->mpId)
+                    ->setMethodType($this->mapPaymentMethod($remotePayment->paymentTypeId));
 
             return $payment;
 
@@ -92,21 +105,32 @@ class MercadoPagoPaymentService
         }
     }
 
+    public function getRemotePayment(string $accessToken, ?string $localPaymentId = null, ?int $resourceId = null): ?MercadoPagoRemoteResult
+    {
+        if ($resourceId) {
+            $rawPayment = $this->fetchPaymentById($resourceId, $accessToken);
+            return $rawPayment ? $this->mapToDTO($rawPayment) : null;
+        }
+
+        if ($localPaymentId) {
+            return $this->findRemotePaymentByReference($localPaymentId, $accessToken);
+        }
+
+        return null;
+    }
+
     /**
-     * Busca um pagamento direto pelo ID do Mercado Pago (gateway_transaction_id).
-     * Ideal para quando já temos o ID gravado.
+     * Busca o pagamento pelo ID numérico real.
      */
-    public function getRemotePayment(string $mpPaymentId, string $accessToken): ?MPPayment
+    public function fetchPaymentById(int $id, string $accessToken): ?MPPayment
     {
         try {
             $client = new PaymentClient();
-            return $client->get((int)$mpPaymentId, new RequestOptions(
-                access_token: $accessToken
-            ));
+            return $client->get($id, new RequestOptions(access_token: $accessToken));
         } catch (MPApiException $e) {
             $this->logger->error('[MercadoPago] Erro ao obter pagamento por ID', [
-                'mp_id' => $mpPaymentId,
-                'error' => $e->getApiResponse()?->getContent(),
+                'id' => $id,
+                'error' => $e->getApiResponse()?->getContent()
             ]);
             return null;
         }
@@ -115,11 +139,10 @@ class MercadoPagoPaymentService
     /**
      * Busca o pagamento usando o external_reference (ID do nosso Payment local).
      */
-    public function findRemotePaymentByReference(string $reference, string $accessToken): ?MPPayment
+    public function findRemotePaymentByReference(string $reference, string $accessToken): ?MercadoPagoRemoteResult
     {
         try {
             $client = new PaymentClient();
-
             $searchRequest = new MPSearchRequest(1, 0, [
                 "sort" => "date_created",
                 "criteria" => "desc",
@@ -129,25 +152,43 @@ class MercadoPagoPaymentService
                 "end_date" => "NOW"
             ]);
 
-            $response = $client->search($searchRequest, new RequestOptions(
-                access_token: $accessToken
-            ));
+            $response = $client->search($searchRequest, new RequestOptions(access_token: $accessToken));
 
             if (!empty($response->results) && isset($response->results[0])) {
-                // O search retorna um array de objetos genéricos, 
-                // mas que representam os dados do pagamento.
-                return $response->results[0];
+                return $this->mapToDTO($response->results[0]);
             }
             
             return null; 
-
         } catch (MPApiException $e) {
             $this->logger->error('[MercadoPago] Erro ao buscar pagamento por referência', [
                 'reference' => $reference,
                 'mp_error' => $e->getApiResponse()?->getContent(),
             ]);
             return null;
+        } catch (\Exception $e) {
+            $this->logger->error('[MercadoPago] Erro na busca por referência', [
+                'ref' => $reference,
+                'error' => $e->getMessage()
+            ]);
+            return null;
         }
+    }
+
+    private function mapToDTO(mixed $data): MercadoPagoRemoteResult
+    {
+        // O MP retorna ora como array (no search), ora como objeto (no get)
+        // Vamos tratar ambos para garantir a segurança
+        $d = (object) $data;
+
+        return new MercadoPagoRemoteResult(
+            mpId: (string) $d->id,
+            status: (string) $d->status,
+            statusDetail: (string) ($d->status_detail ?? ''),
+            dateApproved: isset($d->date_approved) ? new \DateTimeImmutable($d->date_approved) : null,
+            paymentTypeId: (string) ($d->payment_type_id ?? ''),
+            transactionAmount: (float) ($d->transaction_amount ?? 0),
+            externalReference: (string) ($d->external_reference ?? '')
+        );
     }
 
     private function mapPaymentMethod(?string $mpMethodId): PaymentMethodType

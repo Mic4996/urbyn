@@ -3,40 +3,25 @@
 namespace App\Bundles\PaymentBundle\Event;
 
 use App\Bundles\PaymentBundle\Enum\Gateway;
-use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
-use App\Enum\ActionSource;
 
 /**
  * Disparado quando um estorno é processado (REFUNDED)
  */
 final class PaymentRefundedEvent extends AbstractPaymentEvent {
 
-    private ActionSource $actionSource;
-    private string $reason;
-
     public function __construct(
-        Gateway $gateway,
-        string $gatewayId,
-        PaymentContextType $contextType,
-        PaymentStatus $oldStatus,
-        PaymentStatus $newStatus,
-        int $paymentId,
-        ActionSource $actionSource,
-        string $reason
+        private readonly Gateway $gateway,
+        private readonly string $gatewayId, // ID no Stripe (ch_...) ou MP
+        private readonly int $amount,
+        private readonly int $paymentId,
+        private readonly ?PaymentStatus $previousStatus = null
     ) {
-        $this->actionSource = $actionSource;
-        $this->reason = $reason;
-        parent::__construct($gateway, $gatewayId, $contextType, $oldStatus, $newStatus, $paymentId);
+        parent::__construct($gateway, $gatewayId, $paymentId, $previousStatus);
     }
 
-    public function getActionSource(): ActionSource
+    public function getAmount(): int
     {
-        return $this->actionSource;
-    }
-
-    public function getReason(): string
-    {
-        return $this->reason;
+        return $this->amount;
     }
 }

@@ -4,6 +4,7 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    timezone: 'America/Sao_Paulo'
     app.default_avatar_path: '/images/avatar.png' 
     app.default_logo_business_path: '/images/store-alt.png'
     app.logo_url: '/assets/logo/logo.png'
@@ -16,7 +17,6 @@ parameters:
     #app.super_admin: '%env(USER_SUPER_ADMIN)%'
     app.security_sender_email: '%env(SECURITY_SENDER_EMAIL)%'
     app.support_sender_email: '%env(SUPPORT_SENDER_EMAIL)%'
-    app.default_timezone: 'America/Sao_Paulo'
     app.telegram_bot_token: '%env(TELEGRAM_BOT_TOKEN)%'
 
     # --- Armazenamento ---
@@ -69,10 +69,6 @@ services:
         tags:
             - { name: kernel.event_listener, event: kernel.request, method: onKernelRequest }
             - { name: kernel.event_listener, event: kernel.response, method: onKernelResponse }
-
-    App\Service\DateTimeHelper:
-        arguments:
-            $defaultTimezone: '%app.default_timezone%' # Injeta o timezone padrão do Symfony
 
     # Configuração para a nossa nova Runtime da extensão Twig
     App\Twig\Runtime\AssetExtensionRuntime:

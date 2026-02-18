@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Bundles\OrderBundle\EventSubscriber;
+
+use App\Bundles\Core\Entity\Notification;
+use App\Bundles\Core\Service\NotificationService;
+use App\Bundles\OrderBundle\OrderLinkProvider\OrderLinkRegistry;
+use App\Entity\Abstracts\AbstractOrder;
+use App\Enum\ActionSource;
+use App\Enum\OrderStatus;
+use App\Event\Order\OrderCanceledEvent;
+use App\Event\Order\OrderCreatedEvent;
+use App\Event\Order\OrderStatusChangedEvent;
+use App\Helper\NumberHelper;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+
+class OrderSellerNotificationSubscriber implements EventSubscriberInterface
+{
+    public function __construct(
+        private readonly NotificationService $notificationService,
+        private readonly OrderLinkRegistry $linkRegistry
+    ) {}
+
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            OrderCreatedEvent::NAME       => 'onOrderCreated',
+            OrderCanceledEvent::NAME     => 'onCanceled',
+            OrderStatusChangedEvent::NAME => 'onStatusChanged',
+        ];
+    }
+
+    public function onCanceled(OrderCanceledEvent $event): void
+    {
+        $order = $event->getOrder();
+        if (!$order instanceof AbstractOrder || $event->getSource() !== ActionSource::SYSTEM) return;
+
+        $workspace = $order->getSeller();
+        if (!$workspace) return;
+
+        $this->notificationService->notifyWorkspace(
+            $workspace->getId(),
+            "Pedido Perdido ❌",
+            "O pedido #{$order->getId()} foi cancelado por falta de confirmação.",
+            Notification::TYPE_ERROR,
+            $this->linkRegistry->getAdminLink($order)
+        );
+    }
+
+    public function onOrderCreated(OrderCreatedEvent $event): void
+    {
+        $order = $event->getOrder();
+        if (!$order instanceof AbstractOrder) return;
+
+        $workspace = $order->getSeller();
+        if (!$workspace) return;
+
+        $total = NumberHelper::formatToBRL($order->getTotalCents() / 100);
+        
+        $this->notificationService->notifyWorkspace(
+            $workspace->getId(),
+            "Oba! Novo pedido chegando ✨",
+            sprintf('%s enviou o Pedido #%d no valor de %s.', $order->getCustomerName() ?? 'Cliente', $order->getId(), $total),
+            Notification::TYPE_SUCCESS,
+            $this->linkRegistry->getAdminLink($order)
+        );
+    }
+
+    public function onStatusChanged(OrderStatusChangedEvent $event): void
+    {
+        $order = $event->getOrder();
+        if (!$order instanceof AbstractOrder) return;
+
+        // O lojista só quer saber se o Cliente ou o Pagamento mudaram algo
+        if (!in_array($event->getSource(), [ActionSource::CUSTOMER, ActionSource::PAYMENT_GATEWAY])) {
+            return;
+        }
+
+        $content = $this->getSellerMessage($event->getNewStatus(), $order);
+        
+        $this->notificationService->notifyWorkspace(
+            $order->getSeller()->getId(),
+            $content['title'],
+            $content['body'],
+            $content['type'],
+            $this->linkRegistry->getAdminLink($order)
+        );
+    }
+
+    private function getSellerMessage(OrderStatus $status, AbstractOrder $order): array
+    {
+        return match ($status) {
+            OrderStatus::PAID => [
+                'title' => 'Dinheiro no caixa! 💸',
+                'body' => "O pagamento do pedido #{$order->getId()} foi confirmado.",
+                'type' => Notification::TYPE_SUCCESS
+            ],
+            OrderStatus::CANCELED => [
+                'title' => 'Pedido cancelado 🛑',
+                'body' => "O pedido #{$order->getId()} foi cancelado pelo cliente ou sistema.",
+                'type' => Notification::TYPE_WARNING
+            ],
+            default => [
+                'title' => "Atualização no Pedido #{$order->getId()}",
+                'body' => "O status mudou para: {$status->label()}.",
+                'type' => Notification::TYPE_INFO
+            ],
+        };
+    }
+}

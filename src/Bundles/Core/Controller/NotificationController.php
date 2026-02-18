@@ -116,4 +116,27 @@ class NotificationController extends AbstractController
         // Se não for para redirecionar ou não houver link, volta para a lista
         return $this->redirectToRoute('core_bundle.notifications.index');
     }
+
+    #[Route('/read-all', name: 'read_all', methods: ['POST', 'GET'])]
+    public function readAll(Request $request): Response
+    {
+        $user = $this->userProvider->getUser();
+        if (!$user) {
+            return $this->json(['success' => false], Response::HTTP_UNAUTHORIZED);
+        }
+
+        $profile = $this->wsProvider->getProfile();
+        
+        // Marcar todas como lidas via Repositório (mais performático que carregar todas as entidades)
+        $this->notificationRepository->markAllAsRead(
+            (int) $user->getId(), 
+            $profile ? (int) $profile->getId() : null
+        );
+
+        $this->addFlash(Toast::SUCCESS, 'Todas as notificações foram marcadas como lidas.');
+
+        // Redireciona de volta para onde o usuário estava
+        $referer = $request->headers->get('referer');
+        return $referer ? $this->redirect($referer) : $this->redirectToRoute('notifications.index');
+    }
 }

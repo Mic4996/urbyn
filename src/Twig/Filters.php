@@ -162,6 +162,10 @@ class Filters extends AbstractExtension
             return sprintf('há %d minuto%s', $diff->i, $diff->i > 1 ? 's' : '');
         }
 
-        return sprintf('há %d segundo%s', $diff->s, $diff->s > 1 ? 's' : '');
+        if ($diff->s >= 10) {
+            return sprintf('há %d segundos', $diff->s);
+        }
+
+        return 'agora mesmo';
     }
 }

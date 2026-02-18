@@ -11,6 +11,7 @@ use App\Form\Type\ColorSelectType;
 use App\Form\Type\ElSelectType;
 use App\Form\Type\SizeSelectType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -27,10 +28,12 @@ class ShoppingListItemType extends AbstractType
         /** @var Item $item */
         $item = $options['item'];
         $booking = $options['booking'];
+        $quantityChoices = $this->quantityHelper->generateQuantityChoices($item);
 
         // --- QUANTIDADE (SELECT) ---
         $builder->add('quantity', ElSelectType::class, [
-            'choices' => $this->quantityHelper->generateQuantityChoices($item),
+            'choices' => $quantityChoices,
+            'disabled' => empty($quantityChoices),
             'label' => 'Quantidade',
             'required' => true,
         ]);
@@ -42,6 +45,7 @@ class ShoppingListItemType extends AbstractType
         $builder->add('customQuantity', TextType::class, [
             'label' => 'Quantidade personalizada',
             'required' => false,
+            'disabled' => empty($quantityChoices),
             'attr' => [
                 'data-max' => $item->getUnitType()->isKilogram() ? $item->getEffectiveMaxQuantity() / 1000 : $item->getEffectiveMaxQuantity(),
                 'data-min' => $item->getUnitType()->isKilogram() ? $item->getMinQuantity() / 1000 : $item->getMinQuantity(),
@@ -52,6 +56,12 @@ class ShoppingListItemType extends AbstractType
 
         // Cores e Tamanhos
         $this->addVariationFields($builder, $item, $booking);
+
+        // Botao submit
+        $builder->add('submit', SubmitType::class, [
+            'label' => 'Adicionar à lista',
+            'disabled' => empty($quantityChoices)
+        ]);
     }
 
     private function addVariationFields(FormBuilderInterface $builder, Item $item, Booking $booking): void

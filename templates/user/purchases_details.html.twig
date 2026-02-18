@@ -34,12 +34,27 @@
                     </div>
                 {% endif %}
 
+                {% if order.status.isAwaitingConfirmation() %}
+                    {% set isToday = order.scheduledAt|date('Y-m-d') == "now"|date('Y-m-d') %}
+
+                    <div class="mb-4 flex items-center gap-2 p-3 bg-indigo-50 border-l-4 border-indigo-500 rounded-r-md">
+                        {{ ux_icon('lucide:clock', { class: 'w-4 h-4 text-indigo-600' }) }}
+                        <p class="text-sm text-indigo-900">
+                            Aguardando confirmação do <b>{{ order.getSellerName() }}</b> até às 
+                            <span class="font-bold">
+                                {{ order.scheduledAt|date('H:i') }}
+                                {% if not isToday %} do dia {{ order.scheduledAt|date('d/m') }}{% else %} de hoje{% endif %}
+                            </span>.
+                        </p>
+                    </div>
+                {% endif %}
+
                 {# Historico de transaçoes #}
                 {% if order.paymentFlow.isOnline() %}
 
                     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
                         {% set canShowPayButton = order.status.isAwaitingPayment() and 
-                            (currentPayment is null or currentPayment.status.isFailed() or currentPayment.status.isExpired()) 
+                            (currentPayment is null or currentPayment.status.isFailed() or currentPayment.status.isExpired() or currentPayment.status.isCanceled()) 
                         %}
                         {% if order.paymentFlow.isOnline() and canShowPayButton and paymentForm is not null %}
                                 <div class="shrink-0">
@@ -58,14 +73,14 @@
                     </div>
 
                     {# Historico de transaçoes #}
-                    {% if order.getPayments()|length > 0 %}
+                    {% if payments|length > 0 %}
                         <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
                             {{ ux_icon('lucide:history', { class: 'w-5 h-5 text-indigo-500 inline mr-2' }) }}
                             Histórico de Transações
                         </h3>
                         <div class="mt-4 space-y-1 border-b border-gray-100 dark:border-gray-800">
                             <div class="relative before:absolute before:inset-0 before:ml-[11px] before:h-full before:w-0.5 before:bg-gray-100 dark:before:bg-gray-700">
-                                {% for entry in order.getPayments() %}
+                                {% for entry in payments %}
                                     <div class="relative flex items-start gap-4 py-4 px-0 bg-white dark:bg-transparent">
                                         <div class="z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-white dark:ring-gray-900 
                                             {% if entry.isPaid() %} bg-green-100 text-green-600 
@@ -107,20 +122,20 @@
                                                 <span class="text-[11px] leading-relaxed text-gray-500 dark:text-gray-400 flex items-center">
                                                     {{ entry.status.label() }}
 
-                                                    {% if currentPayment is not null and currentPayment.id == entry.id and not currentPayment.status.isFinal() %}
+                                                    {% if currentPayment is not null and currentPayment.id == entry.id and not currentPayment.status.isFinal() and not currentPayment.status.isRefundPending() %}
                                                         <span class="ml-2 text-[9px] font-mono text-gray-400 bg-gray-50 dark:bg-gray-800 px-1 rounded" title="Data de Expiração">
                                                             (expira em {{ currentPayment.getExpiresAt()|date('d/m H:i') }})
                                                         </span>
                                                     {% endif %}
                                                     
-                                                    {% if entry.getGatewayTransactionId() %}
+                                                    {% if entry.getGatewayTransactionId() and entry.status.isFinal() %}
                                                         <span class="text-gray-400 dark:text-gray-500 ml-2 font-mono bg-gray-50 dark:bg-gray-800 px-1 rounded" title="ID da Transação">
                                                             #{{ entry.getGatewayTransactionId() }}
                                                         </span>
                                                     {% endif %}
                                                 </span>
                                             </div>
-                                            {% if currentPayment is not null and currentPayment.id == entry.id and not currentPayment.status.isFinal() %}
+                                            {% if currentPayment is not null and currentPayment.id == entry.id and not currentPayment.status.isFinal() and not currentPayment.status.isRefundPending() %}
                                                 <div class="flex items-center gap-3 mt-2">
                                                     {% if currentPayment.getCheckoutUrl() %}
                                                         <a href="{{ currentPayment.getCheckoutUrl() }}" target="_blank" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1">
@@ -146,7 +161,7 @@
                                                             <div class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></div>
                                                             <span class="text-[10px] font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-400">Solicitação de Estorno</span>
                                                         </div>
-                                                        <span class="text-[10px] font-bold text-gray-900 dark:text-white">{{ refund.getAmount()|brl }}</span>
+                                                        <span class="text-[10px] font-bold text-gray-900 dark:text-white">{{ (refund.getAmount() / 100)|brl }}</span>
                                                     </div>
                                                     
                                                     <div class="mt-1 flex items-center justify-between">
@@ -155,7 +170,7 @@
                                                         </span>
                                                         
                                                         {% if refund.status.value == 'retry_scheduled' %}
-                                                            <span class="text-[9px] text-amber-600 italic">Nova tentativa automática agendada</span>
+                                                            <span class="text-[9px] text-amber-600 italic">Próxima tentativa: {{ refund.nextAttemptAt|date('d/m') == "now"|date('d/m') ? 'Hoje às ' ~ refund.nextAttemptAt|date('H:i') : refund.nextAttemptAt|date('d/m [H:i]') }}</span>
                                                         {% endif %}
                                                     </div>
 

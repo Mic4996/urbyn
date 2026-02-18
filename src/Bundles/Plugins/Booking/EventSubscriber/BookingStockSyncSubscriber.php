@@ -4,8 +4,8 @@ namespace App\Bundles\Plugins\Booking\EventSubscriber;
 
 use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Plugins\Booking\Enum\ItemUpdateSource;
-use App\Bundles\Plugins\Booking\Event\BookingStockEvent;
 use App\Bundles\Plugins\Booking\Repository\ItemRepository;
+use App\Event\StockAdjustmentEvent;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -19,11 +19,11 @@ public function __construct(
     public static function getSubscribedEvents(): array
     {
         return [
-            BookingStockEvent::class => 'onStockSync',
+            StockAdjustmentEvent::class => 'onStockSync',
         ];
     }
 
-    public function onStockSync(BookingStockEvent $event): void
+    public function onStockSync(StockAdjustmentEvent $event): void
     {
         /**
          * Busca a versão mais recente do item no banco

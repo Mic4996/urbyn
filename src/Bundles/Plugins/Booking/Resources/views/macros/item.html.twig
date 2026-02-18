@@ -47,9 +47,12 @@
                     </div>
                 </div>
             </div>
-            <button type="submit" class="w-full flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-6 py-3 text-base font-medium text-white hover:bg-indigo-700 transition-colors">
-                Atualizar item
-            </button>
+            {{ form_widget(form.submit, { 
+                'attr': { 
+                    'class': ui_button_primary_classes('justify-center mt-6 w-full px-8 py-3 text-base font-medium text-white') 
+                }, 
+                'label': 'Atualizar item' 
+            }) }}
           {{ form_end(form) }}
           
         </el-dialog-panel>
@@ -59,10 +62,7 @@
 </el-dialog>
 {% endmacro %}
 
-
-
 {% macro item_details_add(modalId, item, form, catalog) %}
-
 <el-dialog>
   <dialog id="{{ modalId }}" class="relative z-10 backdrop:bg-transparent">
     <el-dialog-backdrop class="fixed inset-0 hidden bg-gray-500/75 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in md:block"></el-dialog-backdrop>
@@ -99,7 +99,6 @@
                 </section>
 
                 <section aria-labelledby="options-heading" class="mt-10">
-                  {# <h3 id="options-heading">Product options</h3> #}
 
                       {{ form_start(form,
                           {
@@ -123,7 +122,6 @@
 
                           <div class="mt-4">
                               <div class="js-order-item-quantity-container">
-                                  {# {{ form_row(form.quantity) }} #}
                                   <div>
                                     {{ form_label(form.quantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
                                     {{ form_widget(form.quantity) }}
@@ -142,10 +140,12 @@
                                   </div>
                               </div>
                           </div>
-                          <button type="submit"
-                              class="mt-6 cursor-pointer flex w-full items-center justify-center rounded-md border border-transparent bg-indigo-600 px-8 py-3 text-base font-medium text-white hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-hidden">
-                              Adicionar à lista
-                          </button>
+                          {{ form_widget(form.submit, { 
+                              'attr': { 
+                                  'class': ui_button_primary_classes('justify-center mt-6 w-full px-8 py-3 text-base font-medium text-white') 
+                              }, 
+                              'label': 'Adicionar à lista' 
+                          }) }}
                       {{ form_end(form) }}
                 </section>
               </div>

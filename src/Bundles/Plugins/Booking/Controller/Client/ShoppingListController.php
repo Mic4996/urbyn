@@ -4,7 +4,7 @@ namespace App\Bundles\Plugins\Booking\Controller\Client;
 
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Traits\Http\HttpResponderTrait;
-use App\Bundles\PaymentBundle\Service\CheckoutManager;
+use App\Bundles\PaymentBundle\Checkout\Registry\CheckoutValidatorRegistry;
 use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Plugins\Booking\Entity\ShoppingListItem;
 use App\Bundles\Plugins\Booking\Provider\BookingClientProvider;
@@ -30,7 +30,7 @@ class ShoppingListController extends AbstractController
         private readonly ShoppingListItemFormFactory $listItemFormFactory,
         private readonly ShoppingListService $shoppingListService,
         private readonly BookingClientProvider $bookingProvider,
-        private readonly CheckoutManager $checkoutManager,
+        private readonly CheckoutValidatorRegistry $checkoutValidator,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -53,7 +53,7 @@ class ShoppingListController extends AbstractController
             }
         }
         // O Manager executa a infraestrutura (Contas) E as regras do Plugin
-        $validation = $this->checkoutManager->validateAll(
+        $validation = $this->checkoutValidator->validateAll(
             $shoppingList, $this->generateUrl("booking_client.shopping_list.index", [
                 'workspace_profile_slug' => $profile->getSlug()
             ])

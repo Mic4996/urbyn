@@ -15,7 +15,11 @@ enum PaymentStatus: string
     case FAILED = 'failed';
     case EXPIRED = 'expired';
     case CANCELED = 'canceled';
-    case REFUNDED = 'refunded';
+
+    // ESTADOS DE ESTORNO
+    case REFUND_PENDING = 'refund_pending';     // Estorno solicitado, aguardando conclusão (Retry)
+    case REFUNDED = 'refunded';                // Estorno total confirmado pelo Gateway
+    //case PARTIALLY_REFUNDED = 'partially_refunded'; // Estorno parcial confirmado
 
     // Pagamento sem cobrança (ex: trial, assinatura gratuita)
     case NO_PAYMENT_REQUIRED = 'no_payment_required';
@@ -31,8 +35,11 @@ enum PaymentStatus: string
             self::FAILED => 'Falhou',
             self::EXPIRED => 'Expirado',
             self::CANCELED => 'Cancelado',
+            self::REFUND_PENDING => 'Estorno Pendente',
             self::REFUNDED => 'Reembolsado',
+            //self::PARTIALLY_REFUNDED => 'Reembolsado Parcial',
             self::NO_PAYMENT_REQUIRED => 'Sem Cobrança',
+            default => $this->value
         };
     }
 
@@ -46,8 +53,11 @@ enum PaymentStatus: string
             self::FAILED => 'text-red-600 dark:text-red-400',
             self::EXPIRED => 'text-gray-500 dark:text-gray-400',
             self::CANCELED => 'text-gray-500 dark:text-gray-400',
-            self::REFUNDED => 'text-indigo-600 dark:text-indigo-400',
             self::NO_PAYMENT_REQUIRED => 'text-emerald-600 dark:text-emerald-400',
+            self::REFUND_PENDING => 'text-amber-600 dark:text-amber-400',
+            self::REFUNDED => 'text-indigo-600 dark:text-indigo-400',
+            //self::PARTIALLY_REFUNDED => 'text-indigo-500',
+            default => 'text-gray-500'
         };
     }
 
@@ -61,8 +71,11 @@ enum PaymentStatus: string
             self::FAILED => 'bg-red-100 text-red-800',
             self::EXPIRED => 'bg-gray-100 text-gray-800',
             self::CANCELED => 'bg-gray-100 text-gray-800',
-            self::REFUNDED => 'bg-indigo-100 text-indigo-800',
             self::NO_PAYMENT_REQUIRED => 'bg-emerald-100 text-emerald-800',
+            self::REFUND_PENDING => 'bg-amber-100 text-amber-800',
+            self::REFUNDED => 'bg-indigo-100 text-indigo-800',
+            //self::PARTIALLY_REFUNDED => 'bg-indigo-50 text-indigo-700',
+            default => 'bg-gray-100 text-gray-800'
         };
     }
 
@@ -107,4 +120,11 @@ enum PaymentStatus: string
     {
         return $this === self::REFUNDED;
     }
+
+    // Refund Pending
+    public function isRefundPending(): bool
+    {
+        return $this === self::REFUND_PENDING;
+    }
+    
 }

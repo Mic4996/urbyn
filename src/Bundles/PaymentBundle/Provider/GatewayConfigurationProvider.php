@@ -43,7 +43,7 @@ class GatewayConfigurationProvider
     {
         return [
             'percent' => $this->globalConfig->getPlatformFeePercent(),
-            'fixed'   => $this->globalConfig->getPlatformFeeFixed(),
+            'fixed'   => $this->globalConfig->getPlatformFeeFixed() / 100,
         ];
     }
 
@@ -55,7 +55,7 @@ class GatewayConfigurationProvider
                 'icon' => 'lucide:credit-card',
                 'name' => 'Cartão de Crédito',
                 'percentage' => $gateway->getCreditCardPercentageFee(),
-                'fixed' => $gateway->getCreditCardFixedFee(),
+                'fixed' => $gateway->getCreditCardFixedFee() / 100,
                 'international_extra' => $gateway->getCreditCardInternationalExtra(),
             ];
         }
@@ -65,7 +65,7 @@ class GatewayConfigurationProvider
                 'icon' => 'lucide:scan-line',
                 'name' => 'Pix',
                 'percentage' => $gateway->getPixPercentageFee(),
-                'fixed' => $gateway->getPixFixedFee(),
+                'fixed' => $gateway->getPixFixedFee() / 100,
                 'international_extra' => null,
             ];
         }
@@ -75,7 +75,7 @@ class GatewayConfigurationProvider
                 'icon' => 'lucide:ticket',
                 'name' => 'Boleto',
                 'percentage' => $gateway->getTicketPercentageFee(),
-                'fixed' => $gateway->getTicketFixedFee(),
+                'fixed' => $gateway->getTicketFixedFee() / 100,
                 'international_extra' => null,
             ];
         }

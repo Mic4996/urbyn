@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Core\Provider\Notification;
+namespace App\Bundles\Core\Provider\Platform;
 
 use App\Bundles\Core\Contracts\Platform\Notification\NotificationProviderInterface;
 use App\Bundles\Core\Entity\Notification;

@@ -2,6 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\Contract;
 
+use App\Bundles\OrderBundle\Entity\Interface\StockableItemInterface;
 use App\Enum\UnitType;
 
 /**
@@ -10,7 +11,7 @@ use App\Enum\UnitType;
  * Essa interface garante que diferentes módulos (como pedidos, assinaturas,
  * ou upgrades) possam fornecer informações consistentes ao sistema de pagamento.
  */
-interface PayableItemInterface
+interface PayableItemInterface extends StockableItemInterface
 {
     /**
      * Retorna o nome do item (usado no checkout).

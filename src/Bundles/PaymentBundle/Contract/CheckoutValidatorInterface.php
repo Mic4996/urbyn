@@ -3,7 +3,7 @@
 namespace App\Bundles\PaymentBundle\Contract;
 
 use App\Bundles\Core\Contracts\Platform\ShoppingCartInterface;
-use App\Bundles\PaymentBundle\Service\CheckoutValidationResult;
+use App\Bundles\PaymentBundle\Checkout\CheckoutValidationResult;
 
 interface CheckoutValidatorInterface
 {

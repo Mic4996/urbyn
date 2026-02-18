@@ -21,7 +21,7 @@ payment_bundle:
     checkout:
         max_attempts_per_order: 3        # Limite de 3 tentativas para evitar fraudes
         session_expiration_minutes: 60   # Tempo que a URL do gateway permanece válida
-        min_order_value_cents: 1500      # R$ 15,00 Valor minimo 
+        min_order_value_cents: 50 #1500      # R$ 15,00 Valor minimo 
 
     # ============================
     # Configuração dos Gateways

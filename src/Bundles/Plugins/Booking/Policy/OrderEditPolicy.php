@@ -2,6 +2,7 @@
 
 namespace App\Bundles\Plugins\Booking\Policy;
 
+use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\OrderChangeField;
@@ -10,10 +11,61 @@ use App\Enum\OrderStatus;
 class OrderEditPolicy
 {
     public function __construct(
-        private readonly PaymentService $paymentService
+        private readonly PaymentService $paymentService,
+        private readonly AbstractOrderService $orderService
     ) {}
 
     public function getAllowedFields(AbstractOrder $order): array
+    {
+        $fields = [];
+        $status = $order->getStatus();
+
+        // BLOQUEIO TOTAL: Status terminais ou iniciais sem confirmação
+        if (in_array($status, [
+            OrderStatus::AWAITING_CONFIRMATION, 
+            OrderStatus::CANCELED, 
+            OrderStatus::COMPLETED
+        ], true)) {
+            return $fields;
+        }
+
+        $payment = $this->orderService->getLatestPayment($order);
+        $hasActivePayment = $this->paymentService->isValidPayment($payment);
+        $isApproved = $this->orderService->hasApprovedPayment($order);
+        
+        // Novas flags de controle de "Momento"
+        //$isPostPaymentAction = in_array($status, [OrderStatus::PAID, OrderStatus::PROCESSING, OrderStatus::READY, OrderStatus::DELIVERING]);
+        $isAlreadyExecuting = in_array($status, [OrderStatus::PROCESSING, OrderStatus::READY, OrderStatus::DELIVERING]);
+
+        // REGRA PARA LOGÍSTICA (Entrega vs Retirada)
+        // Bloqueia se: Já foi pago OU se já está em processamento/entrega
+        if (!$isApproved && !$isAlreadyExecuting && !$hasActivePayment) {
+            $fields[] = OrderChangeField::LOGISTICS;
+        }
+
+        // REGRA PARA FLUXO DE PAGAMENTO (Online vs Entrega)
+        // Esta é a mais sensível. Se houver um pagamento criado (mesmo que pendente), 
+        // ou se o pedido já foi confirmado e avançou, não muda mais.
+        if (!$isApproved && !$hasActivePayment && $status === OrderStatus::CONFIRMED) {
+            $fields[] = OrderChangeField::PAYMENT_FLOW;
+        }
+
+        // REGRA PARA AGENDAMENTO (Schedule)
+        // Pode mudar até o momento em que sai para entrega/fica pronto
+        if (!$isAlreadyExecuting && $status !== OrderStatus::READY) {
+            $fields[] = OrderChangeField::SCHEDULE;
+        }
+        
+        // REGRA PARA AJUSTES (Descontos/Taxas)
+        // Estritamente proibido após o pagamento ou se já estiver pronto
+        if (!$isApproved && !$isAlreadyExecuting && !$hasActivePayment) {
+            $fields[] = OrderChangeField::ADJUSTMENTS;
+        }
+        
+        return $fields;
+    }
+
+/*     public function getAllowedFields(AbstractOrder $order): array
     {
         $fields = [];
         $status = $order->getStatus();
@@ -53,7 +105,7 @@ class OrderEditPolicy
         }
         
         return $fields;
-    }
+    } */
 
     private function isOperable(AbstractOrder $order): bool
     {

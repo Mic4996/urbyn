@@ -3,7 +3,7 @@
 namespace App\Bundles\Plugins\Booking\Validator;
 
 use App\Bundles\PaymentBundle\Contract\CheckoutValidatorInterface;
-use App\Bundles\PaymentBundle\Service\CheckoutValidationResult;
+use App\Bundles\PaymentBundle\Checkout\CheckoutValidationResult;
 use App\Bundles\Core\Contracts\Platform\ShoppingCartInterface;
 use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Core\Service\Workspace\CheckoutPolicy;
@@ -109,7 +109,7 @@ class BookingRulesValidator implements CheckoutValidatorInterface
         // Validação de Valor Mínimo
         $minimumOrderValue = $shoppingCart->getBooking()->getMinimumOrderValueCents();
         if ($minimumOrderValue > 0 && $shoppingCart->getSubtotal() < $minimumOrderValue) {
-            return CheckoutValidationResult::deny(sprintf('O valor mínimo é R$ %s', NumberHelper::formatToBRL($minimumOrderValue / 100)));
+            return CheckoutValidationResult::deny(sprintf('O valor mínimo é %s', NumberHelper::formatToBRL($minimumOrderValue / 100)));
         }
 
         return CheckoutValidationResult::allow();

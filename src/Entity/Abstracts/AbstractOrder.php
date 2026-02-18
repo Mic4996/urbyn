@@ -17,7 +17,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Timestampable\Traits\TimestampableEntity;
 use App\Entity\Abstracts\Traits\{
     OrderCustomerTrait, 
-    OrderPaymentTrait, 
+    OrderLogTrait, 
     OrderPricingTrait
 };
 
@@ -31,7 +31,7 @@ use App\Entity\Abstracts\Traits\{
 #[ORM\HasLifecycleCallbacks]
 abstract class AbstractOrder implements OrderInterface
 {
-    use TimestampableEntity, OrderCustomerTrait, OrderPaymentTrait, OrderPricingTrait;
+    use TimestampableEntity, OrderCustomerTrait, OrderLogTrait, OrderPricingTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -91,7 +91,7 @@ abstract class AbstractOrder implements OrderInterface
     public function __construct()
     {
         $this->initializeOrderAdjustments();
-        $this->initializeOrderPayments();
+        $this->initializeOrderLogs();
     }
 
     #[ORM\PrePersist]

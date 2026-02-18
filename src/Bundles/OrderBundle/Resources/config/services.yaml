@@ -1,0 +1,21 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\Bundles\OrderBundle\:
+        resource: '../../*'
+        exclude:
+            - '../../DependencyInjection/'
+            - '../../Entity/'
+            - '../../Tests/'
+
+    # Adiciona automaticamente o namespace de Twig dentro do bundle
+    App\Bundles\OrderBundle\DependencyInjection\CompilerPass\TwigPathPass:
+        tags: ['kernel.compiler_pass']
+
+
+
+
+
+

@@ -23,14 +23,22 @@
          id="notification-panel">
         <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700 flex justify-between items-center bg-gray-50/50 dark:bg-gray-800/50">
             <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Notificações</h3>
-            {# {% if unreadCount > 0 %}
-                <button class="text-[11px] font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Marcar todas como lidas</button>
-            {% endif %} #}
+            {% if unreadCount > 0 %}
+                <a href="{{ path('core_bundle.notifications.read_all') }}" 
+                class="text-[11px] font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 transition-colors">
+                    Marcar todas como lidas
+                </a>
+            {% endif %}
         </div>
 
         <div class="max-h-96 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
-            {% set notifications = getRecentNotifications(9) %}
-            {% for notification in notifications %}
+            {# {% set notifications = getRecentNotifications(9) %}
+            {% for notification in notifications %} #}
+
+{% set aggregatedItems = getRecentNotifications(9) %}
+
+{% for item in aggregatedItems %}
+    {% set notification = item.entity %}
                 <div class="relative group flex items-center hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors {{ not notification.isRead ? 'bg-indigo-50/30 dark:bg-indigo-900/10' : '' }}">
                     
                     {# Link Principal: Clica na mensagem e vai para o destino (marcando como lida) #}
@@ -51,12 +59,15 @@
                                 {% if not notification.isRead %}
                                     <span class="w-1.5 h-1.5 bg-indigo-500 rounded-full"></span>
                                 {% endif %}
+                                {% if item.count > 1 %}
+                                    <span class="ml-1 text-[10px] text-gray-400 font-normal">(+{{ item.count - 1 }})</span>
+                                {% endif %}
                             </p>
                             <p class="text-[11px] text-gray-500 dark:text-gray-400 line-clamp-2">
-                                {{ notification.message }}
+                                {{ notification.message|boldify }}
                             </p>
                             <p class="text-[10px] text-gray-400 mt-1">
-                                {{ notification.createdAt|date('d/m H:i') }}
+                                {{ notification.createdAt|format_relative_brazilian_date }}
                             </p>
                         </div>
                     </a>

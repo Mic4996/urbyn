@@ -14,8 +14,8 @@ class OrderCanceledEvent extends Event
     public function __construct(
         private readonly AbstractOrder $order,
         private readonly OrderStatus $previousStatus,
+        private readonly ActionSource $source,
         private readonly string $reason = '',
-        private readonly ActionSource $source
     ) {}
 
     public function getOrder(): AbstractOrder { return $this->order; }

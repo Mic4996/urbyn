@@ -9,8 +9,11 @@
         {% endfor %}
     {% endif %}
 
+    {# Definimos as classes de estado desabilitado do Urbyn #}
+    {% set disabled_classes = disabled ? 'opacity-60 cursor-not-allowed bg-gray-50 dark:bg-gray-700/50' : 'cursor-default bg-white dark:bg-gray-800' %}
+
     <el-select {{ block('widget_attributes') }} data-value="{{ value }}" value="{{ value }}">
-        <button type="button" class="grid w-full cursor-default grid-cols-1 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2.5 text-left 
+        <button type="button" {% if disabled %}disabled="disabled"{% endif %} class="grid w-full cursor-default grid-cols-1 rounded-lg border border-gray-200 dark:border-gray-600 {{ disabled_classes }} px-3 py-2.5 text-left 
             text-gray-900 dark:text-gray-200 focus-visible:outline-none focus-visible:ring focus-visible:ring-indigo-300 dark:focus:ring-indigo-300 focus:ring-opacity-40 sm:text-sm">
             <el-selectedcontent class="col-start-1 row-start-1 flex items-center gap-2 pr-6" data-value="{{ value }}">
                 <span class="block truncate">

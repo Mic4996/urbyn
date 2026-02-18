@@ -1,0 +1,9 @@
+# Resources/config/routes.yaml
+order_bundle:
+    resource:
+        path: ../../Controller
+        namespace: App\Bundles\OrderBundle\Controller
+    type: attribute
+    prefix: /order-hub
+    name_prefix: order_bundle.
+

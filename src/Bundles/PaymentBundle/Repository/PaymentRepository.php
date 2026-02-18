@@ -4,6 +4,7 @@ namespace App\Bundles\PaymentBundle\Repository;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
+use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Util\StripeIdHelper;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -18,6 +19,58 @@ class PaymentRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Payment::class);
+    }
+
+    /**
+     * @return Payment[]
+     */
+    public function findByContext(PaymentContextType $type, string $id): array
+    {
+        return $this->findBy(
+            [
+                'contextType' => $type,
+                'contextId' => $id
+            ],
+            ['createdAt' => 'DESC']
+        );
+    }
+
+    public function findLatestByContext(PaymentContextType $type, string $id): ?Payment
+    {
+        return $this->findOneBy(
+            ['contextType' => $type, 'contextId' => $id],
+            ['createdAt' => 'DESC']
+        );
+    }
+
+    public function countByContextAndStatus(PaymentContextType $type, string $id, PaymentStatus $status): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('count(p.id)')
+            ->where('p.contextType = :type')
+            ->andWhere('p.contextId = :id')
+            ->andWhere('p.status = :status')
+            ->setParameter('type', $type)
+            ->setParameter('id', $id)
+            ->setParameter('status', $status)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Busca pagamentos que estão PENDING há mais de X minutos
+     */
+    public function findStalePendingPayments(int $minutes = 15): array
+    {
+        $limitDate = new \DateTimeImmutable("-{$minutes} minutes");
+
+        return $this->createQueryBuilder('p')
+            ->where('p.status = :status')
+            ->andWhere('p.createdAt <= :limit')
+            ->setParameter('status', PaymentStatus::PENDING)
+            ->setParameter('limit', $limitDate)
+            ->getQuery()
+            ->getResult();
     }
 
     /**
@@ -45,12 +98,13 @@ class PaymentRepository extends ServiceEntityRepository
 
     /**
      * Busca um pagamento pelo ID do Gateway, considerando múltiplos campos possíveis.
+     * @param string $id podendo ser gatewayTransactionId, gatewaySessionId ou id primario.
      */
     public function findOneByGatewayId(string $id, Gateway $gateway): ?Payment
     {
         return $this->createQueryBuilder('p')
             ->where('p.gateway = :gateway')
-            ->andWhere('p.gatewayPaymentId = :id OR p.gatewaySessionId = :id OR p.id = :id')
+            ->andWhere('p.gatewayTransactionId = :id OR p.gatewaySessionId = :id OR p.id = :id')
             ->setParameter('gateway', $gateway->value)
             ->setParameter('id', $id)
             ->setMaxResults(1)

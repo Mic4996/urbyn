@@ -7,8 +7,8 @@ use App\Bundles\Plugins\Booking\Entity\Booking;
 use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Plugins\Booking\Entity\ShoppingList;
 use App\Bundles\Plugins\Booking\Entity\ShoppingListItem;
-use App\Bundles\Plugins\Booking\Event\BookingStockEvent;
 use App\Enum\UnitType;
+use App\Event\StockAdjustmentEvent;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
@@ -34,7 +34,7 @@ class ShoppingListManager
             // Notifica o sistema de estoque para RESTAURAR o saldo (valor positivo)
             if ($quantityToRestore > 0) {
                 $this->dispatcher->dispatch(
-                    new BookingStockEvent($item->getId(),  $quantityToRestore)
+                    new StockAdjustmentEvent($item->getId(),  $quantityToRestore)
                 );
             }
         });
@@ -131,7 +131,7 @@ class ShoppingListManager
             // Se $stockDelta for maior que zero, é uma baixa.
             if ($stockDelta !== 0.0) {
                 $this->dispatcher->dispatch(
-                    new BookingStockEvent($item->getId(), -$stockDelta)
+                    new StockAdjustmentEvent($item->getId(), -$stockDelta)
                 );
             }
         }); 

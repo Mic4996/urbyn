@@ -2,10 +2,10 @@
 
 namespace App\File\Avatar;
 
-use App\Context\UserContext;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;
 use App\Core\Storage\UserStorageInterface;
+use App\Provider\UserProvider;
 use App\Service\User\AvatarConfiguration;
 use phpDocumentor\Reflection\DocBlock\Tags\Throws;
 use Symfony\Component\Filesystem\Filesystem;
@@ -24,11 +24,11 @@ final class AvatarManager extends AbstractUploadManager implements UserStorageIn
         string $baseUploadsDir,
         string $baseInternalFilesDir,
         AvatarConfiguration $avatarConfig,
-        UserContext $userContext,
+        UserProvider $userProvider,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
-        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userContext, $filesystem, $logger);
+        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userProvider, $filesystem, $logger);
         $this->avatarSquare = $avatarConfig->getSquare();
     }
 
@@ -45,7 +45,7 @@ final class AvatarManager extends AbstractUploadManager implements UserStorageIn
     public function saveCroppedAvatar(UploadedFile $file, array $cropData): string
     {
         try {
-            $userId = $this->userContext->getUser()->getId();
+            $userId = $this->userProvider->getUser()->getId();
 
             // Validação dos dados de corte, zoom e dimensões
             $requiredCropKeys = ['topLeftX', 'topLeftY', 'bottomRightX', 'bottomRightY', 'zoom', 'width', 'height'];

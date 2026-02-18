@@ -35,8 +35,10 @@ use App\Enum\ActionSource;
 use App\Enum\OrderChangeField;
 use App\Enum\OrderStatus;
 use App\Security\Voter\WorkspaceVoter;
-use App\Service\AbstractOrderService;
-use App\Service\Order\OrderStatusTransitionManager;
+use App\Bundles\OrderBundle\Service\AbstractOrderService;
+use App\Bundles\OrderBundle\Service\OrderStatusTransitionManager;
+use App\Bundles\PaymentBundle\Enum\PaymentContextType;
+use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Support\UI\Toast;
 use Symfony\Component\Form\FormInterface;
 
@@ -54,8 +56,9 @@ class OrdersController extends AbstractController
         private readonly BookingConfig $bookingConfig,
         private readonly AbstractOrderService $orderService,
         private readonly PaymentService $paymentService,
+        private readonly PaymentRepository $paymentRepository,
         private readonly SchedulerService $schedulerService,
-        private readonly OrderEditPolicy $editPolicy,
+        private readonly OrderEditPolicy $editPolicy
     ) {}
 
     #[Route(name: 'index', methods: ['GET'])]
@@ -122,9 +125,13 @@ class OrdersController extends AbstractController
             $this->orderService->addAdjustment($order, $data)
         , 'Ajuste adicionado!')) return $this->refresh($id);
 
+        $payment = $this->orderService->getLatestPayment($order);
+        $payments = $this->orderService->getAllPayments($order);
+
         return $this->render("@BookingPlugin/order_details.html.twig", [
             'order' => $order,
-            'currentPayment' => $order->getPayment(),
+            'currentPayment' => $payment,
+            'payments' => $payments,
             'transitions' => $transitions,
             'statusForm' => $formsManager['statusForm']?->createView(),
             'cancelForm' => $formsManager['cancelForm']?->createView(),
@@ -230,7 +237,7 @@ class OrdersController extends AbstractController
         $forms = [];
         foreach ($order->getAdjustments() as $adj) {
             $forms[$adj->getId()] = $this->createForm(OrderAdjustmentDeleteType::class, $adj, [
-                'action' => $this->generateUrl('booking_manager.orders.adjustment_delete', ['order' => $order->getId(), 'adjustment' => $adj->getId()]),
+                'action' => $adj->getId() === null || $adj->getOrder() === null ? '#' : $this->generateUrl('booking_manager.orders.adjustment_delete', ['order' => $order->getId(), 'adjustment' => $adj->getId()]),
             ])->createView();
         }
         return $forms;

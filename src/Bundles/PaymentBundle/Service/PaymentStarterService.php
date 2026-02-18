@@ -5,7 +5,6 @@ namespace App\Bundles\PaymentBundle\Service;
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
-use App\Bundles\PaymentBundle\Contract\PayableItemInterface;
 use App\Bundles\PaymentBundle\DTO\PaymentItem;
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
@@ -15,7 +14,9 @@ use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPaymentMethodsResolver;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Order\AdjustmentType;
+use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
+use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,6 +35,8 @@ class PaymentStarterService
         private readonly PaymentBundleGlobalConfig $globalConfig,
         private readonly MercadoPagoPaymentMethodsResolver $mpPaymentMethodsResolver,
         private readonly PaymentService $paymentService,
+        private readonly AbstractOrderService $orderService,
+        private readonly PaymentRepository $paymentRepository,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
@@ -54,8 +57,10 @@ class PaymentStarterService
         }
 
         // Gestão de Pagamentos Existentes
-        $payments = $order->getPayments();
-        $currentPayment = $order->getPayment(); // Pega o mais recente pelo OrderBy DESC
+        $payments = $this->orderService->getAllPayments($order);
+        // Contar pagamentos
+        $paymentsCount = count($payments);
+        $currentPayment = !empty($payments) ? $payments[0] : null;
 
         if ($currentPayment) {
             // Se localmente já está pago, nem tenta sincronizar, apenas barra.
@@ -83,26 +88,9 @@ class PaymentStarterService
 
         // Validação de Limites usando a Config Global do Bundle
         $maxAttempts = $this->globalConfig->getMaxAttemptsPerOrder();
-        $payments = $order->getPayments();
 
-        if ($payments->count() >= $maxAttempts) {
+        if ($paymentsCount >= $maxAttempts) {
             $this->logger->warning('[Checkout] Limite de tentativas atingido', ['order_id' => $order->getId()]);
-
-            /* // Pegamos o último pagamento para disparar o evento de mudança de status
-            $lastPayment = $order->getPayment();
-
-            if ($lastPayment) {
-                // Disparamos o evento informando que falhou (por excesso de tentativas)
-                // Isso fará com que o OrderPaymentProcessor entre em ação, cancele o pedido e notifique o user.
-                $this->eventDispatcher->dispatch(new PaymentStatusChangedEvent(
-                    $lastPayment->getId(),
-                    $lastPayment->getContextType(),
-                    $lastPayment->getStatus(),
-                    PaymentStatus::FAILED, 
-                    $lastPayment->getGateway()
-                ));
-            } */
-
             throw new UserFacingException(
                 "Você atingiu o limite de {$maxAttempts} tentativas de pagamento. " .
                 "Para sua segurança, este pedido foi cancelado automaticamente."
@@ -121,24 +109,24 @@ class PaymentStarterService
 
         $this->logger->info('[Checkout] Gerando nova tentativa de pagamento', [
             'order_id' => $order->getId(),
-            'attempt' => $payments->count() + 1,
+            'attempt' => $paymentsCount + 1,
             'gateway' => $gateway->value
         ]);
 
-        $paymentCreated = match ($gateway) {
-            Gateway::STRIPE => $this->initStripePayment($order, $seller, $successUrl, $cancelUrl),
-            Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $successUrl, $cancelUrl),
-            default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
-        };
+        return $this->em->wrapInTransaction(function() use ($order, $seller, $successUrl, $cancelUrl, $gateway) {
 
-        if (!$paymentCreated || !$paymentCreated->getCheckoutUrl()) {
-            throw new \Exception('Falha interna ao gerar sessão de checkout no provedor.');
-        }
+            $paymentCreated = match ($gateway) {
+                Gateway::STRIPE => $this->initStripePayment($order, $seller, $successUrl, $cancelUrl),
+                Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $successUrl, $cancelUrl),
+                default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
+            };
 
-        // Vinculação Final
-        $this->paymentService->addPaymentToOrder($order, $paymentCreated);
+            if (!$paymentCreated || !$paymentCreated->getCheckoutUrl()) {
+                throw new \Exception('Falha interna ao gerar sessão de checkout no provedor.');
+            }
 
-        return $paymentCreated->getCheckoutUrl();
+            return $paymentCreated->getCheckoutUrl();
+        });
     }
 
     /**
@@ -352,11 +340,12 @@ class PaymentStarterService
             ->setCurrency($currency)
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
+            ->setContextId($order->getId())
             ->setPlatformFee($platformFee)
             ->setRequiresFeeCollection(true)
             ->setFeeCollectionStatus(PaymentFeeCollectionStatus::PENDING)
             ->setConnectedAccount($connectAccount)
-            ->setOrder($order);
+            ->setUser($user);
 
         $this->em->persist($payment);
         $this->em->flush();
@@ -457,21 +446,35 @@ class PaymentStarterService
         }
 
         $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
+        
+        // Pegamos o valor REAL final (já com descontos aplicados)
+        $finalAmount = $order->getTotalWithAdjustments();
+        
+        // Comissão da plataforma (convertida para float em Reais)
+        $platformFee = (float) ($this->resolvePlatformFee($finalAmount) / 100);
+        
+        // Obter total de descontos (SUBTRACT) para exibição
+        $totalDiscountCents = $this->getTotalDiscountCents($order);
+
+   /*      $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
         // Calcula a taxa da plataforma em centavos e converte para float (MP usa float)
         $platformFee = (float) ($this->resolvePlatformFee($order->getTotalCents()) / 100);
+        // Obter discontos
+        $totalDiscount = $this->getTotalDiscountCents($order); */
             
         // Criar o registro de pagamento local
         $payment = (new Payment())
             ->setGateway(Gateway::MERCADOPAGO)
             ->setDescription($description)
-            ->setAmount($order->getTotalCents())
+            ->setAmount($finalAmount)
             ->setCurrency('brl')
             ->setStatus(PaymentStatus::CREATED)
             ->setContextType(PaymentContextType::ORDER)
+            ->setContextId($order->getId())
             ->setPlatformFee($platformFee)
             ->setRequiresFeeCollection(false)
             ->setConnectedAccount($mpAccount)
-            ->setOrder($order);
+            ->setUser($order->getUser());
 
         $this->em->persist($payment);
         $this->em->flush();
@@ -480,7 +483,7 @@ class PaymentStarterService
             $client = new PreferenceClient();
 
             // Preparar os itens para o MP (Mercado Pago usa valor float direto)
-            $items = [];
+/*             $items = [];
             foreach ($this->normalizeItems($order) as $item) {
                 $items[] = [
                     "id" => (string) $order->getId(),
@@ -489,6 +492,30 @@ class PaymentStarterService
                     "quantity" => $item->getQuantity(),
                     "unit_price" => (float) ($item->getUnitAmount() / 100),
                     "category_id" => "Nenhuma",
+                    "currency_id" => "BRL"
+                ];
+            } */
+            // 1. Preparar os itens normais (Produtos, Frete, Acréscimos)
+            $items = [];
+            foreach ($this->normalizeItems($order) as $item) {
+                $items[] = [
+                    "id" => "item_" . $order->getId(),
+                    "title" => mb_substr($item->getName(), 0, 255),
+                    "description" => mb_substr($item->getDescription(), 0, 255),
+                    "quantity" => $item->getQuantity(),
+                    "unit_price" => (float) ($item->getUnitAmount() / 100),
+                    "currency_id" => "BRL"
+                ];
+            }
+
+            // 2. Injetar o Desconto como um Item Negativo (Equivalente ao Cupom do Stripe)
+            if ($totalDiscountCents > 0) {
+                $items[] = [
+                    "id" => "discount_" . $order->getId(),
+                    "title" => "Desconto Aplicado",
+                    "description" => "Redução de valor promocional ou ajuste",
+                    "quantity" => 1,
+                    "unit_price" => (float) (($totalDiscountCents * -1) / 100), // Valor Negativo
                     "currency_id" => "BRL"
                 ];
             }

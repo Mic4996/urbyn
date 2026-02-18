@@ -5,12 +5,8 @@ namespace App\Bundles\Plugins\Booking\Controller\Client;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Plugins\Booking\Provider\BookingClientProvider;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
-use App\Bundles\Plugins\Booking\Service\OrderFormFactory;
-use App\Bundles\Plugins\Booking\Service\OrderService;
 use App\Bundles\Plugins\Booking\Service\ShoppingListItemFormFactory;
 use App\Bundles\Plugins\Booking\Service\ShoppingListService;
-use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
-use App\Enum\OrderStatus;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,9 +19,6 @@ class CatalogController extends AbstractController
         private readonly CatalogService $catalogService,
         private readonly ShoppingListItemFormFactory $shoppingListItemFormFactory,
         private readonly ShoppingListService $shoppingListService
-        /* ,
-        private readonly OrderService $orderService,
-        private readonly OrderFormFactory $orderFormFactory */
     ) {}
 
     #[Route(name: 'index', methods: ['GET'])]

@@ -53,13 +53,13 @@
                                             
                                             {# Mensagem Truncada (visível quando fechado) #}
                                             <p class="text-xs text-gray-500 dark:text-gray-400 truncate max-w-md group-open/details:hidden">
-                                                {{ notification.message }}
+                                                {{ notification.message|boldify }}
                                             </p>
                                         </summary>
 
                                         {# Mensagem Completa (visível quando aberto) #}
                                         <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed mt-1 pb-2 pr-4 animate-in fade-in slide-in-from-top-1">
-                                            {{ notification.message }}
+                                            {{ notification.message|boldify }}
                                         </p>
                                     </details>
                                 </div>

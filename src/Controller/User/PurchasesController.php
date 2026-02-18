@@ -2,26 +2,18 @@
 
 namespace App\Controller\User;
 
-use App\Bundles\Core\Form\Platform\CancelOrderFormType;
-use App\Bundles\PaymentBundle\Enum\Gateway;
-use App\Bundles\PaymentBundle\Enum\PaymentContextType;
+use App\Bundles\Core\Form\Order\OrderCancelType;
 use App\Bundles\PaymentBundle\Exception\InvalidPaymentConfigurationException;
 use App\Bundles\PaymentBundle\Form\PaymentInitFormType;
-use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Bundles\PaymentBundle\Service\PaymentStarterService;
-use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\ActionSource;
 use App\Enum\OrderStatus;
-use App\Event\Order\OrderCanceledEvent;
 use App\Exception\UserFacingException;
-use App\Service\AbstractOrderService;
+use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Service\PurchasesService;
 use App\Support\UI\Toast;
-use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
-use Stripe\Climate\Order;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -32,7 +24,7 @@ class PurchasesController extends AbstractController
     public function __construct(
         private readonly PurchasesService $purchasesService,
         private readonly PaymentStarterService $paymentStarterService,
-        private readonly PaymentService $paymentService,
+        private readonly AbstractOrderService $orderService,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -49,8 +41,7 @@ class PurchasesController extends AbstractController
     #[Route('/{id}/cancel', name: 'cancel', methods: ['POST'])]
     public function cancel(
         int $id,
-        Request $request,
-        AbstractOrderService $orderService
+        Request $request
     ): Response {
         $order = $this->purchasesService->getOrderDetails($id);
         if (!$order) throw $this->createNotFoundException('Pedido não encontrado.');
@@ -67,7 +58,7 @@ class PurchasesController extends AbstractController
         }
 
         // Processamento do Formulário
-        $form = $this->createForm(CancelOrderFormType::class);
+        $form = $this->createForm(OrderCancelType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -79,7 +70,7 @@ class PurchasesController extends AbstractController
             }
 
             try {
-                $orderService->cancel($order, $reason, ActionSource::CUSTOMER);
+                $this->orderService->cancel($order, $reason, ActionSource::CUSTOMER);
                 $this->addFlash(Toast::SUCCESS, 'Pedido cancelado com sucesso.');
             } catch (\Exception $e) {
                 $this->addFlash(Toast::ERROR, 'Erro ao cancelar o pedido');
@@ -104,8 +95,7 @@ class PurchasesController extends AbstractController
             throw $this->createNotFoundException('Pedido não encontrado.');
         }
 
-        $activePayment = $order->getPayment();
-
+        $activePayment = $this->orderService->getLatestPayment($order);
         if ($activePayment && $activePayment->isPending()) {
             // Se o usuário já iniciou um pagamento e ele ainda é válido
             $checkoutUrl = $activePayment->getCheckoutUrl(); 
@@ -159,19 +149,21 @@ class PurchasesController extends AbstractController
             }
         }
 
-        $cancelOrderForm = $this->createForm(CancelOrderFormType::class, null, [
+        $cancelOrderForm = $this->createForm(OrderCancelType::class, null, [
             'is_admin' => false,
             'action' => $this->generateUrl('user.purchases.cancel', ['id' => $order->getId()])
         ]);
 
         $canCustomerCancel = OrderStatus::isCancelable(ActionSource::CUSTOMER, $order->getStatus());
+        // Obter Todos os pagamentos relacionados ao pedido para exibir o histórico
+        $payments = $this->orderService->getAllPayments($order);
         return $this->render("user/purchases_details.html.twig", [
             'order' => $order,
-            'currentPayment' => $order->getPayment(),
+            'currentPayment' => $activePayment,
             'paymentForm' => $form == null ? null : $form->createView(),
             'cancelOrderForm' => $canCustomerCancel ? $cancelOrderForm->createView() : null,
             'canCustomerCancel' => $canCustomerCancel,
-
+            'payments' => $payments,
         ]);
     }
 }

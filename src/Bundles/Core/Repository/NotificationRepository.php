@@ -14,23 +14,53 @@ class NotificationRepository extends ServiceEntityRepository
         parent::__construct($registry, Notification::class);
     }
 
-    /**
-     * Busca notificações não lidas para um Workspace específico
-     */
-/*     public function findUnreadByWorkspace(int $workspaceId, int $limit = 5): array
+    public function deleteOldNotifications(int $days): int
     {
+        $date = new \DateTimeImmutable("-{$days} days");
+
         return $this->createQueryBuilder('n')
-            ->andWhere('n.ownerType = :type')
-            ->andWhere('n.ownerId = :id')
-            ->andWhere('n.isRead = :isRead')
-            ->setParameter('type', Notification::OWNER_WORKSPACE)
-            ->setParameter('id', $workspaceId)
-            ->setParameter('isRead', false)
-            ->orderBy('n.createdAt', 'DESC')
-            ->setMaxResults($limit)
+            ->delete()
+            ->where('n.createdAt < :date')
+            ->setParameter('date', $date)
             ->getQuery()
-            ->getResult();
-    } */
+            ->execute();
+    }
+
+    /**
+     * Marca todas as notificações de um usuário (e opcionalmente de seu workspace) como lidas.
+     */
+    public function markAllAsRead(int $userId, ?int $workspaceId = null): void
+    {
+        $qb = $this->createQueryBuilder('n')
+            ->update()
+            ->set('n.isRead', ':true')
+            ->setParameter('true', true)
+            ->where('n.isRead = :false')
+            ->setParameter('false', false);
+
+        $orX = $qb->expr()->orX();
+        
+        // Condição para User
+        $orX->add($qb->expr()->andX(
+            $qb->expr()->eq('n.ownerType', ':typeUser'),
+            $qb->expr()->eq('n.ownerId', ':userId')
+        ));
+        $qb->setParameter('typeUser', Notification::OWNER_USER);
+        $qb->setParameter('userId', $userId);
+
+        // Condição para Workspace
+        if ($workspaceId) {
+            $orX->add($qb->expr()->andX(
+                $qb->expr()->eq('n.ownerType', ':typeWs'),
+                $qb->expr()->eq('n.ownerId', ':wsId')
+            ));
+            $qb->setParameter('typeWs', Notification::OWNER_WORKSPACE);
+            $qb->setParameter('wsId', $workspaceId);
+        }
+
+        $qb->andWhere($orX)->getQuery()->execute();
+    }
+
     /**
      * Conta o número de notificações não lidas para um proprietário específico
      */

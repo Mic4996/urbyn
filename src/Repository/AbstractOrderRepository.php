@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;
@@ -26,6 +27,35 @@ class AbstractOrderRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, AbstractOrder::class);
+    }
+
+    public function findExpiredUnconfirmedOrders(): array
+    {
+        $now = new \DateTime();
+
+        return $this->createQueryBuilder('o')
+            // Apenas pedidos que ainda dependem da ação do lojista
+            ->where('o.status = :status')
+            ->setParameter('status', OrderStatus::AWAITING_CONFIRMATION)
+
+            // Lógica de Expiração
+            ->andWhere('
+                (
+                    o.scheduleType = :immediate AND 
+                    o.scheduledAt <= :now
+                ) 
+                OR 
+                (
+                    o.scheduleType = :scheduled AND 
+                    o.scheduledAt <= :now
+                )
+            ')
+            ->setParameter('immediate', ScheduleType::IMMEDIATE)
+            ->setParameter('scheduled', ScheduleType::SCHEDULED)
+            ->setParameter('now', $now)
+            
+            ->getQuery()
+            ->getResult();
     }
 
     /**

@@ -20,5 +20,13 @@ framework:
             
             # Adicione a rota para a sua mensagem de coleta de taxas
             'App\Bundles\PaymentBundle\Message\CollectStripeFeesMessage': async
+            # Processadores de status de pagamento
+            'App\Bundles\PaymentBundle\Message\ProcessExpiredPaymentMessage': async
+            'App\Bundles\PaymentBundle\Message\ProcessApprovedPaymentMessage': async
+            'App\Bundles\PaymentBundle\Message\ProcessCanceledPaymentMessage': async
+            'App\Bundles\PaymentBundle\Message\SyncMercadoPagoPaymentMessage': async
+            'App\Bundles\PaymentBundle\Message\SyncStripePaymentMessage': async
+            'App\Bundles\PaymentBundle\Message\ExecuteRefundMessage': async
+
             # Desativa workspace e plugins relacionados
             'App\Bundles\Core\Message\Workspace\DeactivateWorkspaceMessage': async

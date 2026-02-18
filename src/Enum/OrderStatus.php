@@ -80,6 +80,25 @@ enum OrderStatus: string
         };
     }
 
+    public function canBeCanceledBy(ActionSource $source): array
+    {
+        return match ($source) {
+            ActionSource::SYSTEM   => [self::AWAITING_CONFIRMATION],
+            
+            ActionSource::PAYMENT_GATEWAY => [self::AWAITING_PAYMENT, self::PAID],
+            
+            ActionSource::CUSTOMER => [
+                self::AWAITING_CONFIRMATION, self::AWAITING_PAYMENT, 
+                self::CONFIRMED, self::PAID
+            ],
+            
+            ActionSource::SELLER => [
+                self::DRAFT, self::AWAITING_CONFIRMATION, self::AWAITING_PAYMENT,
+                self::CONFIRMED, self::PAID, self::PROCESSING
+            ],
+        };
+    }
+
     /**
      * Label alternativo para visão do gestor (dashboard/admin).
      */
@@ -189,6 +208,11 @@ enum OrderStatus: string
         return $this === self::AWAITING_PAYMENT;
     }
 
+    public function isAwaitingConfirmation(): bool
+    {
+        return $this === self::AWAITING_CONFIRMATION;
+    }
+
     public function isSuccess(): bool
     {
         return $this === self::COMPLETED;
@@ -261,6 +285,7 @@ enum OrderStatus: string
         return in_array($status, self::cancelableStatuses($source), true);
     }
     
+    // Class utilizados para ações e transições de status, como rótulos de botões e ícones.
     public function getActionLabel(): string
     {
         return match($this) {
@@ -290,6 +315,31 @@ enum OrderStatus: string
             self::COMPLETED             => 'lucide:flag',
             self::CANCELED              => 'lucide:x-circle',
             default                     => 'lucide:chevron-right',
+        };
+    }
+
+    /**
+     * Verifica se o status possui um aviso crítico ou informativo para o lojista.
+     */
+    public function hasWarning(): bool
+    {
+        return $this->getWarning() !== null;
+    }
+
+    /**
+     * Retorna o texto de aviso específico para cada transição.
+     */
+    public function getWarning(): ?string
+    {
+        return match($this) {
+            self::CONFIRMED => 'Ao confirmar, o cliente receberá uma notificação imediata. O pedido permanecerá editável para ajustes de valores, logística e fluxo de pagamento até que o pagamento seja iniciado ou o preparo comece.',
+            self::AWAITING_PAYMENT => 'Não será possível alterar o fluxo de pagamento, a logística ou realizar ajustes de valores após esta ação. O cliente receberá uma notificação imediata solicitando o pagamento.',
+            self::PAID => "Para fluxos de pagamento online, esta ação consultará o gateway em tempo real. O status só será alterado para 'Pago' caso a transação seja confirmada pela instituição financeira.",
+            self::PROCESSING => 'O cliente será notificado imediatamente que o pedido entrou em produção. A partir deste ponto, não será mais possível realizar edições na logística ou no fluxo de pagamento caso ainda esteja ativo.',
+            self::READY => 'Uma notificação será enviada ao cliente informando que o pedido já pode ser retirado.',
+            self::DELIVERING => 'Certifique-se de que o entregador já está com os produtos.',
+            self::COMPLETED => 'Certifique-se de que a logística foi concluída (pedido retirado ou entregue) antes de finalizar.',
+            default => null,
         };
     }
 }

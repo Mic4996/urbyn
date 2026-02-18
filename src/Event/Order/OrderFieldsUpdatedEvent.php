@@ -19,7 +19,7 @@ class OrderFieldsUpdatedEvent extends Event
         private readonly AbstractOrder $order,
         private readonly array $changedFields,
         private readonly ActionSource $source,
-        private readonly ?string $note = null
+        private readonly string $note
     ) {}
 
     public function getOrder(): AbstractOrder { return $this->order; }
@@ -33,5 +33,5 @@ class OrderFieldsUpdatedEvent extends Event
         return in_array($field, $this->changedFields, true); 
     }
     
-    public function getNote(): ?string { return $this->note; }
+    public function getNote(): string { return $this->note; }
 }

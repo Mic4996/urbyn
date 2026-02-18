@@ -9,6 +9,8 @@ enum ActionSource: string
     case CUSTOMER = 'customer';
     case SELLER = 'seller';
     case PAYMENT_GATEWAY = 'payment_gateway';
+    case SYSTEM = 'system';
+
 
     public function label(?AbstractOrder $order = null): string
     {
@@ -16,6 +18,7 @@ enum ActionSource: string
             self::CUSTOMER => $order?->getCustomerName() ?? 'Cliente',
             self::SELLER => $order?->getSeller()?->getName() ?? 'Estabelecimento',
             self::PAYMENT_GATEWAY => 'Gateway de Pagamento',
+            self::SYSTEM => 'Sistema',
         };
     }
 }
