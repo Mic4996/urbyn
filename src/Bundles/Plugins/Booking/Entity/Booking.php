@@ -7,17 +7,18 @@ use App\Bundles\Core\Entity\Traits\ProductFeaturesTrait;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Plugins\Booking\Entity\Traits\BookingConfigurationTrait;
 use App\Bundles\Plugins\Booking\Repository\BookingRepository;
+use App\Common\Traits\TimestampableTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Entity(repositoryClass: BookingRepository::class)]
 #[ORM\Table(name: 'plugins_booking')]
+#[ORM\HasLifecycleCallbacks]
 class Booking implements PluginConfigurationInterface
 {
-    use TimestampableEntity;
+    use TimestampableTrait;
     use BookingConfigurationTrait; // Específico do Plugin
     use ProductFeaturesTrait;      // Global do Core
 

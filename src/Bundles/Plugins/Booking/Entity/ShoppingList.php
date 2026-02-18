@@ -5,17 +5,18 @@ namespace App\Bundles\Plugins\Booking\Entity;
 use App\Bundles\Core\Contracts\Platform\ShoppingCartInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Plugins\Booking\Repository\ShoppingListRepository;
+use App\Common\Traits\TimestampableTrait;
 use App\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Entity(repositoryClass: ShoppingListRepository::class)]
 #[ORM\Table(name: "booking__shopping_list")]
+#[ORM\HasLifecycleCallbacks]
 class ShoppingList implements ShoppingCartInterface
 {
-    use TimestampableEntity;
+    use TimestampableTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

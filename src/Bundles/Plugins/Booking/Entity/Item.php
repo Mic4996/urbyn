@@ -11,16 +11,17 @@ use App\Bundles\Core\Entity\Traits\Item\{
 };
 use App\Bundles\Plugins\Booking\Enum\ItemUpdateSource;
 use App\Bundles\Plugins\Booking\Repository\ItemRepository;
+use App\Common\Traits\TimestampableTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Entity(repositoryClass: ItemRepository::class)]
 #[ORM\Table(name: 'plugins_booking__items')]
+#[ORM\HasLifecycleCallbacks]
 class Item implements PriceableInterface
 {
-    use TimestampableEntity;
+    use TimestampableTrait;
     use ItemIdentityTrait;
     use ItemQuantityTrait;
     use ItemLogisticsTrait;

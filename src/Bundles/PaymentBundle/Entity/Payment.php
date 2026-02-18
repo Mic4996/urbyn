@@ -9,18 +9,19 @@ use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
 use App\Bundles\PaymentBundle\Enum\PaymentMethodType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
+use App\Common\Traits\TimestampableTrait;
 use App\Entity\User;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
 #[ORM\Table(name: 'payment_bundle__payments')]
+#[ORM\HasLifecycleCallbacks]
 class Payment
 {
-    use TimestampableEntity;
+    use TimestampableTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

@@ -11,10 +11,10 @@ use App\Entity\User;
 use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Core\Enum\Payment\PaymentMethod;
+use App\Common\Traits\TimestampableTrait;
 use App\Repository\AbstractOrderRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Timestampable\Traits\TimestampableEntity;
 use App\Entity\Abstracts\Traits\{
     OrderCustomerTrait, 
     OrderLogTrait, 
@@ -31,7 +31,7 @@ use App\Entity\Abstracts\Traits\{
 #[ORM\HasLifecycleCallbacks]
 abstract class AbstractOrder implements OrderInterface
 {
-    use TimestampableEntity, OrderCustomerTrait, OrderLogTrait, OrderPricingTrait;
+    use TimestampableTrait, OrderCustomerTrait, OrderLogTrait, OrderPricingTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

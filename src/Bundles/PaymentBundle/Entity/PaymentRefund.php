@@ -4,15 +4,16 @@ namespace App\Bundles\PaymentBundle\Entity;
 
 use App\Bundles\PaymentBundle\Enum\RefundStatus;
 use App\Bundles\PaymentBundle\Repository\PaymentRefundRepository;
+use App\Common\Traits\TimestampableTrait;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Entity(repositoryClass: PaymentRefundRepository::class)]
 #[ORM\Table(name: 'payment_bundle__refunds')]
+#[ORM\HasLifecycleCallbacks]
 class PaymentRefund
 {
-    use TimestampableEntity;
+    use TimestampableTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

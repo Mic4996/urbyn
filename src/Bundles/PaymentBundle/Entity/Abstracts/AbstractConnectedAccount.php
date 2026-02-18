@@ -9,11 +9,11 @@ use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 use App\Bundles\PaymentBundle\Enum\Gateway;
+use App\Common\Traits\TimestampableTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'payment_bundle__connected_accounts')]
@@ -23,9 +23,10 @@ use Gedmo\Timestampable\Traits\TimestampableEntity;
     'stripe' => StripeConnectAccount::class,
     'mercadopago' => MercadoPagoConnectAccount::class,
 ])]
+#[ORM\HasLifecycleCallbacks]
 abstract class AbstractConnectedAccount implements ConnectedAccountInterface
 {
-    use TimestampableEntity;
+    use TimestampableTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

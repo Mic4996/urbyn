@@ -3,16 +3,17 @@
 namespace App\Bundles\Plugins\Booking\Entity;
 
 use App\Bundles\Plugins\Booking\Repository\CatalogRepository;
+use App\Common\Traits\TimestampableTrait;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Entity(repositoryClass: CatalogRepository::class)]
 #[ORM\Table(name: 'plugins_booking__catalog')]
+#[ORM\HasLifecycleCallbacks]
 class Catalog
 {
-    use TimestampableEntity;
+    use TimestampableTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
