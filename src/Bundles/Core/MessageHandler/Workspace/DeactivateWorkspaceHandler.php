@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Subscription\MessageHandler;
+namespace App\Bundles\Core\MessageHandler\Workspace;
 
 use App\Bundles\Core\Message\Workspace\DeactivateWorkspaceMessage;
 use App\Bundles\Core\Repository\Workspace\WorkspaceProfileRepository;
