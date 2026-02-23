@@ -9,7 +9,9 @@ use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\InvoiceService;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Entity\ExternalId;
+use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 
 class PluginManager
 {
@@ -17,6 +19,7 @@ class PluginManager
         private readonly EntityManagerInterface $entityManager,
         private readonly InvoiceService $invoiceService,
         private readonly PluginRegistry $pluginRegistry,
+        private readonly LoggerInterface $logger
     ) {}
 
     /**
@@ -52,32 +55,43 @@ class PluginManager
             return 'Este plugin não está instalado.';
         }
 
-        $this->clearPluginData($plugin, $workspaceProfile);
-
-        $costInCents = $this->calculateProRataCost($plugin, $installation->getInstalledAt());
-
         $customerStripeId = $this->getStripeCustomerId($workspaceProfile);
-
         if (!$customerStripeId) {
             return 'Não foi possível encontrar seu ID de cliente.';
         }
 
-        if ($costInCents > 0 && !$this->chargeCustomer($plugin, $installation, $customerStripeId, $costInCents)) {
-            return 'Houve um erro ao tentar adicionar o custo à fatura. Tente novamente.';
+        try {
+            return $this->entityManager->wrapInTransaction(function (EntityManagerInterface $em) use ($plugin, $workspaceProfile, $installation, $customerStripeId) {
+                
+                // Limpeza de Dados e Imagens
+                $this->clearPluginData($plugin, $workspaceProfile);
+
+                // Cálculo de Pro-rata
+                $costInCents = $this->calculateProRataCost($plugin, $installation->getInstalledAt());
+
+                // Cobrança no Stripe (Lógica Externa)
+                if ($costInCents > 0) {
+                    $charged = $this->chargeCustomer($plugin, $installation, $customerStripeId, $costInCents);
+                    if (!$charged) {
+                        throw new \RuntimeException('Falha ao processar cobrança no Stripe.');
+                    }
+                }
+
+                // Remoção da Instalação
+                $em->remove($installation);
+
+                return true;
+            });
+        } catch (UserFacingException $e) {
+            return $e->getMessage();
+        } catch (\Exception $e) {
+            $this->logger->error("Erro crítico na desinstalação do plugin {plugin}: {msg}", [
+                'plugin' => $plugin->getName(),
+                'msg' => $e->getMessage()
+            ]);
+            return 'Houve um erro ao processar a desinstalação. Nada foi alterado.';
         }
-
-        $this->entityManager->wrapInTransaction(fn(EntityManagerInterface $em) => $em->remove($installation));
-
-        return true;
     }
-
-   /*  private function isPluginInstalled(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): ?PluginInstallation
-    {
-        return $this->entityManager->getRepository(PluginInstallation::class)->findOneBy([
-            'workspaceProfile' => $workspaceProfile,
-            'plugin' => $plugin,
-        ]);
-    } */
 
     private function isPluginInstalled(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): bool
     {
