@@ -6,6 +6,7 @@ use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Contracts\Workspace\Plugin\PluginInterface;
 use App\Bundles\Core\Contracts\Workspace\Plugin\PluginShortcutInterface;
 use App\Bundles\Core\Enum\Platform\ShortcutComponent;
+use App\Bundles\Plugins\Booking\File\Item\ImageManager;
 use App\Bundles\Plugins\Booking\Repository\BookingRepository;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
 use App\Exception\UserFacingException;
@@ -22,7 +23,8 @@ final class Booking implements
         private readonly BookingConfig $config,
         private readonly BookingRepository $bookingRepository,
         private readonly CatalogService $catalogService,
-        private readonly UrlGeneratorInterface $urlGenerator
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly ImageManager $imageManager
     ) {}
 
     public function getIdentifier(): string
@@ -70,7 +72,7 @@ final class Booking implements
     public function clearData(EntityManagerInterface $em, WorkspaceProfileInterface $profile): void
     {
         $booking = $this->bookingRepository->findOneBy(['workspace' => $profile]);
-        
+
         if (!$booking) {
             return;
         }
@@ -83,10 +85,21 @@ final class Booking implements
         }
 
         try {
+            // Obtemos o catálogo de itens do plugin
+            $items = $booking->getCatalog()?->getItems();
+            // Iteramos para remover os arquivos físicos
+            if ($items) {
+                foreach ($items as $item) {
+                    if ($item->getImagePath()) {
+                        $this->imageManager->deleteFile($item->getImagePath());
+                    }
+                }
+            }
+
             $em->remove($booking);
             // O flush aqui é importante se o processo de desinstalação 
             // depender da remoção imediata para prosseguir sem conflitos de FK.
-            $em->flush(); 
+            $em->flush();
         } catch (\Exception $e) {
             throw new UserFacingException('Ocorreu um erro ao tentar remover os dados do Booking. Tente novamente.');
         }
