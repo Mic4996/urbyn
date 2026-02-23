@@ -2,7 +2,7 @@
 {% set unreadCount = getUnreadNotificationCount() %}
 {% set displayCount = unreadCount > 9 ? '9+' : unreadCount %}
 
-<div class="relative ml-3 js-dropdown" id="notification-menu">
+<div class="relative js-dropdown" id="notification-menu">
     <button type="button" 
             class="relative p-2 rounded-full text-gray-500 hover:bg-gray-100 hover:text-indigo-600 dark:text-gray-400 dark:hover:bg-gray-800 transition-all duration-200"
             id="notification-button"
@@ -32,13 +32,10 @@
         </div>
 
         <div class="max-h-96 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700">
-            {# {% set notifications = getRecentNotifications(9) %}
-            {% for notification in notifications %} #}
-
-{% set aggregatedItems = getRecentNotifications(9) %}
-
-{% for item in aggregatedItems %}
-    {% set notification = item.entity %}
+        
+                {% set aggregatedItems = getRecentNotifications(9) %}
+                {% for item in aggregatedItems %}
+                    {% set notification = item.entity %}
                 <div class="relative group flex items-center hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors {{ not notification.isRead ? 'bg-indigo-50/30 dark:bg-indigo-900/10' : '' }}">
                     
                     {# Link Principal: Clica na mensagem e vai para o destino (marcando como lida) #}

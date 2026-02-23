@@ -9,7 +9,6 @@ class StorePluginView
         public readonly Plugin $entity,
         public readonly bool $isInstalled,
         public readonly ?string $managerUrl = null,
-        public readonly int $notificationCount = 0,
         public readonly ?\DateTimeImmutable $installedAt = null,
         public readonly ?\DateTimeImmutable $lastPaymentAt = null,
     ) {}

@@ -79,5 +79,27 @@ class ItemRepository extends ServiceEntityRepository
             'totalRows' => $totalRows,
         ];
     }
+
+    /**
+     * Retorna itens de forma simplificada para componentes de atalho (Shortcuts).
+     */
+    public function getShortcutItems(
+        Catalog $catalog,
+        int $limit = 4,
+        bool $onlyAvailable = true
+    ): array {
+        $qb = $this->createQueryBuilder('i')
+            ->where('i.catalog = :catalog')
+            ->setParameter('catalog', $catalog)
+            ->orderBy('i.createdAt', 'DESC')
+            ->setMaxResults($limit);
+
+        if ($onlyAvailable) {
+            $qb->andWhere('i.isAvailable = :isAvailable')
+            ->setParameter('isAvailable', true);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
     
 }

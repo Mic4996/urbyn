@@ -31,10 +31,6 @@ class Functions extends AbstractExtension
 
             // Asset
             new TwigFunction('avatar_path', [AssetExtensionRuntime::class, 'getAvatarPath']),
-            new TwigFunction('logo_business_path', [AssetExtensionRuntime::class, 'getLogoBusinessPath']),
-
-            // Plugins
-            new TwigFunction('plugin_notifications', [PluginsRuntime::class, 'getPluginNotificationCount']),
         ];
     }
     

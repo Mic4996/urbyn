@@ -1,0 +1,76 @@
+{% extends '@wpc/client/base.html.twig' %}
+
+{% block content %}
+    <div class="max-w-5xl mx-auto px-4 py-8">
+
+        {# Header fixo do negócio #}
+        {% include '@wpc/client/_partials/_business_header.html.twig' %}
+
+        {% if profile.isActive %}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 px-4 md:px-8">
+
+                {# Área de Conteúdo Institucional #}
+                <div class="lg:col-span-7 space-y-8 animate-fade-in">
+                    <div class="mb-4">
+                        <a href="{{ path('wpc.client.index', {workspace_profile_slug: profile.slug}) }}" 
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-indigo-600 transition-colors uppercase tracking-widest">
+                            {{ ux_icon('lucide:chevron-left', {class: 'size-3'}) }}
+                            Voltar
+                        </a>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+                            Sobre nós
+                        </h2>
+                        {# Detalhe visual Indigo conforme diretrizes #}
+                        <div class="h-1.5 w-12 bg-indigo-500 rounded-full"></div>
+                    </div>
+
+                    {# Descrição com tipografia refinada #}
+                    <div class="prose dark:prose-invert max-w-none">
+                        <p class="text-gray-600 dark:text-gray-400 leading-relaxed text-lg italic font-light">
+                            {{ profile.description|default('Nossa história está sendo escrita. Em breve, novidades por aqui!')|nl2br }}
+                        </p>
+                    </div>
+
+                    {# Imagem de Capa/Institucional #}
+                    {% set cover = commercial_cover_path(profile) %}
+                    {% if profile.coverPath %}
+                        <div class="relative group overflow-hidden rounded-2xl shadow-sm border border-indigo-50/50">
+                            <img
+                            src="{{ cover }}" alt="Capa de {{ profile.name }}" class="w-full h-40 md:h-56 object-cover transform group-hover:scale-105 transition-transform duration-[1.5s] ease-out">
+
+                            {# Overlay sutil para profundidade #}
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"></div>
+                        </div>
+                    {% endif %}
+
+                    {# Espaço para conquistas ou diferenciais (Opcional futuramente) #}
+                    <div class="pt-6 border-t border-gray-100 dark:border-gray-800">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-indigo-500/60">
+                            Membro da rede Urbyn desde {{ profile.createdAt|date('Y') }}
+                        </p>
+                    </div>
+                </div>
+
+                {# Sidebar Reutilizável #}
+                <div class="space-y-6 lg:col-span-5">
+                    
+                    {% if sidebar.address %}
+                        {% include '@wpc/client/_partials/_card_address.html.twig' with { 'data': sidebar.address } %}
+                    {% endif %}
+
+                    {% if sidebar.hours %}
+                        {% include '@wpc/client/_partials/_card_hours.html.twig' with { 'data': sidebar.hours } %}
+                    {% endif %}
+
+                    {% if sidebar.contact %}
+                        {% include '@wpc/client/_partials/_card_contact.html.twig' with { 'items': sidebar.contact } %}
+                    {% endif %}
+
+                </div>
+            </div>
+        {% endif %}
+
+    </div>
+{% endblock %}

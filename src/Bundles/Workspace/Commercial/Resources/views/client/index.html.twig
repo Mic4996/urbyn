@@ -1,0 +1,128 @@
+{% extends '@wpc/client/base.html.twig' %}
+
+{% block content %}
+	<div class="max-w-5xl mx-auto px-4 py-8">
+
+        {% include '@wpc/client/_partials/_business_header.html.twig' %}
+
+		{% if profile.isActive %}
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 px-4 md:px-8">
+
+				<div class="lg:col-span-7 space-y-8">
+					{% if shortcuts is defined and shortcuts is not empty %}
+						{# Se houver itens de catálogo ou booking, mostramos a Grid de Itens #}
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+							{% for shortcut in shortcuts %}
+								<section class="animate-fade-in-up col-span-2">
+									{# Cabeçalho da Seção do Plugin #}
+									<div class="flex items-end justify-between mb-8">
+										<div>
+											<h2 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+												{{ shortcut.title }}
+											</h2>
+											{# <p class="text-sm text-gray-400 font-medium">Confira os destaques do momento</p> #}
+										</div>
+										
+										<a href="{{ shortcut.link }}" class="flex items-center gap-2 text-xs font-black text-indigo-600 uppercase tracking-widest hover:underline">
+											{{ shortcut.linkText }}
+											<i class="lucide-arrow-right size-4"></i>
+										</a>
+									</div>
+
+									{# ShortcutComponent (Enum) #}
+									<div class="{% if shortcut.component.isGrid %}grid grid-cols-2 md:grid-cols-3 gap-6{% else %}flex overflow-x-auto gap-6 pb-6 scrollbar-hide{% endif %}">
+										{% for item in shortcut.items %}
+											{{ include(shortcut.template, { 'item': item }) }}
+										{% endfor %}
+									</div>
+								</section>
+							{% endfor %}
+						</div>
+					{% else %}
+						{# Seção Sobre Nós #}
+						<div class="space-y-8 animate-fade-in">
+							<div class="flex items-center justify-between">
+								<h2 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+									Sobre nós
+								</h2>
+								{# Um pequeno detalhe visual índigo para manter a identidade #}
+								<div class="h-1 w-12 bg-indigo-500 rounded-full"></div>
+							</div>
+
+							{# Texto com Tipografia Refinada #}
+							<div class="prose dark:prose-invert max-w-none">
+								<p class="text-gray-600 dark:text-gray-400 leading-relaxed text-lg italic font-light">
+									{{ profile.description|default('Nossa história está sendo escrita. Em breve, novidades por aqui!')|nl2br }}
+								</p>
+							</div>
+							{% set cover = commercial_cover_path(profile) %}
+							{% if profile.coverPath %}
+								<div class="relative group overflow-hidden rounded-2xl shadow-sm border border-indigo-50/50">
+									<img
+									src="{{ cover }}" alt="Capa de {{ profile.name }}" class="w-full h-40 md:h-56 object-cover transform group-hover:scale-105 transition-transform duration-[1.5s] ease-out">
+
+									{# Overlay sutil para profundidade #}
+									<div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none"></div>
+								</div>
+							{% endif %}
+						</div>
+					{% endif %}
+				</div>
+
+				<div
+					class="space-y-6 lg:col-span-5">
+					
+					{% if sidebar.address %}
+					    {% include '@wpc/client/_partials/_card_address.html.twig' with { 'data': sidebar.address } %}
+					{% endif %}
+
+					{% if sidebar.hours %}
+					    {% include '@wpc/client/_partials/_card_hours.html.twig' with { 'data': sidebar.hours } %}
+					{% endif %}
+
+					{% if sidebar.contact %}
+					    {% include '@wpc/client/_partials/_card_contact.html.twig' with { 'items': sidebar.contact } %}
+					{% endif %}
+
+				</div>
+			</div>
+		{% else %}
+			<div class="relative flex flex-col items-center justify-center py-12 animate-fade-in overflow-hidden">
+
+				<div class="absolute right-10 top-1/2 -translate-y-1/2 opacity-[0.05] dark:opacity-[0.08] pointer-events-none">
+					{{ ux_icon('lucide:calendar-clock', {class: 'w-34 h-34 text-gray-900 dark:text-white'}) }}
+				</div>
+
+				<div class="relative z-10 text-center">
+					<p class="font-medium leading-relaxed max-w-2xl mx-auto px-6 text-gray-500 text-sm">
+						{{ profile.absenceMessage ?: commercial_config('profile.absence.default_message') }}
+					</p>
+
+					{% if commercial_config('profile.absence.show_contact_on_absence') %}
+						{% if profile.contact is not null and profile.contact.phone %}
+							<div class="mt-8 flex flex-col items-center gap-3">
+								<span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Dúvidas ou urgências?</span>
+
+								{% set isWhatsapp = profile.contact.phoneIsWhatsapp %}
+								{% set phoneRaw = profile.contact.getPhone(false) %}
+								{% set phoneFormatted = profile.contact.getPhone(true) %}
+
+								<a href="{{ isWhatsapp ? 'https://wa.me/' ~ phoneRaw : 'tel:' ~ phoneRaw }}" target="_blank" class="flex items-center gap-2.5 px-6 py-2.5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-full shadow-sm hover:shadow-indigo-100 dark:hover:shadow-none hover:-translate-y-0.5 transition-all group">
+
+									<div class="p-1 bg-indigo-50 dark:bg-indigo-900/30 rounded-full group-hover:bg-indigo-100 transition-colors">
+										{{ ux_icon(isWhatsapp ? 'lucide:message-circle' : 'lucide:phone', {class: 'size-3.5 text-indigo-600 dark:text-indigo-400'}) }}
+									</div>
+
+									<span class="text-xs font-bold text-gray-700 dark:text-gray-200">
+										{{ phoneFormatted }}
+									</span>
+								</a>
+							</div>
+						{% endif %}
+					{% endif %}
+				</div>
+			</div>
+		{% endif %}
+
+	</div>
+{% endblock %}

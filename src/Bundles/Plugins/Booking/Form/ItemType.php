@@ -9,9 +9,9 @@ use App\Bundles\Core\Validator\Constraints\MinQuantityForKilogram;
 use App\Bundles\Core\Validator\Constraints\MinQuantityForUnit;
 use App\Bundles\Core\Validator\Constraints\QuantityAvailable;
 use App\Bundles\Plugins\Booking\BookingConfig;
+use App\Bundles\Plugins\Booking\Config\ItemImageConfig;
 use App\Bundles\Plugins\Booking\Entity\Booking;
 use App\Bundles\Plugins\Booking\Entity\Item;
-use App\Bundles\Plugins\Booking\File\Item\ImageConfiguration;
 use App\Enum\UnitType;
 use App\Helper\FormIdHelper;
 use Symfony\Component\Form\AbstractType;
@@ -37,7 +37,7 @@ use Symfony\Component\Validator\Constraints\Regex;
 class ItemType extends AbstractType
 {
     public function __construct(
-        private readonly ImageConfiguration $imageConfig,
+        private readonly ItemImageConfig $imageConfig,
         private readonly BookingConfig $bookingConfig
     ) {}
 
@@ -73,9 +73,9 @@ class ItemType extends AbstractType
                 'constraints' => [
                     new Image(
                         maxSize: $this->imageConfig->getMaxSize(),
-                        mimeTypes: explode(', ', $this->imageConfig->getFormats()),
+                        mimeTypes: $this->imageConfig->getFormats(),
                         maxSizeMessage: 'A imagem é muito grande. O tamanho máximo é ' . $this->imageConfig->getMaxSizeText(),
-                        mimeTypesMessage: 'Por favor, envie uma imagem válida (PNG, JPG).',
+                        mimeTypesMessage: 'Por favor, envie uma imagem válida (' . $this->imageConfig->getFormatsText() . ').',
                     )
                     ],
                 'mapped' => false

@@ -2,9 +2,9 @@
 
 namespace App\File\Avatar;
 
+use App\Bundles\Core\Config\AppConfig;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;
-use App\Core\Storage\UserStorageInterface;
 use App\Provider\UserProvider;
 use App\Service\User\AvatarConfiguration;
 use phpDocumentor\Reflection\DocBlock\Tags\Throws;
@@ -15,20 +15,19 @@ use Psr\Log\LoggerInterface;
 /**
  * Gerencia a manipulação de arquivos de avatar de perfis de usuários.
  */
-final class AvatarManager extends AbstractUploadManager implements UserStorageInterface
+final class AvatarManager extends AbstractUploadManager
 {
     private const AVATAR_DIRECTORY = 'avatar';
     private array $avatarSquare;
 
     public function __construct(
-        string $baseUploadsDir,
-        string $baseInternalFilesDir,
+        AppConfig $appConfig,
         AvatarConfiguration $avatarConfig,
         UserProvider $userProvider,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
-        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userProvider, $filesystem, $logger);
+        parent::__construct($appConfig, $userProvider, $filesystem, $logger);
         $this->avatarSquare = $avatarConfig->getSquare();
     }
 
@@ -145,7 +144,7 @@ final class AvatarManager extends AbstractUploadManager implements UserStorageIn
 
         $filePath = ltrim($filePath, '/');
         // Reconstrói o caminho absoluto a partir do caminho salvo no banco
-        $fullPath = $this->baseUploadsDir . '/' . $filePath;
+        $fullPath = $this->appConfig->getUploadsDir() . '/' . $filePath;
 
         if (!$this->filesystem->exists($fullPath)) {
             $this->logger->warning(sprintf('Avatar não encontrada para exclusão: %s', $fullPath));

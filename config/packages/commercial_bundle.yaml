@@ -1,0 +1,32 @@
+# config/packages/commercial_bundle.yaml
+commercial_bundle:
+    # Configurações do Perfil (Workspace)
+    profile:
+        # Configurações de Ausência/Indisponibilidade
+        absence:
+            default_message: "Informamos que o atendimento deste perfil está temporariamente suspenso. 
+                    No momento, as informações estão disponíveis apenas para consulta. 
+                    Agradecemos a compreensão e retornaremos em breve."
+            show_contact_on_absence: true # Se deve mostrar o botão de WhatsApp mesmo em ausência
+        logo:
+            default_path: '/images/store-alt.png'
+            formats: ['image/png', 'image/jpeg', 'image/jpg']
+            max_size: 1000000 # 1MB em bytes
+            proportions:
+                square:
+                    width: 200
+                    height: 200
+                    label: '1:1'
+                #rectangle:
+                  #  width: 300
+                  #  height: 100
+                  #  label: '3:1'
+        cover:
+            default_path: '/images/default_cover.png'
+            formats: ['image/png', 'image/jpeg', 'image/jpg']
+            max_size: 2000000 # 2MB para ter mais qualidade
+            proportions:
+                banner:
+                    width: 1200
+                    height: 400
+                    label: '3:1'

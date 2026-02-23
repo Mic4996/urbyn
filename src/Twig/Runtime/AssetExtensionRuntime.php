@@ -5,14 +5,12 @@ namespace App\Twig\Runtime;
 use App\Entity\User;
 use Symfony\Component\Asset\Packages;
 use Twig\Extension\RuntimeExtensionInterface;
-use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 
 class AssetExtensionRuntime implements RuntimeExtensionInterface
 {
     public function __construct(
         private Packages $assetPackages,
-        private string $defaultAvatarPath,
-        private string $defaultLogoBusinessPath
+        private string $defaultAvatarPath
     ) {
     }
 
@@ -38,24 +36,4 @@ class AssetExtensionRuntime implements RuntimeExtensionInterface
         return $this->assetPackages->getUrl($path);
     }
 
-    /**
-     * Recebe um objeto CommercialAccount e retorna a URL correta para a sua logo.
-     */
-    public function getLogoBusinessPath(?CommercialAccount $commercialAccount): string
-    {
-        if (!$commercialAccount) {
-            // Se não houver perfil comercial, retorna a logo padrão
-            return $this->assetPackages->getUrl($this->defaultLogoBusinessPath);
-        }
-
-        $path = $commercialAccount->getDisplayLogo();
-
-        if (empty($path)) {
-            // Se o perfil não tem uma logo, retorna a logo padrão
-            return $this->assetPackages->getUrl($this->defaultLogoBusinessPath);
-        }
-        
-        // Assumimos que o getLogoUrl() já retorna uma URL completa
-        return $path;
-    }
 }

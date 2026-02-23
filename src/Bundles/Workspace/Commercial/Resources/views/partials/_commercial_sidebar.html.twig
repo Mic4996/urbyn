@@ -15,6 +15,11 @@
         <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.index') }}">
             {{ ux_icon('lucide:building', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Perfil
         </a>
+
+        {# Sobre nós #}
+        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.about.index') }}">
+            {{ ux_icon('lucide:info', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Sobre nós
+        </a>
         
         {# Endereço #}
         <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.address.index') }}" aria-disabled="true">
@@ -98,7 +103,7 @@
             <div class="flex-shrink-0">
                 <a href="{{ path('wpc.index') }}" class="text-slate-800 dark:text-white flex items-center">
                     {% if logoExists %}
-                        <img src="{{ logo_business_path(workspace.profile) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
+                        <img src="{{ commercial_logo_path(workspace.profile) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
                     {% else %}
                         {{ ux_icon('lucide:building', { class: 'size-8 mr-2 text-gray-500 dark:text-gray-400' }) }}
                     {% endif %}

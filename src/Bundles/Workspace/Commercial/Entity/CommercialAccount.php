@@ -21,27 +21,39 @@ class CommercialAccount extends WorkspaceProfile
      * 
      * @var null|string
      */
-    #[ORM\Column(type: 'string', name: 'logoPath', length: 255, nullable: true)]
+    #[ORM\Column(type: Types::STRING, name: 'logoPath', length: 255, nullable: true)]
     private ?string $logoPath = null;
 
     #[ORM\Column(type: Types::STRING, enumType: LogoType::class, name: 'logoType', length: 10, options: ['default' => LogoType::SQUARE])]
     private LogoType $type = LogoType::SQUARE;
 
     /**
+     * Caminho da capa de perfil.
+     * 
+     * @var null|string
+     */
+    #[ORM\Column(type: Types::STRING, name: 'coverPath', length: 255, nullable: true)]
+    private ?string $coverPath = null;
+
+    /**
      * Slogan do negócio.
      * 
      * @var string
      */
-    #[ORM\Column(type: 'string', name: 'slogan', length: 255, nullable: true)]
+    #[ORM\Column(type: Types::STRING, name: 'slogan', length: 255, nullable: true)]
     #[Assert\Length(max: 255, maxMessage: 'Slogan must be at most {{ limit }} characters long')]
     private ?string $slogan = null;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: 500, maxMessage: 'A descrição não pode ter mais de {{ limit }} caracteres.')]
+    private ?string $description = null;
 
     /**
      * Categoria do perfil.
      * 
      * @var CategoryType
      */
-    #[ORM\Column(type: 'string', name: 'category', enumType: CategoryType::class, length: 100)]
+    #[ORM\Column(type: Types::STRING, name: 'category', enumType: CategoryType::class, length: 100)]
     private CategoryType $category;
 
     /**
@@ -49,7 +61,7 @@ class CommercialAccount extends WorkspaceProfile
      * 
      * @var string|null
      */
-    #[ORM\Column(type: 'string', name: 'subcategory', length: 100, nullable: true)]
+    #[ORM\Column(type: Types::STRING, name: 'subcategory', length: 100, nullable: true)]
     #[Assert\Length(max: 100, maxMessage: 'Subcategory must be at most {{ limit }} characters long')]
     private ?string $subcategory = null;
 
@@ -89,6 +101,19 @@ class CommercialAccount extends WorkspaceProfile
     public function setSlogan(?string $slogan): self
     {
         $this->slogan = $slogan;
+        return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        // Opcional: Sanitização básica antes de salvar
+        $this->description = $description;
+
         return $this;
     }
 
@@ -197,6 +222,14 @@ class CommercialAccount extends WorkspaceProfile
         return $this->logoPath;
     }
 
+    /**
+     * Retorna a logo a ser exibido.
+     */
+    public function getDisplayLogo(): ?string
+    {
+        return $this->logoPath ? '/uploads/' . $this->logoPath : $this->logoPath;
+    }
+
     public function setLogoType(string|LogoType $type): static
     {
         if (is_string($type)) {
@@ -213,12 +246,23 @@ class CommercialAccount extends WorkspaceProfile
         return $this->type;
     }
 
-    /**
-     * Retorna a logo a ser exibido.
-     */
-    public function getDisplayLogo(): ?string
+    public function setCoverPath(?string $path): static
     {
-        return $this->logoPath ? '/uploads/' . $this->logoPath : $this->logoPath;
+        $this->coverPath = $path;
+        return $this;
+    }
+
+    public function getCoverPath(): ?string
+    {
+        return $this->coverPath;
+    }
+
+    /**
+     * Retorna a capa a ser exibida
+     */
+    public function getDisplayCover(): ?string
+    {
+        return $this->coverPath ? '/uploads/' . $this->coverPath : $this->coverPath;
     }
 
     // --- interface WorkspaceProfileInterface ---

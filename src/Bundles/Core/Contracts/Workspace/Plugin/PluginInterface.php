@@ -3,6 +3,7 @@
 namespace App\Bundles\Core\Contracts\Workspace\Plugin;
 
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Interface que todos os plugins devem implementar para serem descobertos pelo sistema.
@@ -46,13 +47,5 @@ interface PluginInterface
      */
     public function getType(): string;
 
-    /**
-     * Retorna o nome da rota para o painel do plugin (manager).
-     */
-    public function getManagerRouteName(): string;
-
-    /**
-     * Retorna os parâmetros necessários para gerar a rota do painel.
-     */
-    public function getManagerRouteParams(WorkspaceProfileInterface $profile): array;
+    public function clearData(EntityManagerInterface $em, WorkspaceProfileInterface $profile): void;
 }

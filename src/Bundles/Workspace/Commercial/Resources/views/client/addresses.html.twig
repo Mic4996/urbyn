@@ -1,0 +1,117 @@
+{% extends '@wpc/client/base.html.twig' %}
+
+{% block content %}
+    <div class="max-w-5xl mx-auto px-4 py-8">
+
+        {% include '@wpc/client/_partials/_business_header.html.twig' %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 px-4 md:px-8">
+            
+            {# Lista de Unidades #}
+            <div class="lg:col-span-7 space-y-6 animate-fade-in">
+                
+                <div class="mb-2">
+                    <a href="{{ path('wpc.client.index', {workspace_profile_slug: profile.slug}) }}" 
+                       class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-indigo-600 transition-colors uppercase tracking-widest">
+                        {{ ux_icon('lucide:chevron-left', {class: 'size-3'}) }}
+                        Voltar
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
+                        {{ ux_icon('lucide:map-pin', {class: 'size-5 text-indigo-600 dark:text-indigo-400'}) }}
+                    </div>
+                    <h2 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
+                        Nossas Unidades
+                    </h2>
+                </div>
+
+                <div class="space-y-4">
+                    {% for address in addresses %}
+                        <div class="group bg-white dark:bg-gray-800/40 border border-gray-100 dark:border-gray-700 rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition-all">
+                            <div class="flex flex-col md:flex-row">
+                                
+                                {# Mapa Lateral ou Topo (Mobile) #}
+                                {% if address.coordsLat and address.coordsLng %}
+                                    <div class="w-full md:w-48 h-32 md:h-auto bg-gray-100 relative overflow-hidden">
+                                        <iframe 
+                                            class="absolute inset-0 w-full h-full grayscale-[0.2] opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-700"
+                                            frameborder="0" scrolling="no" marginheight="0" marginwidth="0"
+                                            src="{{ address.getMapEmbedUrl(16) }}">
+                                        </iframe>
+                                        <div class="absolute inset-0 pointer-events-none shadow-[inset_0_0_20px_rgba(0,0,0,0.05)]"></div>
+                                    </div>
+                                {% endif %}
+
+                                <div class="flex-1 p-6">
+                                    <div class="flex items-start justify-between gap-4">
+                                        <div class="flex items-start gap-4">
+                                            {# Ícone Indigo Urbyn #}
+                                            <div class="flex-shrink-0 w-10 h-10 bg-indigo-50 dark:bg-indigo-900/30 rounded-full flex items-center justify-center">
+                                                {{ ux_icon('lucide:map-pin', {class: 'size-5 text-indigo-600 dark:text-indigo-400'}) }}
+                                            </div>
+
+                                            <div>
+                                                <div class="flex items-center gap-2 mb-1">
+                                                    <h3 class="font-black text-gray-900 dark:text-white tracking-tight">
+                                                        {{ address.name }}
+                                                    </h3>
+                                                    {% if address.isMainAddress %}
+                                                        <span class="px-2 py-0.5 bg-indigo-500 text-white text-[9px] font-black uppercase rounded-full">Principal</span>
+                                                    {% endif %}
+                                                </div>
+                                                
+                                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-0.5">
+                                                    <p class="font-medium text-gray-700 dark:text-gray-300">
+                                                        {{ address.street }}, {{ address.number }}
+                                                    </p>
+                                                    <p>{{ address.neighborhood }} • {{ address.city }}, {{ address.state }}</p>
+                                                    {% if address.complement %}
+                                                        <p class="text-xs italic opacity-80">{{ address.complement }}</p>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {# Botões de Ação com Coordenadas Reais #}
+                                        <div class="flex flex-col gap-2">
+                                            <a href="https://www.google.com/maps/search/?api=1&query={{ address.coordsLat }},{{ address.coordsLng }}" 
+                                            target="_blank"
+                                            class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm shadow-indigo-200 dark:shadow-none">
+                                                {{ ux_icon('lucide:navigation', {class: 'size-3.5'}) }}
+                                                Abrir GPS
+                                            </a>
+                                            
+                                            <a href="https://waze.com/ul?ll={{ address.coordsLat }},{{ address.coordsLng }}&navigate=yes" 
+                                            target="_blank"
+                                            class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-gray-700 border border-gray-100 dark:border-gray-600 text-gray-600 dark:text-gray-200 text-xs font-bold rounded-xl hover:bg-gray-50 transition-all">
+                                                {{ ux_icon('lucide:car', {class: 'size-3.5 text-blue-400'}) }}
+                                                Waze
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-3xl">
+                            <p class="text-gray-400 text-sm italic">Nenhuma unidade cadastrada.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {# Sidebar #}
+            <div class="space-y-6 lg:col-span-5">
+                {% if sidebar.hours %}
+                    {% include '@wpc/client/_partials/_card_hours.html.twig' with { 'data': sidebar.hours } %}
+                {% endif %}
+
+                {% if sidebar.contact %}
+                    {% include '@wpc/client/_partials/_card_contact.html.twig' with { 'items': sidebar.contact } %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

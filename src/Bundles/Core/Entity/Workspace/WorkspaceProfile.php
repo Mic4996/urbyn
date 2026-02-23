@@ -6,6 +6,7 @@ use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\Core\Repository\Workspace\WorkspaceProfileRepository;
 use App\Bundles\PaymentBundle\Entity\Abstracts\AbstractConnectedAccount;
 use App\Entity\User;
@@ -68,10 +69,17 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\OneToMany(mappedBy: 'profile', targetEntity: AbstractConnectedAccount::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected Collection $connectedAccounts;
 
+    /**
+     * @var Collection<int, PluginInstallation>
+     */
+    #[ORM\OneToMany(mappedBy: 'workspaceProfile', targetEntity: PluginInstallation::class)]
+    private Collection $pluginInstallations;
+
     public function __construct()
     {
         $this->addresses = new ArrayCollection();
         $this->connectedAccounts = new ArrayCollection();
+        $this->pluginInstallations = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -309,6 +317,13 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         }
         $this->weekdayHour = $weekdayHour;
         return $this;
+    }
+
+    /**
+     * @return Collection<int, PluginInstallation>
+     */
+    public function getPluginInstallations(): Collection {
+        return $this->pluginInstallations;
     }
 
     abstract public function getType(): string;

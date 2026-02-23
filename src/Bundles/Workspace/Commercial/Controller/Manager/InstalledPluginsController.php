@@ -5,6 +5,7 @@ namespace App\Bundles\Workspace\Commercial\Controller\Manager;
 use App\Bundles\Core\Repository\Platform\PluginInstallationRepository;
 use App\Bundles\Core\Service\Platform\PluginRegistry;
 use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
+use App\Bundles\Core\Service\Platform\PluginLinkRegistry;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\PluginStoreAccessVoter;
@@ -26,6 +27,7 @@ class InstalledPluginsController extends AbstractController
         private readonly WorkspaceProfileProvider $wsProvider,
         private readonly PluginInstallationRepository $pluginInstallationRepository,
         private readonly PluginRegistry $pluginRegistry,
+        private readonly PluginLinkRegistry $pluginLinkRegistry
     ) {}
 
     /**
@@ -43,28 +45,22 @@ class InstalledPluginsController extends AbstractController
         }
 
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
-        // Busca todas as instalações de plugins para o perfil do usuário
-        $installations = $this->pluginInstallationRepository->findBy([
-            'workspaceProfile' => $profile
-        ]);
 
         $pluginsWithDetails = [];
-        $notifiers = $this->pluginRegistry->notifiers();
-        foreach ($installations as $installation) {
+        foreach ($profile->getPluginInstallations() as $installation) {
 
             $pluginIdentifier = $installation->getPlugin()->getIdentifier();
-            if (isset($notifiers[$pluginIdentifier])) {
-                $plugin = $notifiers[$pluginIdentifier];
-                
-                // Centraliza a coleta de dados no PluginRegistry
-                $details = $this->pluginRegistry->getPluginDetails($plugin, $profile);
-
-                $pluginsWithDetails[] = [
-                    'installation' => $installation,
-                    'plugin' => $plugin,
-                    'details' => $details
-                ];
+            $plugin = $this->pluginRegistry->get($pluginIdentifier);
+            if (!$plugin) {
+                continue;
             }
+            
+            // Centraliza a coleta de dados no PluginRegistry
+            $pluginsWithDetails[] = [
+                'installation' => $installation,
+                'plugin' => $plugin,
+                'link' => $this->pluginLinkRegistry->getAdminUrl($plugin, $profile)
+            ];
         }
 
         $pluginStoreAccess = $this->subProvider->getFeatureAccess('plugin_store_access');

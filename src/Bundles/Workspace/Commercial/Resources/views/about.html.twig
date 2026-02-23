@@ -1,0 +1,91 @@
+{% extends '@wpc/base.html.twig' %}
+
+{% block title %} Sobre nós - {{ workspace.profile.name }} - {{ parent() }}{% endblock %}
+{% block stylesheets %}
+    {{ parent() }}
+     <link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
+{% endblock %}
+{% block content %}
+
+    <div class="w-full lg:w-8/12 pt-4 pb-2 sm:pb-4">
+
+        {{ include('partials/_page_header.html.twig', {
+            route_name: 'wpc.index',
+            title: 'Sobre nós',
+            breadcrumbs: [
+                { title: workspace.profile.name, route: 'wpc.index' },
+                { title: null, route: null }
+            ]
+        }) }}
+
+        <div class="space-y-6">
+            <div class="singleCrop md:col-span-2">
+                {{ form_start(form, {
+                    'action': path('wpc.about.index'),
+                    'method': 'post',
+                    'attr': { 'class': 'js-form-image fieldCrop space-y-4', 'data-turbo': 'false'}
+                }) }}
+
+                    {% set widgetCover = form.coverFile %}
+                    {% set attrs = widgetCover.vars.attr %}
+
+                    {# Modal de recorte - Injetando as definições #}
+                    {% include 'partials/_modal_image_crop.html.twig' with { 
+                        definitions: {
+                            maxFileUploads: 1,
+                            maxSize: attrs['data-max-size'],
+                            maxSizeText: attrs['data-max-size-text'],
+                            allowedFilesFormats: attrs['data-formats'],
+                            allowedFilesFormatsText: attrs['data-formats-text'],
+                            viewPorts: attrs['data-view-ports'],
+                            viewPortDefault: attrs['data-view-port-default']
+                        } 
+                    } only %}
+ 
+                    {{ form_widget(widgetCover) }}
+                    {{ form_widget(form.delete_cover) }}
+
+                    <div class="relative group max-w-4xl mx-auto">
+                        <div class="bg-gray-50 border border-gray-200 dark:bg-gray-900 overflow-hidden rounded-2xl shadow-sm w-full">
+                            <img
+                                class="fileUploadPreview w-full h-full object-cover transition-opacity duration-300"
+                                src="{{ commercial_cover_path(workspace.profile) }}"
+                                alt="Capa do negócio" 
+                                data-proportion="banner">
+                            
+                            {# Overlay de botões estilizado #}
+                            <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20 backdrop-blur-[2px] rounded-[1.5rem]">
+                                <button command="show-modal" commandfor="crop-image-modal" type="button" 
+                                        class="bg-white/90 p-3 rounded-full shadow-lg hover:scale-110 transition-transform text-indigo-600">
+                                    {{ ux_icon('lucide:camera', { class: 'size-6' }) }}
+                                </button>
+                            </div>
+                        </div>
+
+                        {# Botão de Deletar (Só aparece se houver capa customizada) #}
+                        {% if workspace.profile.coverPath %}
+                            <button type="button" class="js-delete-btn absolute -top-2 -right-2 bg-red-100 text-red-600 p-2 rounded-full shadow-sm hover:bg-red-200 transition-colors">
+                                {{ ux_icon('lucide:trash-2', { class: 'size-4' }) }}
+                            </button>
+                        {% endif %}
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300">{{ form.description.vars.label }}</h3>
+                        {{ form_widget(form.description, {
+                            'attr': {'class': ui_textarea_classes() }
+                        }) }}
+                        <div id="{{ feedback_id(form.description) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(form.description) }}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-start mt-4">
+                        {{ form_widget(form.submit, { 'attr':{ 'class': ui_button_primary_classes('js-submit-btn w-full md:w-auto') }}) }}
+                    </div>
+
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

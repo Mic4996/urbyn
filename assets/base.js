@@ -15,7 +15,49 @@ import NumericFormat from './js/numeric_format.js'
 const Urbyn = {
     // Armazenamos o momento exato em que o script carregou
     pageLoadTimestamp: Date.now(),
+    /**
+     * Inicializa o gerenciamento de upload de imagens (Capa/Logo e etc)
+     * Melhora: Só desabilita o submit se o campo for obrigatório
+     */
+    initImageUploads: function() {
+        const forms = document.querySelectorAll('.js-form-image');
+        
+        forms.forEach(form => {
+            const fileInput = form.querySelector('.js-file-upload');
+            const submitBtn = form.querySelector('.js-submit-btn');
+            const deleteButton = form.querySelector('.js-delete-btn');
+            const deleteCheckbox = form.querySelector('.js-delete-checkbox');
 
+            if (!fileInput || !submitBtn) return;
+
+            const isRequired = fileInput.hasAttribute('required');
+
+            const updateSubmitState = () => {
+                // Se NÃO for obrigatório, o botão fica sempre ativo.
+                // Se FOR obrigatório, só ativa se houver arquivo.
+                if (isRequired) {
+                    submitBtn.disabled = (fileInput.files.length === 0);
+                } else {
+                    submitBtn.disabled = false;
+                }
+            };
+
+            // Listener de mudança de arquivo
+            fileInput.addEventListener('change', updateSubmitState);
+
+            // Listener de Deleção
+            if (deleteButton && deleteCheckbox) {
+                deleteButton.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    deleteCheckbox.checked = true;
+                    form.submit();
+                });
+            }
+
+            // Estado inicial
+            updateSubmitState();
+        });
+    },
     /**
      * Live Time Update
      */
@@ -834,6 +876,7 @@ editLogistics: function() {
         this.editLogistics();
         this.editSchedule();
         this.initTimers();
+        this.initImageUploads();
     }
 };
 
@@ -2018,7 +2061,7 @@ function theme() {
         toggleShadow();
     })();
 
-    (function() {
+/*     (function() {
 
         const form = document.querySelector('.js-form-image');
         if (!form) {
@@ -2058,7 +2101,7 @@ function theme() {
 
         // Atualiza o estado inicial do botão "Salvar"
         updateSubmitButtonState();
-    })();
+    })(); */
 
 
     // Switches personalizados

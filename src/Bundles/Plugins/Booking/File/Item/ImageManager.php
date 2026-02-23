@@ -2,11 +2,11 @@
 
 namespace App\Bundles\Plugins\Booking\File\Item;
 
-use App\Bundles\Plugins\Booking\Booking;
+use App\Bundles\Core\Config\AppConfig;
+use App\Bundles\Plugins\Booking\Config\ItemImageConfig;
 use App\Bundles\Workspace\Commercial\Enum\LogoType;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;
-use App\Core\Storage\UserStorageInterface;
 use App\Provider\UserProvider;
 use phpDocumentor\Reflection\DocBlock\Tags\Throws;
 use Symfony\Component\Filesystem\Filesystem;
@@ -16,40 +16,39 @@ use Psr\Log\LoggerInterface;
 /**
  * Gerencia a manipulação de arquivos de imagem de items do plugin Booking.
  */
-final class ImageManager extends AbstractUploadManager implements UserStorageInterface
+final class ImageManager extends AbstractUploadManager
 {
-    private array $imageSquare;
-    private array $imageRectangle;
-    private Booking $plugin;
+    private const IMAGE_DIRECTORY = '/booking/items/images/';
 
     public function __construct(
-        string $baseUploadsDir,
-        string $baseInternalFilesDir,
-        ImageConfiguration $imageConfig,
-        Booking $plugin,
+        AppConfig $appConfig,
+        private readonly ItemImageConfig $imageConfig,
         UserProvider $userProvider,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
-        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userProvider, $filesystem, $logger);
-        $this->imageSquare = $imageConfig->getSquare();
-        $this->imageRectangle = $imageConfig->getRectangle();
-        $this->plugin = $plugin;
+        parent::__construct($appConfig, $userProvider, $filesystem, $logger);
     }
 
-    // Obter tipo de proporção para height e width de imagem
-    public function getImageProportionType(int $width, int $height): LogoType {
-        if ($width === $height && $this->imageSquare['width'] === $width && $this->imageSquare['height'] === $height) {
-            return LogoType::SQUARE;
-        } elseif ($width > $height && $this->imageRectangle['width'] === $width && $this->imageRectangle['height'] === $height) {
-            return LogoType::RECTANGLE;
+    /**
+     * Valida as dimensões comparando com o que está definido no YAML dinamicamente.
+     */
+    public function getImageProportionType(int $width, int $height): LogoType 
+    {
+        // Iteramos sobre os tipos possíveis no Enum
+        foreach (LogoType::cases() as $type) {
+            $config = $this->imageConfig->getProportionData($type->value);
+            if ($config && $config['width'] === $width && $config['height'] === $height) {
+                return $type;
+            }
         }
-        $this->logger->warning("Dimensões de image não permitidas", [
+
+        $this->logger->warning("Dimensões de imagem não permitidas", [
             'width' => $width,
             'height' => $height,
-            'allowedSquareData' => $this->imageSquare,
-            'allowedRectangleData' => $this->imageRectangle
+            'checked_proportions' => array_keys($this->imageConfig->getViewports('')) // debug
         ]);
+
         throw new \InvalidArgumentException("As dimensões da imagem não são permitidas.");
     }
 
@@ -116,8 +115,7 @@ final class ImageManager extends AbstractUploadManager implements UserStorageInt
                 ]);
 
                 // Retorna caminho relativo
-                $dir = $this->plugin->getDataPath(Booking::DATA_TYPE_IMAGE);
-                return $userId . '/' . $dir . $newFilename;
+                return $userId . self::IMAGE_DIRECTORY . $newFilename;
 
             } catch (\Exception $e) {
                 if (file_exists($finalFilePath)) {
@@ -138,7 +136,7 @@ final class ImageManager extends AbstractUploadManager implements UserStorageInt
 
     private function getImageDir(): string
     {
-        $imagePath = sprintf('%s/%s', $this->getUserUploadsDir(), $this->plugin->getDataPath(Booking::DATA_TYPE_IMAGE));
+        $imagePath = sprintf('%s%s', $this->getUserUploadsDir(), self::IMAGE_DIRECTORY);
         $this->ensureDirectoryExists($imagePath);
         return $imagePath;
     }

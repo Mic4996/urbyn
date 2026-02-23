@@ -2,7 +2,8 @@
 
 namespace App\Bundles\Core\Service\Platform;
 
-use App\Bundles\Core\Contracts\Workspace\Plugin\PluginDataInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginShortcutInterface;
 use App\Bundles\Core\Entity\Platform\Plugin;
 use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\InvoiceService;
@@ -70,12 +71,20 @@ class PluginManager
         return true;
     }
 
-    private function isPluginInstalled(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): ?PluginInstallation
+   /*  private function isPluginInstalled(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): ?PluginInstallation
     {
         return $this->entityManager->getRepository(PluginInstallation::class)->findOneBy([
             'workspaceProfile' => $workspaceProfile,
             'plugin' => $plugin,
         ]);
+    } */
+
+    private function isPluginInstalled(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): bool
+    {
+        // Se você associou, pode checar direto na collection (ou manter o repo se preferir performance pura em escrita)
+        return $workspaceProfile->getPluginInstallations()->exists(
+            fn($key, $element) => $element->getPlugin() === $plugin
+        );
     }
 
     private function findInstallation(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): ?PluginInstallation
@@ -95,7 +104,7 @@ class PluginManager
         }
         $pluginService = $plugins[$pluginIdentifier];
 
-        if ($pluginService instanceof PluginDataInterface) {
+        if ($pluginService instanceof PluginInterface) {
             $pluginService->clearData($this->entityManager, $workspaceProfile);
         }
     }
@@ -130,5 +139,23 @@ class PluginManager
         );
 
         return $this->invoiceService->addInvoiceItem($customerStripeId, $costInCents, $description);
+    }
+
+    /**
+     * Retorna os kernels (instâncias) dos plugins instalados que suportam atalhos na Home.
+     * @return array<PluginShortcutInterface>
+     */
+    public function getActiveShortcuts(WorkspaceProfileInterface $profile): array
+    {
+        $shortcuts = [];
+        foreach ($profile->getPluginInstallations() as $installation) {
+            /* if (!$installation->getShowOnIndex()) continue; */
+
+            $kernel = $this->pluginRegistry->get($installation->getPlugin()->getIdentifier());
+            if ($kernel instanceof PluginShortcutInterface) {
+                $shortcuts[] = $kernel;
+            }
+        }
+        return $shortcuts;
     }
 }

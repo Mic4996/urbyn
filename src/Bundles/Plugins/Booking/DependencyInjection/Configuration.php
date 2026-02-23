@@ -37,13 +37,26 @@ class Configuration implements ConfigurationInterface
                     ->end()
                 ->end() // stock_limits
                 ->integerNode('unit_amount')->defaultValue(2500)->end()
-                ->integerNode('image_max_size')->defaultValue(2097152)->end()
-                ->arrayNode('image_allowed_formats')
-                    ->scalarPrototype()->end()
-                    ->defaultValue(['image/png', 'image/jpeg'])
-                ->end()
-                ->integerNode('image_thumb_width')->defaultValue(300)->end()
-                ->integerNode('image_thumb_height')->defaultValue(300)->end()
+                ->arrayNode('item_image')
+                    ->children()
+                        ->scalarNode('default_path')->isRequired()->end()
+                        ->arrayNode('formats')
+                            ->scalarPrototype()->end()
+                            ->defaultValue(['image/png', 'image/jpeg'])
+                        ->end()
+                        ->integerNode('max_size')->defaultValue(2000000)->end()
+                        ->arrayNode('proportions')
+                            ->useAttributeAsKey('name')
+                            ->arrayPrototype()
+                                ->children()
+                                    ->integerNode('width')->end()
+                                    ->integerNode('height')->end()
+                                    ->scalarNode('label')->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end() // Item image
             ->end();
 
         return $treeBuilder;

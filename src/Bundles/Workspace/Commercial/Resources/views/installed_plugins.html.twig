@@ -17,8 +17,6 @@
     {% if pluginsWithDetails is not empty %}
         {# Notificação de acesso à loja de plugins #}
         {% if pluginStoreAccess.isEnabled() %}
-            {% import 'macros/alert.html.twig' as alert %}
-
             {% set pluginDescription %}
                 <span class="font-bold text-indigo-600 dark:text-indigo-400">Benefício da sua assinatura:</span> 
                 Você tem acesso total à nossa galeria de recursos extras e extensões.
@@ -39,21 +37,13 @@
                 {% for item in pluginsWithDetails %}
                     {% set installation = item.installation %}
                     {% set plugin = item.plugin %}
-                    {% set notificationCount = item.details.notificationCount %}
 
                     <div class="group relative bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 p-5 shadow-sm transition-all hover:shadow-md hover:border-indigo-100 dark:hover:border-indigo-900/30">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             
                             <div class="flex items-center gap-4">
                                 <div class="relative flex-shrink-0 size-14 flex items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 transition-colors group-hover:bg-indigo-100">
-                                    {# Aqui você pode usar o ícone específico do plugin se tiver no objeto #}
                                     {{ ux_icon(plugin.getIcon() ?? 'lucide:puzzle', { class: 'size-7' }) }}
-                                    
-                                    {% if notificationCount > 0 %}
-                                        <span class="absolute -top-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-white text-[11px] font-bold ring-4 ring-white dark:ring-gray-900">
-                                            {{ notificationCount }}
-                                        </span>
-                                    {% endif %}
                                 </div>
 
                                 <div class="min-w-0">
@@ -74,7 +64,7 @@
                             </div>
 
                             <div class="flex items-center justify-end gap-3 sm:border-l sm:border-gray-100 dark:sm:border-gray-800 sm:pl-6">
-                                <a href="{{ path(item.details.route, item.details.routeParams) }}"
+                                <a href="{{ item.link }}"
                                    {# class="border border-gray-300 dark:bg-slate-700 dark:border-slate-600 dark:hover:bg-slate-600 dark:text-gray-300 font-medium gap-2 hover:bg-gray-50 inline-flex items-center ml-4 px-4 py-2 rounded-lg shadow-sm text-gray-700 text-sm transition-all transition-colors" #}
                                    class="{{ ui_button_secondary_classes('!rounded-lg') }}">
                                     Gerenciar

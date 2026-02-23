@@ -30,15 +30,14 @@ booking_plugin:
             max: 10000000 # 10.000.000 gramas (10 mil kg)
 
     # -------------------------------------------------------------------------
-    # GESTÃO DE MÍDIA (UPLOAD)
+    # GESTÃO DE MÍDIA
     # -------------------------------------------------------------------------
-    # Tamanho máximo do arquivo de imagem (em bytes)
-    # 2MB = 2097152
-    image_max_size: 2097152
-    
-    # Formatos aceitos para as imagens dos itens de reserva
-    image_allowed_formats: ['image/png', 'image/jpeg']
-    
-    # Dimensões padrão para o processamento de thumbnails (quadrado)
-    image_thumb_width: 300
-    image_thumb_height: 300
+    item_image:
+        default_path: '/images/box-open-full.png'
+        formats: ['image/png', 'image/jpeg', 'image/jpg']
+        max_size: 2000000 # 2MB em bytes
+        proportions:
+            square:
+                width: 300
+                height: 300
+                label: '1:1'

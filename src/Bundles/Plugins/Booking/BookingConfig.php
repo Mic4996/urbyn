@@ -68,26 +68,4 @@ class BookingConfig
     {
         return (int) $this->get('unit_amount');
     }
-
-    // --- Configurações de Mídia (Upload) ---
-
-    public function getImageMaxSize(): int
-    {
-        return (int) $this->get('image_max_size');
-    }
-
-    public function getImageAllowedFormats(): array
-    {
-        return (array) $this->get('image_allowed_formats');
-    }
-
-    public function getImageThumbWidth(): int
-    {
-        return (int) $this->get('image_thumb_width');
-    }
-
-    public function getImageThumbHeight(): int
-    {
-        return (int) $this->get('image_thumb_height');
-    }
 }

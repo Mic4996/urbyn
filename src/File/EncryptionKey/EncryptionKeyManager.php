@@ -2,25 +2,24 @@
 
 namespace App\File\EncryptionKey;
 
+use App\Bundles\Core\Config\AppConfig;
 use App\Core\Storage\AbstractUploadManager;
-use App\Core\Storage\UserStorageInterface;
 use App\Provider\UserProvider;
 use Symfony\Component\Filesystem\Filesystem;
 use Psr\Log\LoggerInterface;
 
-final class EncryptionKeyManager extends AbstractUploadManager implements UserStorageInterface
+final class EncryptionKeyManager extends AbstractUploadManager
 {
     private const KEYS_DIRECTORY = 'keys';
     private const KEY_FILENAME = '/encryption_key.bin';
 
     public function __construct(
-        string $baseUploadsDir,
-        string $baseInternalFilesDir,
+        AppConfig $appConfig,
         UserProvider $userProvider,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
-        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userProvider, $filesystem, $logger);
+        parent::__construct($appConfig, $userProvider, $filesystem, $logger);
     }
 
     public function generateAndStore(int $userId): string
@@ -65,7 +64,7 @@ final class EncryptionKeyManager extends AbstractUploadManager implements UserSt
         }
 
         $filePath = ltrim($filePath, '/');
-        $fullPath = $this->baseInternalFilesDir . '/' . $filePath;
+        $fullPath = $this->appConfig->getInternalFilesDir() . '/' . $filePath;
 
         if (!$this->filesystem->exists($fullPath)) {
             $this->logger->warning(sprintf('Arquivo de EncryptionKey não encontrado para exclusão: %s', $fullPath));

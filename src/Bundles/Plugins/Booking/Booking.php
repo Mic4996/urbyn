@@ -4,16 +4,25 @@ namespace App\Bundles\Plugins\Booking;
 
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Contracts\Workspace\Plugin\PluginInterface;
-use App\Bundles\Core\Contracts\Workspace\Plugin\PluginDataInterface;
-use App\Bundles\Core\Contracts\Workspace\Plugin\PluginNotifierInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginShortcutInterface;
+use App\Bundles\Core\Enum\Platform\ShortcutComponent;
+use App\Bundles\Plugins\Booking\Repository\BookingRepository;
+use App\Bundles\Plugins\Booking\Service\CatalogService;
+use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[AutoconfigureTag('platform.plugin')]
-final class Booking implements PluginInterface, PluginDataInterface, PluginNotifierInterface
+final class Booking implements
+    PluginInterface,
+    PluginShortcutInterface
 {
     public function __construct(
-        private BookingConfig $config
+        private readonly BookingConfig $config,
+        private readonly BookingRepository $bookingRepository,
+        private readonly CatalogService $catalogService,
+        private readonly UrlGeneratorInterface $urlGenerator
     ) {}
 
     public function getIdentifier(): string
@@ -58,62 +67,69 @@ final class Booking implements PluginInterface, PluginDataInterface, PluginNotif
     /**
      * @inheritDoc
      */
-    public function clearData(EntityManagerInterface $entityManager, WorkspaceProfileInterface $profile): void
+    public function clearData(EntityManagerInterface $em, WorkspaceProfileInterface $profile): void
     {
-        // Apaga todos os dados relacionados ao plugin de reservas para o perfil do workspace.
- /*        $bookings = $this->bookingRepository->findBy(['workspace' => $profile]);
-        foreach ($bookings as $booking) {
-            $entityManager->remove($booking);
+        $booking = $this->bookingRepository->findOneBy(['workspace' => $profile]);
+        
+        if (!$booking) {
+            return;
         }
 
-        $entityManager->flush(); */
+        // Validação de estado antes da remoção
+        if ($booking->isActive()) {
+            throw new UserFacingException(
+                'O módulo de Reserva ainda está ativo. Para garantir a segurança dos seus dados, desative-o antes de realizar a desinstalação.'
+            );
+        }
+
+        try {
+            $em->remove($booking);
+            // O flush aqui é importante se o processo de desinstalação 
+            // depender da remoção imediata para prosseguir sem conflitos de FK.
+            $em->flush(); 
+        } catch (\Exception $e) {
+            throw new UserFacingException('Ocorreu um erro ao tentar remover os dados do Booking. Tente novamente.');
+        }
     }
 
-    public function getDataPath(string $dataType): string
+    //  --- Shortcut data --- //
+    public function getShortcutComponent(): ShortcutComponent
     {
-        $identifier = self::getIdentifier();
-        return match ($dataType) {
-            self::DATA_TYPE_IMAGE => $identifier . '/items/images/',
-            default => throw new \InvalidArgumentException("Tipo de dado inválido: $dataType"),
-        };
+        return ShortcutComponent::GRID;
     }
 
-    public function getDataConfig(string $dataType): array
+    public function getShortcutTitle(): string
     {
-        return match ($dataType) {
-            self::DATA_TYPE_IMAGE => [
-                'formats' => implode(', ', $this->config->getImageAllowedFormats()),
-                'formats_text' => 'PNG, JPG',
-                'max_size' => $this->config->getImageMaxSize(),
-                'max_size_text' => '2MB', // Poderia ser calculado, mas mantemos simples por enquanto
-                'default_path' => '/images/box-open-full.png',
-                'square' => [
-                    'width' => $this->config->getImageThumbWidth(),
-                    'height' => $this->config->getImageThumbHeight(),
-                    'label' => 'Quadrado (1:1)',
-                    'proportion_name' => 'square'
-                ],
-            ],
-            default => throw new \InvalidArgumentException("Tipo de dado inválido: $dataType"),
-        };
+        return 'Nossas Opções';
     }
 
-    /**
-     * Retorna o nome da rota de gerenciamento do plugin.
-     */
-    public function getManagerRouteName(): string
+    public function getShortcutData(WorkspaceProfileInterface $profile): array
     {
-        return 'booking_manager.catalog.index';
+        $booking = $this->bookingRepository->findOneBy(['workspace' => $profile]);
+        $catalog = $booking?->getCatalog();
+
+        if (!$catalog || !$booking->isActive()) {
+            return [];
+        }
+
+        // Retorna os dados prontos via Service
+        return $this->catalogService->getItemsForShortcut($catalog, limit: 3);
     }
 
-    public function getManagerRouteParams(WorkspaceProfileInterface $profile): array
+    public function getShortcutTemplate(): string
     {
-        return [];
+        return '@Booking/partials/_shortcut_card.html.twig';
     }
 
-    public function getNotificationsCount(WorkspaceProfileInterface $profile): int
+    public function getShortcutLink(WorkspaceProfileInterface $profile): string
     {
-        //return $this->container->get(BookingPluginService::class)->getNotificationsCount($profile);
-        return 0; //$this->orderRepository->countPendingActions($profile);
+        return $this->urlGenerator->generate('booking_client.catalog.index', [
+            'workspace_profile_slug' => $profile->getSlug()
+        ]);
+    }
+
+    public function getShortcutLinkText(): string
+    {
+        return 'Ver Catálogo';
     }
 }

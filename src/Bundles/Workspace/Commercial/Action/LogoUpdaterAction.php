@@ -3,11 +3,11 @@
 namespace App\Bundles\Workspace\Commercial\Action;
 
 use App\Builder\Contracts\PageBuilderInterface;
+use App\Bundles\Workspace\Commercial\Config\LogoConfig;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Bundles\Workspace\Commercial\Enum\LogoType;
 use App\Bundles\Workspace\Commercial\File\Logo\LogoManager;
 use App\Bundles\Workspace\Commercial\Form\BusinessLogoFormType;
-use App\Bundles\Workspace\Commercial\Service\LogoConfiguration;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -24,7 +24,7 @@ use Symfony\Component\Form\FormInterface;
 final class LogoUpdaterAction implements PageBuilderInterface
 {
     public function __construct(
-        private LogoConfiguration $logoConfig,
+        private LogoConfig $logoConfig,
         private LogoManager $logoManager,
         private FormFactoryInterface $formFactory,
         private EntityManagerInterface $em,

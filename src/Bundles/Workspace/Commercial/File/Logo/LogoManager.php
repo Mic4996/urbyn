@@ -2,11 +2,11 @@
 
 namespace App\Bundles\Workspace\Commercial\File\Logo;
 
+use App\Bundles\Core\Config\AppConfig;
+use App\Bundles\Workspace\Commercial\Config\LogoConfig;
 use App\Bundles\Workspace\Commercial\Enum\LogoType;
-use App\Bundles\Workspace\Commercial\Service\LogoConfiguration;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;
-use App\Core\Storage\UserStorageInterface;
 use App\Provider\UserProvider;
 use phpDocumentor\Reflection\DocBlock\Tags\Throws;
 use Symfony\Component\Filesystem\Filesystem;
@@ -16,38 +16,39 @@ use Psr\Log\LoggerInterface;
 /**
  * Gerencia a manipulação de arquivos de logo de perfis comerciais.
  */
-final class LogoManager extends AbstractUploadManager implements UserStorageInterface
+final class LogoManager extends AbstractUploadManager
 {
     private const LOGO_DIRECTORY = 'logos';
-    private array $logoSquare;
-    private array $logoRectangle;
-
+    
     public function __construct(
-        string $baseUploadsDir,
-        string $baseInternalFilesDir,
-        LogoConfiguration $logoConfig,
+        AppConfig $appConfig,
+        private LogoConfig $logoConfig,
         UserProvider $userProvider,
         Filesystem $filesystem,
         LoggerInterface $logger
     ) {
-        parent::__construct($baseUploadsDir, $baseInternalFilesDir, $userProvider, $filesystem, $logger);
-        $this->logoSquare = $logoConfig->getSquare();
-        $this->logoRectangle = $logoConfig->getRectangle();
+        parent::__construct($appConfig, $userProvider, $filesystem, $logger);
     }
 
-    // Obter tipo de proporção para height e width de imagem
-    public function getImageProportionType(int $width, int $height): LogoType {
-        if ($width === $height && $this->logoSquare['width'] === $width && $this->logoSquare['height'] === $height) {
-            return LogoType::SQUARE;
-        } elseif ($width > $height && $this->logoRectangle['width'] === $width && $this->logoRectangle['height'] === $height) {
-            return LogoType::RECTANGLE;
+    /**
+     * Valida as dimensões comparando com o que está definido no YAML dinamicamente.
+     */
+    public function getImageProportionType(int $width, int $height): LogoType 
+    {
+        // Iteramos sobre os tipos possíveis no Enum
+        foreach (LogoType::cases() as $type) {
+            $config = $this->logoConfig->getProportionData($type->value);
+            if ($config && $config['width'] === $width && $config['height'] === $height) {
+                return $type;
+            }
         }
+
         $this->logger->warning("Dimensões de logo não permitidas", [
             'width' => $width,
             'height' => $height,
-            'allowedSquareData' => $this->logoSquare,
-            'allowedRectangleData' => $this->logoRectangle
+            'checked_proportions' => array_keys($this->logoConfig->getViewports('')) // debug
         ]);
+
         throw new \InvalidArgumentException("As dimensões da imagem não são permitidas.");
     }
 
@@ -147,7 +148,7 @@ final class LogoManager extends AbstractUploadManager implements UserStorageInte
 
         $filePath = ltrim($filePath, '/');
         // Reconstrói o caminho absoluto a partir do caminho salvo no banco
-        $fullPath = $this->baseUploadsDir . '/' . $filePath;
+        $fullPath = $this->appConfig->getUploadsDir() . '/' . $filePath;
 
         if (!$this->filesystem->exists($fullPath)) {
             $this->logger->warning(sprintf('Logo não encontrada para exclusão: %s', $fullPath));
