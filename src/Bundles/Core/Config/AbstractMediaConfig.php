@@ -39,6 +39,11 @@ abstract class AbstractMediaConfig
         return ($this->getMaxSize() / 1000000) . 'MB';
     }
 
+    public function getFormatsField(): string 
+    {
+        return implode(',', $this->getFormats());
+    }
+
     public function getFormatsText(): string 
     {
         $formats = array_map(fn($m) => strtoupper(str_replace(['image/', 'jpeg'], ['', 'JPG'], $m)), $this->getFormats());

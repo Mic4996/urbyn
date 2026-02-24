@@ -59,16 +59,16 @@ class ItemType extends AbstractType
                 'label' => false,
                 'required' => false,
                 'attr' => [
-                    'accept' => $this->imageConfig->getFormats(),
+                    'accept' => $this->imageConfig->getFormatsField(),
                     'class' => 'js-file-upload fileUpload',
                     'hidden' => true,
-                    'data-formats' => $this->imageConfig->getFormats(),
+                    'data-formats' => $this->imageConfig->getFormatsField(),
                     'data-formats-text' => $this->imageConfig->getFormatsText(),
                     'data-max-size' => $this->imageConfig->getMaxSize(),
                     'data-max-size-text' => $this->imageConfig->getMaxSizeText(),
-                    'data-default-image-path' => $this->imageConfig->getDefaultPath(),
                     'data-view-ports' => json_encode($this->imageConfig->getViewports($options['current_image_proportion']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                     'data-view-port-default' => $this->imageConfig->getViewPortDefault($options['current_image_proportion']),
+                    'data-default-image-path' => $this->imageConfig->getDefaultPath(),
                 ],
                 'constraints' => [
                     new Image(

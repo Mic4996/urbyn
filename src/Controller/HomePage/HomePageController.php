@@ -19,9 +19,9 @@ class HomePageController extends AbstractController
     public function index(): Response
     {
         // Se o usuário estiver logado, redireciona para o hub principal.
-        if ($this->getUser()) {
+        /* if ($this->getUser()) {
             return $this->redirectToRoute('app_user.hub');
-        }
+        } */
 
         // TODO: Renderizar o template da homepage pública no futuro.
         // Por enquanto, vamos apenas renderizar uma página simples.

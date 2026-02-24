@@ -34,7 +34,7 @@
                     {% if profile.categoryLabel or profile.subcategoryLabel %}
                         <span class="text-indigo-600 dark:text-indigo-400 font-bold text-sm flex items-center gap-1.5">
                             {{ ux_icon('lucide:tag', {class: 'size-4'}) }}
-                            {{ profile.categoryLabel == 'outros' ? (profile.subcategoryLabel ?? '') : profile.categoryLabel }}
+                            {{ profile.categoryLabel == 'outros' ? (profile.subcategoryLabel ?? '') : profile.categoryLabel ~ ' / ' ~ profile.subcategoryLabel}}
                         </span>
                     {% endif %}
                     {% if profile.slogan %}

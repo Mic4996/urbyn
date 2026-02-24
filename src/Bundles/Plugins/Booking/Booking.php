@@ -143,6 +143,7 @@ final class Booking implements
 
     public function getShortcutLinkText(): string
     {
-        return 'Ver Catálogo';
+        //return 'Ver Catálogo';
+        return 'Ver Cardápio';
     }
 }
