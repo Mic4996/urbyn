@@ -32,14 +32,14 @@
             <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
         {% endif %}
 
-        <link rel="canonical" href="{{ app.request.uri }}">
+        <link rel="canonical" href="{{ app_domain }}{{ app.request.pathInfo }}">
 
         {# --- OPEN GRAPH (Facebook, WhatsApp, LinkedIn) --- #}
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="{% block seo_og_site_name %}Urbyn{% endblock %}">
         <meta property="og:title" content="{% block seo_og_title %}Urbyn | Conectando Negócios a Pessoas{% endblock %}">
         <meta property="og:description" content="{% block seo_og_description %}O elo que conecta negócios locais a pessoas.{% endblock %}">
-        <meta property="og:url" content="{% block seo_og_url %}{{ app_domain }}{% endblock %}">
+        <meta property="og:url" content="{% block seo_og_url %}{{ app_domain }}{{ app.request.pathInfo }}{% endblock %}">
         <meta property="og:image" content="{% block seo_og_image %}{{ asset('images/urbyn-600x315.png') }}{% endblock %}">
         <meta property="og:image:width" content="600">
         <meta property="og:image:height" content="315">
