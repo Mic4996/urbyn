@@ -1,2 +1,10 @@
+# Permitir que o Facebook/Meta valide o site
+User-agent: facebookexternalhit
+Allow: /
+
+# Permitir que outros buscadores indexem a Home e Perfis, 
+# mas respeitando as tags 'noimageindex' que colocamos no HTML
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /app/
+Disallow: /bin/

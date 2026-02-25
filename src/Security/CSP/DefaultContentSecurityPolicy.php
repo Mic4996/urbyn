@@ -66,6 +66,8 @@ class DefaultContentSecurityPolicy
             'connect-src' => [
                 "'self'",
                 $domain,
+                "https://graph.facebook.com",
+                "https://www.facebook.com",
                 "https://maps.googleapis.com",
                 "https://maps.gstatic.com",
                 "wss://*.urbyn.com.br",
