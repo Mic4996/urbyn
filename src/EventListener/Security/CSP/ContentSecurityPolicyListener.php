@@ -87,7 +87,7 @@ public function onKernelResponse(ResponseEvent $event): void
     $policy = str_replace("frame-ancestors 'self'", "frame-ancestors 'self' https://*.facebook.com", $policy);
 
     $response->headers->set('X-Robots-Tag', 'index, follow');
-    $response->headers->set('Content-Security-Policy', $policy);
+    //$response->headers->set('Content-Security-Policy', $policy);
 
 }
 }
