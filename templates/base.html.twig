@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Permissions-Policy" content="payment 'none'">
 
+    <meta name="facebook-domain-verification" content="isa18pe0ezejgssk6oo3umqxkyqj9m" />
+
     {# Favicon #}
     {% block favicon %}
         {{ include('partials/_favicon.html.twig') }}
@@ -19,7 +21,6 @@
     {# Bloco para Meta Tags e SEO #}
     {% set allow_index = allow_index ?? false %}
     {% block seo %}
-
         <title>{% block title %}{{ app_name }}{% endblock %}</title>
         <meta name="description" content="{% block seo_description %}O Urbyn é o elo que conecta negócios locais a pessoas em toda a região. Uma plataforma moderna para agendar, comprar e fortalecer o comércio da sua cidade.{% endblock %}">
         
