@@ -46,7 +46,7 @@ class ContentSecurityPolicyListener
     /**
      * Define o cabeçalho Content-Security-Policy na resposta HTTP.
      */
-    public function onKernelResponse(ResponseEvent $event): void
+/*     public function onKernelResponse(ResponseEvent $event): void
     {
         // Obtém a resposta HTTP
         $response = $event->getResponse();
@@ -62,5 +62,29 @@ class ContentSecurityPolicyListener
 
         $policy = $this->cspService->buildPolicy($this->appDomainName, $nonce, $directives);
         $response->headers->set('Content-Security-Policy', $policy);
+    } */
+public function onKernelResponse(ResponseEvent $event): void
+{
+    $response = $event->getResponse();
+    $nonce = $event->getRequest()->getSession()->get('nonce');
+
+    $directives = [];
+    $policyDirectiveIdentifier = $response->headers->get(Policy::POLICIES_KEY);
+    if ($policyDirectiveIdentifier) {
+        $directives = Policy::get($policyDirectiveIdentifier);
     }
+
+    // Geramos a política base
+    $policy = $this->cspService->buildPolicy($this->appDomainName, $nonce, $directives);
+
+    // RELAXANDO PARA A META: Adicionamos permissões para o scraper não travar
+    // Isso permite que o robô da Meta valide o Urbyn sem ser bloqueado pelo CSP
+    $metaAllowList = " https://*.facebook.com https://*.facebook.net https://*.fbcdn.net";
+    
+    $policy = str_replace("script-src", "script-src" . $metaAllowList, $policy);
+    $policy = str_replace("img-src", "img-src" . $metaAllowList, $policy);
+    $policy = str_replace("frame-ancestors 'self'", "frame-ancestors 'self' https://*.facebook.com", $policy);
+
+    $response->headers->set('Content-Security-Policy', $policy);
+}
 }
