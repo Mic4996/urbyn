@@ -19,6 +19,7 @@ class DefaultContentSecurityPolicy
                 "https://cdn.jsdelivr.net",
                 "https://js.stripe.com",
                 //"https://embed.tawk.to",
+                "data:",
                 "'unsafe-inline'", // Idealmente remover no futuro
                 "'unsafe-eval'"    // Necessário para Google Maps (remover se não for mais usado)
             ],
