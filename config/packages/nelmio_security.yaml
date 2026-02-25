@@ -1,12 +1,16 @@
 nelmio_security:
-   # signed_cookie:
-  #      names: ['*'] # Beware: Login won't work if all cookies are signed.
     clickjacking:
         paths:
-            '^/.*': DENY
+            # Mude de DENY para SAMEORIGIN para permitir que o validador 
+            # da Meta veja o site, mas ainda proteja contra outros domínios.
+            '^/.*': SAMEORIGIN 
             
     content_type:
         nosniff: true
+
+    # Adicione ou ajuste este bloco para garantir que o 'noindex' suma
+    # Se o Nelmio estiver injetando o x-robots-tag, precisamos garantir que ele seja permissivo.
+    # Se não houver uma config de robots aqui, o 'noindex' pode estar no seu Subscriber ou App_Env.
 
     referrer_policy:
         enabled: true
