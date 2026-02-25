@@ -67,6 +67,7 @@ public function onKernelResponse(ResponseEvent $event): void
 {
     $response = $event->getResponse();
     $nonce = $event->getRequest()->getSession()->get('nonce');
+    
 
     $directives = [];
     $policyDirectiveIdentifier = $response->headers->get(Policy::POLICIES_KEY);
@@ -85,6 +86,8 @@ public function onKernelResponse(ResponseEvent $event): void
     $policy = str_replace("img-src", "img-src" . $metaAllowList, $policy);
     $policy = str_replace("frame-ancestors 'self'", "frame-ancestors 'self' https://*.facebook.com", $policy);
 
+    $response->headers->set('X-Robots-Tag', 'index, follow');
     $response->headers->set('Content-Security-Policy', $policy);
+
 }
 }
