@@ -36,7 +36,7 @@ payment_bundle:
 
             # Chaves da API do Stripe
             secret_key: '%env(STRIPE_SECRET_KEY)%'
-            publishable_key: '%env(STRIPE_PUBLISHABLE_KEY)%'
+            publishable_key: '%env(STRIPE_PUBLIC_KEY)%'
 
             # Modo de operação (sandbox ou live)
             mode: 'sandbox'
