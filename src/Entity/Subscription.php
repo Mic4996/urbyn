@@ -4,10 +4,11 @@ namespace App\Entity;
 
 use App\Bundles\PaymentBundle\Entity\Product;
 use App\Enum\SubscriptionStatus;
+use App\Repository\SubscriptionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: SubscriptionRepository::class)]
 #[ORM\Table(name: 'subscriptions')]
 #[ORM\HasLifecycleCallbacks]
 class Subscription

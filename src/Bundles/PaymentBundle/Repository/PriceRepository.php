@@ -15,4 +15,11 @@ class PriceRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, Price::class);
     }
+
+    public function truncate(): void
+    {
+        $this->getEntityManager()
+            ->getConnection()
+            ->executeStatement('SET FOREIGN_KEY_CHECKS = 0; TRUNCATE TABLE ' . $this->getClassMetadata()->getTableName() . '; SET FOREIGN_KEY_CHECKS = 1;');
+    }
 }
