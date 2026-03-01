@@ -21,13 +21,14 @@ class SubscriptionPausedHandler implements EventHandlerInterface
 
     public function handle(mixed $event): Response
     {
-        $this->subscriptionService->processSubscriptionPause(
-            $event->data->object
+        $this->subscriptionService->handleSync(
+            $event->data->object->id, 
+            'pause'
         );
+
         return new Response(
             'Assinatura pausada com sucesso!', 
             Response::HTTP_OK
         );
     }
-
 }

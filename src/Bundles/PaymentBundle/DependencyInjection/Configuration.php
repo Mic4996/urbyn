@@ -197,7 +197,6 @@ class Configuration implements ConfigurationInterface
                                 ->scalarNode('client_id')->defaultNull()->end()
                                 ->scalarNode('client_secret')->defaultNull()->end()
                                 ->scalarNode('access_token')->defaultNull()->end()
-                                ->scalarNode('access_token_test')->defaultNull()->end()
 
                                 ->booleanNode('test_mode')->defaultTrue()->end()
 

@@ -14,7 +14,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BookingRepository::class)]
-#[ORM\Table(name: 'plugins_booking')]
+#[ORM\Table(name: 'booking')]
 #[ORM\HasLifecycleCallbacks]
 class Booking implements PluginConfigurationInterface
 {

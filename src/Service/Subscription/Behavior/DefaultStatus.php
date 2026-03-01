@@ -2,15 +2,16 @@
 
 namespace App\Service\Subscription\Behavior;
 
-use App\Bundles\PaymentBundle\Entity\Product;
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
 use App\Support\UI\Button;
 use App\Support\UI\TailwindColors;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\RouterInterface;
 
+#[AutoconfigureTag('app.subscription_status_behavior')]
 class DefaultStatus implements StatusBehaviorInterface
 {
     public function __construct(private RouterInterface $router) {}
@@ -19,11 +20,6 @@ class DefaultStatus implements StatusBehaviorInterface
     public function setSubscription(Subscription $subscription): void
     {
         $this->subscription = $subscription;
-    }
-
-    public function getProduct(): ?Product
-    {
-        return null;
     }
 
     public function getHandledStatus(): SubscriptionStatus

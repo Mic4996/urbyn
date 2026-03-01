@@ -1,7 +1,7 @@
 <?php
 namespace App\Bundles\Workspace\Commercial\Entity;
 
-use App\Bundles\PaymentBundle\Enum\PlanProfileType;
+use App\Enum\ProfileType;
 use App\Bundles\Workspace\Commercial\Enum\LogoType;
 use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
@@ -268,7 +268,7 @@ class CommercialAccount extends WorkspaceProfile
     // --- interface WorkspaceProfileInterface ---
     public function getType(): string
     {
-        return PlanProfileType::COMMERCIAL->value;
+        return ProfileType::COMMERCIAL->value;
     }
 
     public function getRoutePrefix(): string {

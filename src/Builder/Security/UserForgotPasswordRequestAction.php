@@ -11,6 +11,7 @@ use App\Service\Security\UserTokenManager;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class UserForgotPasswordRequestAction implements ActionInterface
@@ -29,7 +30,8 @@ final class UserForgotPasswordRequestAction implements ActionInterface
         private PasswordResetMailer $mailer,
         private UrlGeneratorInterface $urlGenerator,
         private FlashBagInterface $flashBag,
-        private RateLimiterFactory $passwordResetLimiter,
+        #[Target('password_reset.limiter')]
+        private RateLimiterFactoryInterface $passwordResetLimiter,
         private LoggerInterface $logger,
         private Security $security
     ) {

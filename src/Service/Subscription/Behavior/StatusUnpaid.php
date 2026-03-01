@@ -2,15 +2,16 @@
 
 namespace App\Service\Subscription\Behavior;
 
-use App\Bundles\PaymentBundle\Entity\Product;
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
 use App\Support\UI\Button;
 use App\Support\UI\TailwindColors;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\RouterInterface;
 
+#[AutoconfigureTag('app.subscription_status_behavior')]
 class StatusUnpaid implements StatusBehaviorInterface
 {
     public function __construct(private RouterInterface $router) {}
@@ -19,11 +20,6 @@ class StatusUnpaid implements StatusBehaviorInterface
     public function setSubscription(Subscription $subscription): void
     {
         $this->subscription = $subscription;
-    }
-
-    public function getProduct(): ?Product
-    {
-        return $this->subscription?->getProduct();
     }
 
     public function getHandledStatus(): SubscriptionStatus
@@ -52,11 +48,9 @@ class StatusUnpaid implements StatusBehaviorInterface
 
     public function getAlert(): Alert
     {
-        $product = $this->getProduct();
-        $productName = $product ? $product->getName() : 'seu plano'; // Fallback
         return new Alert(
             "Pagamento em atraso",
-            "Não conseguimos processar seu pagamento. Os recursos do seu plano {$productName} foram temporariamente suspensos. Atualize seus dados de pagamento.",
+            "Não conseguimos processar seu pagamento. Os recursos do seu plano {$this->subscription->getName()} foram temporariamente suspensos. Atualize seus dados de pagamento.",
             TailwindColors::BG_DANGER, // Usar TailwindColors (vermelho)
             TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );

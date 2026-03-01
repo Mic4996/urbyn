@@ -1,0 +1,13 @@
+# config/packages/prod/payment_bundle.yaml
+payment_bundle:
+    checkout:
+        min_order_value_cents: 1500 # R$ 15,00 valor mínimo
+
+    gateways:
+        stripe:
+            mode: 'live'
+        mercadopago:
+            test_mode: false
+            webhook_url: 'https://www.urbyn.com.br/payment-hub/webhook/mercadopago'
+            connect:
+                redirect_uri: 'https://www.urbyn.com.br/payment-hub/mercadopago/connect/callback'

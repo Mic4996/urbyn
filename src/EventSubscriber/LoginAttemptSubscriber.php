@@ -1,17 +1,19 @@
 <?php
 namespace App\EventSubscriber;
 
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 
 class LoginAttemptSubscriber implements EventSubscriberInterface
 {
-    private RateLimiterFactory $loginAttemptsLimiter;
     private RequestStack $requestStack;
 
-    public function __construct(RateLimiterFactory $loginAttemptsLimiter, RequestStack $requestStack)
+    public function __construct(
+        #[Target('login_attempts.limiter')]
+        private readonly RateLimiterFactoryInterface $loginAttemptsLimiter, RequestStack $requestStack)
     {
         $this->loginAttemptsLimiter = $loginAttemptsLimiter;
         $this->requestStack = $requestStack;

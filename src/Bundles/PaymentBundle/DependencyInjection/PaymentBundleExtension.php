@@ -115,7 +115,6 @@ class PaymentBundleExtension extends Extension
             $container->setParameter('payment_bundle.gateways.mercadopago.client_id', $mp['client_id']);
             $container->setParameter('payment_bundle.gateways.mercadopago.client_secret', $mp['client_secret']);
             $container->setParameter('payment_bundle.gateways.mercadopago.access_token', $mp['access_token']);
-            $container->setParameter('payment_bundle.gateways.mercadopago.access_token_test', $mp['access_token_test']);
             $container->setParameter('payment_bundle.gateways.mercadopago.test_mode', $mp['test_mode']);
 
             // Métodos de pagamento (Adicionado)

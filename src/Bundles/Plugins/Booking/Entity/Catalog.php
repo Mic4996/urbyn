@@ -9,7 +9,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CatalogRepository::class)]
-#[ORM\Table(name: 'plugins_booking__catalog')]
+#[ORM\Table(name: 'booking__catalog')]
 #[ORM\HasLifecycleCallbacks]
 class Catalog
 {

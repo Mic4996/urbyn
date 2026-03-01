@@ -21,7 +21,7 @@ class WorkspaceProfileProvider
 
     public function getUrl(): string 
     {
-        $type = $this->subscriptionProvider->getDto()->getType();
+        $type = $this->subscriptionProvider->getDto()->getProfileType();
 
         // Se não houver tipo ou o resolver não retornar URL, usamos o fallback constante
         return ($type ? $this->profileResolver->resolveUrl($type) : null) ?? self::DEFAULT_URL;
@@ -29,7 +29,7 @@ class WorkspaceProfileProvider
 
     public function getWizardUrl(): string
     {
-        $type = $this->subscriptionProvider->getDto()->getType();
+        $type = $this->subscriptionProvider->getDto()->getProfileType();
 
         // Se não houver tipo ou o resolver não retornar URL, usamos o fallback constante
         return ($type ? $this->profileResolver->resolveWizardUrl($type) : null) ?? self::DEFAULT_URL;
@@ -41,7 +41,7 @@ class WorkspaceProfileProvider
             return $this->profile;
         }
 
-        $type = $this->subscriptionProvider->getDto()->getType();
+        $type = $this->subscriptionProvider->getDto()->getProfileType();
         if (!$type) {
             return null;
         }

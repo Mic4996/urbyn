@@ -2,10 +2,8 @@
 
 namespace App\Provider;
 
-use App\Bundles\PaymentBundle\Entity\Entitlement;
 use App\Bundles\PaymentBundle\Service\FeatureAccess;
 use App\DTO\SubscriptionDto;
-use Doctrine\Common\Collections\Collection;
 
 class SubscriptionProvider
 {
@@ -30,27 +28,26 @@ class SubscriptionProvider
      */
     public function hasFeatures(): bool
     {
-        return $this->getDto()->getEntitlements()->count() > 0;
+        return count($this->getDto()->getFeatures()) > 0;
     }
 
     /**
      * Retorna os recursos associados à assinatura.
-     * @return Collection Coleção de recursos.
      */
-    public function getFeatures(): Collection
+    public function getFeatures(): array
     {
-        return $this->getDto()->getEntitlements();
+        return $this->getDto()->getFeatures();
     }
 
     /**
      * Retorna um recurso específico associado à assinatura.
      * @param string $featureLookupKey Chave de pesquisa do recurso.
      */
-    public function getFeature(string $featureLookupKey): ?Entitlement
+    public function getFeature(string $featureLookupKey): ?array
     {
-        foreach ($this->getDto()->getEntitlements() as $entitlement) {
-            if ($entitlement->getLookupKey() === $featureLookupKey) {
-                return $entitlement;
+        foreach ($this->getDto()->getFeatures() as $key => $feature) {
+            if ($key === $featureLookupKey) {
+                return $feature;
             }
         }
         return null;
@@ -64,11 +61,11 @@ class SubscriptionProvider
      */
     public function getFeatureAccess(string $featureLookupKey): ?FeatureAccess
     {
-        $entitlement = $this->getFeature($featureLookupKey);
+        $feature = $this->getFeature($featureLookupKey);
         
-        if ($entitlement === null) {
+        if ($feature === null) {
             return null;
         }
-        return new FeatureAccess($entitlement);
+        return new FeatureAccess($feature);
     }
 }

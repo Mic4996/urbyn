@@ -9,7 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
-#[ORM\Table(name: 'plugins_booking__order_items')]
+#[ORM\Table(name: 'booking__order_items')]
 class OrderItem implements PayableItemInterface
 {
     #[ORM\Id]

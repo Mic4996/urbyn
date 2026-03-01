@@ -21,13 +21,14 @@ class SubscriptionCreatedHandler implements EventHandlerInterface
 
     public function handle(mixed $event): Response
     {
-        $this->subscriptionService->processSubscriptionUpdate(
-            $event->data->object
+        $this->subscriptionService->handleSync(
+            $event->data->object->id, 
+            'create'
         );
+
         return new Response(
             'Assinatura de plano Stripe criada com sucesso para o usuário.', 
             Response::HTTP_OK
         );
     }
-
 }

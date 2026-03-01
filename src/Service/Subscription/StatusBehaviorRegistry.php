@@ -6,6 +6,7 @@ use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Provider\UserProvider;
 use App\Service\Subscription\Behavior\StatusBehaviorInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 class StatusBehaviorRegistry
 {
@@ -15,6 +16,7 @@ class StatusBehaviorRegistry
     private array $behaviors = [];
 
     public function __construct(
+        #[AutowireIterator(tag: 'app.subscription_status_behavior')]
         iterable $behaviors,
         private UserProvider $userProvider,
     )
@@ -41,7 +43,7 @@ class StatusBehaviorRegistry
         /** @var Subscription|null $subscription */
         $subscription = $this->userProvider->getSubscription();
     
-        $status = $subscription?->getSubscriptionStatus() ?? SubscriptionStatus::NONE;
+        $status = $subscription?->getStatus() ?? SubscriptionStatus::NONE;
         $behavior = $this->behaviors[$status->value] ?? null;
     
         if ($behavior && $subscription) {

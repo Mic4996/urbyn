@@ -2,15 +2,16 @@
 
 namespace App\Service\Subscription\Behavior;
 
-use App\Bundles\PaymentBundle\Entity\Product;
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
 use App\Support\UI\Button;
 use App\Support\UI\TailwindColors;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\RouterInterface;
 
+#[AutoconfigureTag('app.subscription_status_behavior')]
 class StatusTrialing implements StatusBehaviorInterface
 {
     public function __construct(private RouterInterface $router) {}
@@ -19,11 +20,6 @@ class StatusTrialing implements StatusBehaviorInterface
     public function setSubscription(Subscription $subscription): void
     {
         $this->subscription = $subscription;
-    }
-
-    public function getProduct(): ?Product
-    {
-        return $this->subscription?->getProduct();
     }
 
     public function getHandledStatus(): SubscriptionStatus
@@ -67,12 +63,10 @@ class StatusTrialing implements StatusBehaviorInterface
 
     public function getAlert(): Alert
     {
-        $product = $this->subscription->getProduct(); // Assumindo que subscription e product não são null aqui
-        $productName = $product ? $product->getName() : 'seu plano'; // Fallback
         $trialDaysLeft = $this->getTrialDaysLeft();
 
         return new Alert(
-            $productName, // Título do alerta com o nome do produto
+            $this->subscription->getName(), // Título do alerta com o nome do produto
             sprintf(
                 "Você está em um período de teste gratuito. Você tem %s restantes.",
                 $trialDaysLeft > 1 ? $trialDaysLeft . " dias" : "menos de um dia"

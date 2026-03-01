@@ -21,13 +21,14 @@ class SubscriptionUpdatedHandler implements EventHandlerInterface
 
     public function handle(mixed $event): Response
     {
-        $this->subscriptionService->processSubscriptionUpdate(
-            $event->data->object
+        $this->subscriptionService->handleSync(
+            $event->data->object->id, 
+            'update'
         );
+
         return new Response(
             'Assinatura atualizada com sucesso!', 
             Response::HTTP_OK
         );
     }
-
 }

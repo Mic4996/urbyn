@@ -2929,11 +2929,17 @@
   .underline {
     text-decoration-line: underline;
   }
+  .decoration-indigo-200 {
+    text-decoration-color: var(--color-indigo-200);
+  }
   .decoration-dotted {
     text-decoration-style: dotted;
   }
   .decoration-0 {
     text-decoration-thickness: 0px;
+  }
+  .underline-offset-2 {
+    text-underline-offset: 2px;
   }
   .underline-offset-4 {
     text-underline-offset: 4px;
@@ -7264,7 +7270,7 @@ img[data-proportion="square"] {
   aspect-ratio: 1 / 1;
 }
 img.fileUploadPreview[data-proportion="banner"] {
-  width: 100%;
+  width: 100% !important;
   height: auto;
   min-height: 150px;
   max-height: 300px;

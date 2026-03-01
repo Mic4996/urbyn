@@ -21,13 +21,14 @@ class SubscriptionDeletedHandler implements EventHandlerInterface
 
     public function handle(mixed $event): Response
     {
-        $this->subscriptionService->processSubscriptionCancellation(
-            $event->data->object
+        $this->subscriptionService->handleSync(
+            $event->data->object->id, 
+            'delete'
         );
+
         return new Response(
             'Assinatura cancelada com sucesso!', 
             Response::HTTP_OK
         );
     }
-
 }

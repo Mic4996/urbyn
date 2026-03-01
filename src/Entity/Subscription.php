@@ -2,7 +2,7 @@
 
 namespace App\Entity;
 
-use App\Bundles\PaymentBundle\Entity\Product;
+use App\Enum\ProfileType;
 use App\Enum\SubscriptionStatus;
 use App\Repository\SubscriptionRepository;
 use Doctrine\DBAL\Types\Types;
@@ -18,51 +18,55 @@ class Subscription
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::STRING, name: 'stripeId', length: 255)] // ID da Stripe
+    #[ORM\Column(type: Types::STRING, length: 255)] // ID da Stripe
     private string $stripeId;
 
     #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'subscription' , cascade: ['persist'])]
     #[ORM\JoinColumn(onDelete: 'CASCADE', nullable: false)]
     private User $user;
 
-    #[ORM\ManyToOne(targetEntity: Product::class, cascade: ['persist'])]
-    #[ORM\JoinColumn(onDelete: 'RESTRICT', nullable: false)]
-    private Product $product;
+    #[ORM\Column(type: Types::STRING, length: 255)]
+    private string $name;
+
+    #[ORM\Column(type: Types::INTEGER)]
+    private int $price;
+
+    // Recursos (entitlements)
+    #[ORM\Column(type: 'json')]
+    private array $features = []; 
+
+    // Tipo de perfil (Extraído do metadata do produto no Stripe no momento do sync)
+    #[ORM\Column(type: Types::STRING, enumType: ProfileType::class, length: 50)]
+    private ProfileType $profileType;
 
     /**
      * Status da assinatura do usuário.
-     * 
-     * @var SubscriptionStatus
      */
-    #[ORM\Column(type: Types::STRING, name:'subscriptionStatus', enumType: SubscriptionStatus::class, length: 50, options: ['default' => SubscriptionStatus::INCOMPLETE])]
-    private SubscriptionStatus $subscriptionStatus = SubscriptionStatus::INCOMPLETE;
+    #[ORM\Column(type: Types::STRING, enumType: SubscriptionStatus::class, length: 50)]
+    private SubscriptionStatus $status = SubscriptionStatus::INCOMPLETE;
 
     /**
      * Data de criação.
-     * @var \DateTime
      */
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'createdAt')]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private \DateTime $createdAt;
 
     /**
      * Data de finalização dos dias grátis.
-     * @var \DateTime|null
      */
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'trialEndsAt', nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTime $trialEndsAt = null;
 
     /**
      * Data de início do período atual.
-     * @var \DateTime|null
      */
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'currentPeriodStart', nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTime $currentPeriodStart = null;
 
     /**
      * Data de finalização do período atual.
-     * @var \DateTime|null
      */
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, name: 'currentPeriodEnd', nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     private ?\DateTime $currentPeriodEnd = null;
 
     #[ORM\PrePersist]
@@ -99,98 +103,78 @@ class Subscription
         return $this;
     }
 
-    /**
-     * Obtem o produto associado ao plano.
-     * @return Product
-     */
-    public function getProduct(): Product
+    public function getName(): string
     {
-        return $this->product;
+        return $this->name;
     }
 
-    /**
-     * Define o produto associado ao plano.
-     * @param Product $product
-     * @return self
-     */
-    public function setProduct(Product $product): self
+    public function setName(string $name): self
     {
-        $this->product = $product;
+        $this->name = $name;
         return $this;
     }
 
-    /**
-     * Obtem o tipo de perfil da assinatura
-     */
-    public function getType(): ?string
+    public function getPrice(): int
     {
-        return $this->product->getMetadataValue('profile_type');
+        return $this->price;
+    }
+
+    public function setPrice(int $price): self
+    {
+        $this->price = $price;
+        return $this;
+    }
+
+    public function getFeatures(): array
+    {
+        return $this->features;
+    }
+
+    public function setFeatures(array $features): self
+    {
+        $this->features = $features;
+        return $this;
+    }
+    
+    public function hasFeature(string $key): bool
+    {
+        return in_array($key, $this->features);
+    }
+
+    /**
+     * Obtem o tipo de perfil
+     */
+    public function getProfileType(): ProfileType
+    {
+        return $this->profileType;
+    }
+
+    public function setProfileType(ProfileType $profileType): self
+    {
+        $this->profileType = $profileType;
+        return $this;
     }
 
     /**
      * Obtem o status da assinatura do usuário.
      * @return SubscriptionStatus
      */
-    public function getSubscriptionStatus(): SubscriptionStatus
+    public function getStatus(): SubscriptionStatus
     {
-        return $this->subscriptionStatus;
+        return $this->status;
     }
 
     /**
      * Define o status da assinatura do usuário.
      *
-     * @param SubscriptionStatus|string|null $status
+     * @param SubscriptionStatus $status
      * @return self
-     *
-     * @throws \InvalidArgumentException Se o status for inválido.
      */
-    public function setSubscriptionStatus(SubscriptionStatus|string|null $status): self
+    public function setStatus(SubscriptionStatus $status): self
     {
-        if ($status instanceof SubscriptionStatus) {
-            $this->subscriptionStatus = $status;
-            return $this;
-        }
-
-        if (is_string($status)) {
-            $enum = SubscriptionStatus::tryFrom($status);
-            if ($enum === null) {
-                throw new \InvalidArgumentException("Invalid subscription status string: '$status'");
-            }
-
-            $this->subscriptionStatus = $enum;
-            return $this;
-        }
-
-        throw new \InvalidArgumentException("Invalid subscription status type: " . gettype($status));
+        $this->status = $status;
+        return $this;
     }
-
-
-    /**
-     * Retorna se o plano está ativo.
-     * @return bool Verdadeiro se o plano está ativo, falso caso contrário.
-     */
-/*     public function isActive(): bool
-    {
-        return $this->subscriptionStatus->isActive();
-    } */
-
-    /**
-     * Retorna se o plano está em período de teste.
-     * @return bool Verdadeiro se o plano está em período de teste, falso caso contrário.
-     */
- /*    public function isTrial(): bool
-    {
-        return $this->subscriptionStatus->isTrial();
-    } */
-
-    /**
-     * Retorna se o plano está cancelado.
-     * @return bool Verdadeiro se o plano está cancelado, falso caso contrário.
-     */
-   /*  public function isCanceled(): bool
-    {
-        return $this->subscriptionStatus->isCanceled();
-    } */
 
     /**
      * Obtem a data de criação do plano.
@@ -232,31 +216,6 @@ class Subscription
 
         return $this;
     }
-
-
-    /**
-     * Retorna o número de dias restantes do período de teste.
-     * @return int Número de dias restantes.
-     */
-/*     public function getTrialDaysLeft(): int
-    {
-        if ($this->trialEndsAt === null) {
-            return 0;
-        }
-
-        $now = new \DateTime();
-        $interval = $now->diff($this->trialEndsAt);
-        return (int)$interval->format('%a');
-    } */
-
-    /**
-     * Retorna se o plano está em período de teste.
-     * @return bool Verdadeiro se o plano está em período de teste, falso caso contrário.
-     */
-   /*  public function isInTrialPeriod(): bool
-    {
-        return $this->trialEndsAt !== null && new \DateTime() < $this->trialEndsAt;
-    } */
 
     /**
      * Obtem a data de início do período atual.

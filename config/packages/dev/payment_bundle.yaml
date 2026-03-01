@@ -1,0 +1,14 @@
+# config/packages/dev/payment_bundle.yaml
+payment_bundle:
+    checkout:
+        min_order_value_cents: 50 # R$ 0,50 para testes rápidos
+
+    gateways:
+        stripe:
+            mode: 'sandbox'
+        mercadopago:
+            test_mode: true
+            # URL para testes de webhook
+            webhook_url: 'https://hml-9fa7.urbyn.com.br/payment-hub/webhook/mercadopago'
+            connect:
+                redirect_uri: 'https://hml-9fa7.urbyn.com.br/payment-hub/mercadopago/connect/callback'

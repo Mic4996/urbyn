@@ -2,14 +2,13 @@
 
 namespace App\Bundles\Workspace\Commercial\Resolver;
 
-use App\Bundles\PaymentBundle\Enum\PlanProfileType;
+use App\Enum\ProfileType;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileResolverInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
 use App\Provider\UserProvider;
 use Soap\Url;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[AutoconfigureTag('app.workspace_profile_resolver')]
@@ -21,13 +20,13 @@ class CommercialAccountResolver implements WorkspaceProfileResolverInterface
         private readonly UrlGeneratorInterface $urlGenerator
     ) {}
 
-    public function supports(PlanProfileType $type): bool
+    public function supports(ProfileType $type): bool
     {
-        return $type === PlanProfileType::COMMERCIAL;
+        return $type === ProfileType::COMMERCIAL;
     }
 
-    public static function getSupportedType(): PlanProfileType {
-        return PlanProfileType::COMMERCIAL;
+    public static function getSupportedType(): ProfileType {
+        return ProfileType::COMMERCIAL;
     }
 
     public function resolve(): ?WorkspaceProfile

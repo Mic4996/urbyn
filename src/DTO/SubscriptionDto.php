@@ -3,10 +3,8 @@
 namespace App\DTO;
 
 use App\Entity\Subscription;
-use App\Bundles\PaymentBundle\Enum\PlanProfileType;
+use App\Enum\ProfileType;
 use App\Enum\SubscriptionStatus;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 
 class SubscriptionDto
 {
@@ -17,21 +15,20 @@ class SubscriptionDto
     public function isValid(): bool
     {
         return $this->subscription !== null && in_array(
-            $this->subscription->getSubscriptionStatus(),
+            $this->subscription->getStatus(),
             [SubscriptionStatus::ACTIVE, SubscriptionStatus::TRIALING, SubscriptionStatus::PAST_DUE],
             true
         );
     }
 
-    public function getType(): ?PlanProfileType
+    public function getProfileType(): ?ProfileType
     {
-        $value = $this->subscription?->getType();
-        return $value ? PlanProfileType::from($value) : null;
+        return $this->subscription?->getProfileType();
     }
 
-    public function getEntitlements(): Collection
+    public function getFeatures(): array
     {
-        return $this->subscription?->getProduct()?->getEntitlements() ?? new ArrayCollection();
+        return $this->subscription?->getFeatures();
     }
     
     public function getEntity(): ?Subscription

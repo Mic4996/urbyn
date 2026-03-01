@@ -7,7 +7,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ExternalIdRepository::class)]
-#[ORM\Table(name: 'external_ids')]
+#[ORM\Table(name: 'user__external_ids')]
 #[ORM\HasLifecycleCallbacks]
 class ExternalId
 {

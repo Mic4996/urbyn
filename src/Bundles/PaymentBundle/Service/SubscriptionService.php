@@ -2,186 +2,133 @@
 
 namespace App\Bundles\PaymentBundle\Service;
 
-use App\Bundles\PaymentBundle\Entity\Product;
-use App\Bundles\PaymentBundle\Enum\PlanProfileType;
-use App\Bundles\PaymentBundle\Repository\ProductRepository;
+use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
+use App\Entity\ExternalId;
 use App\Entity\Subscription;
 use App\Entity\User;
+use App\Enum\ProfileType;
 use App\Enum\SubscriptionStatus;
 use App\Provider\UserProvider;
-use App\Security\Exception\UserNotFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Stripe\StripeClient;
 use Stripe\Subscription as StripeSubscription;
 
 class SubscriptionService
 {
+    private StripeClient $stripe;
+
     public function __construct(
-        private readonly ProductRepository $productRepository,
+        private readonly StripeClientFactory $stripeClientFactory,
         private readonly LoggerInterface $logger,
         private readonly UserProvider $userProvider,
         private readonly EntityManagerInterface $em
-    ) {}
+    ) {
+        $this->stripe = $this->stripeClientFactory->create();
+    }
 
-    /**
-     * Processa a criação ou atualização de uma assinatura vinda do Stripe.
-     */
-    public function processSubscriptionUpdate(StripeSubscription $stripeSubscription): void
+    public function handleSync(string $stripeSubId, string $action = 'update'): void
     {
+        $user = null;
+
         try {
-            $user = $this->findUserByStripeSubscription($stripeSubscription);
-            $product = $this->findProductByStripeData($stripeSubscription);
 
-            $userSubscription = $user->getSubscription() ?? (new Subscription())->setUser($user);
+            $stripeSub = $this->stripe->subscriptions->retrieve($stripeSubId, [
+                'expand' => ['items.data.price.product', 'items.data.price']
+            ]);
 
-            $this->syncAndPersistSubscriptionData($userSubscription, $stripeSubscription, $product);
+            $user = $this->resolveUser($stripeSub);
+            $subscription = $user->getSubscription() ?? (new Subscription())->setUser($user);
 
-        } catch (UserNotFoundException $e) {
-            $this->logWarning('Tentativa de atualizar/criar assinatura para usuário inexistente.', $e, $stripeSubscription->id);
-            throw $e;
+            // Sincronização centralizada
+            $this->syncSubscription($subscription, $stripeSub);
+
+            $this->em->persist($subscription);
+            $this->em->flush();
+
         } catch (\Exception $e) {
-            $userId = isset($user) ? $user->getId() : 'N/A';
-            $this->logError('Falha ao processar a atualização da assinatura.', $e, $stripeSubscription->id, $userId);
+            $this->logger->error("Erro no processamento da assinatura ($action): " . $e->getMessage(), [
+                'stripe_id' => $stripeSub->id,
+                'user' => isset($user) ? $user->getEmail() : 'unknown'
+            ]);
             throw $e;
         }
     }
 
-    /**
-     * Processa o cancelamento de uma assinatura.
-     */
-    public function processSubscriptionCancellation(StripeSubscription $stripeSubscription): void
-    {
-        $this->updateLocalSubscriptionStatus(
-            $stripeSubscription,
-            SubscriptionStatus::CANCELED,
-            'cancelamento'
-        );
-    }
-    
-    /**
-     * Processa a pausa de uma assinatura.
-     * Nota: O Stripe geralmente trata isso como uma atualização (`pause_collection`), 
-     * mas ter um método separado pode ser útil para clareza.
-     */
-    public function processSubscriptionPause(StripeSubscription $stripeSubscription): void
-    {
-        $this->updateLocalSubscriptionStatus(
-            $stripeSubscription,
-            SubscriptionStatus::PAUSED,
-            'pausa'
-        );
-    }
+    private function getFeatures(string $productId): array {
 
-    /**
-     * Lógica centralizada para atualizar o status da assinatura local.
-     */
-    private function updateLocalSubscriptionStatus(StripeSubscription $stripeSubscription, SubscriptionStatus $status, string $action): void
-    {
-        try {
-            $userSubscription = $this->findUserSubscription($stripeSubscription);
+        $productFeatures = $this->stripe->products->allFeatures($productId, [
+            'limit' => 100
+        ]);
 
-            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($userSubscription, $status) {
-                $userSubscription->setSubscriptionStatus($status);
-                $em->persist($userSubscription);
-            });
+        $features = [];
 
-        } catch (UserNotFoundException $e) {
-            $this->logWarning("Tentativa de $action de assinatura para usuário inexistente.", $e, $stripeSubscription->id);
-            throw $e;
-        } catch (\Exception $e) {
-            $userId = $e instanceof UserNotFoundException ? 'N/A' : $userSubscription->getUser()->getId();
-            $this->logError("Falha ao persistir $action da assinatura.", $e, $stripeSubscription->id, $userId);
-            throw $e;
+        foreach ($productFeatures->data as $item) {
+            $feature = $item->entitlement_feature;
+            $features[$feature->lookup_key] = array_merge(
+                $feature->metadata->toArray() ?? [],
+                [
+                    'name' => $feature->name
+                ]
+            );
         }
+
+        return $features;
     }
 
-    /**
-     * Sincroniza os dados do Stripe com a entidade local e a persiste.
-     */
-    private function syncAndPersistSubscriptionData(Subscription $userSubscription, StripeSubscription $stripeSubscription, Product $product): void
+    private function syncSubscription(Subscription $sub, StripeSubscription $stripeSub): void
     {
+        $product = $stripeSub->items->data[0]->price->product;
+        $features = $this->getFeatures($product->id);
 
-        $userSubscription
-            ->setStripeId($stripeSubscription->id)
-            ->setSubscriptionStatus($stripeSubscription->status)
-            ->setTrialEndsAt($stripeSubscription->trial_end)
-            ->setCurrentPeriodStart($stripeSubscription->items->data[0]->current_period_start)
-            ->setCurrentPeriodEnd($stripeSubscription->items->data[0]->current_period_end)
-            ->setProduct($product);
+        $productMetadata = $stripeSub->items->data[0]->price->product->metadata->toArray();
+        $profileType = ProfileType::from($productMetadata['profile_type']);
 
-        $profileTypeValue = $product->getMetadataValue("profile_type");
-        $profileType = PlanProfileType::tryFrom($profileTypeValue);
-           
-        $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($userSubscription, $profileType) {
-            $user = $userSubscription->getUser();
-            $role = $profileType->getRole();
-            if(!$user->hasRole($role->value)){
-                $user->addRole($role);
-                $em->persist($user);
-            }
-            $em->persist($userSubscription);
-        });
+        $price = $stripeSub->items->data[0]->price;
+
+        $sub->setStripeId($stripeSub->id)
+            ->setStatus(SubscriptionStatus::tryFrom($stripeSub->status) ?? SubscriptionStatus::INCOMPLETE)
+            ->setName($product->name)
+            ->setPrice($price->unit_amount ?? 0)
+            ->setFeatures($features)
+            ->setProfileType($profileType)
+            ->setTrialEndsAt($stripeSub->trial_end)
+            ->setCurrentPeriodStart($stripeSub->items->data[0]->current_period_start)
+            ->setCurrentPeriodEnd($stripeSub->items->data[0]->current_period_end);
     }
 
-    /**
-     * Método auxiliar para encontrar o usuário a partir da assinatura do Stripe.
-     */
-    private function findUserByStripeSubscription(StripeSubscription $stripeSubscription): User
+    private function resolveUser(StripeSubscription $stripeSub): User
     {
-        $customerId = is_string($stripeSubscription->customer) ? $stripeSubscription->customer : $stripeSubscription->customer->id;
+        $customerId = is_string($stripeSub->customer) ? $stripeSub->customer : $stripeSub->customer->id;
         return $this->userProvider->resolve(null, null, $customerId);
     }
-    
+
     /**
-     * Método centralizado para buscar a assinatura do usuário local.
+     * Busca a assinatura ativa do cliente diretamente na API do Stripe.
      */
-    private function findUserSubscription(StripeSubscription $stripeSubscription): Subscription
+    public function syncFromStripeByCustomer(User $user): void
     {
-        $user = $this->findUserByStripeSubscription($stripeSubscription);
-        $userSubscription = $user->getSubscription();
-
-        if ($userSubscription === null || $userSubscription->getStripeId() !== $stripeSubscription->id) {
-            throw new \RuntimeException("Assinatura local do usuário não corresponde à assinatura do Stripe.");
-        }
-
-        return $userSubscription;
-    }
-    
-    /**
-     * Busca o produto com base nos dados da assinatura do Stripe.
-     * @throws \RuntimeException se o produto não for encontrado.
-     */
-    private function findProductByStripeData(StripeSubscription $stripeSubscription): Product
-    {
-        $productId = $stripeSubscription->items->data[0]->price->product;
-        if ($productId instanceof \Stripe\Product){
-            $productId = $productId->id;
-        }
-        $product = $this->productRepository->findOneBy(['stripeId' => $productId]);
-
-        if ($product === null) {
-            throw new \RuntimeException("Produto do Stripe ('$productId') não encontrado no banco de dados.");
-        }
         
-        return $product;
-    }
+        $customerId = $this->userProvider->getExternalId(ExternalId::PROVIDER_STRIPE_CUSTOMER_ID);
 
-    // MÉTODOS DE LOG REATORADOS PARA EVITAR REPETIÇÃO
-    private function logError(string $message, \Throwable $e, string $subscriptionId, string|int $userId): void
-    {
-        $this->logger->error($message, [
-            'userId' => $userId,
-            'subscriptionId' => $subscriptionId,
-            'error' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
-        ]);
-    }
+        if (!$customerId) {
+            $this->logger->info("Nenhum customer_id encontrado para o usuário: " . $user->getEmail());
+            return;
+        }
 
-    private function logWarning(string $message, \Throwable $e, string $subscriptionId): void
-    {
-        $this->logger->warning($message, [
-            'subscriptionId' => $subscriptionId,
-            'error' => $e->getMessage(),
+        // Buscamos a assinatura mais recente que dê acesso ao sistema
+        $stripeSubscriptions = $this->stripe->subscriptions->all([
+            'customer' => $customerId,
+            'status' => 'all',
+            'limit' => 1,
         ]);
+
+        $stripeSub = $stripeSubscriptions->data[0] ?? null;
+        if (!$stripeSub) {
+            $this->logger->info("Nenhuma assinatura ativa encontrada no Stripe para: " . $user->getEmail());
+            return;
+        }
+
+        $this->handleSync($stripeSub->id, 'manual_sync');
     }
 }

@@ -2,29 +2,10 @@
 
 namespace App\Bundles\PaymentBundle\Service;
 
-use App\Bundles\PaymentBundle\Entity\Entitlement;
-use App\Bundles\PaymentBundle\Enum\EntitlementType;
-
-/**
- * Adapter para interpretar o tipo e valor (type/value) de um Entitlement.
- * Garante métodos semânticos para verificação de acesso e limites.
- */
 class FeatureAccess
 {
-    private Entitlement $entitlement;
-
-    public function __construct(Entitlement $entitlement)
-    {
-        $this->entitlement = $entitlement;
-    }
-
-    /**
-     * Retorna a Entitlement original.
-     */
-    public function getEntitlement(): Entitlement
-    {
-        return $this->entitlement;
-    }
+    public function __construct(private readonly array $feature)
+    {}
 
     /**
      * Verifica se o recurso está ativo ou habilitado.
@@ -35,11 +16,11 @@ class FeatureAccess
      */
     public function isEnabled(): bool
     {
-        $type = $this->entitlement->getType();
-        $value = $this->entitlement->getValue() ?? [];
+        $type = $this->feature['type'];
+        $value = $this->feature['value'] ?? [];
 
         // Tipos BOOLEAN ou ACCESS dependem da chave 'enabled' (ou simplesmente da existência do Entitlement)
-        if ($type === EntitlementType::BOOLEAN || $type === EntitlementType::ACCESS) {
+        if ($type === 'boolean' || $type === 'access') {
             
             // Se o Entitlement existe, mas o value é vazio, assumimos habilitado (acesso puro)
             if (empty($value)) {
@@ -57,7 +38,7 @@ class FeatureAccess
         }
 
         // Tipo LIMIT é habilitado se houver um limite > 0
-        if ($type === EntitlementType::LIMIT) {
+        if ($type === 'limit') {
             return $this->getLimit() > 0;
         }
 
@@ -71,11 +52,11 @@ class FeatureAccess
      */
     public function getLimit(): int
     {
-        $type = $this->entitlement->getType();
-        $value = $this->entitlement->getValue() ?? [];
+        $type = $this->feature['type'];
+        $value = $this->feature['value'] ?? [];
         
         // Tipo LIMIT: Retorna o 'max_count'
-        if ($type === EntitlementType::LIMIT && isset($value['max_count'])) {
+        if ($type === 'limit' && isset($value['max_count'])) {
             return (int) $value['max_count'];
         }
 

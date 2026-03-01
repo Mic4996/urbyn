@@ -17,7 +17,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ItemRepository::class)]
-#[ORM\Table(name: 'plugins_booking__items')]
+#[ORM\Table(name: 'booking__items')]
 #[ORM\HasLifecycleCallbacks]
 class Item implements PriceableInterface
 {

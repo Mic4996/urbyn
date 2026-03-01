@@ -7,7 +7,7 @@ use App\Bundles\Core\Entity\Traits\Item\ColorTrait;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
-#[ORM\Table(name: 'plugins_booking__item_colors')]
+#[ORM\Table(name: 'booking__item_colors')]
 class ItemColor implements ColorableInterface
 {
     use ColorTrait;

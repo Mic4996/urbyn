@@ -27,6 +27,16 @@
                 client-reference-id="{{ app.user.id }}"
                 customer-email="{{ app.user.email }}">
             </stripe-pricing-table>
+
+            {# Link discreto para sincronização manual #}
+            <div class="mt-12 text-center">
+                <p class="text-sm text-gray-500">
+                    Já assinou e seu plano ainda não apareceu? 
+                    <a href="{{ path('app_user.subscription.sync_manual') }}" class="font-medium text-indigo-600 hover:text-indigo-500 underline decoration-indigo-200 underline-offset-4 transition-colors">
+                        Clique aqui para verificar sua assinatura agora.
+                    </a>
+                </p>
+            </div>
         </section>
     </div>
 {% endblock %}

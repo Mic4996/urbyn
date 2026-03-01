@@ -19,3 +19,9 @@ framework:
             policy: 'fixed_window'
             limit: 1 # Apenas 1 tentativa...
             interval: '5 minutes' # ...a cada 5 minutos.
+
+        # Sincronização manual da assinatura
+        manual_signature_sync:
+            policy: 'fixed_window'
+            limit: 2
+            interval: '10 minutes'

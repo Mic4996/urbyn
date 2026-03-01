@@ -10,12 +10,13 @@ use App\Service\Security\UserTokenManager;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
@@ -25,7 +26,8 @@ final class ResendVerifyEmailAction implements ActionInterface
         private Security $security,
         private UserTokenManager $tokenManager,
         private EmailVerificationMailer $mailer,
-        private RateLimiterFactory $emailVerificationResendLimiter,
+        #[Target('email_verification_resend.limiter')]
+        private RateLimiterFactoryInterface $emailVerificationResendLimiter,
         private UrlGeneratorInterface $urlGenerator,
         private FlashBagInterface $flashBag,
         private LoggerInterface $logger

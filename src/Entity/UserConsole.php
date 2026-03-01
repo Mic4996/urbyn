@@ -6,7 +6,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Repository\UserConsoleRepository;
 
 #[ORM\Entity(repositoryClass: UserConsoleRepository::class)]
-#[ORM\Table(name: 'user_consoles')]
+#[ORM\Table(name: 'user__consoles')]
 class UserConsole
 {
     #[ORM\Id]

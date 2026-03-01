@@ -127,42 +127,6 @@ services:
         arguments:
             $securitySenderEmail: '%app.security_sender_email%'
 
-    App\Service\Subscription\Behavior\:
-        resource: '../src/Service/Subscription/Behavior'
-        tags: [ 'app.subscription_status_behavior' ]
-        autowire: true
-        autoconfigure: true
-
-    App\Service\Subscription\StatusBehaviorRegistry:
-        arguments:
-            $behaviors: !tagged_iterator app.subscription_status_behavior
-            $userProvider: '@App\Provider\UserProvider'
-
-    #App\Bundles\Workspace\Commercial\Service\LogoConfiguration:
-    #    arguments:
-    #        $logoConfig:
-    #            default_path: '%app.default_logo_business_path%'
-    #            formats: 'image/png, image/jpeg, image/jpg'
-    #            formats_text: 'PNG, JPG ou JPEG'
-    #            max_size: 1000000
-    #            max_size_text: '1MB'
-    #            square:
-    #                width: 200
-    #                height: 200
-    #                label: '1:1'
-    #                proportion_name: 'square'
-    #            rectangle:
-    #                width: 300
-    #                height: 100
-    #                label: '3:1'
-    #                proportion_name: 'rectangle'
-
-    #App\Bundles\Workspace\Commercial\File\Logo\LogoManager:
-    #    arguments:
-    #        $baseUploadsDir: '%app.uploads_dir%'
-    #        $baseInternalFilesDir: '%app.internal_files_dir%'
-
-
     App\Service\User\AvatarConfiguration:
         arguments:
             $avatarConfig:

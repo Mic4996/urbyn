@@ -5,9 +5,10 @@ namespace App\Controller\Security;
 
 use App\Form\Security\LoginFormType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
@@ -17,7 +18,8 @@ class AuthenticationController extends AbstractController {
     public function login(
         Request $request, 
         AuthenticationUtils $authenticationUtils,
-        RateLimiterFactory $loginAttemptsLimiter
+        #[Target('login_attempts.limiter')]
+        RateLimiterFactoryInterface $loginAttemptsLimiter
         ): Response
     {
 

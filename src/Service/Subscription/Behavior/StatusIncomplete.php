@@ -2,15 +2,16 @@
 
 namespace App\Service\Subscription\Behavior;
 
-use App\Bundles\PaymentBundle\Entity\Product;
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
 use App\Support\UI\Button;
 use App\Support\UI\TailwindColors;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\RouterInterface;
 
+#[AutoconfigureTag('app.subscription_status_behavior')]
 class StatusIncomplete implements StatusBehaviorInterface
 {
     public function __construct(private RouterInterface $router) {}
@@ -19,11 +20,6 @@ class StatusIncomplete implements StatusBehaviorInterface
     public function setSubscription(Subscription $subscription): void
     {
         $this->subscription = $subscription;
-    }
-
-    public function getProduct(): ?Product
-    {
-        return $this->subscription?->getProduct();
     }
 
     public function getHandledStatus(): SubscriptionStatus
@@ -52,12 +48,9 @@ class StatusIncomplete implements StatusBehaviorInterface
 
     public function getAlert(): Alert
     {
-        $product = $this->getProduct();
-        // Adicionando um fallback se o produto não for encontrado (pode acontecer em status incompleto)
-        $productName = $product ? $product->getName() : 'seu plano'; 
         return new Alert(
             "Pagamento pendente",
-            "Seu pagamento para o plano {$productName} está pendente. Assim que for confirmado, você terá acesso total.",
+            "Seu pagamento para o plano {$this->subscription->getName()} está pendente. Assim que for confirmado, você terá acesso total.",
             TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
             TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );

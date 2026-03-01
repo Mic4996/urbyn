@@ -1,131 +1,52 @@
 # config/packages/payment_bundle.yaml
 payment_bundle:
-
-    # Nome do marketplace
     marketplace_name: '%env(APP_NAME)%'
-
-    # Gateway padrão da plataforma (usado quando não especificado)
     default_gateway: 'stripe'
 
-    # ============================
-    # Taxas da Plataforma
-    # ============================
     fees:
-        platform_fee_percent: 1.80   # 1.80%
-        platform_fee_fixed: 95    # R$ 0,95 (fixo por transação)
+        platform_fee_percent: 1.80
+        platform_fee_fixed: 95
         currency: 'BRL'
 
-    # ============================
-    # Regras de Negócio e Limites
-    # ============================
     checkout:
-        max_attempts_per_order: 3        # Limite de 3 tentativas para evitar fraudes
-        session_expiration_minutes: 60   # Tempo que a URL do gateway permanece válida
-        min_order_value_cents: 50 #1500      # R$ 15,00 Valor minimo 
+        max_attempts_per_order: 3
+        session_expiration_minutes: 60
 
-    # ============================
-    # Configuração dos Gateways
-    # ============================
     gateways:
-
-        # ============================
-        # STRIPE
-        # ============================
         stripe:
             enabled: true
-
-            # Chaves da API do Stripe
             secret_key: '%env(STRIPE_SECRET_KEY)%'
             publishable_key: '%env(STRIPE_PUBLIC_KEY)%'
-
-            # Modo de operação (sandbox ou live)
-            mode: 'sandbox'
-
-            # Métodos de pagamento permitidos
-            payment_methods:
-                credit_card:
-                    enabled: true   
-                pix:
-                    enabled: false
-                ticket:
-                    enabled: false
-
-            # Taxas do Stripe (cobradas pelo gateway)
-            gateway_fees:
-                credit_card:
-                    percentage: 3.99 # %
-                    fixed_fee: 39 # R$ 0,39
-                    international_extra: 2.0 # % adicional para cartões internacionais
-                pix:
-                    percentage: 1.19
-                    fixed_fee: 0
-                ticket:
-                    percentage: 0.0
-                    fixed_fee: 0
-
-            # Webhooks de eventos do Stripe
             webhook_secret: '%env(STRIPE_WEBHOOK_SECRET)%'
-            # CLI Exemplo: 
-            # stripe listen --forward-to http://127.0.0.1:8000/payment-hub/webhook/stripe --events checkout.session.completed,payment_intent.succeeded
-            # em outro terminal: stripe trigger checkout.session.completed
-
-            # Configurações do Stripe Connect (vendedores)
+            payment_methods:
+                credit_card: { enabled: true }
+                pix: { enabled: false }
+                ticket: { enabled: false }
+            gateway_fees:
+                credit_card: { percentage: 3.99, fixed_fee: 39, international_extra: 2.0 }
+                pix: { percentage: 1.19, fixed_fee: 0 }
+                ticket: { percentage: 0.0, fixed_fee: 0 }
             connect:
                 enabled: true
                 pin_secret: '%env(STRIPE_PIN_SECRET)%'
                 return_url: '%env(APP_DOMAIN)%/payment/connect/return'
                 refresh_url: '%env(APP_DOMAIN)%/payment/connect/refresh'
-
-            # Enviar recibos automáticos (opcional)
             send_receipts: true
 
-        # ============================
-        # MERCADO PAGO
-        # ============================
         mercadopago:
             enabled: true
-
-            # Credenciais da plataforma
             client_id: '%env(MERCADOPAGO_CLIENT_ID)%'
             client_secret: '%env(MERCADOPAGO_CLIENT_SECRET)%'
             access_token: '%env(MERCADOPAGO_ACCESS_TOKEN)%'
-            access_token_test: '%env(MERCADOPAGO_ACCESS_TOKEN_TEST)%'
-
-            # Ambiente
-            test_mode: false
-
-            # Métodos de pagamento permitidos
             payment_methods:
-                credit_card:
-                    enabled: true
-                pix:
-                    enabled: true
-                ticket:
-                    enabled: false
-             
-            # Taxas do Mercado Pago (cobradas pelo gateway)
+                credit_card: { enabled: true }
+                pix: { enabled: true }
+                ticket: { enabled: false }
             gateway_fees:
-                credit_card:
-                    percentage: 4.98       # Exemplo: 4,99%
-                    fixed_fee: 39        # R$ 0,39 fixo
-                    international_extra: 0.0 # % adicional para cartões internacionais
-                pix:
-                    percentage: 0.99       # R$ 1,99%
-                    fixed_fee: 0        # R$ 0,00 fixo
-                ticket:
-                    percentage: 0.0
-                    fixed_fee: 0
-
-            # Configurações do Mercado Pago Connect
-            # URLs de conexão OAuth (vendedores)
+                credit_card: { percentage: 4.98, fixed_fee: 39, international_extra: 0.0 }
+                pix: { percentage: 1.19, fixed_fee: 0 }
+                ticket: { percentage: 0.0, fixed_fee: 0 }
             connect:
                 enabled: true
                 authorization_url: 'https://auth.mercadopago.com/authorization'
                 token_url: 'https://api.mercadopago.com/oauth/token'
-                redirect_uri: 'https://hml-9fa7.urbyn.com.br/payment-hub/mercadopago/connect/callback' 
-
-            # Webhook para notificações de pagamento/assinaturas
-            # Essa Url deve esta cadastrada no app MP caso contrario gera erro na chamada da API
-            #webhook_url: '%env(APP_DOMAIN)%/payment-hub/webhook/mercadopago'
-            webhook_url: 'https://hml-9fa7.urbyn.com.br/payment-hub/webhook/mercadopago'
-

@@ -10,7 +10,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
-#[ORM\Table(name: 'plugins_booking__orders')]
+#[ORM\Table(name: 'booking__orders')]
 class BookingOrder extends AbstractOrder
 {
     #[ORM\ManyToOne(inversedBy: 'orders')]

@@ -2,15 +2,16 @@
 
 namespace App\Service\Subscription\Behavior;
 
-use App\Bundles\PaymentBundle\Entity\Product;
 use App\Entity\Subscription;
 use App\Enum\SubscriptionStatus;
 use App\Support\UI\Alert;
 use App\Support\UI\Badge;
 use App\Support\UI\Button;
 use App\Support\UI\TailwindColors;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\RouterInterface;
 
+#[AutoconfigureTag('app.subscription_status_behavior')]
 class StatusIncompleteExpired implements StatusBehaviorInterface
 {
     public function __construct(private RouterInterface $router) {}
@@ -19,11 +20,6 @@ class StatusIncompleteExpired implements StatusBehaviorInterface
     public function setSubscription(Subscription $subscription): void
     {
         $this->subscription = $subscription;
-    }
-
-    public function getProduct(): ?Product
-    {
-        return $this->subscription?->getProduct();
     }
 
     public function getHandledStatus(): SubscriptionStatus
@@ -43,7 +39,7 @@ class StatusIncompleteExpired implements StatusBehaviorInterface
 
     public function getStatusBadge(): Badge
     {
-        if ($this->subscription && $this->subscription->getSubscriptionStatus()->isTrial()) {
+        if ($this->subscription && $this->subscription->getStatus()->isTrial()) {
             return new Badge(
                 TailwindColors::BG_WARNING, // Usar TailwindColors (amarelo)
                 TailwindColors::TEXT_WHITE, // Usar TailwindColors
@@ -60,11 +56,9 @@ class StatusIncompleteExpired implements StatusBehaviorInterface
 
     public function getAlert(): Alert
     {
-        $product = $this->getProduct();
-        $productName = $product ? $product->getName() : 'seu plano'; // Fallback
         return new Alert(
             "Assinatura cancelada",
-            "Seu plano {$productName} foi cancelado porque não conseguimos processar seu pagamento.",
+            "Seu plano {$this->subscription->getName()} foi cancelado porque não conseguimos processar seu pagamento.",
             TailwindColors::BG_DANGER, // Usar TailwindColors (vermelho)
             TailwindColors::TEXT_WHITE, // Usar TailwindColors
         );

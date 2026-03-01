@@ -50,11 +50,6 @@ class MercadoPagoGatewayConfig implements GatewayConfigInterface
         return $this->params->get('payment_bundle.gateways.mercadopago.access_token');
     }
 
-    public function getAccessTokenTest(): ?string
-    {
-        return $this->params->get('payment_bundle.gateways.mercadopago.access_token_test');
-    }
-
     public function isTestMode(): bool
     {
         return (bool) $this->params->get('payment_bundle.gateways.mercadopago.test_mode');

@@ -14,11 +14,12 @@ use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
-use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class VerifyEmailAction implements ActionInterface
@@ -27,7 +28,8 @@ final class VerifyEmailAction implements ActionInterface
     public const VERIFY_CHANGE = 'verify_change';
 
     public function __construct(
-        private RateLimiterFactory $emailVerificationResendLimiter,
+        #[Target('email_verification_resend.limiter')]
+        private RateLimiterFactoryInterface $emailVerificationResendLimiter,
         private UserTokenManager $tokenManager,
         private EntityManagerInterface $em,
         private FlashBagInterface $flashBag,

@@ -92,7 +92,7 @@ img[data-proportion="square"] {
 }
 /* Ajustes específicos para o Preview do Upload */
 img.fileUploadPreview[data-proportion="banner"] {
-    width: 100%;
+    width: 100% !important;
     height: auto;
     min-height: 150px;
     max-height: 300px;
