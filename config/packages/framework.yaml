@@ -4,6 +4,7 @@ framework:
     #csrf_protection: true
 
     session:
+        name: '%env(SESSION_COOKIE_NAME)%'
         handler_id: null # Ou seu handler de sessão configurado
         cookie_httponly: true
         cookie_samesite: 'lax' # Ou 'strict' ou 'none' (com cookie_secure: true) dependendo da necessidade
