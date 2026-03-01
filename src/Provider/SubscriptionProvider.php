@@ -62,10 +62,6 @@ class SubscriptionProvider
     public function getFeatureAccess(string $featureLookupKey): ?FeatureAccess
     {
         $feature = $this->getFeature($featureLookupKey);
-        
-        if ($feature === null) {
-            return null;
-        }
         return new FeatureAccess($feature);
     }
 }

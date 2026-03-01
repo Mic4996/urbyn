@@ -4,7 +4,7 @@ namespace App\Bundles\PaymentBundle\Service;
 
 class FeatureAccess
 {
-    public function __construct(private readonly array $feature)
+    public function __construct(private readonly ?array $feature)
     {}
 
     /**
@@ -16,6 +16,10 @@ class FeatureAccess
      */
     public function isEnabled(): bool
     {
+        if (!$this->feature) {
+            return false;
+        }
+
         $type = $this->feature['type'];
         $value = $this->feature['value'] ?? [];
 
@@ -50,8 +54,12 @@ class FeatureAccess
      * * Para tipos LIMIT, retorna o 'max_count'.
      * Para outros tipos (BOOLEAN/ACCESS) que estão habilitados, retorna 1 como capacidade mínima.
      */
-    public function getLimit(): int
+    public function getLimit(int $default = 0): int
     {
+        if (!$this->feature) {
+            return $default;
+        }
+
         $type = $this->feature['type'];
         $value = $this->feature['value'] ?? [];
         
