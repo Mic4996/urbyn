@@ -69,5 +69,13 @@ class CatalogRequirementsValidator implements BookingConfigurationValidatorInter
                 'Ação negada: Todos os itens do seu catálogo estão desativados. Ative pelo menos um item para habilitar o plugin.'
             );
         }
+
+        $settings = $workspace->getPaymentMethodSetting();
+        // Bloqueio total
+        if (!$settings || (!$settings->getEnableOnlinePayment() && !$settings->getEnableCashOnDelivery())) {
+            throw new BookingConfigurationException(
+                'Você ainda não configurou as formas de recebimento. Por favor, configure-as antes de ativar o plugin.'
+            );
+        }
     }
 }
