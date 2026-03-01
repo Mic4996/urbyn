@@ -15,7 +15,6 @@ class LoginAttemptSubscriber implements EventSubscriberInterface
         #[Target('login_attempts.limiter')]
         private readonly RateLimiterFactoryInterface $loginAttemptsLimiter, RequestStack $requestStack)
     {
-        $this->loginAttemptsLimiter = $loginAttemptsLimiter;
         $this->requestStack = $requestStack;
     }
 

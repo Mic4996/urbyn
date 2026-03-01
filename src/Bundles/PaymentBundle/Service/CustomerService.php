@@ -101,7 +101,7 @@ class CustomerService
             $user = $this->userProvider->resolve($userId, $email, $customerId);
 
             // Validar o estado antes de fazer alterações
-            $this->validatePreconditions($user, $customerId);
+            $this->validatePreconditions($user, $customerId, $email !== null && $email === $user->getEmail());
 
             // Persistir a alteração
             $this->setStripeCustomerId($user, $customerId);
@@ -171,22 +171,24 @@ class CustomerService
      * @throws CustomerAlreadyAssociatedException Se o usuário já possui um customer ID para Stripe.
      * @throws CustomerIdAlreadyInUseException Se o novo customer ID já estiver em uso por outro usuário.
      */
-    private function validatePreconditions(User $user, string $newCustomerId): void
+    private function validatePreconditions(User $user, string $newCustomerId, bool $forceUpdate = false): void
     {
-        // Impede a sobrescrita de um customer ID existente no *mesmo* usuário
-        // Busca um ExternalId para este usuário e provedor Stripe Customer ID
-        $existingExternalIdForUser = $this->externalIdRepository->findOneBy([
-            'user' => $user,
-            'provider' => ExternalId::PROVIDER_STRIPE_CUSTOMER_ID
-        ]);
+        if (!$forceUpdate) {
+            // Impede a sobrescrita de um customer ID existente no *mesmo* usuário
+            // Busca um ExternalId para este usuário e provedor Stripe Customer ID
+            $existingExternalIdForUser = $this->externalIdRepository->findOneBy([
+                'user' => $user,
+                'provider' => ExternalId::PROVIDER_STRIPE_CUSTOMER_ID
+            ]);
 
-        // Se já existe um ExternalId para este usuário e provedor, e o identificador é diferente do novo
-        if ($existingExternalIdForUser && $existingExternalIdForUser->getIdentifier() !== $newCustomerId) {
-            throw new CustomerAlreadyAssociatedException(sprintf(
-                'O usuário %d já possui um customer ID Stripe associado (%s).',
-                $user->getId(),
-                $existingExternalIdForUser->getIdentifier()
-            ));
+            // Se já existe um ExternalId para este usuário e provedor, e o identificador é diferente do novo
+            if ($existingExternalIdForUser && $existingExternalIdForUser->getIdentifier() !== $newCustomerId) {
+                throw new CustomerAlreadyAssociatedException(sprintf(
+                    'O usuário %d já possui um customer ID Stripe associado (%s).',
+                    $user->getId(),
+                    $existingExternalIdForUser->getIdentifier()
+                ));
+            }
         }
 
         // Garante que o customer ID não está duplicado em *outro* usuário
