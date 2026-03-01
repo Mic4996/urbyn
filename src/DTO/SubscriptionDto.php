@@ -26,7 +26,7 @@ class SubscriptionDto
         return $this->subscription?->getProfileType();
     }
 
-    public function getFeatures(): array
+    public function getFeatures(): ?array
     {
         return $this->subscription?->getFeatures();
     }

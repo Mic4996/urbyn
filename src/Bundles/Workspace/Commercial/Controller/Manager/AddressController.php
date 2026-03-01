@@ -38,13 +38,13 @@ class AddressController extends AbstractController
         $editForms = [];
 
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
-        // Cria um formulário de edição para cada endereço existente
+       /*  // Cria um formulário de edição para cada endereço existente
         foreach ($profile->getAddresses() as $address) {
             // Converte a entidade para um DTO antes de criar o formulário
             $addressDTO = AddressDTO::fromEntity($address);
             $id = $address->getId();
             $editForms[$id] = $this->addressService->getNamedFormAddressEdit($id, $addressDTO)->createView();
-        }
+        } */
 
         $statesAndCitiesJson = json_encode($this->geographicService->options());
         $multiAddressAccess = $this->subProvider->getFeatureAccess('multi_address_access');

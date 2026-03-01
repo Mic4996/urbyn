@@ -41,16 +41,12 @@ class SubscriptionProvider
 
     /**
      * Retorna um recurso específico associado à assinatura.
-     * @param string $featureLookupKey Chave de pesquisa do recurso.
+     * @param string $featureLookupKey Ex: 'multi_address_access'
      */
     public function getFeature(string $featureLookupKey): ?array
     {
-        foreach ($this->getDto()->getFeatures() as $key => $feature) {
-            if ($key === $featureLookupKey) {
-                return $feature;
-            }
-        }
-        return null;
+        $features = $this->getDto()->getFeatures();
+        return $features[$featureLookupKey] ?? null;
     }
 
     /**
@@ -62,6 +58,16 @@ class SubscriptionProvider
     public function getFeatureAccess(string $featureLookupKey): ?FeatureAccess
     {
         $feature = $this->getFeature($featureLookupKey);
+
+        if (!$feature) {
+            return new FeatureAccess(null);
+        }
+
+        // Se 'value' for string, transforma em array
+        if (isset($feature['value']) && is_string($feature['value'])) {
+            $feature['value'] = json_decode($feature['value'], true);
+        }
+
         return new FeatureAccess($feature);
     }
 }
