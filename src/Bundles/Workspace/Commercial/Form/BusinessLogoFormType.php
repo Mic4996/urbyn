@@ -20,15 +20,12 @@ class BusinessLogoFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $currentLogoProportion = $options['current_logo_proportion'] ?? 'square';
-
-        // Como getFormats() agora retorna um array, 
-        // transformamos em string para os atributos HTML accept e data
         $formatsString = implode(', ', $this->logoConfig->getFormats());
 
         $builder
             ->add('logo', FileType::class, [
                 'label' => false,
-                'required' => false,
+                'required' => true,
                 'attr' => [
                     'accept' => $formatsString,
                     'class' => 'js-file-upload fileUpload',
@@ -44,7 +41,7 @@ class BusinessLogoFormType extends AbstractType
                 'constraints' => [
                     new Image(
                         maxSize: $this->logoConfig->getMaxSize(),
-                        mimeTypes: $this->logoConfig->getFormats(), // Passamos o array direto aqui
+                        mimeTypes: $this->logoConfig->getFormats(),
                         maxSizeMessage: 'A imagem é muito grande. O tamanho máximo é ' . $this->logoConfig->getMaxSizeText(),
                         mimeTypesMessage: 'Por favor, envie uma imagem válida (' . $this->logoConfig->getFormatsText() . ').',
                     )

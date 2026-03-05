@@ -14,6 +14,7 @@ use Psr\Log\LoggerInterface;
 class CategoryDiscoveryController extends AbstractController
 {
     public function __construct(
+        private readonly CategorySubcategoryMap $subcategoryMap,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -37,7 +38,7 @@ class CategoryDiscoveryController extends AbstractController
 
         try {
             // Obtém as opções de subcategoria usando o Enum
-            $options = CategorySubcategoryMap::getSubcategoryOptions($categoryEnum);
+            $options = $this->subcategoryMap->getSubcategoryOptions($categoryEnum);
             return $this->json($options, Response::HTTP_OK); // 200 OK
         } catch (\Throwable $e) {
             // Loga o erro interno e retorna um erro 500

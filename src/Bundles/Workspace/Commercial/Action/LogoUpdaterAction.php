@@ -5,7 +5,7 @@ namespace App\Bundles\Workspace\Commercial\Action;
 use App\Builder\Contracts\PageBuilderInterface;
 use App\Bundles\Workspace\Commercial\Config\LogoConfig;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
-use App\Bundles\Workspace\Commercial\Enum\LogoType;
+use App\Bundles\Core\Enum\Platform\MediaFormat;
 use App\Bundles\Workspace\Commercial\File\Logo\LogoManager;
 use App\Bundles\Workspace\Commercial\Form\BusinessLogoFormType;
 use App\Support\UI\Toast;
@@ -121,7 +121,7 @@ final class LogoUpdaterAction implements PageBuilderInterface
         return $cropData;
     }
 
-    private function updateLogo(CommercialAccount $commercialAccount, ?string $filePath, ?LogoType $imageProporcionType = null): void
+    private function updateLogo(CommercialAccount $commercialAccount, ?string $filePath, ?MediaFormat $imageProporcionType = null): void
     {
         $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($commercialAccount, $filePath, $imageProporcionType) {
             if ($commercialAccount->getLogoPath()) {

@@ -127,20 +127,6 @@ services:
         arguments:
             $securitySenderEmail: '%app.security_sender_email%'
 
-    App\Service\User\AvatarConfiguration:
-        arguments:
-            $avatarConfig:
-                default_path: '%app.default_avatar_path%'
-                formats: 'image/png, image/jpeg, image/jpg'
-                formats_text: 'PNG, JPG ou JPEG'
-                max_size: 1000000
-                max_size_text: '1MB'
-                square:
-                    width: 200
-                    height: 200
-                    label: '1:1'
-                    proportion_name: 'square'
-
     # Configuração específica para o TelegramNotifier
     App\Bundles\SupportBundle\Service\TelegramNotifier:
         # Liga o argumento do construtor '$botToken' ao parâmetro que criamos acima.

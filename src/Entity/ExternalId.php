@@ -13,6 +13,7 @@ class ExternalId
 {
     public const PROVIDER_STRIPE_CUSTOMER_ID = 'stripe_customer_id';
     public const PROVIDER_TELEGRAM_CHAT = 'telegram_chat';
+    public const PROVIDER_WHATSAPP_CODE = 'whatsapp_verification_code';
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -102,6 +103,12 @@ class ExternalId
         $this->syncedAt = $syncedAt;
 
         return $this;
+    }
+
+    public function isExpired(int $minutes = 10): bool
+    {
+        $expirationLimit = $this->syncedAt->modify(sprintf('+%d minutes', $minutes));
+        return new \DateTimeImmutable() > $expirationLimit;
     }
 
     /**

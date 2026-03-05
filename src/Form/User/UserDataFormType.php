@@ -5,10 +5,11 @@ namespace App\Form\User;
 use App\DTO\User\UserProfileDTO;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -89,33 +90,21 @@ class UserDataFormType extends AbstractType
                     new Length(min: 5, max: 255),
                 ],
             ])
-
-            ->add('phone', TelType::class, [
-                'label' => 'Número de telefone',
-                'required' => true,
-                'disabled' => $isDisabled,
-                'attr' => [
-                    'placeholder' => '55 11 91234-5678',
-                    'minlength' => 17,
-                    'maxlength' => 17,
-                    'data-pattern' => json_encode([
-                        'pattern' => "^\d{2} \d{2} \d{4,5}-\d{4}$",
-                        'message' => 'Formato esperado para o telefone: 55 11 91234-5678',
-                        'feedback-id' => 'user_data_form_phone_feedback'
-                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
-                ],
-                'constraints' => [
-                    new NotBlank(message: 'O telefone é obrigatório.'),
-                    new Regex(
-                        pattern: "/^\d{2} \d{2} \d{4,5}-\d{4}$/",
-                        message: 'Formato esperado para o telefone: 55 11 91234-5678',
-                    ),
-                ],
-            ])
             ->add('submit', SubmitType::class, [
                 'label' => 'Salvar Alterações',
                 'disabled' => $isDisabled
             ]);
+    }
+
+    public function finishView(FormView $view, FormInterface $form, array $options): void
+    {
+       /*  // Centraliza a lógica de feedback
+        $view['phone']->vars['attr']['data-pattern'] = json_encode([
+            'pattern' => "^\(\d{2}\)\s\d{5}-\d{4}$",
+            'message' => 'Por favor, use o formato (99) 99999-9999.',
+            'feedback-id' => FormIdHelper::feedbackId($view['phone']->vars['id'])
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+ */
     }
 
     public function configureOptions(OptionsResolver $resolver): void

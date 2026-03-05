@@ -25,7 +25,7 @@ class UserPreferenceController extends AbstractController
     /**
      * Exibe o formulário de preferências do usuário.
      */
-    #[Route('/app/me/preferences', name: 'app_user.preferences', methods: ['GET'])]
+    #[Route('/me/preferences', name: 'app_user.preferences', methods: ['GET'])]
     public function preferences(): Response
     {
         $user = $this->getUserOrRedirect();
@@ -43,7 +43,7 @@ class UserPreferenceController extends AbstractController
     /**
      * Processa a submissão do formulário de preferências.
      */
-    #[Route('/app/me/preferences/update', name: 'app_user.preferences_update', methods: ['POST'])]
+    #[Route('/me/preferences/update', name: 'app_user.preferences_update', methods: ['POST'])]
     public function updatePreferences(Request $request): Response
     {
         $user = $this->getUserOrRedirect();

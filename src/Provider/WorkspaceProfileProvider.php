@@ -9,7 +9,7 @@ use App\Bundles\Core\Repository\Platform\PluginInstallationRepository;
 
 class WorkspaceProfileProvider
 {
-    private const DEFAULT_URL = '/app/me';
+    private const DEFAULT_URL = '/me';
     private ?WorkspaceProfile $profile = null;
     private array $pluginCache = [];
 

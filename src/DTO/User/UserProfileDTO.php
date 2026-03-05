@@ -22,9 +22,6 @@ class UserProfileDTO
     #[Assert\Email(message: 'O endereço de e-mail não é válido.')]
     public ?string $email = null;
 
-    #[Assert\NotBlank(message: 'O número de telefone é obrigatório.')]
-    public ?string $phone = null;
-
     public bool $isEmailConfirmed = false;
     public bool $isPendingEmailChange = false;
 
@@ -37,7 +34,6 @@ class UserProfileDTO
         $dto->firstName = $user->getFirstName();
         $dto->lastName = $user->getLastName();
         $dto->email = $user->getEmail();
-        $dto->phone = $user->getPhone();
 
         $dto->isEmailConfirmed = $user->isEmailConfirmed();
         $dto->isPendingEmailChange = $user->getPendingEmailChange() !== null;

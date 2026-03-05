@@ -38,8 +38,7 @@ class UserProfileUpdater
                 
                 // Atualiza os campos simples diretamente.
                 $user->setFirstName($dto->firstName)
-                     ->setLastName($dto->lastName)
-                     ->setPhone($dto->phone);
+                     ->setLastName($dto->lastName);
 
                 // Verifica se o e-mail foi alterado.
                 if ($dto->email && $dto->email !== $user->getEmail()) {

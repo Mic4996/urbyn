@@ -24,35 +24,19 @@ class NotificationRegistry
         return $total;
     }
 
-/*     public function getAllRecent(int $limit = 9): array
-    {
-        $all = [];
-        foreach ($this->providers as $provider) {
-            if ($provider->supports()) {
-                $all = array_merge($all, $provider->getRecent($limit));
-            }
-        }
-
-        // Ordena por data (assumindo que as notificações têm getCreatedAt)
-        usort($all, fn($a, $b) => $b->getCreatedAt() <=> $a->getCreatedAt());
-
-        return array_slice($all, 0, $limit);
-    } */
-
     public function getAllRecent(int $limit = 9): array
     {
         $all = [];
         foreach ($this->providers as $provider) {
             if ($provider->supports()) {
-                // Pegamos um pouco mais (ex: 30) para garantir que temos o que agrupar
                 $all = array_merge($all, $provider->getRecent(30)); 
             }
         }
 
-        // 1. Ordena por data decrescente
+        // Ordena por data decrescente
         usort($all, fn($a, $b) => $b->getCreatedAt() <=> $a->getCreatedAt());
 
-        // 2. Agrupamento lógico
+        // Agrupamento lógico
         $aggregated = [];
         $keys = [];
 

@@ -15,6 +15,114 @@ import NumericFormat from './js/numeric_format.js'
 const Urbyn = {
     // Armazenamos o momento exato em que o script carregou
     pageLoadTimestamp: Date.now(),
+
+    categorySelect: function() {
+        
+        const categorySelect = document.querySelector('.form_category');
+        const subcategorySelect = document.querySelector('.form_subcategory');
+        
+        // Variável para controlar a requisição ativa
+        let abortController = null;
+
+        if (!categorySelect || !subcategorySelect) return;
+
+        const apiEndpoint = categorySelect.dataset.subcategoriesUrl;
+        if (!apiEndpoint) return;
+
+        async function loadSubcategories(selectedCategory, initialSubcategoryValue = null) {
+            // Cancela a requisição anterior se existir
+            if (abortController) {
+                abortController.abort();
+            }
+            abortController = new AbortController();
+
+            subcategorySelect.innerHTML = '<option value="">Carregando...</option>';
+            subcategorySelect.disabled = true;
+
+            if (!selectedCategory) {
+                subcategorySelect.innerHTML = '<option value="">Selecione uma categoria primeiro</option>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${apiEndpoint}/${selectedCategory}`, {
+                    signal: abortController.signal
+                });
+                
+                if (!response.ok) throw new Error('Erro na rede');
+                
+                const subcategories = await response.json();
+
+                subcategorySelect.innerHTML = '<option value="">Selecione uma subcategoria...</option>';
+                subcategories.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.value;
+                    option.textContent = item.label;
+                    if (initialSubcategoryValue && item.value === initialSubcategoryValue) {
+                        option.selected = true;
+                    }
+                    subcategorySelect.appendChild(option);
+                });
+
+                subcategorySelect.disabled = false;
+            } catch (error) {
+                if (error.name === 'AbortError') return; // Ignora erros de cancelamento proposital
+                subcategorySelect.innerHTML = '<option value="">Erro ao carregar</option>';
+                console.error('Erro:', error);
+            }
+        }
+
+        // Verifica se o atributo 'data-auto-load' existe e é 'true'
+        const shouldAutoLoad = categorySelect.getAttribute('data-auto-load') === 'true';
+
+        if (shouldAutoLoad) {
+            const initialCategoryValue = categorySelect.value;
+            if (initialCategoryValue) {
+                loadSubcategories(initialCategoryValue, subcategorySelect.value);
+            }
+        }
+
+        categorySelect.addEventListener('change', function () {
+            loadSubcategories(this.value);
+        });
+
+    },
+
+    phoneMask: function() {
+        // Função de formatação 
+        const applyMask = (value) => {
+            let cleanValue = value.replace(/\D/g, '');
+            if (cleanValue.length > 11) cleanValue = cleanValue.slice(0, 11);
+
+            let formatted = '';
+            if (cleanValue.length > 0) {
+                formatted = '(' + cleanValue.slice(0, 2);
+                if (cleanValue.length > 2) {
+                    formatted += ') ' + cleanValue.slice(2, 7);
+                }
+                if (cleanValue.length > 7) {
+                    formatted += '-' + cleanValue.slice(7, 11);
+                }
+            }
+            return formatted;
+        };
+
+        // Lida com Inputs (Interativo) 
+        const inputs = document.querySelectorAll('[data-phone-mask]');
+        inputs.forEach(input => {
+            input.addEventListener('input', (e) => {
+                e.target.value = applyMask(e.target.value);
+            });
+            // Formata o valor inicial caso já exista (ex: edição) 
+            if (input.value) input.value = applyMask(input.value);
+        });
+
+        // Lida com Elementos de Texto (Estático como <dd>, <span>, etc) 
+        const elements = document.querySelectorAll('[data-phone-format]');
+        elements.forEach(el => {
+            el.textContent = applyMask(el.textContent);
+        });
+    },
     /**
      * Inicializa o gerenciamento de upload de imagens (Capa/Logo e etc)
      * Melhora: Só desabilita o submit se o campo for obrigatório
@@ -877,6 +985,8 @@ editLogistics: function() {
         this.editSchedule();
         this.initTimers();
         this.initImageUploads();
+        this.phoneMask();
+        this.categorySelect();
     }
 };
 
@@ -2016,23 +2126,38 @@ function theme() {
 
     (function() {
         const toasts = document.querySelectorAll('.js-flash-toast');
-        if (toasts.length === 0) {
-            return;
-        }
-        toasts.forEach(toast => {
-            const closeButton = toast.querySelector('.close-toast');
-            
-            // Adiciona um timer para remover o toast após 5 segundos
-            setTimeout(() => {
-                toast.remove();
-            }, 5000);
+        if (toasts.length === 0) return;
 
-            // Adiciona um listener de clique ao botão de fechar
+        toasts.forEach(toast => {
+            let timeoutId;
+            const closeButton = toast.querySelector('.close-toast');
+
+            // Função para remover com animação
+            const dismiss = () => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)'; // Leve deslize para a direita
+                setTimeout(() => toast.remove(), 300); // Aguarda o tempo da transição CSS
+            };
+
+            // Inicia o timer
+            const startTimer = () => {
+                timeoutId = setTimeout(dismiss, 5000);
+            };
+
+            // Pausa o timer quando o mouse entra no toast
+            toast.addEventListener('mouseenter', () => clearTimeout(timeoutId));
+            // Reinicia o timer quando o mouse sai
+            toast.addEventListener('mouseleave', startTimer);
+
+            // Ação do botão fechar
             if (closeButton) {
-                closeButton.addEventListener('click', () => {
-                    toast.remove();
-                });
+                closeButton.addEventListener('click', dismiss);
             }
+
+            // Estilo inicial para transição
+            toast.style.transition = 'all 0.3s ease-out';
+            
+            startTimer();
         });
     })();
 

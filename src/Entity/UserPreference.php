@@ -17,9 +17,6 @@ class UserPreference
     #[ORM\Column]
     private ?bool $themeDark = false;
 
-    #[ORM\Column]
-    private ?bool $cookieConsent = false;
-
     #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'preference', cascade: ['persist', 'remove'])]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $user = null;
@@ -44,18 +41,6 @@ class UserPreference
     public function getTheme(): string
     {
         return $this->themeDark ? 'dark' : 'light';
-    }
-
-    public function getCookieConsent(): ?bool
-    {
-        return $this->cookieConsent;
-    }
-
-    public function setCookieConsent(bool $cookieConsent): static
-    {
-        $this->cookieConsent = $cookieConsent;
-
-        return $this;
     }
 
     public function getUser(): ?User

@@ -4,7 +4,7 @@ namespace App\Bundles\Workspace\Commercial\File\Logo;
 
 use App\Bundles\Core\Config\AppConfig;
 use App\Bundles\Workspace\Commercial\Config\LogoConfig;
-use App\Bundles\Workspace\Commercial\Enum\LogoType;
+use App\Bundles\Core\Enum\Platform\MediaFormat;
 use App\Core\Storage\AbstractUploadManager;
 use App\Core\Storage\ResizeImage;
 use App\Provider\UserProvider;
@@ -33,10 +33,10 @@ final class LogoManager extends AbstractUploadManager
     /**
      * Valida as dimensões comparando com o que está definido no YAML dinamicamente.
      */
-    public function getImageProportionType(int $width, int $height): LogoType 
+    public function getImageProportionType(int $width, int $height): MediaFormat 
     {
         // Iteramos sobre os tipos possíveis no Enum
-        foreach (LogoType::cases() as $type) {
+        foreach (MediaFormat::cases() as $type) {
             $config = $this->logoConfig->getProportionData($type->value);
             if ($config && $config['width'] === $width && $config['height'] === $height) {
                 return $type;

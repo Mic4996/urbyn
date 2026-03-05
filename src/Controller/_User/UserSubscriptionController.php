@@ -22,7 +22,7 @@ class UserSubscriptionController extends AbstractController
         private readonly RateLimiterFactoryInterface $manualSignatureSync
     ) {}
 
-    #[Route("/app/me/subscription", name:"app_user.subscription", methods:["GET"])]
+    #[Route("/me/subscription", name:"app_user.subscription", methods:["GET"])]
     public function subscription(
         Request $request, 
         UserSubscriptionPageBuilder $builder
@@ -30,11 +30,11 @@ class UserSubscriptionController extends AbstractController
         return $builder->build($request);
     }
 
-    #[Route('/app/me/subscription/sync-manual', name: 'app_user.subscription.sync_manual')]
+    #[Route('/me/subscription/sync-manual', name: 'app_user.subscription.sync_manual')]
     public function syncManual(): Response
     {
         $user = $this->getUser();
-        $limiter = $this->manualSignatureSync->create($user->getId());
+        $limiter = $this->manualSignatureSync->create($user->getUserIdentifier());
         if (false === $limiter->consume()->isAccepted()) {
             $this->addFlash(Toast::WARNING, 'Você solicitou a sincronização muitas vezes. Por favor, aguarde um pouco antes de tentar novamente.');
             return $this->redirectToRoute('app_user.subscription');

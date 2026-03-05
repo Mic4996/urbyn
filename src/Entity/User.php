@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Bundles\Core\Enum\Platform\Messaging\WhatsAppStatus;
 use App\Enum\UserEmailStatus;
 use App\Enum\UserRole;
 use App\Repository\UserRepository;
@@ -18,7 +19,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
 #[ORM\HasLifecycleCallbacks]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
-    //region Properties
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'AUTO')]
     #[ORM\Column(type: 'integer')]
@@ -39,8 +39,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'string', length: 255, unique: true)]
     private ?string $email = null;
 
-    #[ORM\Column(type: 'string', length: 19, nullable: true)]
+    #[ORM\Column(type: 'string', length: 11, nullable: true)]
     private ?string $phone = null;
+
+    #[ORM\Column(type: 'string', length: 20, enumType: WhatsAppStatus::class, options: ['default' => WhatsAppStatus::PENDING])]
+    private WhatsAppStatus $phoneStatus = WhatsAppStatus::PENDING;
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $password = null;
@@ -194,47 +197,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getPhone(): ?string
     {
-        if (!$this->phone) {
-            return null;
-        }
-
-        $number = preg_replace('/\D/', '', $this->phone);
-        $length = strlen($number);
-
-        switch ($length) {
-            case 13: // Exemplo: 5511999999999 (Código do país + DDD + 9 dígitos)
-                return sprintf('+%s (%s) %s-%s',
-                    substr($number, 0, 2),
-                    substr($number, 2, 2),
-                    substr($number, 4, 5),
-                    substr($number, 9)
-                );
-            case 10: // Exemplo: 551188888888 (Código do país + DDD + 8 dígitos)
-                return sprintf('+%s (%s) %s-%s',
-                    substr($number, 0, 2),
-                    substr($number, 2, 2),
-                    substr($number, 4, 4),
-                    substr($number, 8)
-                );
-            case 9: // Exemplo: 999999999 (Apenas o número)
-                return sprintf('%s-%s',
-                    substr($number, 0, 5),
-                    substr($number, 5)
-                );
-            case 8: // Exemplo: 88888888 (Apenas o número)
-                return sprintf('%s-%s',
-                    substr($number, 0, 4),
-                    substr($number, 4)
-                );
-            default:
-                return $this->phone;
-        }
+        return $this->phone;
     }
 
-
-    public function setPhone(?string $phone): self
+    public function setPhone(string $phone): self
     {
-        $this->phone = $phone ? preg_replace('/\D/', '', $phone) : null;
+        $this->phone = $phone;
+        return $this;
+    }
+
+    public function getPhoneStatus(): WhatsAppStatus
+    {
+        return $this->phoneStatus;
+    }
+
+    public function setPhoneStatus(WhatsAppStatus $phoneStatus): static
+    {
+        $this->phoneStatus = $phoneStatus;
         return $this;
     }
 

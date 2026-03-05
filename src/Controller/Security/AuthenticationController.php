@@ -1,5 +1,4 @@
 <?php
-// src/Controller/Security/AuthenticationController.php
 
 namespace App\Controller\Security;
 
@@ -12,16 +11,16 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
-class AuthenticationController extends AbstractController {
-    
+class AuthenticationController extends AbstractController
+{
+
     #[Route("/app-login", name: "app_login", methods: ["GET", "POST"])]
     public function login(
-        Request $request, 
+        Request $request,
         AuthenticationUtils $authenticationUtils,
         #[Target('login_attempts.limiter')]
         RateLimiterFactoryInterface $loginAttemptsLimiter
-        ): Response
-    {
+    ): Response {
 
         $ip = $request->getClientIp();
         $limiter = $loginAttemptsLimiter->create($ip);
@@ -41,11 +40,11 @@ class AuthenticationController extends AbstractController {
                 'ip_address' => $ip,
             ], new Response(null, Response::HTTP_TOO_MANY_REQUESTS));
         }
-        
+
         $lastUsername = $authenticationUtils->getLastUsername();
-        
+
         $form = $this->createForm(LoginFormType::class, ['lastUsername' => $lastUsername], [
-            "urlRedirect" => $request->query->get('redirect')           
+            "urlRedirect" => $request->query->get('redirect')
         ]);
         $form->handleRequest($request);
 
@@ -57,7 +56,6 @@ class AuthenticationController extends AbstractController {
     #[Route('/logout', name: 'app_logout', methods: ['GET'])]
     public function logout()
     {
-        // Este método pode ficar vazio.
         // O firewall irá intercetar esta requisição e processar o logout.
         throw new \LogicException('Algo deu errado. Verifique a sua configuração de logout...');
     }

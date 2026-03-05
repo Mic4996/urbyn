@@ -18,13 +18,6 @@ class UserPreferenceType extends AbstractType
                 'label' => 'Tema Escuro',
                 'required' => false,
             ])
-            ->add('cookieConsent', CheckboxType::class, [
-                'label' => 'Aceitar cookies do site',
-                'attr' => [
-                    'description' => 'Permite o uso de cookies para melhorar sua experiência de navegação e personalizar o conteúdo do site.'
-                ],
-                'required' => false,
-            ])
             ->add('submit', SubmitType::class, [
                 'label' => 'Salvar Alterações',
             ]);

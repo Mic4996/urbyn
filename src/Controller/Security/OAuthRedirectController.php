@@ -31,14 +31,15 @@ class OAuthRedirectController extends AbstractController
     #[Route('/google/connect-redirect', name: 'google_connect_redirect')]
     #[IsGranted('ROLE_USER')]
     public function redirectToGoogleConnect(
-        GoogleAccountManager $googleAccountManager, UrlGeneratorInterface $urlGenerator): RedirectResponse
-    {
+        GoogleAccountManager $googleAccountManager,
+        UrlGeneratorInterface $urlGenerator
+    ): RedirectResponse {
         /** @var User|null $currentUser */
         $currentUser = $this->getUser();
 
-        if($currentUser && !$currentUser->isEmailConfirmed()) {
+        if ($currentUser && !$currentUser->isEmailConfirmed()) {
             $this->addFlash(
-                Toast::ERROR, 
+                Toast::ERROR,
                 'Por favor, confirme seu e-mail antes de conectar sua conta do Google.'
             );
             return new RedirectResponse($urlGenerator->generate('app_user.profile'));
@@ -46,7 +47,7 @@ class OAuthRedirectController extends AbstractController
 
         if ($googleAccountManager->isConnected($currentUser)) {
             $this->addFlash(
-                Toast::INFO, 
+                Toast::INFO,
                 'Sua conta do Google já está conectada.'
             );
             return new RedirectResponse($urlGenerator->generate('app_user.preferences', [
@@ -72,7 +73,7 @@ class OAuthRedirectController extends AbstractController
 
         if (!$googleAccountManager->isConnected($currentUser)) {
             $this->addFlash(
-                Toast::INFO, 
+                Toast::INFO,
                 'Sua conta do Google já está desconectada.'
             );
             return new RedirectResponse($urlGenerator->generate('app_user.preferences', [
@@ -83,12 +84,12 @@ class OAuthRedirectController extends AbstractController
         try {
             $googleAccountManager->disconnect($currentUser);
             $this->addFlash(
-                Toast::SUCCESS, 
+                Toast::SUCCESS,
                 'Conta do Google desconectada com sucesso.'
             );
         } catch (UserFacingException $e) {
             $this->addFlash(
-                Toast::ERROR, 
+                Toast::ERROR,
                 $e->getMessage()
             );
             return new RedirectResponse($urlGenerator->generate('app_user.preferences'));

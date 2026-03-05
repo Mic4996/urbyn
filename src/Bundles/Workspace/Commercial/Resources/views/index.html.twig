@@ -233,7 +233,7 @@
                         <div class="mb-4">
                             {{ form_row(formProfile.category, {
                                 label_attr: { class: ui_label_classes() },
-                                attr: { class: ui_select_classes('form_category') }
+                                attr: { class: ui_select_classes('form_category'), 'data-auto-load': 'false'}
                             }) }}
                             <div id="{{ feedback_id(formProfile.category) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                                 {{ form_errors(formProfile.category) }}
@@ -244,7 +244,7 @@
                         <div class="mb-4">
                             {{ form_row(formProfile.subcategory, {
                                 label_attr: { class: ui_label_classes() },
-                                attr: { class: ui_select_classes('form_subcategory') }
+                                attr: { class: ui_select_classes('form_subcategory')}
                             }) }}
                             <div id="{{ feedback_id(formProfile.subcategory) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
                                 {{ form_errors(formProfile.subcategory) }}
@@ -263,7 +263,7 @@
                         {{ ux_icon('lucide:pen', { class: 'size-4 mr-1' }) }}Editar
                     </button>
                     
-                    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
+                    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId, '32rem') }}
                 </div>
 
             </div>

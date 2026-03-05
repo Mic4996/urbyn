@@ -164,7 +164,7 @@
                         {{ form_end(form) }}
                     {% endset %}
                     
-                    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
+                    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId, '32rem') }}
 
                 {% set address = app.user.address %}
                 {% if address is defined and address %}

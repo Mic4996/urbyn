@@ -2,7 +2,12 @@
 
 namespace App\Controller\_User;
 
-use App\Action\User\UpdateUserAvatarAction;
+use App\Bundles\Core\Controller\Platform\Traits\MediaHandlerTrait;
+use App\Bundles\Core\Dto\Messaging\WhatsAppVerificationDto;
+use App\Bundles\Core\Enum\Platform\Messaging\WhatsAppStatus;
+use App\Bundles\Core\File\UserAvatarManager;
+use App\Bundles\Core\Form\Platform\PhoneFormType;
+use App\Bundles\Core\Traits\Http\HttpResponderTrait;
 use App\DTO\User\UserProfileDTO;
 use App\Entity\User;
 use App\Exception\UserFacingException;
@@ -12,6 +17,7 @@ use App\Form\User\UserDataFormType;
 use App\Helper\RedirectHelper;
 use App\Service\User\UserProfileUpdater;
 use App\Support\UI\Toast;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -19,10 +25,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[Route('/app/me')]
+#[Route('/me')]
 #[IsGranted('ROLE_USER')]
 class UserProfileController extends AbstractController
 {
+    use MediaHandlerTrait;
+    use HttpResponderTrait;
+
     public function __construct(
         private readonly UserProfileUpdater $userProfileUpdater,
         private readonly RedirectHelper $redirectHelper,
@@ -46,12 +55,27 @@ class UserProfileController extends AbstractController
         $dto = UserProfileDTO::createFromUser($user);
         $form = $this->createForm(UserDataFormType::class, $dto);
         $avatarForm = $this->createForm(UserAvatarFormType::class);
-        $passwordRequestForm = $this->createForm(ConfirmActionFormType::class);
+        $passwordRequestForm = $this->createForm(ConfirmActionFormType::class, null, [
+            'action' => $this->generateUrl('user.forgot_password_request')
+        ]);
+
+        $status = $user->getPhoneStatus();
+        $action = ($status === WhatsAppStatus::CODE_SENT) 
+            ? $this->generateUrl('app_user.phone_validation.verify_code')
+            : $this->generateUrl('app_user.phone_validation.send_code');
+
+        $whatsAppDto = new WhatsAppVerificationDto();
+        $whatsAppDto->setPhone($user->getPhone());
+        $phoneForm = $this->createForm(PhoneFormType::class, $whatsAppDto, [
+            'status' => $status,
+            'action' => $action
+        ]);
         
         return $this->render("user/profile.html.twig", [
             'form' => $form->createView(),
             'avatarForm' => $avatarForm->createView(),
             'passwordRequestForm' => $passwordRequestForm->createView(),
+            'phoneForm' => $phoneForm->createView(),
         ]);
     }
 
@@ -112,14 +136,52 @@ class UserProfileController extends AbstractController
     #[Route('/avatar/update', name: 'app_user.avatar_update', methods: ['POST'])]
     public function avatarUpdate(
         Request $request, 
-        UpdateUserAvatarAction $action
+        UserAvatarManager $avatarManager,
+        EntityManagerInterface $em
     ): Response {
-        $user = $this->getUserOrRedirect();
-        if ($user === null) {
-            return $this->redirectToRoute('app_login');
+
+        $form = $this->createForm(UserAvatarFormType::class);
+        $form->handleRequest($request);
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                try {
+
+                    /** @var User $user */
+                    $user = $this->getUser();
+
+                    // Gerenciar Imagem
+                    $file = $form->get('avatarFile')->getData();
+                    $shouldDelete = $form->get('delete_avatar')->getData();
+
+                    if ($file) {
+                        // Se enviou uma nova, deletamos a antiga fisicamente antes
+                        if ($user->getLocalAvatarPath()) {
+                            $avatarManager->deleteFile($user->getLocalAvatarPath());
+                        }
+
+                        $cropData = $this->extractCropData($request);
+                        $path = $avatarManager->saveAvatar($file, $cropData);
+                        $user->setLocalAvatarPath($path);
+                    } elseif ($shouldDelete) {
+                        $avatarManager->deleteFile($user->getLocalAvatarPath());
+                        $user->setLocalAvatarPath(null);
+                    }
+
+                    $em->flush();
+                    
+                    $this->addFlash(Toast::SUCCESS, 'Perfil atualizado com sucesso!');
+                    return $this->redirectToRoute('app_user.profile');
+
+                } catch (\Exception $e) {
+                    $this->logger->error("Erro no processamento da imagem de avatar: " . $e->getMessage());
+                    $this->addFlash(Toast::ERROR, 'Ocorreu um erro ao modificar a imagem de avatar.');
+                }
+            }else{
+                $this->addFlash(Toast::ERROR, $this->getFirstFormError($form) ?? 'Verifique os dados informados.');
+            }
         }
-        
-        return $action->build($request);
+
+        return $this->redirectToRoute('app_user.profile');
     }
 
     /**

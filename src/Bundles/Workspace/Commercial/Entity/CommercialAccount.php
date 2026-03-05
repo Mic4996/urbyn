@@ -2,11 +2,11 @@
 namespace App\Bundles\Workspace\Commercial\Entity;
 
 use App\Enum\ProfileType;
-use App\Bundles\Workspace\Commercial\Enum\LogoType;
+use App\Bundles\Core\Enum\Platform\MediaFormat;
 use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
-use App\Bundles\Core\Enum\Workspace\CategorySubcategoryMap;
 use App\Bundles\Core\Enum\Workspace\CategoryType;
+use App\Bundles\Core\Enum\Workspace\SubcategoryRegistry;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -24,8 +24,8 @@ class CommercialAccount extends WorkspaceProfile
     #[ORM\Column(type: Types::STRING, name: 'logoPath', length: 255, nullable: true)]
     private ?string $logoPath = null;
 
-    #[ORM\Column(type: Types::STRING, enumType: LogoType::class, name: 'logoType', length: 10, options: ['default' => LogoType::SQUARE])]
-    private LogoType $type = LogoType::SQUARE;
+    #[ORM\Column(type: Types::STRING, enumType: MediaFormat::class, name: 'logoType', length: 10, options: ['default' => MediaFormat::SQUARE])]
+    private MediaFormat $type = MediaFormat::SQUARE;
 
     /**
      * Caminho da capa de perfil.
@@ -56,14 +56,11 @@ class CommercialAccount extends WorkspaceProfile
     #[ORM\Column(type: Types::STRING, name: 'category', enumType: CategoryType::class, length: 100)]
     private CategoryType $category;
 
-    /**
-     * Subcategoria do perfil.
-     * 
-     * @var string|null
-     */
-    #[ORM\Column(type: Types::STRING, name: 'subcategory', length: 100, nullable: true)]
-    #[Assert\Length(max: 100, maxMessage: 'Subcategory must be at most {{ limit }} characters long')]
+    #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
     private ?string $subcategory = null;
+
+    #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
+    private ?string $subcategoryLabel = null;
 
     #[ORM\Column(type: 'datetime', name: 'createdAt')]
     private \DateTimeInterface $createdAt;
@@ -163,15 +160,10 @@ class CommercialAccount extends WorkspaceProfile
         return $this->subcategory;
     }
 
-
-    /**
-     * Define a subcategoria do perfil.
-     * @param string|null $subcategory
-     * @return self
-     */
-    public function setSubcategory(?string $subcategory): self
+    public function setSubcategory(?string $subcategory = null, ?string $label = null): self
     {
         $this->subcategory = $subcategory;
+        $this->subcategoryLabel = $label;
         return $this;
     }
 
@@ -181,16 +173,7 @@ class CommercialAccount extends WorkspaceProfile
      */
     public function getSubcategoryLabel(): ?string
     {
-        if ($this->subcategory === null) {
-            return null;
-        }
-
-        $category = CategorySubcategoryMap::getSubcategoryEnumByValue(
-            $this->category,
-            $this->subcategory
-        );
-
-        return $category->getLabel();
+        return $this->subcategoryLabel;
     }
 
     /**
@@ -230,10 +213,10 @@ class CommercialAccount extends WorkspaceProfile
         return $this->logoPath ? '/uploads/' . $this->logoPath : $this->logoPath;
     }
 
-    public function setLogoType(string|LogoType $type): static
+    public function setLogoType(string|MediaFormat $type): static
     {
         if (is_string($type)) {
-            $type = LogoType::from($type);
+            $type = MediaFormat::from($type);
         }
 
         $this->type = $type;
@@ -241,7 +224,7 @@ class CommercialAccount extends WorkspaceProfile
         return $this;
     }
 
-    public function getLogoType(): LogoType
+    public function getLogoType(): MediaFormat
     {
         return $this->type;
     }

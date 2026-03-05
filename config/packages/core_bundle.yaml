@@ -3,3 +3,26 @@ core_bundle:
     notifications:
         max_per_page: 5
         delete_after_read: false
+
+    # Validação de telefone
+    phone_validation:
+        api_key: '%env(NUMVERIFY_API_KEY)%'
+        default_country: 'BR'
+
+    # Whatsapp
+    whatsapp_api:
+        api_url: 'https://graph.facebook.com/v22.0'
+        token: '%env(WHATSAPP_TOKEN)%'
+        phone_number_id: '%env(WHATSAPP_PHONE_ID)%'
+        business_account_id: '%env(WHATSAPP_BUSINESS_ID)%'
+
+    # Avatar do usuario
+    user_avatar:
+        default_path: '/images/avatar.png'
+        formats: ['image/png', 'image/jpeg', 'image/jpg']
+        max_size: 1000000 # 1MB em bytes
+        proportions:
+            square:
+                width: 200
+                height: 200
+                label: '1:1'

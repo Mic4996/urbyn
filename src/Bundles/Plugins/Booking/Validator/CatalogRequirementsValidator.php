@@ -74,7 +74,7 @@ class CatalogRequirementsValidator implements BookingConfigurationValidatorInter
         // Bloqueio total
         if (!$settings || (!$settings->getEnableOnlinePayment() && !$settings->getEnableCashOnDelivery())) {
             throw new BookingConfigurationException(
-                'Você ainda não configurou as formas de recebimento. Por favor, configure-as antes de ativar o plugin.'
+                'Você ainda não configurou as formas de recebimento. Por favor, configure-as no seu perfil de negócio antes de ativar o plugin.'
             );
         }
     }
