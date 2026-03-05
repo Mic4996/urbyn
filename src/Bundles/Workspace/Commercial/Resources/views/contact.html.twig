@@ -20,50 +20,45 @@
         {% set drawerId = 'contact_drawer' %}
 
         {% if contact and (contact.getPhone() or contact.getEmail()) %}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
-                {# Card de Telefone Compacto #}
-                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-3">
-                    <div class="size-9 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center shrink-0">
-                        {{ ux_icon('lucide:phone', { class: 'size-4 text-indigo-600 dark:text-indigo-400' }) }}
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-tight">Telefone</p>
-                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                            {{ contact.getPhone() }}
-                        </h4>
-                        {% if contact.getPhoneIsWhatsapp() %}
-                            <span class="flex items-center gap-1 text-[10px] text-emerald-600 font-medium">
-                                {{ ux_icon('lucide:check-circle-2', { class: 'size-2.5' }) }} WhatsApp
+        <div class="space-y-6">
+            <dl class="divide-y divide-gray-200 dark:divide-gray-700">
+                {# Telefone #}
+                <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                    <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Telefone/WhatsApp</dt>
+                    <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0 flex items-center justify-between">
+                        <span {{ contact.phone ? 'data-phone-format' : '' }}>
+                            {{ contact.phone ?: 'Não informado' }}
+                        </span>
+                        {% if contact.phoneIsWhatsapp %}
+                            <span class="inline-flex items-center gap-1 text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-medium">
+                                {{ ux_icon('lucide:check-circle-2', { class: 'size-3' }) }} WhatsApp
                             </span>
                         {% endif %}
-                    </div>
+                    </dd>
                 </div>
 
-                {# Card de E-mail Compacto #}
-                <div class="bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center gap-3">
-                    <div class="size-9 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
-                        {{ ux_icon('lucide:mail', { class: 'size-4 text-blue-600 dark:text-blue-400' }) }}
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] font-bold text-gray-400 uppercase tracking-tight">E-mail Comercial</p>
-                        <h4 class="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                            {{ contact.getEmail() }}
-                        </h4>
-                    </div>
+                {# E-mail Público #}
+                <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                    <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">E-mail de Contato</dt>
+                    <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
+                        {{ contact.email ?: 'Não informado' }}
+                    </dd>
                 </div>
-            </div>
 
-            <div class="mt-8 flex items-center justify-between p-4 bg-indigo-50/50 dark:bg-indigo-900/10 rounded-xl border border-indigo-100 dark:border-indigo-900/30">
-                <p class="text-sm text-indigo-700 dark:text-indigo-300">
-                    Dados visíveis no perfil público.
-                </p>
-                <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="bg-white border border-gray-300 dark:bg-slate-700 dark:border-slate-600 dark:hover:bg-slate-600 dark:text-gray-300 font-medium gap-2 hover:bg-gray-50 inline-flex items-center px-4 py-2 rounded-lg shadow-sm text-gray-700 text-sm transition-colors">
-                    {{ ux_icon('lucide:settings-2', { class: 'size-4 mr-2' }) }}
-                    Atualizar Contatos
+                {# E-mail Faturamento #}
+                <div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
+                    <dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">E-mail de Faturamento</dt>
+                    <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
+                        {{ contact.billingEmail ?: 'Não informado' }}
+                    </dd>
+                </div>
+            </dl>
+            <div class="pt-4 flex items-center justify-end">
+                <button type="button" command="show-modal" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">
+                    Editar Informações
                 </button>
             </div>
-
+        </div>
         {% else %}
             {% import 'macros/alert.html.twig' as alert %}
 
@@ -77,30 +72,48 @@
         {% endif %}
 
         {# Drawer (Mantemos a estrutura, apenas polindo as classes) #}
-        {% set titleDrawer %}<h2 class="text-lg font-bold">Gerenciar Contatos</h2>{% endset %}
+        {% set titleDrawer %}<h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Gerenciar Contatos</h2>{% endset %}
         {% set contentDrawer %}
             {{ form_start(form, { 'attr': { 'action': path('core_bundle.workspace_contact.update'), 'method': 'post' } }) }}
-                <div class="space-y-6">
-                    <div>
-                        {{ form_label(form.phone, 'Telefone de Atendimento', {'label_attr': {'class': ui_label_classes() }}) }}
-                        {{ form_widget(form.phone, {'attr': {'class': ui_input_classes('js-phone-input'), 'placeholder': '(00) 00000-0000' }}) }}
-                        <div class="mt-1">{{ form_errors(form.phone) }}</div>
+                <div class="space-y-4 grid grid-cols-1 lg:grid-cols-2">
+                    <div class="col-span-2 lg:col-span-1">
+                        <div class="mb-3">
+                            {{ form_label(form.phone, 'Telefone de Atendimento', {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(form.phone, {'attr': {'class': ui_input_classes(), 'placeholder': '(00) 00000-0000' }}) }}
+                            <div id="{{ feedback_id(form.phone) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                {{ form_errors(form.phone) }}
+                            </div>
+                        </div>
+                        {{ switch.switch_field(form.phoneIsWhatsapp) }}
                     </div>
-                    {{ switch.switch_field(form.phoneIsWhatsapp) }}
 
-                    <div>
-                        {{ form_label(form.email, 'E-mail', {'label_attr': {'class': ui_label_classes() }}) }}
+                    <div class="col-span-2">
+                        {{ form_label(form.email, null, {'label_attr': {'class': ui_label_classes() }}) }}
                         {{ form_widget(form.email, {'attr': {'class': ui_input_classes(), 'placeholder': 'exemplo@urbyn.com' }}) }}
-                        <div class="mt-1">{{ form_errors(form.email) }}</div>
+                        <div id="{{ feedback_id(form.email) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                            {{ form_errors(form.email) }}
+                        </div>
+                        {{ form_help(form.email, { 'help_attr': { class: ui_help_text_classes() }}) }}
                     </div>
 
-                    <div class="pt-6 border-t border-gray-100 dark:border-gray-800 flex justify-end">
+                    <div class="col-span-2">
+                        <div>
+                            {{ form_label(form.billingEmail, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(form.billingEmail, {'attr': {'class': ui_input_classes(), 'placeholder': 'financeiro@urbyn.com' }}) }}
+                            <div id="{{ feedback_id(form.billingEmail) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                {{ form_errors(form.billingEmail) }}
+                            </div>
+                            {{ form_help(form.billingEmail, { 'help_attr': { class: ui_help_text_classes() }}) }}
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-gray-100 dark:border-gray-800 flex justify-end col-span-2">
                         <button type="submit" class="{{ ui_button_primary_classes() }}">Salvar Alterações</button>
                     </div>
                 </div>
             {{ form_end(form) }}
         {% endset %}
 
-        {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
+        {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId, '32rem') }}
     </div>
 {% endblock %}

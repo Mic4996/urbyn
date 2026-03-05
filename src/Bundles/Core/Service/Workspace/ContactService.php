@@ -31,11 +31,13 @@ class ContactService
             $contact = $profile->getContact() ?? (new Contact())->setProfile($profile);
 
             $email = $form->get('email')->getData();
+            $billingEmail = $form->get('billingEmail')->getData();
             $phone = $form->get('phone')->getData();
             $phoneIsWhatsapp = $form->get('phoneIsWhatsapp')->getData();
 
             $contact->setPhone($phone)
                  ->setEmail($email)
+                 ->setBillingEmail($billingEmail)
                  ->setPhoneIsWhatsapp($phoneIsWhatsapp);
             
             $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($profile, $contact) {

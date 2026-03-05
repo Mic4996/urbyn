@@ -139,9 +139,9 @@ class ConnectAccountService
 
     private function validateProfileForOnboarding(WorkspaceProfile $profile): void
     {
-        if ($profile->getContact()?->getEmail() === null) {
+        if ($profile->getContact()?->getBillingEmail() === null) {
             throw new UserFacingException(
-                "Para configurar sua conta de pagamentos, precisamos do seu e-mail de contato para cobranças. Por favor, preencha-o nas configurações do seu perfil."
+                "Para configurar sua conta de pagamentos, precisamos do seu e-mail de contato para faturamento e integrações. Por favor, preencha-o nas configurações do seu perfil."
             );
         }
     }
@@ -180,7 +180,7 @@ class ConnectAccountService
             // Validar perfil antes de criar a conta
             $this->validateProfileForOnboarding($profile);
 
-            $email = $profile->getContact()->getEmail();
+            $email = $profile->getContact()->getBillingEmail();
             $account = $this->stripeClient->accounts->create([
                 'country' => 'BR',
                 'email' => $email,
@@ -194,14 +194,6 @@ class ConnectAccountService
                     'card_payments' => ['requested' => true],
                     'transfers' => ['requested' => true],
                 ],
-/*                 'settings' => [
-                    'payouts' => [
-                        'schedule' => [
-                            'interval' => 'weekly',
-                            'weekly_anchor' => 'monday', // Repasse toda segunda-feira
-                        ],
-                    ],
-                ], */
             ]);
 
             $entity = new StripeConnectAccount(

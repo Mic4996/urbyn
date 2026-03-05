@@ -2294,30 +2294,6 @@ function theme() {
             applyTheme(!isDark);
         });
     })();
-
-    (function() {
-        // Função para inicializar o Cleave em um campo de telefone
-        const initializePhoneInput = (element) => {
-            if (element) {
-                new Cleave(element, {
-                    numericOnly: true,
-                    delimiters: [' ', ' ', '-', ' '],
-                    blocks: [2, 2, 5, 4]
-                });
-            }
-        };
-
-        // Inicializa o Cleave para os elementos que já existem na página
-        document.querySelectorAll('.js-phone-input').forEach(initializePhoneInput);
-
-        // Ouve por mudanças no campo de telefone, caso ele seja adicionado dinamicamente
-        const phoneInput = document.querySelector('.js-phone-input');
-        if (phoneInput) {
-        phoneInput.addEventListener('input', () => {
-            initializePhoneInput(phoneInput);
-        });
-        }
-    })();
     
 /**
  * Módulo para copiar texto via Clipboard API e trocar ícone Lucide (Symfony UX Icon).

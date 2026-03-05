@@ -25,6 +25,12 @@ class Contact
     #[ORM\Column(type: 'string', name: 'email', length: 255, nullable: true)]
     private ?string $email = null;
 
+    /**
+     * E-mail para faturamento e integrações.
+     */
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $billingEmail = null;
+
     #[ORM\Column(type: 'boolean', name: 'isPhoneWhatsapp', options: ['default' => false])]
     private bool $phoneIsWhatsapp = false;
 
@@ -85,19 +91,24 @@ class Contact
         return $this;
     }
 
-    public function getPhone(bool $format = true): string
+    public function getBillingEmail(): ?string
     {
-        if ($format) {
-            // Formata o telefone para o padrão brasileiro
-            return preg_replace('/(\d{2})(\d{2})(\d{4,5})(\d{4})/', '$1 $2 $3-$4', $this->phone);
-        }
+        return $this->billingEmail;
+    }
+
+    public function setBillingEmail(?string $billingEmail): self
+    {
+        $this->billingEmail = $billingEmail;
+        return $this;
+    }
+
+    public function getPhone(): string
+    {
         return $this->phone;
     }
 
     public function setPhone(string $phone): self
     {
-        // Remove caracteres não numéricos
-        $phone = preg_replace('/\D/', '', $phone);
         $this->phone = $phone;
         return $this;
     }
