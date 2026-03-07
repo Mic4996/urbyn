@@ -38,7 +38,6 @@ class StripeConnectAccount extends AbstractConnectedAccount implements Connected
         $this->accountId = $accountId;
         $this->email = $email;
         $this->country = $country;
-        $this->createdAt = new \DateTimeImmutable();
         $this->gateway = Gateway::STRIPE;
     }
 

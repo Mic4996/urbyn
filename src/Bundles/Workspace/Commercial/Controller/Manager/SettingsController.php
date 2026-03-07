@@ -68,6 +68,9 @@ class SettingsController extends AbstractController
                     if ($profile->isActive() !== $oldState) {
                         $guard->toggleState($profile, $profile->isActive());
                     }
+                    if ($profile->getOnboardingStatus() === 'pending') {
+                        $profile->setOnboardingStatus('completed');
+                    }
                     $em->flush();
                     $this->addFlash(Toast::SUCCESS, 'Configurações salvas com sucesso.');
                     return $this->redirectToRoute('wpc.settings.index');

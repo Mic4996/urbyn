@@ -45,7 +45,7 @@ class PluginRepository extends ServiceEntityRepository
             ->andWhere('p.type = :profileType')
             ->setParameter('profile', $workspaceProfile)
             ->setParameter('active', true)
-            ->setParameter('profileType', $workspaceProfile->getType())
+            ->setParameter('profileType', $workspaceProfile->getType()->value)
             ->orderBy('p.name', 'ASC')
             ->getQuery()
             ->getResult();

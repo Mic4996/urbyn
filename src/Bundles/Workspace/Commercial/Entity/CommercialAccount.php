@@ -6,7 +6,6 @@ use App\Bundles\Core\Enum\Platform\MediaFormat;
 use App\Bundles\Workspace\Commercial\Repository\CommercialAccountRepository;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Workspace\CategoryType;
-use App\Bundles\Core\Enum\Workspace\SubcategoryRegistry;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -21,18 +20,18 @@ class CommercialAccount extends WorkspaceProfile
      * 
      * @var null|string
      */
-    #[ORM\Column(type: Types::STRING, name: 'logoPath', length: 255, nullable: true)]
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $logoPath = null;
 
-    #[ORM\Column(type: Types::STRING, enumType: MediaFormat::class, name: 'logoType', length: 10, options: ['default' => MediaFormat::SQUARE])]
-    private MediaFormat $type = MediaFormat::SQUARE;
+    #[ORM\Column(type: Types::STRING, enumType: MediaFormat::class, length: 10, options: ['default' => MediaFormat::SQUARE])]
+    private MediaFormat $logoType = MediaFormat::SQUARE;
 
     /**
      * Caminho da capa de perfil.
      * 
      * @var null|string
      */
-    #[ORM\Column(type: Types::STRING, name: 'coverPath', length: 255, nullable: true)]
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     private ?string $coverPath = null;
 
     /**
@@ -40,7 +39,7 @@ class CommercialAccount extends WorkspaceProfile
      * 
      * @var string
      */
-    #[ORM\Column(type: Types::STRING, name: 'slogan', length: 255, nullable: true)]
+    #[ORM\Column(type: Types::STRING, length: 255, nullable: true)]
     #[Assert\Length(max: 255, maxMessage: 'Slogan must be at most {{ limit }} characters long')]
     private ?string $slogan = null;
 
@@ -53,7 +52,7 @@ class CommercialAccount extends WorkspaceProfile
      * 
      * @var CategoryType
      */
-    #[ORM\Column(type: Types::STRING, name: 'category', enumType: CategoryType::class, length: 100)]
+    #[ORM\Column(type: Types::STRING, enumType: CategoryType::class, length: 100)]
     private CategoryType $category;
 
     #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
@@ -62,10 +61,10 @@ class CommercialAccount extends WorkspaceProfile
     #[ORM\Column(type: Types::STRING, length: 100, nullable: true)]
     private ?string $subcategoryLabel = null;
 
-    #[ORM\Column(type: 'datetime', name: 'createdAt')]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private \DateTimeInterface $createdAt;
 
-    #[ORM\Column(type: 'datetime', name: 'modifiedAt')]
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private \DateTimeInterface $modifiedAt;
 
     #[ORM\PrePersist]
@@ -219,14 +218,14 @@ class CommercialAccount extends WorkspaceProfile
             $type = MediaFormat::from($type);
         }
 
-        $this->type = $type;
+        $this->logoType = $type;
 
         return $this;
     }
 
     public function getLogoType(): MediaFormat
     {
-        return $this->type;
+        return $this->logoType;
     }
 
     public function setCoverPath(?string $path): static
@@ -249,9 +248,9 @@ class CommercialAccount extends WorkspaceProfile
     }
 
     // --- interface WorkspaceProfileInterface ---
-    public function getType(): string
+    public function getType(): ProfileType
     {
-        return ProfileType::COMMERCIAL->value;
+        return ProfileType::COMMERCIAL;
     }
 
     public function getRoutePrefix(): string {

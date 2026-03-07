@@ -11,6 +11,7 @@ use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
 use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,6 +29,7 @@ class ConnectAccountService
         private readonly StripeClientFactory $stripeClientFactory,
         private readonly StripeConnectAccountRepository $repository,
         private readonly StripeGatewayConfig $gatewayConfig,
+        private readonly WorkspaceUrlResolver $urlResolver,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
     ) {
@@ -139,9 +141,12 @@ class ConnectAccountService
 
     private function validateProfileForOnboarding(WorkspaceProfile $profile): void
     {
+        // Verifica se o contato e o e-mail de faturamento existem
         if ($profile->getContact()?->getBillingEmail() === null) {
+            $link = $this->urlResolver->resolveRoute('contact.index');
             throw new UserFacingException(
-                "Para configurar sua conta de pagamentos, precisamos do seu e-mail de contato para faturamento e integrações. Por favor, preencha-o nas configurações do seu perfil."
+                "Para conectar sua conta de pagamentos, precisamos de um e-mail de faturamento. " . 
+                "<a href='{$link}' class='font-semibold underline text-blue-600'>Clique aqui para atualizar suas informações de contato.</a>"
             );
         }
     }

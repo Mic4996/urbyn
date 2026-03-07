@@ -39,7 +39,7 @@ class WorkspaceWeekdayHoursController extends AbstractController
     public function update(Request $request, WorkspaceHoursStateGuard $guard): Response
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
-        // Resolve a URL de retorno dinamicamente para o Urbyn
+        // Resolve a URL de retorno dinamicamente
         $returnUrl = $this->urlResolver->resolveRoute("weekday_hours.index");
 
         $weekdayHour = $profile->getWeekdayHour();

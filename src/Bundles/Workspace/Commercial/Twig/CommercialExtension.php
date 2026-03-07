@@ -2,6 +2,7 @@
 
 namespace App\Bundles\Workspace\Commercial\Twig;
 
+use App\Bundles\Core\Onboarding\OnboardingRegistry;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -14,7 +15,8 @@ class CommercialExtension extends AbstractExtension
     public function __construct(
         private readonly Packages $assetPackages,
         private readonly ParameterBagInterface $parameterBag,
-        private readonly UrlGeneratorInterface $urlGenerator
+        private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly OnboardingRegistry $onboardingRegistry,
     ) {
     }
 
@@ -25,7 +27,13 @@ class CommercialExtension extends AbstractExtension
             new TwigFunction('commercial_logo_path', [$this, 'getLogoPath']),
             new TwigFunction('commercial_cover_path', [$this, 'getCoverPath']),
             new TwigFunction('commercial_url', [$this, 'getProfileUrl']),
+            new TwigFunction('onboarding_registry', [$this, 'getOnboardingRegistry']),
         ];
+    }
+
+    public function getOnboardingRegistry(): OnboardingRegistry
+    {
+        return $this->onboardingRegistry;
     }
 
     public function getConfig(string $key)

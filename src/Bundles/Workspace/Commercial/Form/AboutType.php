@@ -14,8 +14,10 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Blank;
 use Symfony\Component\Validator\Constraints\Image;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Regex;
 
 class AboutType extends AbstractType
@@ -32,7 +34,7 @@ class AboutType extends AbstractType
 
         $builder
             ->add('description', TextareaType::class, [
-                'required' => false,
+                'required' => true,
                 'label' => 'Sobre o Negócio',
                 'attr' => [
                     'placeholder' => 'Conte a história do seu negócio, valores e diferenciais...',
@@ -41,6 +43,9 @@ class AboutType extends AbstractType
                     'class' => 'resize-none'
                 ],
                 'constraints' => [
+                    new NotBlank(
+                        message: 'A descrição é obrigatória.'
+                    ),
                     new Length(
                         max: 500,
                         maxMessage: 'A descrição não pode ter mais de {{ limit }} caracteres.'

@@ -11,9 +11,25 @@
     <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
         <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Perfil Comercial</h4>
         
-        {# Perfil #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.index') }}">
-            {{ ux_icon('lucide:building', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Perfil
+        <a class="flex items-center justify-between text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200 group" href="{{ path('wpc.index') }}">
+            <div class="flex items-center">
+                {{ ux_icon('lucide:building', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}
+                Perfil
+            </div>
+
+            {% set registry = onboarding_registry() %}
+            {% if workspace.profile.onboardingStatus == 'pending' and registry.getPendingSteps()|length > 0 %}
+                {% set progress = registry.getProgressPercent() %}
+                {% set isComplete = (progress == 100) %}
+                {% if not isComplete %}
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-bold text-indigo-600">{{ progress }}%</span>
+                        <div class="w-10 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-600" style="width: {{ progress }}%"></div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
         </a>
 
         {# Sobre nós #}

@@ -10,8 +10,10 @@ use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\Core\Repository\Workspace\WorkspaceProfileRepository;
 use App\Bundles\PaymentBundle\Entity\Abstracts\AbstractConnectedAccount;
 use App\Entity\User;
+use App\Enum\ProfileType;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: WorkspaceProfileRepository::class)]
@@ -62,6 +64,9 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
 
     #[ORM\Column(type: 'string', length: 255, nullable: true)]
     private ?string $absenceMessage = null;
+
+    #[ORM\Column(type: Types::STRING, length: 20, options: ['default' => 'pending'])]
+    private string $onboardingStatus = 'pending'; // 'pending' ou 'completed'
 
     /**
      * @var Collection<int, AbstractConnectedAccount>
@@ -295,6 +300,12 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         return $this;
     }
 
+    public function removeAddress(Address $address): self
+    {
+        $this->addresses->removeElement($address);
+        return $this;
+    }
+
     /**
      * Obtém o horário de funcionamento do perfil.
      * @return WeekdayHour|null
@@ -319,6 +330,17 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         return $this;
     }
 
+    public function getOnboardingStatus(): string
+    {
+        return $this->onboardingStatus;
+    }
+
+    public function setOnboardingStatus(string $status): self
+    {
+        $this->onboardingStatus = $status;
+        return $this;
+    }
+
     /**
      * @return Collection<int, PluginInstallation>
      */
@@ -326,6 +348,6 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
         return $this->pluginInstallations;
     }
 
-    abstract public function getType(): string;
+    abstract public function getType(): ProfileType;
     abstract public function getRoutePrefix(): string;
 }

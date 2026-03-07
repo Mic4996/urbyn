@@ -42,7 +42,7 @@ class AccountProfileController extends AbstractController
         
         return $this->render('@wpc/index.html.twig', [
             'logoForm' => $logoForm->createView(),
-            'formProfile' => $formProfile->createView()
+            'formProfile' => $formProfile->createView(),
         ]);
     }
 

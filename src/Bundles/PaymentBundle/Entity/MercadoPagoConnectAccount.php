@@ -39,7 +39,6 @@ class MercadoPagoConnectAccount extends AbstractConnectedAccount implements Conn
         $this->accountId = $accountId;
         $this->email = $email;
         $this->accessToken = $accessToken;
-        $this->createdAt = new \DateTimeImmutable();
         $this->gateway = Gateway::MERCADOPAGO;
     }
 

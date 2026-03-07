@@ -5,10 +5,12 @@ namespace App\Bundles\Core\Service\Workspace;
 use App\Bundles\Core\Dto\Workspace\AddressDTO;
 use App\Bundles\Core\Entity\Workspace\Address;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Event\Workspace\WorkspaceStateChangedEvent;
 use App\Bundles\Core\Form\Workspace\AddressFormType;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -19,6 +21,7 @@ class AddressService
         private readonly LoggerInterface $logger,
         private readonly FormFactoryInterface $formFactory,
         private readonly UrlGeneratorInterface $urlGenerator,
+        private readonly EventDispatcherInterface $dispatcher,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -139,39 +142,42 @@ class AddressService
             $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($address) {
                 $account = $address->getProfile();
                 $isMain = $address->isMainAddress();
-                $totalAddresses = $account->getAddresses()->count();
-
-                /* // Verifica se é o único endereço
-                if ($totalAddresses === 1) {
-                    throw new UserFacingException('Não é possível remover o único endereço principal do seu perfil.');
-                } */
                 
-                // Remove o endereço
+                // Removemos o endereço da collection
+                $account->removeAddress($address);
+                $totalAddressesRemaining = $account->getAddresses()->count();
+
+                // Regra: Se era o único endereço, desativa a conta
+                if ($totalAddressesRemaining === 0) {
+                    $account->setIsActive(false);
+                    $em->persist($account);
+                
+                    $this->dispatcher->dispatch(
+                        new WorkspaceStateChangedEvent(
+                            workspaceId: $account->getId(), 
+                            isActive: false,
+                            workspaceName: $account->getName(),
+                            reason: 'Seu perfil foi desativado porque não possui endereços cadastrados. Adicione um novo endereço para reativá-lo.'
+                        ),
+                        WorkspaceStateChangedEvent::NAME
+                    );
+                } 
+                // Regra: Se era o principal e ainda existem outros, promove o próximo
+                elseif ($isMain && $totalAddressesRemaining > 0) {
+                    $newMain = $account->getAddresses()->first();
+                    $newMain->setIsMainAddress(true);
+                    $em->persist($newMain);
+                }
+
+                // Executa a remoção e persiste todas as mudanças de estado de uma vez
                 $em->remove($address);
                 $em->flush();
-
-                // Se o endereço principal foi removido, promove um novo
-                if ($isMain && $totalAddresses > 1) {
-                    // Após a remoção (no flush), a contagem de endereços será $totalAddresses - 1
-                    // Encontra o primeiro endereço restante para promovê-lo
-                    $addresses = $account->getAddresses()->filter(
-                        fn(Address $addr) => $addr->getId() !== $address->getId()
-                    );
-
-                    $newMain = $addresses->first();
-                    
-                    if ($newMain) {
-                        $newMain->setIsMainAddress(true);
-                        $em->persist($newMain);
-                    }
-                }
             });
         } catch (UserFacingException $ufe) {
             throw $ufe;
         } catch (\Throwable $e) {
-            $this->logger->error("Algo deu errado, não foi possível excluir o endereço.", [
+            $this->logger->error("Erro ao excluir endereço.", [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
             ]);
             throw $e;
         }

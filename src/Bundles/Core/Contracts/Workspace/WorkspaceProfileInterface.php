@@ -6,6 +6,7 @@ use App\Bundles\PaymentBundle\Entity\Abstracts\AbstractConnectedAccount;
 use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Entity\User;
+use App\Enum\ProfileType;
 
 /**
  * Interface para perfis de workspace (ex: perfil comercial, perfil de afiliado).
@@ -28,7 +29,7 @@ interface WorkspaceProfileInterface
      */
     public function getName(): string;
 
-    public function getType(): string;
+    public function getType(): ProfileType;
 
     public function getConnectedAccountByGateway(Gateway $gateway): ?AbstractConnectedAccount;
     public function getPaymentMethodSetting(): ?PaymentMethodSetting;
