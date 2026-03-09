@@ -2,14 +2,16 @@
 
 namespace App\Bundles\Core\Controller\Platform;
 
-use App\Bundles\Core\Entity\Platform\Plugin;
+use App\Bundles\Core\Entity\Platform\PluginKernelSync;
 use App\Bundles\Core\Provider\Platform\PluginStoreProvider;
 use App\Bundles\Core\Service\Platform\PluginManager;
 use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
+use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\PluginStoreAccessVoter;
 use App\Support\UI\Toast;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -24,7 +26,8 @@ class PluginStoreController extends AbstractController
     public function __construct(
         private readonly SubscriptionProvider $subProvider,
         private readonly WorkspaceProfileProvider $wsProvider,
-        private readonly PluginManager $pluginManager
+        private readonly PluginManager $pluginManager,
+        private readonly LoggerInterface $logger
     ) {}
 
     /**
@@ -45,28 +48,42 @@ class PluginStoreController extends AbstractController
     }
 
     #[Route('/install/{id}', name: 'install')]
-    public function install(Plugin $plugin): Response
+    public function install(PluginKernelSync $plugin): Response
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
-        $result = $this->pluginManager->installPlugin($plugin, $profile);
 
-        $result === true
-            ? $this->addFlash(Toast::SUCCESS, sprintf('O plugin "%s" foi instalado com sucesso!', $plugin->getName()))
-            : $this->addFlash(Toast::INFO, $result);
+        try {
+            // Chamada ao novo método void
+            $this->pluginManager->install($plugin, $profile);
+            
+            $this->addFlash(Toast::SUCCESS, sprintf('O plugin "%s" foi instalado com sucesso!', $plugin->getName()));
+        } catch (UserFacingException $e) {
+            // Captura erros de validação (ex: "já instalado")
+            $this->addFlash(Toast::INFO, $e->getMessage());
+        } catch (\Exception $e) {
+            // Captura erros inesperados e loga para o admin
+            $this->logger->error("Erro crítico na instalação do plugin: " . $e->getMessage());
+            $this->addFlash(Toast::ERROR, 'Ocorreu um problema técnico ao tentar instalar o plugin.');
+        }
 
         return $this->redirectToRoute('core_bundle.plugin_store.index');
     }
 
-    #[Route('/uninstall/{id}', name: 'uninstall')]
-    public function uninstall(Plugin $plugin): Response
+/*     #[Route('/uninstall/{id}', name: 'uninstall')]
+    public function uninstall(PluginKernelSync $plugin): Response
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
-        $result = $this->pluginManager->uninstallPlugin($plugin, $profile);
 
-        $result === true
-            ? $this->addFlash(Toast::SUCCESS, sprintf('O plugin "%s" foi desinstalado com sucesso!', $plugin->getName()))
-            : $this->addFlash(Toast::INFO, $result);
+        try {
+            $this->pluginManager->uninstall($plugin, $profile);
+            $this->addFlash(Toast::SUCCESS, sprintf('O plugin "%s" foi removido e o acerto financeiro foi processado.', $plugin->getName()));
+        } catch (UserFacingException $e) {
+            $this->addFlash(Toast::INFO, $e->getMessage());
+        } catch (\Exception $e) {
+            $this->logger->error("Erro no Uninstall: " . $e->getMessage());
+            $this->addFlash(Toast::ERROR, 'Não foi possível desinstalar o plugin agora. Tente novamente em instantes.');
+        }
 
         return $this->redirectToRoute('core_bundle.plugin_store.index');
-    }
+    } */
 }

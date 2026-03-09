@@ -24,9 +24,9 @@ class PluginInstallation
     /**
      * Referência ao plugin instalado.
      */
-    #[ORM\ManyToOne(targetEntity: Plugin::class)]
+    #[ORM\ManyToOne(targetEntity: PluginKernelSync::class)]
     #[ORM\JoinColumn(name: 'plugin_id', referencedColumnName: 'id', nullable: false)]
-    private Plugin $plugin;
+    private PluginKernelSync $plugin;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, name: 'installedAt')]
     private \DateTimeImmutable $installedAt;
@@ -64,32 +64,34 @@ class PluginInstallation
     
     /**
      * Retorna a cobrança estimada em centavos com base no tempo de uso.
-     * Assume uma base de 30 dias por mês para o cálculo pro-rata.
+     * Mantém a precisão multiplicando o valor total pelo tempo decorrido antes da divisão.
      */
     public function getEstimatedDueInCents(): int
     {
-        // Define o ponto de partida do cálculo.
-        // Se a data do último pagamento existir, usa ela. Caso contrário, usa a data de instalação.
+        // Define o ponto de partida (Last Payment ou Installed At)
         $startDate = $this->getLastPaymentAt() ?? $this->getInstalledAt();
         
-        // Se a data de início não estiver definida, não há custo.
         if (!$startDate) {
             return 0;
         }
 
         $now = new \DateTimeImmutable();
         
-        // Calcula a diferença em segundos
-        $timeDifference = $now->getTimestamp() - $startDate->getTimestamp();
+        // Calcula a diferença de tempo (garantindo que não seja negativa)
+        $timeDifference = max(0, $now->getTimestamp() - $startDate->getTimestamp());
         
-        // Assume 30 dias por mês para cálculo pro-rata
+        // Constante de segundos em 30 dias (padrão do projeto)
         $secondsInMonth = 30 * 24 * 60 * 60;
         
-        $monthlyCost = $this->getPlugin()->getUnitAmount();
+        // Obtém o valor mensal em centavos
+        $monthlyCost = $this->getPluginKernelSync()->getUnitAmount();
         
-        // Calcula o custo proporcional em centavos
-        $estimatedCost = ($monthlyCost / $secondsInMonth) * $timeDifference;
-        
+        /**
+         * IMPORTANTE: Multiplicamos primeiro.
+         * Se o plugin custa 3990 (R$ 39,90) e passaram 3600 segundos (1 hora):
+         * (3990 * 3600) / 2592000 = 5.54 centavos.
+         */
+        $estimatedCost = ($monthlyCost * $timeDifference) / $secondsInMonth;
         return (int) round($estimatedCost);
     }
     
@@ -126,10 +128,10 @@ class PluginInstallation
     /**
      * Define o plugin instalado.
      * 
-     * @param Plugin $plugin
+     * @param PluginKernelSync $plugin
      * @return self
      */
-    public function setPlugin(Plugin $plugin): self
+    public function setPluginKernelSync(PluginKernelSync $plugin): self
     {
         $this->plugin = $plugin;
         return $this;
@@ -138,9 +140,9 @@ class PluginInstallation
     /**
      * Retorna o plugin instalado.
      * 
-     * @return Plugin
+     * @return PluginKernelSync
      */
-    public function getPlugin(): Plugin
+    public function getPluginKernelSync(): PluginKernelSync
     {
         return $this->plugin;
     }

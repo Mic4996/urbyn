@@ -17,13 +17,19 @@ use App\Bundles\PaymentBundle\Form\StripeConnectManualType;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
 use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
+use App\Bundles\PaymentBundle\Form\StripeConnectAccountType;
+use App\Bundles\PaymentBundle\Service\CustomerService;
+use App\Entity\ExternalId;
+use App\Entity\User;
 use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
+use App\Provider\UserProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Finder\Exception\AccessDeniedException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -43,6 +49,7 @@ class StripeConnectController extends AbstractController
         private readonly NotificationService $notificationService,
         private readonly PaymentGatewayRegistry $gatewayRegistry,
         private readonly WorkspaceUrlResolver $urlResolver,
+        private readonly CustomerService $customerService,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger,
     ) {
@@ -462,4 +469,83 @@ class StripeConnectController extends AbstractController
 
         return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
     }
+
+    private function getAuthenticatedUser(): User
+    {
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedException('Sessão expirada.');
+        }
+        return $user;
+    }
+    
+    #[Route(path: '/connect_account', name: 'connect_account', methods: ['POST'])]
+    public function connectAccount(Request $request): Response
+    {
+        $user = $this->getAuthenticatedUser();
+
+        if ($user->getStripeExternalId()) {
+            $this->addFlash(Toast::WARNING, 'Você já possui uma conta conectada.');
+            return $this->redirectToRoute('app_user.preferences');
+        }
+
+        $form = $this->createForm(StripeConnectAccountType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $customer = $this->customerService->findCustomerByEmail($user->getEmail());
+
+                if (!$customer) {
+                    $this->addFlash(Toast::WARNING, "Nenhuma conta Stripe encontrada para <strong>{$user->getEmail()}</strong>.");
+                    return $this->redirectToRoute('app_user.preferences');
+                }
+
+                $this->customerService->attachCustomerId($customer);
+                $this->addFlash(Toast::SUCCESS, 'Conta Stripe vinculada com sucesso!');
+
+            } catch (\Throwable $e) {
+                $this->logger->error("Stripe Connect Error: {$e->getMessage()}", ['user' => $user->getId()]);
+                $this->addFlash(Toast::ERROR, 'Falha ao conectar conta. Tente novamente mais tarde.');
+            }
+        }
+
+        return $this->redirectToRoute('app_user.preferences');
+    }
+
+    #[Route(path: '/disconnect_account', name: 'disconnect_account', methods: ['POST'])]
+    public function disconnectAccountUser(Request $request): Response
+    {
+        $user = $this->getAuthenticatedUser();
+        $externalId = $user->getStripeExternalId();
+
+        if (!$externalId) {
+            return $this->redirectToRoute('app_user.preferences');
+        }
+
+        $form = $this->createForm(StripeConnectDisconnectType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                // Se o cliente não existe mais na API, removemos apenas o local
+                $customer = $this->customerService->findCustomerByEmail($user->getEmail());
+                
+                if (!$customer) {
+                    $this->em->remove($externalId);
+                    $this->em->flush();
+                } else {
+                    $this->customerService->deleteLocal($customer);
+                }
+
+                $this->addFlash(Toast::SUCCESS, 'Conta desconectada com sucesso.');
+            } catch (\Throwable $e) {
+                $this->logger->error("Stripe Disconnect Error: {$e->getMessage()}", ['user' => $user->getId()]);
+                $this->addFlash(Toast::ERROR, 'Erro ao processar desconexão.');
+            }
+        }
+
+        return $this->redirectToRoute('app_user.preferences');
+    }
+    
 }

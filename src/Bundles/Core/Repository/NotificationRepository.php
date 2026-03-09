@@ -26,6 +26,18 @@ class NotificationRepository extends ServiceEntityRepository
             ->execute();
     }
 
+    public function deleteByOwner(string $ownerType, int $ownerId): void
+    {
+        $this->createQueryBuilder('n')
+            ->delete()
+            ->where('n.ownerType = :ownerType')
+            ->andWhere('n.ownerId = :ownerId')
+            ->setParameter('ownerType', $ownerType)
+            ->setParameter('ownerId', $ownerId)
+            ->getQuery()
+            ->execute();
+    }
+
     /**
      * Marca todas as notificações de um usuário (e opcionalmente de seu workspace) como lidas.
      */

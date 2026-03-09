@@ -1,5 +1,6 @@
 {% extends '@BookingPlugin/layout/backend.html.twig' %}
 {% import 'macros/switch_field.html.twig' as switch %}
+{% import "components/dialog_macros.html.twig" as dialogs %}
 
 {% block title %}Configurações - Booking | {{ parent() }}{% endblock %}
 
@@ -173,14 +174,96 @@
                 </div>
             </div>
         </section>
+    {{ form_end(form) }}
 
-        {# Rodapé Flutuante ou Fixado para cancelar #}
-        <div class="flex justify-center border-t border-gray-100 dark:border-slate-800 pt-6">
-            <a href="{{ path('booking_manager.catalog.index') }}" class="text-sm text-gray-500 hover:text-red-500 transition-colors">
-                Descartar alterações e voltar ao catálogo
-            </a>
+    {# --- ZONA DE PERIGO: DESINSTALAÇÃO DO PLUGIN --- #}
+    <section class="mt-10 pt-10 border-t border-red-100 dark:border-red-900/30">
+        <div class="mb-6">
+            <h2 class="text-sm font-bold uppercase tracking-widest text-red-600 dark:text-red-400 mb-2">Zona de Perigo</h2>
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Desinstalar Plugin Booking</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
+                Esta ação removerá permanentemente todos os itens do seu catálogo, fotos, configurações de taxas e históricos de agendamento vinculados a este plugin.
+            </p>
         </div>
 
-    {{ form_end(form) }}
+        <div class="w-full bg-red-50/50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-2xl p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div class="space-y-1">
+                    <p class="text-sm font-medium text-red-900 dark:text-red-200">Atenção aos dados</p>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 max-w-md">
+                        Ao desinstalar, um acerto financeiro (pro-rata) será processado na sua fatura da assinatura atual referente ao período de uso.
+                    </p>
+                </div>
+                <div>
+                <button command="show-modal" commandfor="confirm-uninstall-booking-modal" {{ booking.isActive ? 'disabled' : ''}} class="{{ ui_button_danger_classes() }}">
+                    {{ ux_icon('lucide:trash-2', { class: 'size-4 mr-2' }) }}
+                    Desinstalar
+                </button>
+                {% if booking.isActive %}
+                    <p class="mt-2 text-[10px] text-red-500 font-medium flex items-center gap-1">
+                        {{ ux_icon('lucide:lock', { class: 'size-3' }) }}
+                        Desative o módulo no topo da página para habilitar a desinstalação.
+                    </p>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# --- MODAL DE CONFIRMAÇÃO --- #}
+    {% set uninstallBody %}
+        <div class="space-y-4 mt-6">
+            {# ALERTA DE DADOS (ZONA DE PERIGO) #}
+            <div class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-red-700 dark:text-red-400 text-xs leading-relaxed">
+                <div class="flex gap-3">
+                    {{ ux_icon('lucide:alert-octagon', { class: 'size-5 flex-shrink-0 text-red-600' }) }}
+                    <div>
+                        <strong class="block mb-1 text-sm font-bold">Ação Irreversível</strong>
+                        Ao confirmar, o catálogo, agendamentos e configurações do plugin serão removidos permanentemente. O sistema não poderá recuperar estes dados.
+                    </div>
+                </div>
+            </div>
+
+            {# ALERTA FINANCEIRO (PRO-RATA) #}
+            {% set estimated_due = booking.installation.estimatedDueInCents %}
+            {% if estimated_due >= 50 %}
+                <div class="flex gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/30">
+                    {{ ux_icon('lucide:receipt', { class: 'size-5 text-amber-600 shrink-0' }) }}
+                    <p class="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                        <span class="font-semibold block text-sm mb-1">Acerto de Uso Proporcional</span>
+                        Um valor de <strong>{{ (estimated_due / 100)|brl }}</strong> (referente ao uso desde o último ciclo) será incluído na sua próxima fatura.
+                    </p>
+                </div>
+            {% endif %}
+
+            {# INSTRUÇÃO E CHECKBOX DE CONFIRMAÇÃO #}
+            <div class="pt-2">
+                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                    Confirme a desinstalação de <strong>{{ booking.installation.pluginKernelSync.name }}</strong> marcando a opção abaixo:
+                </p>
+
+                <div class="flex items-center">
+                    <div class="flex items-center h-5">
+                        {{ form_widget(uninstallBookingForm.confirm, { 'attr': { 'class': 'size-4 rounded border-gray-300 text-red-600 focus:ring-red-500 cursor-pointer' } }) }}
+                    </div>
+                    <div class="ml-3 text-xs">
+                        {{ form_label(uninstallBookingForm.confirm, null, { 'label_attr': { 'class': 'font-medium text-gray-700 dark:text-gray-300 cursor-pointer' } }) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endset %}
+
+    {# Renderização do Modal #}
+    {{ dialogs.form_dialog(
+        'confirm-uninstall-booking-modal', 
+        'Confirmar Desinstalação', 
+        uninstallBookingForm,
+        uninstallBody,
+        'Sim, desinstalar agora',
+        'Cancelar',
+        'lucide:alert-triangle',
+        'red'
+    ) }}
 </div>
 {% endblock %}

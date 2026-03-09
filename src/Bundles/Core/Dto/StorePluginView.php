@@ -1,12 +1,13 @@
 <?php
+
 namespace App\Bundles\Core\Dto;
 
-use App\Bundles\Core\Entity\Platform\Plugin;
+use App\Bundles\Core\Entity\Platform\PluginKernelSync;
 
 class StorePluginView
 {
     public function __construct(
-        public readonly Plugin $entity,
+        public readonly PluginKernelSync $entity,
         public readonly bool $isInstalled,
         public readonly ?string $managerUrl = null,
         public readonly ?\DateTimeImmutable $installedAt = null,

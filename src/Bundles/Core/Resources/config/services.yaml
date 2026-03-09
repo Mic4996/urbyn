@@ -18,5 +18,5 @@ services:
         tags: ['kernel.compiler_pass']
 
     _instanceof:
-            App\Bundles\Core\Contracts\PluginInterface:
+            App\Bundles\Core\Contracts\PluginKernelInterface:
                 tags: ['platform.plugin']

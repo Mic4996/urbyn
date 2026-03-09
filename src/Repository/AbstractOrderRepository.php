@@ -61,25 +61,30 @@ class AbstractOrderRepository extends ServiceEntityRepository
     /**
      * Verifica se existe pedidos não concluidos
      */
-    public function hasPendingOrders(WorkspaceProfile $seller): bool
+    public function hasPendingOrders(WorkspaceProfile $seller, ?string $appType = null): bool
     {
-        $result = $this->createQueryBuilder('o')
+        $qb = $this->createQueryBuilder('o')
             ->select('o.id')
             ->where('o.seller = :seller')
-            ->andWhere('o.status NOT IN (:statuses)')
-            ->setParameter('seller', $seller)
-            ->setParameter('statuses', [
-                    OrderStatus::DRAFT,
-                    OrderStatus::COMPLETED,
-                    OrderStatus::CANCELED,
-                    OrderStatus::REJECTED_NO_STOCK,
-                    OrderStatus::REJECTED_END_ESPEDIENT  
-            ])
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult();
+            ->andWhere('o.status NOT IN (:statuses)');
 
-        return $result !== null;
+        if ($appType) {
+            // O $appType deve ser o nome da classe ou o alias do DiscriminatorMap
+            $qb->andWhere('o INSTANCE OF :appType')
+            ->setParameter('appType', $appType);
+        }
+
+        $qb->setParameter('seller', $seller)
+        ->setParameter('statuses', [
+                OrderStatus::DRAFT,
+                OrderStatus::COMPLETED,
+                OrderStatus::CANCELED,
+                OrderStatus::REJECTED_NO_STOCK,
+                OrderStatus::REJECTED_END_ESPEDIENT  
+        ])
+        ->setMaxResults(1);
+
+        return $qb->getQuery()->getOneOrNullResult() !== null;
     }
 
     /**

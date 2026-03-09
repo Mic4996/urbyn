@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Provider\Platform;
 
 use App\Bundles\Core\Dto\StorePluginView;
-use App\Bundles\Core\Repository\Platform\PluginRepository;
+use App\Bundles\Core\Repository\Platform\PluginKernelSyncRepository;
 use App\Bundles\Core\Service\Platform\PluginRegistry;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Service\Platform\PluginLinkRegistry;
@@ -11,7 +11,7 @@ use App\Bundles\Core\Service\Platform\PluginLinkRegistry;
 class PluginStoreProvider {
 
     public function __construct(
-        private readonly PluginRepository $pluginRepository,
+        private readonly PluginKernelSyncRepository $pluginRepository,
         private readonly PluginRegistry $registry,
         private readonly PluginLinkRegistry $linkRegistry
     ) {

@@ -3,20 +3,24 @@
 namespace App\Bundles\Plugins\Booking;
 
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use App\Bundles\Core\Contracts\Workspace\Plugin\PluginInterface;
+use App\Bundles\Core\Contracts\Workspace\Plugin\PluginKernelInterface;
 use App\Bundles\Core\Contracts\Workspace\Plugin\PluginShortcutInterface;
+use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\Core\Enum\Platform\ShortcutComponent;
+use App\Bundles\Plugins\Booking\Entity\Booking;
+use App\Bundles\Plugins\Booking\Entity\Catalog;
 use App\Bundles\Plugins\Booking\File\Item\ImageManager;
 use App\Bundles\Plugins\Booking\Repository\BookingRepository;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
+use App\Enum\ProfileType;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 #[AutoconfigureTag('platform.plugin')]
-final class Booking implements
-    PluginInterface,
+final class BookingKernel implements
+    PluginKernelInterface,
     PluginShortcutInterface
 {
     public function __construct(
@@ -61,14 +65,41 @@ final class Booking implements
         ];
     }
 
-    public function getType(): string
+    public function getType(): ProfileType
     {
-        return 'commercial';
+        return ProfileType::COMMERCIAL;
     }
 
     /**
-     * @inheritDoc
+     * Provisiona os dados iniciais necessários para o funcionamento do plugin.
      */
+    public function provisionData(EntityManagerInterface $em, PluginInstallation $installation): void
+    {
+        $profile = $installation->getWorkspaceProfile();
+
+        // Evita duplicidade se o evento disparar duas vezes por erro de queue/processo
+        $existing = $this->bookingRepository->findOneBy(['workspace' => $profile]);
+        if ($existing) {
+            return;
+        }
+
+        $booking = new Booking();
+        $booking->setWorkspace($profile);
+        $booking->setInstallation($installation);
+        $booking->setIsActive(false); // Sempre começa desativado por segurança
+
+        $catalog = new Catalog();
+        $catalog->setBooking($booking);
+        $booking->setCatalog($catalog);
+
+        $em->persist($booking);
+        $em->persist($catalog);
+        
+        // O flush aqui garante que o ID do Booking e Catalog existam 
+        // para qualquer processo posterior no mesmo request.
+        $em->flush();
+    }
+
     public function clearData(EntityManagerInterface $em, WorkspaceProfileInterface $profile): void
     {
         $booking = $this->bookingRepository->findOneBy(['workspace' => $profile]);

@@ -34,7 +34,7 @@ class AccountProfileController extends AbstractController
     public function index(): Response
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
-
+        
         $logoForm = $this->createForm(BusinessLogoFormType::class, null, [
             'current_logo_proportion' => $profile->getLogoType()->value
         ]);

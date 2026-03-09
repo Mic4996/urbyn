@@ -2,6 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\Service;
 
+use App\Bundles\PaymentBundle\Factory\StripeClientFactory;
 use App\Entity\ExternalId;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\User;
@@ -20,7 +21,24 @@ class CustomerService
         private readonly EntityManagerInterface $em,
         private readonly UserProvider $userProvider,
         private readonly ExternalIdRepository $externalIdRepository,
+        private readonly StripeClientFactory $stripeClientFactory,
     ) {}
+
+    public function findCustomerByEmail(string $email): ?\Stripe\Customer
+    {
+        $stripe = $this->stripeClientFactory->create();
+        // Utilizamos a Query de busca refinada
+        $search = $stripe->customers->search([
+            'query' => sprintf('email:"%s"', $email),
+            'limit' => 1,
+        ]);
+
+        if ($search->count() > 0) {
+            return $search->data[0];
+        }
+
+        return null;
+    }
 
     /**
      * Remove os dados do cliente Stripe associados a um usuário local.

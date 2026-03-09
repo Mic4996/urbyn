@@ -3,6 +3,7 @@
 namespace App\Bundles\Plugins\Booking\Entity;
 
 use App\Bundles\Core\Contracts\Platform\PluginConfigurationInterface;
+use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\Core\Entity\Traits\ProductFeaturesTrait;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Plugins\Booking\Entity\Traits\BookingConfigurationTrait;
@@ -19,15 +20,15 @@ use Doctrine\ORM\Mapping as ORM;
 class Booking implements PluginConfigurationInterface
 {
     use TimestampableTrait;
-    use BookingConfigurationTrait; // Específico do Plugin
-    use ProductFeaturesTrait;      // Global do Core
+    use BookingConfigurationTrait;
+    use ProductFeaturesTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: WorkspaceProfile::class, cascade: ['persist', 'remove'])]
+    #[ORM\ManyToOne(targetEntity: WorkspaceProfile::class, cascade: ['persist'])]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private WorkspaceProfile $workspace;
 
@@ -35,11 +36,15 @@ class Booking implements PluginConfigurationInterface
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Catalog $catalog = null;
     
-    #[ORM\OneToMany(mappedBy: 'booking', targetEntity: ShoppingList::class)]
+    #[ORM\OneToMany(mappedBy: 'booking', targetEntity: ShoppingList::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $shoppingLists;
 
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
     private bool $isActive = false;
+
+    #[ORM\OneToOne(targetEntity: PluginInstallation::class, cascade: ['persist'])]
+    #[ORM\JoinColumn(nullable: false)]
+    private PluginInstallation $installation;
 
     public function __construct() {
         $this->shoppingLists = new ArrayCollection();
@@ -72,6 +77,17 @@ class Booking implements PluginConfigurationInterface
     public function setIsActive(bool $isActive): self
     {
         $this->isActive = $isActive;
+        return $this;
+    }
+
+    public function getInstallation(): PluginInstallation
+    {
+        return $this->installation;
+    }
+
+    public function setInstallation(PluginInstallation $installation): self
+    {
+        $this->installation = $installation;
         return $this;
     }
 }

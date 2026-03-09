@@ -8,7 +8,6 @@ use App\Bundles\Plugins\Booking\Entity\Catalog;
 use App\Bundles\Plugins\Booking\Repository\BookingRepository;
 use App\Provider\WorkspaceProfileProvider;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 
 class BookingProvider 
 {
@@ -20,8 +19,7 @@ class BookingProvider
         private readonly WorkspaceProfileProvider $workspaceProfileProvider,
         private readonly BookingRepository $bookingRepository,
         private readonly BookingConfig $bookingConfig,
-        private readonly EntityManagerInterface $em,
-        private readonly LoggerInterface $logger
+        private readonly EntityManagerInterface $em
     ) {}
 
     /**
@@ -36,31 +34,13 @@ class BookingProvider
      */
     public function getBooking(): Booking
     {
-        // Se já buscamos nesta requisição, retorna o cache
-        if ($this->cachedBooking !== null) {
-            return $this->cachedBooking;
-        }
+        if ($this->cachedBooking !== null) return $this->cachedBooking;
 
         $profile = $this->workspaceProfileProvider->getProfile();
-        
-        if (!$profile) {
-            throw new \RuntimeException('Contexto de Workspace não encontrado.');
-        }
-
         $booking = $this->bookingRepository->findOneBy(['workspace' => $profile]);
 
         if (!$booking) {
-            $booking = $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($profile) {
-                $this->logger->info('Provisionando nova configuração de Booking para o workspace.', [
-                    'workspaceId' => $profile->getId(),
-                ]);
-
-                $newBooking = new Booking();
-                $newBooking->setWorkspace($profile);
-                
-                $em->persist($newBooking);
-                return $newBooking;
-            });
+            throw new \RuntimeException('Plugin Booking instalado, mas dados de configuração não encontrados.');
         }
 
         return $this->cachedBooking = $booking;

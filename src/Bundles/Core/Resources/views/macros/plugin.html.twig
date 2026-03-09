@@ -63,34 +63,15 @@
               </li>
             {% endfor %}
           </ul>
-
-          {# Alerta de Cobrança Proporcional #}
-          {% if view.installedAt is not null %}
-            {% set estimated_due_cents = (view.entity.unitAmount / (30 * 86400)) * ('now'|date('U') - (view.lastPaymentAt ?? view.installedAt)|date('U')) %}
-            {% if estimated_due_cents >= 1 %}
-                <div class="flex gap-3 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30">
-                    {{ ux_icon('lucide:info', { class: 'size-5 text-red-600 shrink-0' }) }}
-                    <p class="text-xs text-red-800 dark:text-red-300 leading-relaxed">
-                        Ao desinstalar, o valor proporcional de uso de <strong>{{ (estimated_due_cents / 100)|brl }}</strong> será incluído na sua fatura.
-                    </p>
-                </div>
-            {% endif %}
-          {% endif %}
         </div>
 
         {# Rodapé com desinstalação discreta #}
         <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 flex justify-between items-center">
-            {% if view.isInstalled %}
-                <form action="{{ path('core_bundle.plugin_store.uninstall', { id: view.entity.id }) }}" method="post">
-                    <button type="submit" class="text-xs font-semibold text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition-colors underline decoration-dotted underline-offset-4">
-                        Remover este recurso
-                    </button>
-                </form>
-            {% else %}
+            {% if not view.isInstalled %}
                 <span class="text-xs text-gray-400 italic">Cancele quando quiser.</span>
             {% endif %}
             
-            <button type="button" command="close" commandfor="{{ modal_id }}" class="{{ ui_button_secondary_classes() }}">
+            <button type="button" command="close" commandfor="{{ modal_id }}" class="{{ ui_button_secondary_classes('ms-auto') }}">
                 Voltar
             </button>
         </div>

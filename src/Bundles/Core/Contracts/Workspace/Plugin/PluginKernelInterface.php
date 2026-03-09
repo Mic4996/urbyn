@@ -2,13 +2,15 @@
 
 namespace App\Bundles\Core\Contracts\Workspace\Plugin;
 
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Core\Entity\Platform\PluginInstallation;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Enum\ProfileType;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
  * Interface que todos os plugins devem implementar para serem descobertos pelo sistema.
  */
-interface PluginInterface
+interface PluginKernelInterface
 {
     /**
      * Retorna o identificador único do plugin.
@@ -43,9 +45,18 @@ interface PluginInterface
 
     /**
      * Retorna o tipo de plugin (ex: 'commercial', 'affiliate').
-     * @return string
      */
-    public function getType(): string;
+    public function getType(): ProfileType;
 
-    public function clearData(EntityManagerInterface $em, WorkspaceProfileInterface $profile): void;
+    /**
+     * Provisiona os dados iniciais necessários para o funcionamento do plugin
+     * logo após a instalação ser persistida no banco.
+     */
+    public function provisionData(EntityManagerInterface $em, PluginInstallation $installation): void;
+
+    /**
+     * Limpa todos os dados, arquivos físicos e configurações do plugin 
+     * antes da remoção da instalação.
+     */
+    public function clearData(EntityManagerInterface $em, WorkspaceProfile $profile): void;
 }

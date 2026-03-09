@@ -2,16 +2,16 @@
 
 namespace App\Bundles\Core\Service\Platform;
 
-use App\Bundles\Core\Contracts\Workspace\Plugin\PluginInterface;
 use App\Bundles\Core\Contracts\Workspace\Plugin\PluginShortcutInterface;
-use App\Bundles\Core\Entity\Platform\Plugin;
+use App\Bundles\Core\Entity\Platform\PluginKernelSync;
 use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\InvoiceService;
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
-use App\Entity\ExternalId;
+use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Event\Workspace\PluginInstalledEvent;
+use App\Bundles\Core\Event\Workspace\PluginUninstalledEvent;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 class PluginManager
 {
@@ -19,81 +19,70 @@ class PluginManager
         private readonly EntityManagerInterface $entityManager,
         private readonly InvoiceService $invoiceService,
         private readonly PluginRegistry $pluginRegistry,
-        private readonly LoggerInterface $logger
+        private readonly EventDispatcherInterface $eventDispatcher
     ) {}
 
-    /**
-     * Instala um plugin para um perfil de workspace.
-     */
-    public function installPlugin(Plugin $plugin, ?WorkspaceProfileInterface $workspaceProfile = null): string|bool
-    {
-        if (!$workspaceProfile) {
-            return 'Não foi possível determinar o perfil do workspace.';
-        }
-        
-        if ($this->isPluginInstalled($plugin, $workspaceProfile)) {
-            return 'Este plugin já está instalado.';
-        }
-
-        $installation = (new PluginInstallation())
-            ->setPlugin($plugin)
-            ->setWorkspaceProfile($workspaceProfile);
-
-        $this->entityManager->wrapInTransaction(fn(EntityManagerInterface $em) => $em->persist($installation));
-
-        return true;
-    }
-
-    /**
-     * Desinstala um plugin e adiciona custo proporcional à fatura.
-     */
-    public function uninstallPlugin(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): string|bool
+    public function uninstall(PluginKernelSync $plugin, WorkspaceProfile $workspaceProfile): void 
     {
         $installation = $this->findInstallation($plugin, $workspaceProfile);
 
         if (!$installation) {
-            return 'Este plugin não está instalado.';
+            throw new UserFacingException('Este plugin não está instalado ou já foi removido.');
         }
 
-        $customerStripeId = $this->getStripeCustomerId($workspaceProfile);
-        if (!$customerStripeId) {
-            return 'Não foi possível encontrar seu ID de cliente.';
-        }
+        // Usamos transação para garantir que a cobrança e a remoção ocorram juntas
+        $this->entityManager->wrapInTransaction(function (EntityManagerInterface $em) use ($installation, $workspaceProfile) {
+            
+            // Disparamos o evento ANTES de remover a instalação do banco
+            // Assim os subscribers ainda conseguem consultar relações da $installation
+            $this->eventDispatcher->dispatch(
+                new PluginUninstalledEvent($installation), 
+                PluginUninstalledEvent::NAME
+            );
 
-        try {
-            return $this->entityManager->wrapInTransaction(function (EntityManagerInterface $em) use ($plugin, $workspaceProfile, $installation, $customerStripeId) {
-                
-                // Limpeza de Dados e Imagens
-                $this->clearPluginData($plugin, $workspaceProfile);
-
-                // Cálculo de Pro-rata
-                $costInCents = $this->calculateProRataCost($plugin, $installation->getInstalledAt());
-
-                // Cobrança no Stripe (Lógica Externa)
-                if ($costInCents > 0) {
-                    $charged = $this->chargeCustomer($plugin, $installation, $customerStripeId, $costInCents);
-                    if (!$charged) {
-                        throw new \RuntimeException('Falha ao processar cobrança no Stripe.');
-                    }
+            // Cálculo e Cobrança de Pro-rata
+            $costInCents = $installation->getEstimatedDueInCents();
+            if ($costInCents > 50) {
+                $customerStripeId = $workspaceProfile->getUser()->getStripeExternalId()?->getIdentifier();
+                if (!$customerStripeId) {
+                    throw new UserFacingException(
+                        'Sua conta Stripe não foi localizada. Por favor, conecte-a em suas preferências de perfil para processar o acerto financeiro e concluir a desinstalação.'
+                    );
                 }
+                $charged = $this->chargeCustomer($installation, $customerStripeId, $costInCents);
+                if (!$charged) {
+                    throw new \RuntimeException('Não foi possível registrar o acerto financeiro. Tente novamente.');
+                }
+            }
 
-                // Remoção da Instalação
-                $em->remove($installation);
-
-                return true;
-            });
-        } catch (UserFacingException $e) {
-            return $e->getMessage();
-        } catch (\Exception $e) {
-            $this->logger->error("Erro crítico na desinstalação do plugin {plugin}: {msg}", [
-                'plugin' => $plugin->getName(),
-                'msg' => $e->getMessage()
-            ]);
-            return 'Houve um erro ao processar a desinstalação. Nada foi alterado.';
-        }
+            $em->remove($installation);
+        });
     }
 
-    private function isPluginInstalled(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): bool
+    /**
+     * Instala um plugin para um perfil de workspace.
+     */
+    public function install(PluginKernelSync $plugin, WorkspaceProfile $workspaceProfile): void
+    {
+        if ($this->isPluginInstalled($plugin, $workspaceProfile)) {
+            throw new UserFacingException('Este plugin já está instalado.');
+        }
+
+        $installation = (new PluginInstallation())
+            ->setPluginKernelSync($plugin)
+            ->setWorkspaceProfile($workspaceProfile);
+
+        $this->entityManager->persist($installation);
+        $this->entityManager->flush();
+
+        // Dispara o evento para os bundles de plugins reagirem
+        $this->eventDispatcher->dispatch(
+            new PluginInstalledEvent($installation), 
+            PluginInstalledEvent::NAME
+        );
+    }
+
+    private function isPluginInstalled(PluginKernelSync $plugin, WorkspaceProfile $workspaceProfile): bool
     {
         // Se você associou, pode checar direto na collection (ou manter o repo se preferir performance pura em escrita)
         return $workspaceProfile->getPluginInstallations()->exists(
@@ -101,7 +90,7 @@ class PluginManager
         );
     }
 
-    private function findInstallation(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): ?PluginInstallation
+    private function findInstallation(PluginKernelSync $plugin, WorkspaceProfile $workspaceProfile): ?PluginInstallation
     {
         return $this->entityManager->getRepository(PluginInstallation::class)->findOneBy([
             'workspaceProfile' => $workspaceProfile,
@@ -109,63 +98,42 @@ class PluginManager
         ]);
     }
 
-    private function clearPluginData(Plugin $plugin, WorkspaceProfileInterface $workspaceProfile): void
+    private function chargeCustomer(PluginInstallation $installation, string $customerStripeId, int $costInCents): bool
     {
-        $pluginIdentifier = $plugin->getIdentifier();
-        $plugins = $this->pluginRegistry->all();
-        if (!isset($plugins[$pluginIdentifier])) {
-            return;
-        }
-        $pluginService = $plugins[$pluginIdentifier];
-
-        if ($pluginService instanceof PluginInterface) {
-            $pluginService->clearData($this->entityManager, $workspaceProfile);
-        }
-    }
-
-    private function calculateProRataCost(Plugin $plugin, \DateTimeImmutable $installedAt): int
-    {
+        $plugin = $installation->getPluginKernelSync();
+        
+        // Define a data de início (último pagamento ou instalação)
+        $startDate = $installation->getLastPaymentAt() ?? $installation->getInstalledAt();
         $now = new \DateTimeImmutable();
-        $timeDifference = $now->getTimestamp() - $installedAt->getTimestamp();
-        $secondsInMonth = 30 * 24 * 60 * 60;
 
-        return (int) round(($plugin->getUnitAmount() / $secondsInMonth) * $timeDifference);
-    }
-
-    private function getStripeCustomerId(WorkspaceProfileInterface $workspaceProfile): ?string
-    {
-        foreach ($workspaceProfile->getUser()->getExternalIds() as $externalId) {
-            if ($externalId->getProvider() === ExternalId::PROVIDER_STRIPE_CUSTOMER_ID) {
-                return $externalId->getIdentifier();
-            }
-        }
-
-        return null;
-    }
-
-    private function chargeCustomer(Plugin $plugin, PluginInstallation $installation, string $customerStripeId, int $costInCents): bool
-    {
         $description = sprintf(
-            'Uso do plugin "%s" de %s a %s',
+            'Uso proporcional do plugin "%s" (%s a %s)',
             $plugin->getName(),
-            $installation->getInstalledAt()->format('d/m/Y'),
-            (new \DateTimeImmutable())->format('d/m/Y')
+            $startDate->format('d/m/Y'),
+            $now->format('d/m/Y')
         );
 
-        return $this->invoiceService->addInvoiceItem($customerStripeId, $costInCents, $description);
+        // Chave de idempotência baseada na instalação e no timestamp para evitar duplicidade
+        $idempotencyKey = sprintf('uninst_%d_cents_%d', $installation->getId(), $costInCents);
+
+        return $this->invoiceService->addInvoiceItem(
+            $customerStripeId,
+            $costInCents,
+            $description,
+            'brl',
+            $idempotencyKey
+        );
     }
 
     /**
      * Retorna os kernels (instâncias) dos plugins instalados que suportam atalhos na Home.
      * @return array<PluginShortcutInterface>
      */
-    public function getActiveShortcuts(WorkspaceProfileInterface $profile): array
+    public function getActiveShortcuts(WorkspaceProfile $profile): array
     {
         $shortcuts = [];
         foreach ($profile->getPluginInstallations() as $installation) {
-            /* if (!$installation->getShowOnIndex()) continue; */
-
-            $kernel = $this->pluginRegistry->get($installation->getPlugin()->getIdentifier());
+            $kernel = $this->pluginRegistry->get($installation->getPluginKernelSync()->getIdentifier());
             if ($kernel instanceof PluginShortcutInterface) {
                 $shortcuts[] = $kernel;
             }

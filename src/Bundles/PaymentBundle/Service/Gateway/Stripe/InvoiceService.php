@@ -24,21 +24,35 @@ class InvoiceService {
      * @param int $amountInCents Valor a ser cobrado, em centavos.
      * @param string $description Descrição do item na fatura.
      * @param string $currency Moeda (ex: 'brl').
+     * @param string|null $idempotencyKey Chave opcional para evitar duplicidade.
      * @return bool Retorna true se o item foi adicionado com sucesso.
      */
-    public function addInvoiceItem(string $customerId, int $amountInCents, string $description, string $currency = 'brl'): bool
-    {
+    public function addInvoiceItem(
+        string $customerId, 
+        int $amountInCents, 
+        string $description, 
+        string $currency = 'brl', 
+        ?string $idempotencyKey = null
+    ): bool {
         try {
-            $this->stripeClient->invoiceItems->create([
+            $params = [
                 'customer' => $customerId,
-                'amount' => $amountInCents,
+                'amount'   => $amountInCents,
                 'currency' => $currency,
-                'description' => $description
-            ]);
+                'description' => $description,
+            ];
+
+            // Opções da requisição
+            $options = $idempotencyKey ? ['idempotency_key' => $idempotencyKey] : [];
+
+            $this->stripeClient->invoiceItems->create($params, $options);
+            
             return true;
         } catch (\Exception $e) {
-            // Logar o erro aqui para fins de depuração
-            $this->logger->error('Erro ao adicionar item à fatura: ' . $e->getMessage(), ['exception' => $e]);
+            $this->logger->error('Erro ao adicionar item à fatura Stripe: ' . $e->getMessage(), [
+                'customer' => $customerId,
+                'exception' => $e
+            ]);
             return false;
         }
     }

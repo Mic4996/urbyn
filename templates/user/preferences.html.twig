@@ -37,38 +37,84 @@
 		</div>
 
 		<!-- Seção: Contas Conectadas -->
-		<div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+		<div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3 pt-10">
 			<div>
 				<h2 class="text-base font-semibold leading-7 text-gray-900 dark:text-white">Contas Conectadas</h2>
-				<p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">Gerencie os serviços de terceiros integrados à sua conta.</p>
+				<p class="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">
+					Gerencie as integrações e serviços financeiros vinculados à sua conta.
+				</p>
 			</div>
 
-			<div class="md:col-span-2">
+			<div class="md:col-span-2 space-y-4">
+				
+				{# Card: Google #}
 				{% set googleAccount = app.user.getGoogleAccount() %}
-				<div id="googleAccount" class="flex items-center justify-between p-4 rounded-md border border-gray-200 dark:border-gray-700 hover:border-indigo-500/50 transition-colors">
-
-					{% if googleAccount is null %}
-						<div class="flex items-center gap-x-4">
-							<div class="h-10 w-10 flex items-center justify-center rounded-full bg-gray-50 dark:bg-gray-800 text-gray-400">
-								<svg class="h-6 w-6 text-gray-400 dark:text-gray-500" fill="currentColor" viewbox="0 0 24 24"><path d="M12.479,14.265v-3.279h11.049c0.108,0.571,0.164,1.247,0.164,1.979c0,2.46-0.672,5.502-2.84,7.669C18.744,22.829,16.051,24,12.483,24C5.869,24,0.308,18.613,0.308,12S5.869,0,12.483,0c3.659,0,6.265,1.436,8.223,3.307L18.392,5.62c-1.404-1.317-3.307-2.341-5.913-2.341C7.65,3.279,3.873,7.171,3.873,12s3.777,8.721,8.606,8.721c3.132,0,4.916-1.258,6.059-2.401c0.927-0.927,1.537-2.251,1.777-4.059L12.479,14.265z"/></svg>
-							</div>
-							<div>
-								<p class="font-semibold text-gray-900 dark:text-white">Google</p>
-								<p class="text-sm text-gray-500 dark:text-gray-400">Acesse usando sua conta Google.</p>
-							</div>
+				<div class="flex items-center justify-between p-4 rounded-xl border border-gray-200 dark:border-white/5 bg-white dark:bg-white/5 hover:border-indigo-500/50 transition-all duration-200">
+					<div class="flex items-center gap-x-4">
+						<div class="flex-shrink-0">
+							{% if googleAccount %}
+								<img class="w-10 h-10 rounded-full ring-2 ring-gray-100 dark:ring-gray-800" src="{{ googleAccount.getPictureUrl() }}" alt="Avatar">
+							{% else %}
+								<div class="h-10 w-10 flex items-center justify-center rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-400">
+									{{ ux_icon('simple-icons:google', { class: 'size-6' }) }}
+								</div>
+							{% endif %}
 						</div>
-						<a href="{{ path('google_connect_redirect') }}" class="text-sm font-semibold text-indigo-600 hover:text-indigo-500">Conectar</a>
-					{% else %}
-						<div class="flex items-center gap-x-4">
-							<img class="w-10 h-10 rounded-full ring-2 ring-gray-100" src="{{ googleAccount.getPictureUrl() }}" alt="Avatar">
-							<div>
-								<p class="text-sm font-semibold text-gray-900 dark:text-white">{{ googleAccount.getName() }}</p>
+						<div>
+							<p class="text-sm font-semibold text-gray-900 dark:text-white">Google</p>
+							{% if googleAccount %}
 								<p class="text-xs text-gray-500 dark:text-gray-400">{{ googleAccount.getEmail() }}</p>
-							</div>
+							{% else %}
+								<p class="text-xs text-gray-500 dark:text-gray-400">Acesse usando sua conta Google.</p>
+							{% endif %}
 						</div>
-						<a href="{{ path('google_disconnect') }}" class="text-sm font-semibold text-red-600 hover:text-red-500">Desconectar</a>
+					</div>
+					
+					{% if googleAccount %}
+						<a href="{{ path('google_disconnect') }}" class="{{ ui_button_secondary_classes() }} !text-red-600 hover:!text-red-500">
+							Desconectar
+						</a>
+					{% else %}
+						<a href="{{ path('google_connect_redirect') }}" class="{{ ui_button_primary_classes() }}">
+							Conectar
+						</a>
 					{% endif %}
 				</div>
+
+				{# Card: Stripe #}
+				{% set stripeExternalId = app.user.getStripeExternalId() %}
+				<div class="flex items-center justify-between p-4 rounded-xl border border-gray-200 dark:border-white/5 bg-white dark:bg-white/5 hover:border-indigo-500/50 transition-all duration-200">
+					<div class="flex items-center gap-x-4">
+						<div class="flex-shrink-0">
+							<div class="h-10 w-10 flex items-center justify-center rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-400">
+								{{ ux_icon('simple-icons:stripe', { class: 'size-6' }) }}
+							</div>
+						</div>
+						<div>
+							<p class="text-sm font-semibold text-gray-900 dark:text-white">Stripe</p>
+							{% if stripeExternalId %}
+								<p class="text-[10px] font-mono text-gray-400 dark:text-gray-500 mt-0.5">{{ stripeExternalId.getIdentifier() }}</p>
+							{% else %}
+								<p class="text-xs text-gray-500 dark:text-gray-400">Pagamentos e assinaturas.</p>
+							{% endif %}
+						</div>
+					</div>
+
+					{% if stripeExternalId %}
+						{{ form_start(disconnectStripeAccountForm) }}
+							<button type="submit" class="{{ ui_button_secondary_classes() }} !text-red-600 hover:!text-red-500">
+								Desconectar
+							</button>
+						{{ form_end(disconnectStripeAccountForm) }}
+					{% else %}
+						{{ form_start(connectStripeAccountForm) }}
+							<button type="submit" class="{{ ui_button_primary_classes() }}">
+								Conectar
+							</button>
+						{{ form_end(connectStripeAccountForm) }}
+					{% endif %}
+				</div>
+
 			</div>
 		</div>
 

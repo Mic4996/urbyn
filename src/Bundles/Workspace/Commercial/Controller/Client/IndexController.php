@@ -23,7 +23,7 @@ class IndexController extends AbstractController
         $shortcuts = [];
         foreach ($profile->getPluginInstallations() as $installation) {
 
-            $kernel = $this->pluginRegistry->get($installation->getPlugin()->getIdentifier());
+            $kernel = $this->pluginRegistry->get($installation->getPluginKernelSync()->getIdentifier());
 
             // Só processamos se o Plugin implementar a interface de Atalhos
             if ($kernel instanceof PluginShortcutInterface) {

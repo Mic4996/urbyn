@@ -9,6 +9,7 @@ use App\Bundles\Core\Form\Workspace\WorkspaceProfileSettingsFormType;
 use App\Bundles\Core\Service\Workspace\WorkspaceStateManager;
 use App\Bundles\Core\Traits\Http\HttpResponderTrait;
 use App\Bundles\Core\Validator\Workspace\Guard\WorkspaceStateGuard;
+use App\Bundles\Workspace\Commercial\Form\DeleteProfileType;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\WorkspaceVoter;
@@ -46,9 +47,14 @@ class SettingsController extends AbstractController
         $form = $this->createForm(WorkspaceProfileSettingsFormType::class, $profile);
         $formPaymentMethods = $this->createFormPaymentMethods($profile);
 
+        $formDelete = $this->createForm(DeleteProfileType::class, null, [
+            'action' => $this->generateUrl('wpc.delete'),
+        ]);
+
         return $this->render('@wpc/settings.html.twig', [
             'formSettings' => $form->createView(),
-            'formPaymentMethods' => $formPaymentMethods->createView()
+            'formPaymentMethods' => $formPaymentMethods->createView(),
+            'formDelete' => $formDelete->createView(),
         ]);
     }
 

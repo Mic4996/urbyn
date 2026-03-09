@@ -49,7 +49,7 @@ class InstalledPluginsController extends AbstractController
         $pluginsWithDetails = [];
         foreach ($profile->getPluginInstallations() as $installation) {
 
-            $pluginIdentifier = $installation->getPlugin()->getIdentifier();
+            $pluginIdentifier = $installation->getPluginKernelSync()->getIdentifier();
             $plugin = $this->pluginRegistry->get($pluginIdentifier);
             if (!$plugin) {
                 continue;

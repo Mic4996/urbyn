@@ -53,7 +53,7 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\OneToMany(mappedBy: 'profile', targetEntity: Address::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected Collection $addresses;
 
-    #[ORM\OneToOne(targetEntity: WeekdayHour::class, mappedBy: 'profile', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: WeekdayHour::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?WeekdayHour $weekdayHour = null;
 
     #[ORM\Column(type: 'string', name: 'name', length: 120)]

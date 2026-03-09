@@ -2,20 +2,20 @@
 
 namespace App\Bundles\Core\Repository\Platform;
 
-use App\Bundles\Core\Entity\Platform\Plugin;
+use App\Bundles\Core\Entity\Platform\PluginKernelSync;
 use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Plugin>
+ * @extends ServiceEntityRepository<PluginKernelSync>
  */
-class PluginRepository extends ServiceEntityRepository
+class PluginKernelSyncRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, Plugin::class);
+        parent::__construct($registry, PluginKernelSync::class);
     }
 
     /**

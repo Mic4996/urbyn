@@ -42,6 +42,9 @@ class TailwindForms
     // Classes base para BOTÕES SECUNDÁRIOS (Cor Cinza/Branco)
     public const BUTTON_SECONDARY_BASE_CLASSES = 'inline-flex items-center px-6 py-2 cursor-pointer border border-gray-300 text-sm font-semibold rounded-md shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 duration-200 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed';
 
+    // Classes base para BOTÕES DE PERIGO/DESTRUTIVOS (Cor Vermelha)
+    public const BUTTON_DANGER_BASE_CLASSES = 'bg-red-600 border border-transparent cursor-pointer duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 hover:bg-red-700 inline-flex items-center px-6 py-2 rounded-lg shadow-sm text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all';
+
     // Classes para BOTÕES DE ÍCONE (menores, arredondados)
     public const BUTTON_ICON_BASE_CLASSES = 'inline-flex items-center p-2 border border-transparent rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors duration-200';
 

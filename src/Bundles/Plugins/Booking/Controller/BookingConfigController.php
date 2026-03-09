@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Bundles\Plugins\Booking\Form\BookingConfigFormType;
+use App\Bundles\Plugins\Booking\Form\UninstallBookingType;
 use App\Bundles\Plugins\Booking\Provider\BookingProvider;
 use App\Bundles\Plugins\Booking\Validator\Guard\BookingConfigurationGuard;
 use App\Security\Voter\WorkspaceVoter;
@@ -31,10 +32,16 @@ class BookingConfigController extends AbstractController
     #[Route(name: 'index', methods: ['GET'])]
     public function index(): Response
     {
-       $booking = $this->bookingProvider->getBooking();
-       $form = $this->createForm(BookingConfigFormType::class, $booking);
+        $booking = $this->bookingProvider->getBooking();
+        $form = $this->createForm(BookingConfigFormType::class, $booking);
+        $uninstallBookingForm = $this->createForm(UninstallBookingType::class, null, [
+            'action' => $this->generateUrl('booking_manager.uninstall'),
+            'method' => 'POST',
+        ]);
         return $this->render('@BookingPlugin/settings.html.twig',[
-            'form' => $form->createView()
+            'form' => $form->createView(),
+            'uninstallBookingForm' => $uninstallBookingForm->createView(),
+            'booking' => $booking
         ]);
     }
 

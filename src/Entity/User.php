@@ -86,7 +86,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(mappedBy: 'user', targetEntity: UserAuthenticationMethod::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $authenticationMethods;
 
-    #[ORM\OneToMany(mappedBy: 'user', targetEntity: ExternalId::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OneToMany(
+        mappedBy: 'user', 
+        targetEntity: ExternalId::class, 
+        cascade: ['persist', 'remove'], 
+        orphanRemoval: true,
+        fetch: 'EXTRA_LAZY'
+    )]
     private Collection $externalIds;
 
     /**
@@ -306,6 +312,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getExternalIds(): Collection
     {
         return $this->externalIds;
+    }
+
+    private function getExternalIdByProvider(string $provider): ?ExternalId
+    {
+        $filtered = $this->externalIds->filter(fn(ExternalId $id) => $id->getProvider() === $provider);
+        return $filtered->first() ?: null;
+    }
+
+    public function getStripeExternalId(): ?ExternalId 
+    {
+        return $this->getExternalIdByProvider(ExternalId::PROVIDER_STRIPE_CUSTOMER_ID);
     }
 
     public function addExternalId(ExternalId $externalId): self

@@ -7,7 +7,7 @@ use App\Bundles\Plugins\Booking\Repository\BookingRepository;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Provider\Platform\AbstractPluginProvider;
 use App\Bundles\Plugins\Booking\Entity\Catalog;
-use App\Bundles\Plugins\Booking\Booking as BookingPlugin;
+use App\Bundles\Plugins\Booking\BookingKernel;
 
 /**
  * @extends AbstractPluginProvider<Booking>
@@ -17,12 +17,12 @@ class BookingClientProvider extends AbstractPluginProvider
 
     public function __construct(
         private readonly BookingRepository $bookingRepository,
-        private readonly BookingPlugin $bookingPlugin
+        private readonly BookingKernel $bookingKernel
     ) {}
 
     protected function getPluginDisplayName(): string 
     {
-        return $this->bookingPlugin->getLabel();
+        return $this->bookingKernel->getLabel();
     }
 
     public function getSettings(WorkspaceProfile $profile): Booking

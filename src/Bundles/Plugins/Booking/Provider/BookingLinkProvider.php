@@ -3,8 +3,8 @@
 namespace App\Bundles\Plugins\Booking\Provider;
 
 use App\Bundles\Core\Contracts\Platform\PluginLinkProviderInterface;
-use App\Bundles\Plugins\Booking\Booking;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
+use App\Bundles\Plugins\Booking\BookingKernel;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -18,8 +18,8 @@ class BookingLinkProvider implements PluginLinkProviderInterface
     public function supports(mixed $subject): bool
     {
         // Suporta se for a instância do Kernel, a classe ou a string identificadora
-        return $subject instanceof Booking 
-            || $subject === Booking::class 
+        return $subject instanceof BookingKernel 
+            || $subject === BookingKernel::class 
             || $subject === 'booking';
     }
 

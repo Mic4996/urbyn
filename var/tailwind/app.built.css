@@ -636,6 +636,9 @@
   .ms-2 {
     margin-inline-start: calc(var(--spacing) * 2);
   }
+  .ms-auto {
+    margin-inline-start: auto;
+  }
   .me-2 {
     margin-inline-end: calc(var(--spacing) * 2);
   }
@@ -689,6 +692,9 @@
   }
   .mt-12 {
     margin-top: calc(var(--spacing) * 12);
+  }
+  .mt-16 {
+    margin-top: calc(var(--spacing) * 16);
   }
   .mt-\[-2px\] {
     margin-top: -2px;
@@ -1882,11 +1888,17 @@
   .border-red-100 {
     border-color: var(--color-red-100);
   }
+  .border-red-300 {
+    border-color: var(--color-red-300);
+  }
   .border-red-400 {
     border-color: var(--color-red-400);
   }
   .border-red-500 {
     border-color: var(--color-red-500);
+  }
+  .border-red-600 {
+    border-color: var(--color-red-600);
   }
   .border-rose-100 {
     border-color: var(--color-rose-100);
@@ -2118,6 +2130,12 @@
   }
   .bg-red-50 {
     background-color: var(--color-red-50);
+  }
+  .bg-red-50\/50 {
+    background-color: color-mix(in srgb, oklch(97.1% 0.013 17.38) 50%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-red-50) 50%, transparent);
+    }
   }
   .bg-red-100 {
     background-color: var(--color-red-100);
@@ -2707,6 +2725,9 @@
   .\!text-red-500 {
     color: var(--color-red-500) !important;
   }
+  .\!text-red-600 {
+    color: var(--color-red-600) !important;
+  }
   .text-amber-500 {
     color: var(--color-amber-500);
   }
@@ -2844,6 +2865,9 @@
   }
   .text-red-800 {
     color: var(--color-red-800);
+  }
+  .text-red-900 {
+    color: var(--color-red-900);
   }
   .text-rose-500 {
     color: var(--color-rose-500);
@@ -3840,6 +3864,13 @@
       }
     }
   }
+  .hover\:border-red-200 {
+    &:hover {
+      @media (hover: hover) {
+        border-color: var(--color-red-200);
+      }
+    }
+  }
   .hover\:\!bg-indigo-700 {
     &:hover {
       @media (hover: hover) {
@@ -4049,6 +4080,13 @@
       }
     }
   }
+  .hover\:\!text-red-500 {
+    &:hover {
+      @media (hover: hover) {
+        color: var(--color-red-500) !important;
+      }
+    }
+  }
   .hover\:text-gray-500 {
     &:hover {
       @media (hover: hover) {
@@ -4218,6 +4256,16 @@
         --tw-shadow-color: color-mix(in srgb, oklch(58.5% 0.233 277.117) 20%, transparent);
         @supports (color: color-mix(in lab, red, red)) {
           --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-indigo-500) 20%, transparent) var(--tw-shadow-alpha), transparent);
+        }
+      }
+    }
+  }
+  .hover\:shadow-red-200 {
+    &:hover {
+      @media (hover: hover) {
+        --tw-shadow-color: oklch(88.5% 0.062 18.334);
+        @supports (color: color-mix(in lab, red, red)) {
+          --tw-shadow-color: color-mix(in oklab, var(--color-red-200) var(--tw-shadow-alpha), transparent);
         }
       }
     }
@@ -5721,6 +5769,14 @@
       border-color: var(--color-slate-800);
     }
   }
+  .dark\:border-white\/5 {
+    &:where(.dark, .dark *) {
+      border-color: color-mix(in srgb, #fff 5%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        border-color: color-mix(in oklab, var(--color-white) 5%, transparent);
+      }
+    }
+  }
   .dark\:border-yellow-500\/30 {
     &:where(.dark, .dark *) {
       border-color: color-mix(in srgb, oklch(79.5% 0.184 86.047) 30%, transparent);
@@ -6197,6 +6253,14 @@
       background-color: transparent;
     }
   }
+  .dark\:bg-white\/5 {
+    &:where(.dark, .dark *) {
+      background-color: color-mix(in srgb, #fff 5%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--color-white) 5%, transparent);
+      }
+    }
+  }
   .dark\:bg-yellow-700 {
     &:where(.dark, .dark *) {
       background-color: var(--color-yellow-700);
@@ -6382,6 +6446,11 @@
       color: var(--color-purple-400);
     }
   }
+  .dark\:text-red-100 {
+    &:where(.dark, .dark *) {
+      color: var(--color-red-100);
+    }
+  }
   .dark\:text-red-200 {
     &:where(.dark, .dark *) {
       color: var(--color-red-200);
@@ -6474,6 +6543,11 @@
   .dark\:ring-gray-600 {
     &:where(.dark, .dark *) {
       --tw-ring-color: var(--color-gray-600);
+    }
+  }
+  .dark\:ring-gray-800 {
+    &:where(.dark, .dark *) {
+      --tw-ring-color: var(--color-gray-800);
     }
   }
   .dark\:ring-gray-900 {

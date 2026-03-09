@@ -2,6 +2,8 @@
 
 namespace App\Controller\_User;
 
+use App\Bundles\PaymentBundle\Form\StripeConnectAccountType;
+use App\Bundles\PaymentBundle\Form\StripeConnectDisconnectType;
 use App\Form\User\UserPreferenceType;
 use App\Service\User\PreferenceService;
 use App\Support\UI\Toast;
@@ -37,6 +39,12 @@ class UserPreferenceController extends AbstractController
 
         return $this->render('user/preferences.html.twig', [
             'form' => $form->createView(),
+            'connectStripeAccountForm' => $this->createForm(StripeConnectAccountType::class, null, [
+                'action' => $this->generateUrl('payment_bundle.stripe_connect.connect_account'),
+            ])->createView(),
+            'disconnectStripeAccountForm' => $this->createForm(StripeConnectDisconnectType::class, null, [
+                'action' => $this->generateUrl('payment_bundle.stripe_connect.disconnect_account'),
+            ])->createView(),
         ]);
     }
 

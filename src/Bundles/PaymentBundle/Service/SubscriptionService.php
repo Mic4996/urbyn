@@ -108,15 +108,15 @@ class SubscriptionService
      */
     public function syncFromStripeByCustomer(User $user): void
     {
-        
-        $customerId = $this->userProvider->getExternalId(ExternalId::PROVIDER_STRIPE_CUSTOMER_ID);
+        $externalId = $user->getStripeExternalId();
 
-        if (!$customerId) {
-            $this->logger->info("Nenhum customer_id encontrado para o usuário: " . $user->getEmail());
-            return;
+        if (!$externalId) {
+            // Lançamos uma exceção específica ou tratamos o retorno
+            throw new \LogicException("MISSING_CUSTOMER_ID");
         }
 
-        // Buscamos a assinatura mais recente que dê acesso ao sistema
+        $customerId = $externalId->getIdentifier();
+
         $stripeSubscriptions = $this->stripe->subscriptions->all([
             'customer' => $customerId,
             'status' => 'all',
@@ -124,9 +124,9 @@ class SubscriptionService
         ]);
 
         $stripeSub = $stripeSubscriptions->data[0] ?? null;
+        
         if (!$stripeSub) {
-            $this->logger->info("Nenhuma assinatura ativa encontrada no Stripe para: " . $user->getEmail());
-            return;
+            throw new \LogicException("NO_SUBSCRIPTION_FOUND");
         }
 
         $this->handleSync($stripeSub->id, 'manual_sync');
