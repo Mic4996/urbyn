@@ -3,7 +3,7 @@
 namespace App\Bundles\Core\Contracts\Workspace;
 
 use App\Bundles\PaymentBundle\Entity\Abstracts\AbstractConnectedAccount;
-use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
+use App\Bundles\PaymentBundle\Entity\PaymentMethods;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Entity\User;
 use App\Enum\ProfileType;
@@ -32,7 +32,7 @@ interface WorkspaceProfileInterface
     public function getType(): ProfileType;
 
     public function getConnectedAccountByGateway(Gateway $gateway): ?AbstractConnectedAccount;
-    public function getPaymentMethodSetting(): ?PaymentMethodSetting;
+    public function getPaymentMethods(): ?PaymentMethods;
 
     /**
      * Retorna o prefixo da rota associado a este tipo de perfil.

@@ -5,7 +5,6 @@ namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect;
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
-use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
@@ -209,26 +208,40 @@ class MercadoPagoConnectService
         }
     }
 
-    public function disconnectAccount(MercadoPagoConnectAccount $localAccount, ?PaymentMethodSetting $paymentMethodSetting): void
+    public function disconnectAccount(MercadoPagoConnectAccount $localAccount): void
     {
         // Captura o ID antes para evitar erros de acesso após a remoção do objeto da memória
         $accountId = $localAccount->getAccountId();
+        $profile = $localAccount->getProfile();
 
         try {
-            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($localAccount, $paymentMethodSetting) {
+            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($profile) {
+                
+                $gateway = Gateway::MERCADOPAGO;
+                $settings = $profile->getPaymentMethods();
 
-                $profile = $localAccount->getProfile();
-                if ($profile) {
-                    // O orphanRemoval: true cuidará do DELETE no banco automaticamente
-                    $profile->removeConnectedAccountByGateway(Gateway::MERCADOPAGO);
-                    $em->persist($profile);
+                // Se o gateway desconectado era o usado no PIX, resetamos
+                if ($settings->getPixOnlineGateway() === $gateway) {
+                    $settings->setPixOnlineGateway(null);
+                    $settings->setPixOnlineEnabled(false);
                 }
 
-                if ($paymentMethodSetting !== null) {
-                    $paymentMethodSetting->setEnableOnlinePayment(false);
-                    $em->persist($paymentMethodSetting);
+                // Se era o do Cartão, resetamos
+                if ($settings->getCardOnlineGateway() === $gateway) {
+                    $settings->setCardOnlineGateway(null);
+                    $settings->setCardOnlineEnabled(false);
+                }
+                
+                // se for para boletos
+                if ($settings->getTicketOnlineGateway() === $gateway) {
+                    $settings->setTicketOnlineGateway(null);
+                    $settings->setTicketOnlineEnabled(false);
                 }
 
+                $profile->removeConnectedAccountByGateway($gateway);
+                $em->persist($profile);
+
+                // O flush dentro do wrapInTransaction garante a persistência de tudo
                 $em->flush();
             });
 

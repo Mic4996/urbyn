@@ -61,9 +61,6 @@ abstract class AbstractConnectedAccount implements ConnectedAccountInterface
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
     protected bool $allowTicket = false;
 
-    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
-    protected bool $isDefault = false;
-
     #[ORM\Column(type: 'string', length: 20, enumType: Gateway::class)]
     protected Gateway $gateway;
 
@@ -137,6 +134,11 @@ abstract class AbstractConnectedAccount implements ConnectedAccountInterface
         return $this;
     }
 
+    public function getStatus(): ConnectedAccountStatus
+    {
+        return $this->status;
+    }
+
     public function isAllowPix(): bool
     {
         return $this->allowPix;
@@ -167,17 +169,6 @@ abstract class AbstractConnectedAccount implements ConnectedAccountInterface
     public function setAllowTicket(bool $allowTicket): self
     {
         $this->allowTicket = $allowTicket;
-        return $this;
-    }
-
-    public function isDefault(): bool
-    {
-        return $this->isDefault;
-    }
-
-    public function setIsDefault(bool $isDefault): self
-    {
-        $this->isDefault = $isDefault;
         return $this;
     }
 

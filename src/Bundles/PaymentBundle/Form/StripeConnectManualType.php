@@ -36,10 +36,14 @@ class StripeConnectManualType extends AbstractType
             ]);
         }
 
-        // 2. Campo PIN de 4 dígitos (Sempre necessário)
+        // Campo PIN de 4 dígitos (Sempre necessário)
         $builder->add('securityPin', TextType::class, [
             'label' => 'Senha PIN de 4 dígitos para Reconexão',
             'required' => true,
+            'attr' => [
+                'maxlength' => 4,
+                'minlength' => 4,
+            ],
             'constraints' => [
                 new NotBlank(['message' => 'O PIN de segurança é obrigatório.']),
                 new Length([

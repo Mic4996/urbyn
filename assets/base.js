@@ -16,6 +16,31 @@ const Urbyn = {
     // Armazenamos o momento exato em que o script carregou
     pageLoadTimestamp: Date.now(),
 
+    // Inicializa os disparadores de alertas
+    initAlerts: function() {
+        document.addEventListener('click', function(event) {
+            // Verifica se o clique foi no botão de fechar ou em um elemento dentro dele (ícone)
+            const dismissButton = event.target.closest('[data-dismiss="alert"]');
+            
+            if (dismissButton) {
+                // Encontra o alerta pai (a div com role="alert")
+                const alert = dismissButton.closest('[role="alert"]');
+                
+                if (alert) {
+                    // Adicionamos um efeito de saída suave antes de remover do DOM
+                    alert.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(10px)'; // Efeito de "slide" para fora
+
+                    // Remove do DOM após a animação
+                    setTimeout(() => {
+                        alert.remove();
+                    }, 300);
+                }
+            }
+        });
+    },
+
     categorySelect: function() {
         
         const categorySelect = document.querySelector('.form_category');
@@ -987,6 +1012,7 @@ editLogistics: function() {
         this.initImageUploads();
         this.phoneMask();
         this.categorySelect();
+        this.initAlerts();
     }
 };
 

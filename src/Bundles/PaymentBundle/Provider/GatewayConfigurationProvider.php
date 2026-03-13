@@ -62,7 +62,7 @@ class GatewayConfigurationProvider
         
         if ($gateway->isPixEnabled()) {
             $methods[] = [
-                'icon' => 'lucide:scan-line',
+                'icon' => 'lucide:qr-code',
                 'name' => 'Pix',
                 'percentage' => $gateway->getPixPercentageFee(),
                 'fixed' => $gateway->getPixFixedFee() / 100,
@@ -72,7 +72,7 @@ class GatewayConfigurationProvider
 
         if ($gateway->isTicketEnabled()) {
             $methods[] = [
-                'icon' => 'lucide:ticket',
+                'icon' => 'lucide:barcode',
                 'name' => 'Boleto',
                 'percentage' => $gateway->getTicketPercentageFee(),
                 'fixed' => $gateway->getTicketFixedFee() / 100,

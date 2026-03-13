@@ -1,6 +1,4 @@
 {# src/Bundles/PaymentBundle/Resources/views/partials/_gateway_stripe.html.twig #}
-{% set display_name = account.displayName ?? 'Stripe' %}
-
 {# URLs e Metadados #}
 {% set refresh_url = path('payment_bundle.stripe_connect.account_stripe_refresh') %}
 {% set charges_enabled = account.getMetadata()['charges_enabled']|default(false) %}

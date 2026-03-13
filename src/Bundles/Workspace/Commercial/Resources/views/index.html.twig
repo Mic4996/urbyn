@@ -101,18 +101,27 @@
 
         {# Perfil inativo e pode ser ativado #}
         {% if not workspace.profile.isActive() %}
-        <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
-            <div class="md:col-span-2 space-y-4">
-                {{ alerts.banner(
-                    title: 'Perfil Inativo',
-                    description: 'Para o seu perfil comercial ser visível aos visitantes, você precisa ativá-lo.',
-                    linkUrl: path('wpc.settings.index'),
-                    linkText: 'Ativar Perfil Agora',
-                    linkIcon: 'lucide:arrow-right',
-                    icon: 'lucide:check-circle-2'
-                ) }}
+            <div class="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+                <div class="md:col-span-2 space-y-4">
+                   
+                    {% set action_ativar %}
+                        <a href="{{ path('wpc.settings.index') }}" class="{{ ui_alert_button_primary() }}">
+                            Ativar Perfil Agora
+                            {{ ux_icon('lucide:arrow-right', { class: 'size-3' }) }}
+                        </a>
+                    {% endset %}
+
+                    {# Chamada do novo macro render #}
+                    {{ alerts.render(
+                        type = 'warning',
+                        title = 'Perfil Inativo',
+                        message = 'Para o seu perfil comercial ser visível aos visitantes, você precisa ativá-lo.',
+                        actions = action_ativar,
+                        dismissible = false
+                    ) }}
+
+                </div>
             </div>
-        </div>
         {% endif %}
 
         <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">

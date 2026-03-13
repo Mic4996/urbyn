@@ -28,9 +28,6 @@ interface ConnectedAccountInterface
      */
     public function isFullyEnabled(): bool;
 
-    // diz se e o gateway padrao
-    public function isDefault(): bool;
-
     /**
      * Preferências de métodos de pagamento
      */

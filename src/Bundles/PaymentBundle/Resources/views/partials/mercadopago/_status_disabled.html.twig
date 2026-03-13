@@ -1,63 +1,33 @@
 {# src/Bundles/PaymentBundle/Resources/views/partials/mercadopago/_status_disabled.html.twig #}
-<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-2">
-    <div class="flex items-center gap-4">
-        {# Ícone de Info/Aviso em Círculo (Yellow/Amber) #}
-        <div class="w-12 h-12 min-w-12 flex items-center justify-center rounded-full bg-yellow-50 dark:bg-yellow-900/20 text-yellow-600">
-            {{ ux_icon('lucide:info', { class: 'w-6 h-6' }) }}
+<div class="flex flex-col items-center text-center py-8 px-4">
+    <div class="relative mb-6">
+        <div class="bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center rounded-3xl size-16 text-amber-600 dark:text-amber-400 transition-transform hover:scale-105 duration-300">
+            {{ ux_icon('lucide:info', { class: 'size-10' }) }}
         </div>
-
-        <div class="text-left">
-            <h3 class="text-sm font-bold text-gray-900 dark:text-white">
-                Conta {{ display_name }} com Restrições
-            </h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Conectada, mas os recebimentos estão pausados. Verifique pendências no seu painel.
-            </p>
-        </div>
+        <span class="absolute -top-1 -right-1 size-5 rounded-full border-4 border-white dark:border-gray-800 bg-amber-500"></span>
     </div>
-
-    {# Ações: Refresh e Botão para o Painel #}
-    <div class="flex items-center gap-2 mt-4 sm:mt-0">
-        {% if refresh_url is defined and refresh_url is not null %}
-            <a href="{{ refresh_url }}" 
-               class="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700"
-               title="Sincronizar Status">
-                {{ ux_icon('lucide:rotate-cw', { class: 'w-4 h-4' }) }}
-            </a>
-        {% endif %}
-
-        <a href="{{ dashboard_url }}" target="_blank" 
-           class="inline-flex items-center gap-2 rounded-lg border border-gray-300 
-                  px-3 py-1.5 text-xs font-medium text-gray-700 
-                  hover:bg-gray-50 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600 dark:hover:bg-slate-600
-                  transition-colors shadow-sm">
-            {{ ux_icon('lucide:external-link', { class: 'w-3.5 h-3.5' }) }}
+    <div class="max-w-xs mb-10">
+        <h3 class="text-xl font-medium text-gray-900 dark:text-white tracking-tight">
+            Conta com Restrições
+        </h3>
+        <p class="text-[13px] text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">
+            Sua conta Mercado Pago está conectada, mas os recebimentos estão <span class="font-bold text-amber-600">pausados</span>. Verifique as pendências no painel oficial.
+        </p>
+    </div>
+    <div class="w-full flex flex-col items-center gap-4">
+        <a href="{{ dashboard_url }}" target="_blank"
+           class="{{ ui_button_primary_classes() }} w-full sm:w-64 flex items-center justify-center gap-2">
+            {{ ux_icon('lucide:external-link', { class: 'size-4' }) }}
             Resolver no Painel
         </a>
+        {# Botão de Desvincular #}
+        {{ form_start(mpDisconnectForm) }}
+            <button type="submit" 
+                    class="text-xs font-bold text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center gap-2 underline underline-offset-4 decoration-gray-200 dark:decoration-gray-700">
+                {{ ux_icon('lucide:unlink', { class: 'size-3.5' }) }}
+                Desvincular conta
+            </button>
+        {{ form_end(mpDisconnectForm) }}
     </div>
+
 </div>
-{# <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 dark:bg-yellow-950/40 border border-yellow-100 dark:border-yellow-800 rounded-xl p-4 mt-4">
-    <div class="flex items-center space-x-3 mb-3 sm:mb-0">
-        {{ ux_icon('lucide:info', { class: 'size-5 text-yellow-600 dark:text-yellow-400' }) }} 
-        <div>
-            <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} desativada</h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400">Conectada, mas os recebimentos estão desativados. Verifique sua conta no painel.</p>
-        </div>
-    </div>
-    
-    <div class="flex items-center space-x-3">
-        {% if refresh_url is not null %}
-            <a href="{{ refresh_url }}" 
-                class="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition duration-150 ease-in-out rounded-full hover:bg-gray-100 dark:hover:bg-gray-800"
-                aria-label="Atualizar Status da Conta">
-                {{ ux_icon('lucide:rotate-cw', { class: 'size-5' }) }}
-            </a>
-        {% endif %}
-        <a href="{{ dashboard_url }}" target="_blank" 
-            class="cursor-pointer w-full flex items-center px-3 py-3 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 dark:hover:text-white"
-            aria-label="Acessar Painel da Conta">
-            {{ ux_icon('lucide:monitor', { class: 'size-4' }) }}
-            <span class="mx-2">Acessar Painel</span>
-        </a>
-    </div>
-</div> #}

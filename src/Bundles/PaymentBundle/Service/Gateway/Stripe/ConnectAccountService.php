@@ -4,7 +4,6 @@ namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
 
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\DTO\ConnectedAccountDTO;
-use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Entity\StripeConnectAccount;
 use App\Bundles\PaymentBundle\Enum\ConnectedAccountStatus;
 use App\Bundles\PaymentBundle\Repository\StripeConnectAccountRepository;
@@ -338,25 +337,38 @@ class ConnectAccountService
         return $statusBefore !== $newStatus;
     }
 
-    public function disconnectAccount(StripeConnectAccount $localAccount, ?PaymentMethodSetting $paymentMethodSetting = null): void
+    public function disconnectAccount(StripeConnectAccount $localAccount): void
     {
         // Captura o ID antes para o log/exceção
         $accountId = $localAccount->getAccountId();
+        $profile = $localAccount->getProfile();
 
         try {
-            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($localAccount, $paymentMethodSetting) {
-                $profile = $localAccount->getProfile();
+            $this->em->wrapInTransaction(function(EntityManagerInterface $em) use ($profile) {
                 
-                if ($profile) {
-                    // Ao remover da coleção com orphanRemoval=true, o Doctrine já entende o DELETE
-                    $profile->removeConnectedAccountByGateway(Gateway::STRIPE);
-                    $em->persist($profile);
+                $gateway = Gateway::STRIPE;
+                $settings = $profile->getPaymentMethods();
+
+                // Se o gateway desconectado era o usado no PIX, resetamos
+                if ($settings->getPixOnlineGateway() === $gateway) {
+                    $settings->setPixOnlineGateway(null);
+                    $settings->setPixOnlineEnabled(false);
                 }
 
-                if ($paymentMethodSetting !== null) {
-                    $paymentMethodSetting->setEnableOnlinePayment(false);
-                    $em->persist($paymentMethodSetting);
+                // Se era o do Cartão, resetamos
+                if ($settings->getCardOnlineGateway() === $gateway) {
+                    $settings->setCardOnlineGateway(null);
+                    $settings->setCardOnlineEnabled(false);
                 }
+                
+                // se for para boletos
+                if ($settings->getTicketOnlineGateway() === $gateway) {
+                    $settings->setTicketOnlineGateway(null);
+                    $settings->setTicketOnlineEnabled(false);
+                }
+
+                $profile->removeConnectedAccountByGateway($gateway);
+                $em->persist($profile);
 
                 // O flush dentro do wrapInTransaction garante a persistência de tudo
                 $em->flush();
@@ -366,7 +378,7 @@ class ConnectAccountService
                 'account_id' => $accountId,
             ]);
             
-        } catch (\Exception $e) { // Captura genérica para rollback do wrapInTransaction
+        } catch (\Exception $e) {
             $this->logger->error('[PaymentBundle] Erro ao desconectar conta Stripe.', [
                 'account_id' => $accountId,
                 'error' => $e->getMessage(),

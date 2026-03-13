@@ -1,6 +1,6 @@
 {# templates/macros/form_macros.html.twig #}
-{% macro switch_field(field, additional_classes='', label_classes='', label_text_classes='') %}
-    <div class="flex items-start mb-4">
+{% macro switch_field(field, additional_classes='', label_classes='', label_text_classes='', margin_bottom='mb-4') %}
+    <div class="flex items-start {{ margin_bottom ? margin_bottom : ''}}">
         <label
             for="{{ field.vars.id }}"
             class="flex items-center {% if field.vars.disabled %}cursor-not-allowed opacity-50{% else %}cursor-pointer{% endif %} {{ label_classes }}"
@@ -31,9 +31,11 @@
             </div>
 
             <div class="ml-3 flex flex-col">
-                <span class="{{ ui_label_classes(label_text_classes) }}">
-                    {{ field.vars.label }}
-                </span>
+                {% if field.vars.label is not same as(false) %}
+                    <span class="{{ ui_label_classes(label_text_classes) }}">
+                        {{ field.vars.label }}
+                    </span>
+                {% endif %}
                 {% if field.vars.help is defined %}
                     <span class="text-sm text-gray-500 dark:text-gray-400">
                         {{ field.vars.help|raw }}

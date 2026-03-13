@@ -23,6 +23,9 @@ class TailwindUiFunctions extends AbstractExtension
             new TwigFunction('ui_button_danger_classes', [$this, 'getButtonDangerClasses']),
             new TwigFunction('ui_button_icon_classes', [$this, 'getButtonIconClasses']),
             new TwigFunction('ui_badge_classes', [$this, 'getBadgeClasses']),
+            new TwigFunction('ui_alert_button_primary', [$this, 'getAlertButtonPrimary']),
+            new TwigFunction('ui_alert_button_secondary', [$this, 'getAlertButtonSecondary']),
+            new TwigFunction('ui_alert_button_danger', [$this, 'getAlertButtonDanger']),
         ];
     }
 
@@ -88,5 +91,20 @@ class TailwindUiFunctions extends AbstractExtension
     public function getBadgeClasses(?string $additionalClasses = null): string
     {
         return TailwindForms::combineClasses(TailwindForms::BADGE_BASE_CLASSES, $additionalClasses);
+    }
+
+    public function getAlertButtonPrimary(?string $additionalClasses = null): string
+    {
+        return TailwindForms::combineClasses(TailwindForms::ALERT_BUTTON_PRIMARY_CLASSES, $additionalClasses);
+    }
+
+    public function getAlertButtonSecondary(?string $additionalClasses = null): string
+    {
+        return TailwindForms::combineClasses(TailwindForms::ALERT_BUTTON_SECONDARY_CLASSES, $additionalClasses);
+    }
+
+    public function getAlertButtonDanger(?string $additionalClasses = null): string
+    {
+        return TailwindForms::combineClasses(TailwindForms::ALERT_BUTTON_DANGER_CLASSES, $additionalClasses);
     }
 }

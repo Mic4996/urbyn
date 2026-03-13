@@ -1,41 +1,24 @@
 {# src/Bundles/PaymentBundle/Resources/views/partials/mercadopago/_status_not_connected.html.twig #}
-<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-2">
-    <div class="flex items-center gap-4">
-        {# Ícone de Plug/Conexão em Círculo Indigo (Cor Primária Urbyn) #}
-        <div class="w-12 h-12 min-w-12 flex items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600">
-            {{ ux_icon('lucide:plug-2', { class: 'w-6 h-6' }) }}
+<div class="flex flex-col items-center text-center py-8 px-4">
+    <div class="relative mb-6">
+        <div class="bg-indigo-50 dark:bg-indigo-500/10 dark:text-indigo-400 duration-300 flex hover:scale-105 items-center justify-center rounded-3xl size-16 text-indigo-600 transition-transform">
+            {{ ux_icon('lucide:plug-2', { class: 'size-10' }) }}
         </div>
-
-        <div class="text-left">
-            <h3 class="text-sm font-bold text-gray-900 dark:text-white">
-                Vincular {{ display_name }}
-            </h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                Conecte agora para começar a receber pagamentos automáticos no seu negócio.
-            </p>
-        </div>
+        <span class="absolute -top-1 -right-1 size-5 rounded-full border-4 border-white dark:border-gray-800 bg-gray-200 dark:bg-gray-700"></span>
     </div>
-
-    {# Ação Principal #}
-    <div class="mt-4 sm:mt-0">
+    <div class="max-w-xs mb-10">
+        <h3 class="text-xl font-medium text-gray-900 dark:text-white tracking-tight">
+            Vincular Mercado Pago
+        </h3>
+        <p class="text-[13px] text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">
+            Sua conta ainda não está integrada. Conecte-se para habilitar em seus checkouts.
+        </p>
+    </div>
+    <div class="w-full flex justify-center">
         <a href="{{ connect_url }}"
-           class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition-all shadow-sm">
-            {{ ux_icon('lucide:link', { class: 'w-3.5 h-3.5' }) }}
+           class="{{ ui_button_primary_classes() }} w-full sm:w-64 flex items-center justify-center gap-2">
+            {{ ux_icon('lucide:link', { class: 'size-4' }) }}
             Conectar Conta
         </a>
     </div>
 </div>
-{# <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-800 rounded-xl p-4 mt-4">
-    <div class="flex items-center space-x-3 mb-3 sm:mb-0">
-        {{ ux_icon('lucide:plug', { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
-        <div>
-            <h3 class="text-sm font-medium text-gray-900 dark:text-gray-200">Conta {{ display_name }} não conectada</h3>
-            <p class="text-xs text-gray-600 dark:text-gray-400">Conecte agora para começar a receber pagamentos automáticos.</p>
-        </div>
-    </div>
-    <a href="{{ connect_url }}"
-        class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors duration-200">
-        {{ ux_icon('lucide:link', { class: 'size-4 mr-1.5' }) }}
-        Conectar {{ display_name }}
-    </a>
-</div> #}

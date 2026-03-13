@@ -1,8 +1,8 @@
 {% extends '@wpc/base.html.twig' %}
-{% import 'macros/form_macros.html.twig' as macros %}
-{% import '@PaymentBundle/macros/configure_payment_settings.html.twig' as configure_payment_settings %}
+{% import 'macros/form_macros.html.twig' as form_macros %}
 {% import "components/dialog_macros.html.twig" as dialogs %}
 {% import 'macros/textarea_field.html.twig' as textarea %}
+{% import "macros/alert.html.twig" as alerts %}
 
 {% set pageTitle = 'Perfil Comercial - Configurações' %}
 {% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
@@ -46,7 +46,7 @@
                     }
                 }) }}
                     
-                    {{ macros.switch_field(formSettings.isActive) }}
+                    {{ form_macros.switch_field(formSettings.isActive) }}
                     {{ textarea.textarea_field(formSettings.absenceMessage, style: 'resize: none;') }}
 
                     <div class="flex justify-end pt-4">
@@ -59,30 +59,267 @@
 
     {# Seção Minimalista 2 #}
     {% if is_granted('GATEWAY_ACCESS') %}
-    <section class="pb-10">
-        <div class="">
+    <div class="space-y-8">
+        {# Cabeçalho da Seção #}
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white">Configurações de Pagamento</h2>
+            <p class="text-sm text-gray-500">Gerencie como você deseja receber pelos seus serviços e produtos.</p>
+        </div>
+        
+        {# 1. BARRA DE BOTÕES (TOP DOS CARDS) #}
+        <div class="flex flex-wrap gap-4 mb-8">
             
-            <div class="mb-6">
-                <h2 class="text-sm font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-2">
-                    Financeiro
-                </h2>
-                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-                    Pagamentos
-                </h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
-                    Habilite os métodos de checkout para seus clientes.
-                </p>
-            </div>
+            {# Botão Stripe #}
+            <button type="button" 
+                    command="show-modal" 
+                    commandfor="modal-gateway-stripe"
+                    class="flex items-center gap-3 p-2 pr-4 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all group">
+                <div class="size-10 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    {{ ux_icon('simple-icons:stripe', { class: 'size-5 text-indigo-600' }) }}
+                </div>
+                <div class="text-left">
+                    <p class="text-[10px] uppercase font-bold text-gray-400 leading-none mb-1">Stripe</p>
+                    <div class="flex items-center gap-1.5">
+                        <span class="size-2 rounded-full {{ stripe_account and stripe_account.status.isFullyActive ? 'bg-green-500' : 'bg-orange-500' }}"></span>
+                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                            {{ stripe_account ? stripe_account.status.label : 'Não Conectado' }}
+                        </span>
+                    </div>
+                </div>
+            </button>
 
-            <div class="w-full">
-                <div class="space-y-4 mt-4">
-                     {{ configure_payment_settings.payment_methods_form(
-                        formPaymentMethods
-                    ) }}
+            {# Botão Mercado Pago #}
+            <button type="button" 
+                    command="show-modal" 
+                    commandfor="modal-gateway-mercadopago"
+                    class="flex items-center gap-3 p-2 pr-4 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all group">
+                <div class="size-10 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    {{ ux_icon('simple-icons:mercadopago', { class: 'size-5 text-blue-500' }) }}
+                </div>
+                <div class="text-left">
+                    <p class="text-[10px] uppercase font-bold text-gray-400 leading-none mb-1">Mercado Pago</p>
+                    <div class="flex items-center gap-1.5">
+                        <span class="size-2 rounded-full {{ mercadopago_account and mercadopago_account.status.isFullyActive ? 'bg-green-500' : 'bg-orange-500' }}"></span>
+                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+                            {{ mercadopago_account ? mercadopago_account.status.label : 'Não Conectado' }}
+                        </span>
+                    </div>
+                </div>
+            </button>
+        </div>
+
+
+        {# Modal Stripe #}
+        {% set stripeBody %}
+            {% if stripeConnectGatewayAccess.isEnabled() %}
+                {% include '@PaymentBundle/partials/_gateway_stripe.html.twig' with {
+                    account: stripe_account,
+                    connectManualForm: connectForm,
+                    disconnectForm: disconnectForm,
+                    cancelOnboardingForm: cancelOnboardingForm,
+                    savePinForm: savePinForm,
+                    connect_url: path('payment_bundle.stripe_connect.onboarding', {
+                        refresh_url: url_encode(url('wpc.settings.onboarding_stripe.refresh_url')),
+                        return_url: url_encode(url('wpc.settings.onboarding_stripe.return_url')),
+                    }),
+                    dashboard_url: path('payment_bundle.stripe_connect.login_link')
+                } only %}
+            {% endif %}
+        {% endset %}
+
+        {% set stripeMethods = (stripe_account and stripe_account.status.isFullyActive) ? stripeMethodsForm : null %}
+        {{ dialogs.gateway_dialog('modal-gateway-stripe', 'Configurações Stripe', 'simple-icons:stripe', stripeBody, stripeMethods, 'indigo') }}
+
+        {# Modal Mercado Pago #}
+        {% set mpBody %}
+            {% if mercadopagoGatewayAccess.isEnabled() %}
+                {% include '@PaymentBundle/partials/_gateway_mercadopago.html.twig' with {
+                    account: mercadopago_account,
+                    mpDisconnectForm: mpDisconnectForm,
+                    connect_url: path('payment_bundle.mercadopago_connect.authorize'),
+                    dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile',
+                } only %}
+            {% endif %}
+        {% endset %}
+
+        {% set mpMethods = (mercadopago_account and mercadopago_account.status.isFullyActive) ? mpMethodsForm : null %}
+        {{ dialogs.gateway_dialog('modal-gateway-mercadopago', 'Configurações Mercado Pago', 'simple-icons:mercadopago', mpBody, mpMethods, 'blue') }}
+
+        <button
+            type="button"
+            command="show-modal"
+            commandfor="dialog-tarifas"
+            class="font-medium hover:text-indigo-700 inline-flex items-center opacity-80 text-indigo-600 text-sm">
+            {{ ux_icon('lucide:info', { class: 'w-4 h-4 mr-1' }) }}
+            Ver detalhes das taxas
+        </button>
+
+        {{ dialogs.note_dialog(
+            'dialog-tarifas',
+            'Detalhes das Taxas de Pagamento',
+            'lucide:wallet',
+            '
+                <div class="space-y-2">
+                    ' ~ include('@PaymentBundle/partials/_fees_list.html.twig', {
+                        gateways: gateways,
+                        platform_fees: platform_fees 
+                    }) ~ '
+
+                    <div class="pt-4 border-t border-gray-100 dark:border-gray-800">
+                        <p class="mt-2 text-[10px] text-slate-400 leading-tight">
+                            As taxas acima são somadas por transação realizada ou boleto pago.
+                            Nenhuma ação manual é necessária.
+                        </p>
+                        <div class="mt-4 p-3 bg-indigo-50/50 dark:bg-indigo-950/20 rounded-lg">
+                            <p class="text-xs font-semibold text-indigo-900 dark:text-indigo-300 mb-2 uppercase tracking-wider">
+                                Tarifas Oficiais:
+                            </p>
+                            <nav class="flex flex-col gap-1.5 text-sm">
+                                <a href="https://stripe.com/br/pricing/local-payment-methods" target="_blank" rel="noopener noreferrer" 
+                                class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center">
+                                    ' ~ ux_icon("lucide:external-link", {class: "size-3 mr-1.5"}) ~ '
+                                    Tabela de taxas do Stripe
+                                </a>
+                                <a href="https://www.mercadopago.com.br/ajuda/33399" target="_blank" rel="noopener noreferrer" 
+                                class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center">
+                                    ' ~ ux_icon("lucide:external-link", {class: "size-3 mr-1.5"}) ~ '
+                                    Tabela de taxas do Mercado Pago
+                                </a>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            '
+        ) }}
+
+        {% if hasAnyLock %}
+            {{ alerts.render(
+                'warning', 
+                'Configurações Parcialmente Bloqueadas', 
+                'Alguns métodos de pagamento não podem ser alterados agora pois você possui pedidos pendentes.'
+            ) }}
+        {% endif %}
+
+        {{ form_start(formPaymentMethods) }}
+            <div class="space-y-6">
+                
+                {# --- SEÇÃO 1: PAGAMENTOS ONLINE (GATEWAYS) --- #}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    {# Card PIX #}
+                    <div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="size-10 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center">
+                                    {{ ux_icon('lucide:qr-code', { class: 'size-5 text-emerald-600' }) }}
+                                </div>
+                                {{ form_macros.switch_field(formPaymentMethods.pixOnlineEnabled, margin_bottom: null) }}
+                            </div>
+                            <h4 class="font-bold text-gray-900 dark:text-white text-sm">PIX Online</h4>
+                            <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Recebimento instantâneo.</p>
+                        </div>
+                        
+                        <div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
+                            {{ form_label(formPaymentMethods.pixOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(formPaymentMethods.pixOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
+                        </div>
+                    </div>
+
+                    {# Card Cartão de Crédito #}
+                    <div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="size-10 rounded-full bg-indigo-50 dark:bg-indigo-950/30 flex items-center justify-center">
+                                    {{ ux_icon('lucide:credit-card', { class: 'size-5 text-indigo-600' }) }}
+                                </div>
+                                {{ form_macros.switch_field(formPaymentMethods.cardOnlineEnabled, margin_bottom: null) }}
+                            </div>
+                            <h4 class="font-bold text-gray-900 dark:text-white text-sm">Cartão de Crédito</h4>
+                            <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Parcelamento e maior taxa de aprovação.</p>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
+                            {{ form_label(formPaymentMethods.cardOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(formPaymentMethods.cardOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
+                        </div>
+                    </div>
+
+                    {# Card Boleto #}
+                    <div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="size-10 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center">
+                                    {{ ux_icon('lucide:barcode', { class: 'size-5 text-amber-600' }) }}
+                                </div>
+                                {{ form_macros.switch_field(formPaymentMethods.ticketOnlineEnabled, margin_bottom: null) }}
+                            </div>
+                            <h4 class="font-bold text-gray-900 dark:text-white text-sm">Boleto Bancário</h4>
+                            <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Ideal para pagamentos de maior valor.</p>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
+                            {{ form_label(formPaymentMethods.ticketOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                            {{ form_widget(formPaymentMethods.ticketOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
+                        </div>
+                    </div>
+                </div>
+
+                {# --- CRÉDITO E PRESENCIAL --- #}
+                <div class="bg-gray-50/50 dark:bg-slate-800/30 rounded-2xl p-6 border border-gray-100 dark:border-slate-700/50">
+                    <h4 class="text-[11px] font-black uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-6 flex items-center gap-2">
+                        {{ ux_icon('lucide:hand-coins', { class: 'size-3.5' }) }}
+                        Outros Métodos de Recebimento
+                    </h4>
+                    
+                    <div class="flex flex-wrap items-start gap-y-6">
+                        {# Crédito da Loja #}
+                        <div class="w-full md:w-1/2 lg:w-1/4 pr-4 border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50 last:border-0">
+                            {{ form_macros.switch_field(formPaymentMethods.acceptStoreCredit, 
+                                label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
+                                margin_bottom: 'mb-1' 
+                            ) }}
+                            <p class="text-[10px] text-gray-400 ml-13 leading-tight">Saldo interno do cliente</p>
+                        </div>
+
+                        {# Dinheiro #}
+                        <div class="w-full md:w-1/2 lg:w-1/4 px-0 md:px-4 border-r-0 md:border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50">
+                            {{ form_macros.switch_field(formPaymentMethods.acceptCash, 
+                                label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
+                                margin_bottom: 'mb-1' 
+                            ) }}
+                            <p class="text-[10px] text-gray-400 ml-13 leading-tight">Pagamento físico no local</p>
+                        </div>
+
+                        {# Cartão na Entrega #}
+                        <div class="w-full md:w-1/2 lg:w-1/4 px-0 md:px-4 border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50">
+                            {{ form_macros.switch_field(formPaymentMethods.acceptCardOnDelivery, 
+                                label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
+                                margin_bottom: 'mb-1' 
+                            ) }}
+                            <p class="text-[10px] text-gray-400 ml-13 leading-tight">Crédito, débito e pix.</p>
+                        </div>
+
+                        {# Pix na Entrega #}
+                        <div class="w-full md:w-1/2 lg:w-1/4 pl-4">
+                            {{ form_macros.switch_field(formPaymentMethods.acceptPixOnDelivery, 
+                                label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
+                                margin_bottom: 'mb-1' 
+                            ) }}
+                            <p class="text-[10px] text-gray-400 ml-13 leading-tight">QR Code ou Chave Pix</p>
+                        </div>
+                    </div>
+                </div>
+
+                {# Botão de Salvar #}
+                <div class="flex justify-end pt-4">
+                    <button type="submit" class="{{ ui_button_primary_classes('flex items-center gap-2') }}">
+                        {{ ux_icon('lucide:save', { class: 'size-4' }) }}
+                        Salvar Configurações
+                    </button>
                 </div>
             </div>
-        </div>
-    </section>
+        {{ form_end(formPaymentMethods) }}
+    </div>
     {% endif %}
 
     {# Seção de Perigo #}

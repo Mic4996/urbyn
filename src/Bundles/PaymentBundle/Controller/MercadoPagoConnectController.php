@@ -51,7 +51,7 @@ class MercadoPagoConnectController extends AbstractController
     public function authorize(): Response
     {
         // Fallback de segurança para erros
-        $fallbackUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $fallbackUrl = $this->urlResolver->resolveRoute('settings.index');
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
@@ -88,7 +88,7 @@ class MercadoPagoConnectController extends AbstractController
     #[Route(path: '/callback', name: 'callback', methods: ['GET'])]
     public function callback(Request $request): Response
     {
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
@@ -125,7 +125,7 @@ class MercadoPagoConnectController extends AbstractController
     public function disconnectAccount(Request $request): Response 
     {
         // Url de retorno
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
 
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::MERCADOPAGO);
@@ -134,14 +134,12 @@ class MercadoPagoConnectController extends AbstractController
             return $this->redirect($returnUrl);
         }
 
-        $paymentMethodSetting = $profile->getPaymentMethodSetting();
-
         $form = $this->createForm(MercadoPagoDisconnectType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $this->connectService->disconnectAccount($localAccount, $paymentMethodSetting);
+                $this->connectService->disconnectAccount($localAccount);
                 $this->addFlash(Toast::SUCCESS, 'Conta Mercado Pago desconectada com sucesso.');
             } catch (UserFacingException $e) {
                 $this->logger->warning('[PaymentBundle] Erro ao desconectar conta do Mercado Pago.', [
@@ -169,14 +167,15 @@ class MercadoPagoConnectController extends AbstractController
         MercadoPagoConnectAccount $account,
         PaymentConfigurationGuard $guard
     ): Response {
-        
-        // Verifica se as configurações estão travadas por causa de pedidos pendentes
-        if ($guard->isConfigurationLocked($account->getProfile())) {
-            $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes de pagamento usando o Mercado Pago.');
-            return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
+        $profile = $account->getProfile();
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+
+        if ($guard->isConfigurationLocked($profile)) {
+            $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes usando esta conta.');
+            return $this->redirect($returnUrl);
         }
 
-        // Capturamos o estado inicial antes do formulário alterar a entidade
+        // Estado inicial (Silent significa que este Gateway não oferece mais nada ao checkout)
         $wasAlreadySilent = !$account->isAllowPix() && 
                             !$account->isAllowCreditCard() && 
                             !$account->isAllowTicket();
@@ -188,33 +187,50 @@ class MercadoPagoConnectController extends AbstractController
 
         $form->handleRequest($request);
 
-        // Url de retorno
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
-
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->flush();
 
-            // Verificamos o novo estado
+            // Novo estado após o flush
             $isSilentNow = !$account->isAllowPix() && 
-                           !$account->isAllowCreditCard() && 
-                           !$account->isAllowTicket();
+                        !$account->isAllowCreditCard() && 
+                        !$account->isAllowTicket();
 
-            // Desativar opção de pagamentos online do perfil
+            // Lógica de Desativação Atômica nas PaymentMethods
+            // Se o lojista removeu a permissão no nível da CONTA, precisamos desligar
             if ($isSilentNow) {
-                $settings = $account->getProfile()->getPaymentMethodSetting();
-                if ($settings !== null && $settings->getEnableOnlinePayment()) {
-                    $settings->setEnableOnlinePayment(false);
-                    $this->em->persist($settings);
-                    $this->em->flush();
+                $settings = $profile->getPaymentMethods();
+                
+                if ($settings) {
+                    $hasChanged = false;
+
+                    // Se o Pix usava este gateway e agora não pode mais, desativamos
+                    if ($settings->getPixOnlineGateway() === Gateway::MERCADOPAGO) {
+                        $settings->setPixOnlineEnabled(false);
+                        $hasChanged = true;
+                    }
+                    
+                    if ($settings->getCardOnlineGateway() === Gateway::MERCADOPAGO) {
+                        $settings->setCardOnlineEnabled(false);
+                        $hasChanged = true;
+                    }
+
+                    if ($settings->getTicketOnlineGateway() === Gateway::MERCADOPAGO) {
+                        $settings->setTicketOnlineEnabled(false);
+                        $hasChanged = true;
+                    }
+
+                    if ($hasChanged) {
+                        $this->em->flush();
+                    }
                 }
             }
             
-            // Só notifica se ACABOU de ficar silencioso (mudança de estado)
+            // Notificação de Mudança de Estado
             if ($isSilentNow && !$wasAlreadySilent) {
                 $this->notificationService->notifyWorkspace(
-                    $account->getProfile()->getId(),
+                    $profile->getId(),
                     'Gateway Mercado Pago sem métodos ativos',
-                    'Atenção: A conta ' . $account->getEmail() . ' está sem métodos de pagamento ativos no checkout.',
+                    sprintf('A conta %s foi desativada para todos os métodos no checkout.', $account->getEmail()),
                     Notification::TYPE_WARNING,
                     $returnUrl
                 );
@@ -223,6 +239,6 @@ class MercadoPagoConnectController extends AbstractController
             $this->addFlash(Toast::SUCCESS, 'Preferências do Mercado Pago atualizadas.');
         }
 
-        return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
+        return $this->redirect($returnUrl);
     }
 }

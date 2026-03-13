@@ -3,80 +3,76 @@
     <dialog
         id="confirm-disconnect-stripe-modal"
         role="dialog"
-        aria-labelledby="dialog-title"
+        aria-labelledby="modal-title"
         class="fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent"
     >
         <el-dialog-backdrop
             class="fixed inset-0 bg-gray-900/80 dark:bg-gray-900/90 transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"
         ></el-dialog-backdrop>
 
-        <div tabindex="0" class="flex min-h-full items-end justify-center p-4 text-center focus:outline-none sm:items-center sm:p-0">
+        <div tabindex="0" class="flex min-h-full items-center justify-center p-4 focus:outline-none">
             <el-dialog-panel
-                class="bg-white dark:bg-gray-800 rounded-lg text-left shadow-xl transition-all z-20 data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg data-closed:sm:translate-y-0 data-closed:sm:scale-95"
+                class="bg-white dark:bg-gray-800 rounded-3xl text-left shadow-2xl transition-all z-20 data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in w-full max-w-lg overflow-hidden"
             >
-                <!-- Header e ícone de segurança -->
-                <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4 rounded-t-md">
-                    <div class="sm:flex sm:items-start">
-                        <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-indigo-100 sm:mx-0 sm:h-10 sm:w-10 dark:bg-indigo-900/20">
-                            {{ ux_icon('lucide:triangle-alert', { class: 'size-6 text-indigo-600 dark:text-indigo-400' }) }}
-                        </div>
-                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                            <h3 class="text-base font-semibold leading-6 text-gray-900 dark:text-white" id="modal-title">
-                                Atenção: Desconectar {{ display_name }}
-                            </h3>
-                            <div class="mt-2">
-                                <div class="text-sm text-gray-500 dark:text-gray-400 space-y-3">
-                                    <p>
-                                        Ao desconectar sua conta Stripe, você {{("**interromperá imediatamente o recebimento de pagamentos**")|boldify}} através desta plataforma. Seus clientes não conseguirão pagar.
-                                    </p>
+                {# 1. Cabeçalho de Alerta Centralizado #}
+                <div class="px-6 pt-8 pb-4 text-center border-b border-gray-50 dark:border-gray-700/50">
+                    <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 dark:bg-red-500/10 mb-4 transition-transform hover:scale-105 duration-300">
+                        {{ ux_icon('lucide:triangle-alert', { class: 'size-7 text-red-600 dark:text-red-400' }) }}
+                    </div>
+                    
+                    <h3 class="text-xl font-bold tracking-tight text-gray-900 dark:text-white" id="modal-title">
+                        Desconectar Stripe
+                    </h3>
+                </div>
 
-                                    <p>
-                                        Para garantir uma {{("**reconexão futura rápida**")|boldify}} e evitar um processo de suporte demorado, é {{("**fundamental que você salve o ID da sua Conta Conectada**")|boldify}} do Stripe:
-                                    </p>
-                                    
-                                    {# ID da Conta em destaque e com botão de copiar (melhoria de UX) #}
-                                    <div class="flex items-center justify-between p-3 bg-gray-100 dark:bg-gray-700 rounded-lg font-mono text-sm text-gray-900 dark:text-gray-200">
-                                        <span>Conta ID: <strong>{{ account.getAccountId() }}</strong></span>
-                                        <button 
-                                            type="button"
-                                            data-copy="{{ account.getAccountId() }}" 
-                                            class="text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200 p-1 rounded-full"
-                                        >
-                                            {# O UX Icon precisa estar dentro ou ser o elemento [data-copy] #}
-                                            {{ ux_icon('lucide:copy', { 
-                                                class: 'size-4',
-                                                'data-lucide': 'lucide:copy' 
-                                            }) }}
-                                        </button>
-                                    </div>
-                                    
-                                    <p>
-                                        Caso você {{("**perca este ID**")|boldify}}, a recuperação e reconexão exigirão contato com o nosso suporte técnico para verificação manual, o que levará mais tempo.
-                                    </p> 
-                                </div>
+                {# 2. Conteúdo e Orientações #}
+                <div class="px-8 py-6 space-y-5">
+                    <div class="text-[13px] text-gray-500 dark:text-gray-400 leading-relaxed space-y-4 text-center sm:text-left">
+                        <p>
+                            Ao desconectar, você {{("**interromperá imediatamente o recebimento de pagamentos**")|boldify}} no {{ app_name }}. Seus clientes não conseguirão finalizar pedidos.
+                        </p>
+
+                        <div class="bg-amber-50/50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 p-4 rounded-2xl">
+                            <p class="text-amber-800 dark:text-amber-300 font-medium mb-3 flex items-center gap-2 justify-center sm:justify-start">
+                                {{ ux_icon('lucide:save', { class: 'size-4' }) }}
+                                Salve seu ID antes de sair:
+                            </p>
+                            
+                            <div class="flex items-center justify-between p-3 bg-white dark:bg-gray-900 rounded-xl border border-amber-200 dark:border-amber-900/50 font-mono text-sm shadow-sm">
+                                <span class="text-gray-900 dark:text-gray-200 truncate pr-2">
+                                    {{ account.getAccountId() }}
+                                </span>
+                                <button 
+                                    type="button"
+                                    data-copy="{{ account.getAccountId() }}" 
+                                    class="flex-shrink-0 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white p-2 rounded-lg transition-all duration-200 active:scale-95"
+                                    title="Copiar ID"
+                                >
+                                    {{ ux_icon('lucide:copy', { class: 'size-4' }) }}
+                                </button>
                             </div>
+                            <p class="mt-3 text-[11px] text-amber-700/70 dark:text-amber-500/70 italic leading-tight">
+                                Sem este ID, a reconexão futura exigirá verificação manual do suporte.
+                            </p>
                         </div>
                     </div>
-                </div>
 
-                <!-- Rodapé e botões de ação -->
-                <div class="bg-gray-50 dark:bg-gray-700 px-4 py-3 sm:flex sm:flex-row-reverse sm:px-6 rounded-b-md">
-                    {{ form_start(disconnectForm) }}
-                        <button type="submit"
-                            class="{{ ui_button_primary_classes('sm:ml-3 sm:mt-0') }}"
-                        >
-                            Disconectar
+                    {# 3. Ações #}
+                    <div class="flex flex-col justify-center pt-2">
+                        {{ form_start(disconnectForm, { attr: { class: 'w-full text-center' } }) }}
+                            <button type="submit" class="{{ ui_button_danger_classes('justify-center') }}">
+                                {{ ux_icon('lucide:log-out', { class: 'size-4 mr-2' }) }}
+                                Confirmar Desconexão
+                            </button>
+                        {{ form_end(disconnectForm) }}
+                        
+                        <button type="button" command="close" commandfor="confirm-disconnect-stripe-modal"
+                                class="w-full sm:w-auto px-6 py-3.5 text-sm font-bold text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors">
+                            Cancelar
                         </button>
-                    {{ form_end(disconnectForm) }}
-                    <button
-                        type="button"
-                        command="close"
-                        commandfor="confirm-disconnect-stripe-modal"
-                        class="{{ ui_button_secondary_classes() }}"
-                    >
-                        Cancelar
-                    </button>
+                    </div>
                 </div>
+                
             </el-dialog-panel>
         </div>
     </dialog>

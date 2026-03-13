@@ -32,7 +32,7 @@ class WorkspaceUrlResolver
         }
 
         try {
-            // Tenta gerar a rota: prefixo_do_perfil.sufixo (ex: wpc.gateway.index)
+            // Tenta gerar a rota: prefixo_do_perfil.sufixo (ex: wpc.index)
             $routeName = sprintf('%s.%s', $profile->getRoutePrefix(), $suffix);
             
             return $this->urlGenerator->generate($routeName, $params);

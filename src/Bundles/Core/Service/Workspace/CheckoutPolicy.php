@@ -11,6 +11,7 @@ use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Bundles\Core\Enum\Payment\PaymentMethod;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Plugins\Booking\Entity\Booking;
 use App\Bundles\Plugins\Booking\Service\SchedulerService;
 use App\Entity\User;
@@ -164,7 +165,7 @@ class CheckoutPolicy
         return $options;
     }
 
-    public function getAvailablePaymentOnlineOptions(WorkspaceProfile $profile): array {
+/*     public function getAvailablePaymentOnlineOptions(WorkspaceProfile $profile): array {
         $options = [];
         if ($profile->getPaymentMethodSetting()?->getEnableOnlinePayment()){
             $gateway = $profile->getPreferredGateway();
@@ -191,8 +192,57 @@ class CheckoutPolicy
         }
         return $options;
     }
+ */
 
-    public function getAvailablePaymentLocalOptions(
+    public function getAvailablePaymentOnlineOptions(WorkspaceProfile $profile): array
+    {
+        $options = [];
+        
+        $settings = $profile->getPaymentMethods();
+        if (!$settings) {
+            return $options;
+        }
+
+        // Estrutura para agrupar métodos por gateway
+        $methodsByGateway = [];
+
+        // Mapeamento atômico
+        $map = [
+            ['enabled' => $settings->isPixOnlineEnabled(), 'gateway' => $settings->getPixOnlineGateway(), 'method' => PaymentMethod::PIX],
+            ['enabled' => $settings->isCardOnlineEnabled(), 'gateway' => $settings->getCardOnlineGateway(), 'method' => PaymentMethod::CREDIT_CARD],
+            ['enabled' => $settings->isTicketOnlineEnabled(), 'gateway' => $settings->getTicketOnlineGateway(), 'method' => PaymentMethod::TICKET],
+        ];
+
+        foreach ($map as $item) {
+            if ($item['enabled'] && $item['gateway']) {
+                $gatewayKey = $item['gateway']->value;
+                $methodsByGateway[$gatewayKey]['gateway'] = $item['gateway'];
+                $methodsByGateway[$gatewayKey]['methods'][] = $item['method'];
+            }
+        }
+
+        foreach ($methodsByGateway as $group) {
+            /** @var Gateway $gateway */
+            $gateway = $group['gateway'];
+            
+            // Buscamos a conta conectada específica deste gateway
+            $account = $profile->getConnectedAccountByGateway($gateway);
+
+            if ($account && $account->getStatus()->isFullyActive()) {
+                $options[] = new PaymentOption(
+                    flow: PaymentFlow::ONLINE,
+                    label: PaymentFlow::ONLINE->getLabel(),
+                    description: sprintf("Pagamento processado via %s", $gateway->getLabel()),
+                    icon: $gateway->getIcon(),
+                    methods: $group['methods']
+                );
+            }
+        }
+
+        return $options;
+    }
+
+/*     public function getAvailablePaymentLocalOptions(
         WorkspaceProfile $profile,
         string $optionLabel = 'Pagamento na Entrega/Retirada',
         string $optionDescription = 'Ao entregador ou no balcão'
@@ -219,6 +269,51 @@ class CheckoutPolicy
                     methods: $methods
                 );
             }
+        }
+
+        return $options;
+    } */
+
+    public function getAvailablePaymentLocalOptions(
+        WorkspaceProfile $profile,
+        string $optionLabel = 'Pagamento na Entrega/Retirada',
+        string $optionDescription = 'Pague ao receber seu pedido'
+    ): array {
+        $options = [];
+        $settings = $profile->getPaymentMethods();
+
+        if (!$settings) {
+            return $options;
+        }
+
+        $methods = [];
+
+        if ($settings->isAcceptCash()) {
+            $methods[] = PaymentMethod::CASH;
+        }
+        
+        if ($settings->isAcceptCardOnDelivery()) {
+            $methods[] = PaymentMethod::CARD_POS;
+        }
+        
+        if ($settings->isAcceptPixOnDelivery()) {
+            $methods[] = PaymentMethod::PIX_DELIVERY;
+        }
+        
+        // Crédito da loja também é um fluxo "Local/Interno"
+        if ($settings->isAcceptStoreCredit()) {
+            $methods[] = PaymentMethod::STORE_CREDIT;
+        }
+
+        // Se houver qualquer método ativo, criamos a opção de fluxo
+        if (!empty($methods)) {
+            $options[] = new PaymentOption(
+                flow: PaymentFlow::ON_DELIVERY,
+                label: $optionLabel,
+                description: $optionDescription,
+                icon: 'lucide:truck', // 'lucide:hand-coins'
+                methods: $methods
+            );
         }
 
         return $options;

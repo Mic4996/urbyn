@@ -15,21 +15,34 @@
     }) }}
 
     {% if pluginsWithDetails is not empty %}
+
         {# Notificação de acesso à loja de plugins #}
         {% if pluginStoreAccess.isEnabled() %}
-            {% set pluginDescription %}
+            
+            {# Definimos a ação (o botão lateral) #}
+            {% set action_explorar %}
+                <a href="{{ path('core_bundle.plugin_store.index') }}" 
+                class="{{ ui_alert_button_secondary() }}">
+                    Explorar Loja
+                    {{ ux_icon('lucide:arrow-right', { class: 'size-3.5' }) }}
+                </a>
+            {% endset %}
+
+            {# Definimos a mensagem com o destaque da assinatura #}
+            {% set pluginMessage %}
                 <span class="font-bold text-indigo-600 dark:text-indigo-400">Benefício da sua assinatura:</span> 
                 Você tem acesso total à nossa galeria de recursos extras e extensões.
             {% endset %}
 
-            {{ alert.banner(
-                title: 'Loja de Plugins Liberada',
-                description: pluginDescription,
-                linkUrl: path('core_bundle.plugin_store.index'),
-                linkText: 'Explorar Loja',
-                linkIcon: 'lucide:arrow-right',
-                icon: 'lucide:sparkles'
-            ) }}
+            <div class="mb-8">
+                {{ alert.render(
+                    type = 'info',
+                    title = 'Loja de Plugins Liberada',
+                    message = pluginMessage,
+                    actions = action_explorar,
+                    dismissible = true
+                ) }}
+            </div>
         {% endif %}
                 
         <section class="mt-8">

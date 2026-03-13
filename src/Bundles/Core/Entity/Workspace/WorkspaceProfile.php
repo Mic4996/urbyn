@@ -2,13 +2,13 @@
 
 namespace App\Bundles\Core\Entity\Workspace;
 
-use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Entity\Platform\PluginInstallation;
 use App\Bundles\Core\Repository\Workspace\WorkspaceProfileRepository;
 use App\Bundles\PaymentBundle\Entity\Abstracts\AbstractConnectedAccount;
+use App\Bundles\PaymentBundle\Entity\PaymentMethods;
 use App\Entity\User;
 use App\Enum\ProfileType;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -41,11 +41,8 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     protected User $user;
 
-    #[ORM\Column(type: 'string', length: 20, nullable: true, enumType: Gateway::class)]
-    protected ?Gateway $preferredGateway = null;
-
-    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PaymentMethodSetting::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    protected ?PaymentMethodSetting $paymentMethodSetting = null;
+    #[ORM\OneToOne(mappedBy: 'profile', targetEntity: PaymentMethods::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    protected ?PaymentMethods $paymentMethods = null;
 
     #[ORM\OneToOne(mappedBy: 'profile', targetEntity: Contact::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     protected ?Contact $contact = null;
@@ -187,35 +184,24 @@ abstract class WorkspaceProfile implements WorkspaceProfileInterface
 
         return $this;
     }
-
-    public function getPreferredGateway(): ?Gateway
+   
+    public function getPaymentMethods(): ?PaymentMethods
     {
-        return $this->preferredGateway;
+        return $this->paymentMethods;
     }
 
-    public function setPreferredGateway(?Gateway $preferredGateway): self
-    {
-        $this->preferredGateway = $preferredGateway;
-
-        return $this;
-    }
-        
-    public function getPaymentMethodSetting(): ?PaymentMethodSetting
-    {
-        return $this->paymentMethodSetting;
-    }
-
-    public function setPaymentMethodSetting(?PaymentMethodSetting $paymentMethodSetting): static
+    public function setPaymentMethods(?PaymentMethods $paymentMethods): self
     {
         // set the owning side of the relation if necessary
-        if ($paymentMethodSetting !== null && $paymentMethodSetting->getProfile() !== $this) {
-            $paymentMethodSetting->setProfile($this);
+        if ($paymentMethods !== null && $paymentMethods->getProfile() !== $this) {
+            $paymentMethods->setProfile($this);
         }
 
-        $this->paymentMethodSetting = $paymentMethodSetting;
+        $this->paymentMethods = $paymentMethods;
 
         return $this;
     }
+    
     
     /**
      * Obtém o contato do perfil.

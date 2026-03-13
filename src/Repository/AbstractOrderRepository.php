@@ -6,11 +6,11 @@ use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
+use App\Bundles\Core\Enum\Payment\PaymentMethod;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Entity\User;
 use App\Enum\OrderStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -27,6 +27,26 @@ class AbstractOrderRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, AbstractOrder::class);
+    }
+
+    /**
+     * Verifica se existem pedidos pendentes para um método de pagamento específico (Enum).
+     */
+    public function hasPendingOrdersBySpecificMethod(
+        WorkspaceProfile $seller, 
+        PaymentMethod $method, 
+        array $statuses
+    ): bool {
+        $qb = $this->createQueryBuilder('o')
+            ->select('COUNT(o.id)')
+            ->where('o.seller = :seller')
+            ->andWhere('o.paymentMethod = :method')
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('seller', $seller)
+            ->setParameter('method', $method->value) // Usamos o value do Enum
+            ->setParameter('statuses', $statuses);
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 
     public function findExpiredUnconfirmedOrders(): array
@@ -98,7 +118,6 @@ class AbstractOrderRepository extends ServiceEntityRepository
             ->select('COUNT(o.id)')
             ->where('o.seller = :seller')
             ->andWhere('o.status IN (:statuses)')
-            // Filtro crucial: Apenas pedidos que dependem do processamento online
             ->andWhere('o.paymentFlow = :onlineMethod') 
             ->setParameter('seller', $seller)
             ->setParameter('statuses', $blockingStatuses)
@@ -108,9 +127,9 @@ class AbstractOrderRepository extends ServiceEntityRepository
     }
 
     /**
-     * Verifica se existem pedidos pendentes para um método de pagamento específico de um vendedor.
+     * Verifica se existem pedidos pendentes para um fluxo de pagamento específico (PaymentFlow).
      */
-    public function hasPendingOrdersByMethodType(WorkspaceProfile $seller, PaymentFlow $paymentFlow, array $statuses): bool
+    public function hasPendingOrdersByFlow(WorkspaceProfile $seller, PaymentFlow $flow, array $statuses): bool
     {
         $qb = $this->createQueryBuilder('o')
             ->select('COUNT(o.id)')
@@ -118,7 +137,7 @@ class AbstractOrderRepository extends ServiceEntityRepository
             ->andWhere('o.paymentFlow = :flow')
             ->andWhere('o.status IN (:statuses)')
             ->setParameter('seller', $seller)
-            ->setParameter('flow', $paymentFlow->value)
+            ->setParameter('flow', $flow->value)
             ->setParameter('statuses', $statuses);
 
         return (int) $qb->getQuery()->getSingleScalarResult() > 0;

@@ -10,58 +10,63 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag('app.checkout_validator')]
 class PaymentInfrastructureValidator implements CheckoutValidatorInterface
 {
-    public static function getPriority(): int { return 100; } // Alta prioridade
+    public static function getPriority(): int { return 100; }
 
     public function validate(ShoppingCartInterface $shoppingCart, ?string $returnUrl = null): CheckoutValidationResult
     {
         $workspace = $shoppingCart->getWorkspace();
-        $settings = $workspace->getPaymentMethodSetting();
+        $settings = $workspace->getPaymentMethods();
 
-        // Bloqueio total
-        if (!$settings || (!$settings->getEnableOnlinePayment() && !$settings->getEnableCashOnDelivery())) {
+        // Bloqueio por ausência de configuração
+        if (!$settings) {
             return CheckoutValidationResult::deny(
-                'Este estabelecimento ainda não configurou as formas de recebimento. ' .
-                'Por favor, tente novamente mais tarde.'
+                'Este estabelecimento ainda não configurou as formas de recebimento.'
             );
         }
 
-        // Validação de Pagamento Online
-        if ($settings->getEnableOnlinePayment()) {
-            $preferred = $workspace->getPreferredGateway();
-            
-            // Se Online está ativo, mas não há gateway definido
-            if (!$preferred) {
-                return CheckoutValidationResult::deny(
-                    'Os pagamentos online estão temporariamente indisponíveis para este local. ' .
-                    'Por favor, escolha outra forma de pagamento ou entre em contato com o suporte do estabelecimento.'
-                );
-            }
+        // Verificamos se existe QUALQUER método local/entrega ativo
+        $hasLocalActive = $settings->isAcceptCash() || 
+                          $settings->isAcceptCardOnDelivery() || 
+                          $settings->isAcceptPixOnDelivery() ||
+                          $settings->isAcceptStoreCredit();
 
-            $account = $workspace->getConnectedAccountByGateway($preferred);
-            
-            // Se o gateway preferencial sumiu ou a conta foi desconectada
-            if (!$account) {
-                return CheckoutValidationResult::deny(
-                    sprintf(
-                        'A conexão com o processador de pagamentos (%s) foi interrompida. ' .
-                        'O administrador do local precisa reconectar a conta para aceitar pagamentos online.',
-                        $preferred->getLabel()
-                    )
-                );
-            }
+        // Verificamos se existe QUALQUER método online com infraestrutura válida
+        $hasValidOnline = $this->hasAtLeastOneValidOnlineMethod($workspace, $settings);
 
-            // Se a conta existe mas o Token expirou ou falta verificação (isFullyEnabled)
-            if (!$account->isFullyEnabled()) {
-                return CheckoutValidationResult::deny(
-                    sprintf(
-                        'Os pagamentos via %s estão em manutenção no momento. ' .
-                        'Por favor, tente outra forma de pagamento ou tente novamente em alguns instantes.',
-                        $preferred->getLabel()
-                    )
-                );
-            }
+        // Se não tem nada (nem online válido, nem local ativo), barra o checkout
+        if (!$hasLocalActive && !$hasValidOnline) {
+            return CheckoutValidationResult::deny(
+                'Nenhuma forma de pagamento está disponível no momento. Por favor, tente novamente mais tarde.'
+            );
         }
 
         return CheckoutValidationResult::allow();
+    }
+
+    /**
+     * Valida se existe pelo menos um método online (Pix, Cartão ou Boleto)
+     * que esteja habilitado E com a conta do Gateway devidamente conectada.
+     */
+    private function hasAtLeastOneValidOnlineMethod($workspace, $settings): bool
+    {
+        // Mapeamos os métodos e seus respectivos gateways configurados
+        $onlineChecks = [
+            ['enabled' => $settings->isPixOnlineEnabled(), 'gateway' => $settings->getPixOnlineGateway()],
+            ['enabled' => $settings->isCardOnlineEnabled(), 'gateway' => $settings->getCardOnlineGateway()],
+            ['enabled' => $settings->isTicketOnlineEnabled(), 'gateway' => $settings->getTicketOnlineGateway()],
+        ];
+
+        foreach ($onlineChecks as $check) {
+            if ($check['enabled'] && $check['gateway']) {
+                $account = $workspace->getConnectedAccountByGateway($check['gateway']);
+                
+                // Se o método está on e a conta do gateway está ativa, temos infraestrutura
+                if ($account && $account->getStatus()->isFullyActive()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

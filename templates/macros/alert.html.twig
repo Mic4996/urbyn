@@ -1,4 +1,65 @@
 {# templates/macros/alert.html.twig #}
+{% macro render(type = 'info', title = null, message = null, actions = null, dismissible = true) %}
+    {% set variants = {
+        'info':    'border-l-indigo-600',
+        'warning': 'border-l-amber-500',
+        'error':   'border-l-red-600',
+        'success': 'border-l-emerald-500'
+    } %}
+
+    {% set icon_colors = {
+        'info':    'text-indigo-600',
+        'warning': 'text-amber-500',
+        'error':   'text-red-600',
+        'success': 'text-emerald-500'
+    } %}
+
+    {% set icons = {
+        'info':    'lucide:info',
+        'warning': 'lucide:alert-triangle',
+        'error':   'lucide:x-circle',
+        'success': 'lucide:check-circle'
+    } %}
+
+    {# Alterado para bg-white e shadow-sm para destacar do fundo da página #}
+    <div class="flex items-start gap-4 p-4 bg-white border border-gray-200 border-l-[6px] rounded-md {{ variants[type]|default(variants.info) }} mb-6 relative group transition-all shadow-sm dark:bg-zinc-950 dark:border-zinc-800" role="alert">
+        
+        {# Ícone minimalista #}
+        <div class="flex-shrink-0 mt-0.5 {{ icon_colors[type]|default(icon_colors.info) }}">
+            {{ ux_icon(icons[type]|default(icons.info), { class: 'size-5' }) }}
+        </div>
+
+        <div class="flex-1 pr-8">
+            {% if title %}
+                <h5 class="text-[13px] font-bold leading-tight mb-1 tracking-tight text-gray-900 dark:text-zinc-100">
+                    {{ title }}
+                </h5>
+            {% endif %}
+            
+            {% if message %}
+                <div class="text-[12px] text-gray-600 dark:text-zinc-400 leading-normal">
+                    {{ message|raw }}
+                </div>
+            {% endif %}
+            
+            {% if actions %}
+                <div class="mt-3 flex items-center gap-4">
+                    {{ actions|raw }}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if dismissible %}
+            <button type="button" 
+                    data-dismiss="alert" 
+                    class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-zinc-100 transition-colors">
+                {{ ux_icon('lucide:x', { class: 'size-4' }) }}
+            </button>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+
 {% macro banner(title, description = null, linkUrl = null, linkText = 'Ver detalhes', linkIcon = null, icon = 'lucide:sparkles', command = null, commandFor = null) %}
     <div class="mt-8 bg-white dark:bg-gray-800 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-2xl shadow-sm group">
         <div class="flex items-center gap-4">

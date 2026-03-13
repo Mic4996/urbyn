@@ -1,10 +1,4 @@
 {# src/Bundles/PaymentBundle/Resources/views/partials/_gateway_mercadopago.html.twig #}
-{% set display_name = account.displayName ?? 'Mercado Pago' %}
-
-{# URLs de Ação #}
-{# Ajuste a rota de refresh conforme sua implementação de sync do MP path('payment_bundle.mercadopago_connect.sync', { redirect_url: url_encode(manager_url) }) #}
-{% set refresh_url = null %}
-
 <div class="space-y-4">
     {# --- BLOCOS DE STATUS --- #}
     {% if account.isNotConnected() %}

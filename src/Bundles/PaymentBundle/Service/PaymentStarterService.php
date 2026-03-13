@@ -16,7 +16,6 @@ use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Order\AdjustmentType;
 use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
-use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,7 +35,6 @@ class PaymentStarterService
         private readonly MercadoPagoPaymentMethodsResolver $mpPaymentMethodsResolver,
         private readonly PaymentService $paymentService,
         private readonly AbstractOrderService $orderService,
-        private readonly PaymentRepository $paymentRepository,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
@@ -49,12 +47,12 @@ class PaymentStarterService
     public function getCheckoutUrlForOrder(AbstractOrder $order): string
     {
         $seller = $order->getSeller();
-        $settings = $seller->getPaymentMethodSetting();
+        /* $settings = $seller->getPaymentMethodSetting();
 
         // Validações de Configuração do Vendedor
         if (!$settings || !$settings->getEnableOnlinePayment()) {
             throw new UserFacingException('O vendedor não aceita pagamentos online no momento.');
-        }
+        } */
 
         // Gestão de Pagamentos Existentes
         $payments = $this->orderService->getAllPayments($order);
@@ -102,7 +100,7 @@ class PaymentStarterService
         $cancelUrl = $successUrl;
 
         // Execução da Estratégia do Gateway (Criará um NOVO registro)
-        $gateway = $seller->getPreferredGateway();
+        $gateway = null;
         if (!$gateway) {
             throw new UserFacingException('Gateway não configurado pelo vendedor.');
         }

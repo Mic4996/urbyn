@@ -70,11 +70,28 @@ class CatalogRequirementsValidator implements BookingConfigurationValidatorInter
             );
         }
 
-        $settings = $workspace->getPaymentMethodSetting();
-        // Bloqueio total
-        if (!$settings || (!$settings->getEnableOnlinePayment() && !$settings->getEnableCashOnDelivery())) {
+        $settings = $workspace->getPaymentMethods();
+
+        // Verificamos se existe QUALQUER método local/entrega ativo
+        $hasLocalActive = $settings && (
+            $settings->isAcceptCash() || 
+            $settings->isAcceptCardOnDelivery() || 
+            $settings->isAcceptPixOnDelivery() ||
+            $settings->isAcceptStoreCredit()
+        );
+
+        // Verificamos se existe QUALQUER método online habilitado
+        $hasOnlineEnabled = $settings && (
+            $settings->isPixOnlineEnabled() || 
+            $settings->isCardOnlineEnabled() || 
+            $settings->isTicketOnlineEnabled()
+        );
+
+        // Bloqueio total: se não tiver absolutamente nada configurado
+        if (!$settings || (!$hasLocalActive && !$hasOnlineEnabled)) {
             throw new BookingConfigurationException(
-                'Você ainda não configurou as formas de recebimento. Por favor, configure-as no seu perfil de negócio antes de ativar o plugin.'
+                'Ação Negada: Você ainda não configurou nenhuma forma de recebimento ativa. ' .
+                'Configure seus métodos de pagamento (Online ou Presencial) antes de ativar o plugin de Reservas.'
             );
         }
     }

@@ -59,15 +59,6 @@
             </a>
         {% endif %}
         
-        {# Recebimentos #}
-        {% if is_granted('GATEWAY_ACCESS') %}
-            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200"
-            href="{{ path('wpc.gateway.index') }}">
-                {{ ux_icon('lucide:cpu', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}
-                Gateway de Pagamento
-            </a>
-        {% endif %}
-        
         {# Configurações #}
         <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.settings.index') }}">
             {{ ux_icon('lucide:settings', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} Configurações

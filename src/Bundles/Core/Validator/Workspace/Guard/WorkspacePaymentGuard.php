@@ -4,7 +4,7 @@ namespace App\Bundles\Core\Validator\Workspace\Guard;
 
 use App\Bundles\Core\Contracts\Workspace\Validator\WorkspacePaymentValidatorInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
-use App\Bundles\PaymentBundle\Entity\PaymentMethodSetting;
+use App\Bundles\PaymentBundle\Entity\PaymentMethods;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
 class WorkspacePaymentGuard
@@ -19,7 +19,7 @@ class WorkspacePaymentGuard
      * Valida se a transição de configurações de pagamento é permitida.
      * @throws \DomainException Caso algum validador negue a operação.
      */
-    public function checkTransition(WorkspaceProfile $profile, PaymentMethodSetting $targetSettings): void
+    public function checkTransition(WorkspaceProfile $profile, PaymentMethods $targetSettings): void
     {
         foreach ($this->validators as $validator) {
             $validator->validate($profile, $targetSettings);

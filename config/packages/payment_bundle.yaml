@@ -20,12 +20,12 @@ payment_bundle:
             webhook_secret: '%env(STRIPE_WEBHOOK_SECRET)%'
             payment_methods:
                 credit_card: { enabled: true }
-                pix: { enabled: false }
-                ticket: { enabled: false }
+                pix: { enabled: true }
+                ticket: { enabled: true }
             gateway_fees:
-                credit_card: { percentage: 3.99, fixed_fee: 39, international_extra: 2.0 }
+                credit_card: { percentage: 3.99, fixed_fee: 0, international_extra: 2.0 }
                 pix: { percentage: 1.19, fixed_fee: 0 }
-                ticket: { percentage: 0.0, fixed_fee: 0 }
+                ticket: { percentage: 0.0, fixed_fee: 345 }
             connect:
                 enabled: true
                 pin_secret: '%env(STRIPE_PIN_SECRET)%'
@@ -41,11 +41,11 @@ payment_bundle:
             payment_methods:
                 credit_card: { enabled: true }
                 pix: { enabled: true }
-                ticket: { enabled: false }
+                ticket: { enabled: true }
             gateway_fees:
-                credit_card: { percentage: 4.98, fixed_fee: 39, international_extra: 0.0 }
-                pix: { percentage: 1.19, fixed_fee: 0 }
-                ticket: { percentage: 0.0, fixed_fee: 0 }
+                credit_card: { percentage: 4.98, fixed_fee: 0, international_extra: 0.0 }
+                pix: { percentage: 0.99, fixed_fee: 0 }
+                ticket: { percentage: 0.0, fixed_fee: 349 }
             connect:
                 enabled: true
                 authorization_url: 'https://auth.mercadopago.com/authorization'

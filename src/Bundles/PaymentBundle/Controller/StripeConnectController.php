@@ -19,11 +19,9 @@ use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
 use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
 use App\Bundles\PaymentBundle\Form\StripeConnectAccountType;
 use App\Bundles\PaymentBundle\Service\CustomerService;
-use App\Entity\ExternalId;
 use App\Entity\User;
 use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
-use App\Provider\UserProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
@@ -62,7 +60,7 @@ class StripeConnectController extends AbstractController
     public function onboarding(Request $request): Response
     {
         // Define o destino de retorno dinâmico para erros ou cancelamentos
-        $fallbackUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $fallbackUrl = $this->urlResolver->resolveRoute('settings.index');
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
@@ -162,7 +160,7 @@ class StripeConnectController extends AbstractController
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         // Define o destino fixo baseado no gateway index do workspace
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
 
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
 
@@ -208,7 +206,7 @@ class StripeConnectController extends AbstractController
     public function disconnectAccount(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
 
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
@@ -228,9 +226,7 @@ class StripeConnectController extends AbstractController
                 throw new \RuntimeException('Falha de segurança na desconexão (CSRF). Por favor, tente novamente.');
             }
 
-            $paymentMethodSetting = $profile->getPaymentMethodSetting();
-
-            $this->connectService->disconnectAccount($localAccount, $paymentMethodSetting);
+            $this->connectService->disconnectAccount($localAccount);
             $this->addFlash(Toast::SUCCESS, 'A conta Stripe foi desconectada com sucesso.');
 
         } catch (UserFacingException|\RuntimeException $e) {
@@ -260,7 +256,7 @@ class StripeConnectController extends AbstractController
     public function cancelOnboarding(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
 
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
@@ -315,7 +311,7 @@ class StripeConnectController extends AbstractController
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
 
         // O DTO mapeará accountId e securityPin
         $dto = new StripeConnectManualDTO(); 
@@ -366,7 +362,7 @@ class StripeConnectController extends AbstractController
     public function saveSecurityPin(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         // Criar o formulário para salvar o PIN de segurança
@@ -413,14 +409,16 @@ class StripeConnectController extends AbstractController
         StripeConnectAccount $account,
         PaymentConfigurationGuard $guard
     ): Response {
-        
-        // Verifica se as configurações estão travadas por causa de pedidos pendentes
-        if ($guard->isConfigurationLocked($account->getProfile())) {
-            $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes de pagamento usando o Stripe.');
-            return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
+        $profile = $account->getProfile();
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+
+        // Bloqueio por segurança se houver pedidos pendentes
+        if ($guard->isConfigurationLocked($profile)) {
+            $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes usando o Stripe.');
+            return $this->redirect($returnUrl);
         }
 
-        // Capturamos o estado inicial antes do formulário alterar a entidade
+        // Estado inicial antes da alteração
         $wasAlreadySilent = !$account->isAllowPix() && 
                             !$account->isAllowCreditCard() && 
                             !$account->isAllowTicket();
@@ -432,42 +430,60 @@ class StripeConnectController extends AbstractController
 
         $form->handleRequest($request);
 
-        // Url de retorno
-        $returnUrl = $this->urlResolver->resolveRoute('gateway.index');
-
         if ($form->isSubmitted() && $form->isValid()) {
             $this->em->flush();
 
-            // Verificamos o novo estado
+            // Verifica se a conta ficou sem nenhum método permitido
             $isSilentNow = !$account->isAllowPix() && 
-                           !$account->isAllowCreditCard() && 
-                           !$account->isAllowTicket();
+                        !$account->isAllowCreditCard() && 
+                        !$account->isAllowTicket();
 
-            // Desativar opção de pagamentos online do perfil
+            // Sincronização com PaymentMethods
             if ($isSilentNow) {
-                $settings = $account->getProfile()->getPaymentMethodSetting();
-                if ($settings !== null && $settings->getEnableOnlinePayment()) {
-                    $settings->setEnableOnlinePayment(false);
-                    $this->em->persist($settings);
-                    $this->em->flush();
+                $settings = $profile->getPaymentMethods();
+                
+                if ($settings) {
+                    $hasChanged = false;
+
+                    // Desativa Pix se o gateway era Stripe
+                    if ($settings->getPixOnlineGateway() === Gateway::STRIPE) {
+                        $settings->setPixOnlineEnabled(false);
+                        $hasChanged = true;
+                    }
+
+                    // Desativa Cartão se o gateway era Stripe
+                    if ($settings->getCardOnlineGateway() === Gateway::STRIPE) {
+                        $settings->setCardOnlineEnabled(false);
+                        $hasChanged = true;
+                    }
+
+                    // Desativa Boleto (Ticket) se o gateway era Stripe
+                    if ($settings->getTicketOnlineGateway() === Gateway::STRIPE) {
+                        $settings->setTicketOnlineEnabled(false);
+                        $hasChanged = true;
+                    }
+
+                    if ($hasChanged) {
+                        $this->em->flush();
+                    }
                 }
             }
             
-            // Só notifica se ACABOU de ficar silencioso (mudança de estado)
+            // Notificação de alerta caso a conta tenha sido "silenciada"
             if ($isSilentNow && !$wasAlreadySilent) {
                 $this->notificationService->notifyWorkspace(
-                    $account->getProfile()->getId(),
+                    $profile->getId(),
                     'Gateway Stripe sem métodos ativos',
-                    'Atenção: A conta ' . $account->getEmail() . ' está sem métodos de pagamento ativos no checkout.',
+                    sprintf('A conta Stripe (%s) foi desativada para recebimentos no checkout.', $account->getEmail()),
                     Notification::TYPE_WARNING,
                     $returnUrl
                 );
             }
             
-            $this->addFlash(Toast::SUCCESS, 'Preferências do Stripe atualizadas.');
+            $this->addFlash(Toast::SUCCESS, 'Preferências do Stripe atualizadas com sucesso.');
         }
 
-        return $this->redirect($this->urlResolver->resolveRoute('gateway.index'));
+        return $this->redirect($returnUrl);
     }
 
     private function getAuthenticatedUser(): User
