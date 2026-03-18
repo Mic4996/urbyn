@@ -45,7 +45,7 @@
             <div class="space-y-6">
                 {# Lista de Dias (Scroll Horizontal) #}
                 <div class="flex gap-3 overflow-x-auto pb-4 scrollbar-hide py-1 snap-x">
-                    {% for child in form.scheduled_day %}
+                    {% for child in form.scheduledDay %}
                         {% set attr = child.vars.attr %}
                         <label class="group cursor-pointer block flex-shrink-0 snap-start card-selector">
                             {{ form_widget(child, {'attr': {'class': 'js-schedule-day hidden'}}) }}
@@ -76,18 +76,18 @@
                 {# Grid de Horários #}
                 <div class="space-y-3">
                     <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Horários Disponíveis</p>
-                    <div id="js-hour-container" data-current-hour="{{ form.scheduled_hour.vars.value|default('') }}" class="grid grid-cols-3 sm:grid-cols-4 gap-2 transition-opacity duration-200">
+                    <div id="js-hour-container" data-current-hour="{{ form.scheduledHour.vars.value|default('') }}" class="grid grid-cols-3 sm:grid-cols-4 gap-2 transition-opacity duration-200">
                         {# Populado via JS #}
                     </div>
-                    {% do form.scheduled_hour.setRendered %}
+                    {% do form.scheduledHour.setRendered %}
                 </div>
             </div>
 
             {# Template Protótipo para o JS #}
             <template id="js-hour-item-template">
-                {% set isDisabled = form.scheduled_hour.vars.disabled %}
+                {% set isDisabled = form.scheduledHour.vars.disabled %}
                 <label class="cursor-pointer group card-selector">
-                    <input type="radio" name="{{ form.scheduled_hour.vars.full_name }}" value="__HOUR__" class="js-scheduled-hour hidden" {{ isDisabled ? 'disabled' : '' }}>
+                    <input type="radio" name="{{ form.scheduledHour.vars.full_name }}" value="__HOUR__" class="js-scheduled-hour hidden" {{ isDisabled ? 'disabled' : '' }}>
                     
                     <div class="relative py-2.5 px-2 text-center border border-indigo-100 dark:border-indigo-900/30 rounded-xl bg-white dark:bg-gray-800 transition-all duration-200 group-hover:border-indigo-300 shadow-sm">
                         <span class="block text-xs font-black text-gray-700 dark:text-gray-200 group-hover:text-indigo-600">

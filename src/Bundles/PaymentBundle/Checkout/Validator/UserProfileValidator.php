@@ -31,8 +31,8 @@ class UserProfileValidator implements CheckoutValidatorInterface
             ]);
 
             return CheckoutValidationResult::deny(
-                'Para finalizar seu pedido, você precisa estar conectado. ' . 
-                '<a href="' . $loginUrl . '" class="font-bold underline text-indigo-600">Clique aqui para entrar ou criar sua conta</a>.'
+                'Autenticação Necessária. ' . 
+                '<a href="' . $loginUrl . '" class="font-black border-b border-current">Entre ou crie sua conta</a> para finalizar o pedido.'
             );
         }
         
@@ -43,8 +43,8 @@ class UserProfileValidator implements CheckoutValidatorInterface
             ]);
 
             return CheckoutValidationResult::deny(
-                'Seu número de telefone é obrigatório. ' .
-                '<a href="'.$profileUrl.'" class="font-bold underline text-indigo-600">Clique aqui para atualizar seu perfil</a>.'
+                'Seu número de contato é essencial para finalizar o pedido. ' .
+                '<a href="'.$profileUrl.'" class="font-black border-b border-current">Atualize seu perfil aqui</a>.'
             );
         }
 
@@ -53,8 +53,8 @@ class UserProfileValidator implements CheckoutValidatorInterface
         if (!$user->getAddress() || empty($user->getAddress()->getStreet())) {
             $addressUrl = $this->urlGenerator->generate('app_user.address', ['redirect' => $returnUrl]);
             return CheckoutValidationResult::deny(
-                'Para prosseguirmos com seu pedido, precisamos da sua localização. ' .
-                '<a href="'.$addressUrl.'" class="font-bold underline text-indigo-600">Cadastrar endereço</a>.'
+                'Precisamos da sua localização para validar a logística. ' .
+                '<a href="'.$addressUrl.'" class="font-black border-b border-current">Cadastre seu endereço</a>.'
             );
         }
 

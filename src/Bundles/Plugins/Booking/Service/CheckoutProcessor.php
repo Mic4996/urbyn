@@ -2,11 +2,11 @@
 
 namespace App\Bundles\Plugins\Booking\Service;
 
+use App\Bundles\Core\Dto\Order\OrderCheckoutDto;
 use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Plugins\Booking\Entity\OrderItem;
-use App\Bundles\Plugins\Booking\Dto\BookingOrderCheckoutDto;
 use App\Bundles\Plugins\Booking\Entity\ShoppingList;
 use App\Enum\OrderStatus;
 use App\Event\Order\OrderCreatedEvent;
@@ -24,7 +24,7 @@ class CheckoutProcessor
         private readonly LoggerInterface $logger
     ) {}
 
-    public function process(ShoppingList $cart, BookingOrderCheckoutDto $dto, array $dayOptions): BookingOrder
+    public function process(ShoppingList $cart, OrderCheckoutDto $dto, array $dayOptions): BookingOrder
     {
         return $this->em->wrapInTransaction(function() use ($cart, $dto, $dayOptions) {
             try {

@@ -1,33 +1,75 @@
-{% extends '/base.html.twig' %}
+{% extends '@BookingPlugin/layout/frontend.html.twig' %}
 {% import 'macros/form_macros.html.twig' as form_macros %}
+{% import 'macros/ui.html.twig' as ui %}
 
-{% block title %}Finalizar Pedido - {{ workspaceProfile.name }} - {{ parent() }}{% endblock %}
+{% block title %}Finalizar Pedido -
+	{{ workspaceProfile.name }}
+	-
+	{{ parent() }}
+{% endblock %}
 
-{% block body %}
-    {{ parent() }}
-    <div class="w-full pt-4 pb-2 sm:pb-4">
+{% block content %}
 
-        {% set breadcrumbs = [
-            { 'title': workspaceProfile.name, 'route': 'booking_client.shopping_list.index', 'params': { 
-                'workspace_profile_slug': workspaceProfile.getSlug() 
-                } 
-            }
-        ] %}
+	{% set breadcrumbs = [
+        { 
+            'title': workspaceProfile.name, 
+            'route': 'booking_client.catalog.index', 
+            'params': { 'workspace_profile_slug': workspaceProfile.getSlug() } 
+        },
+        { 
+            'title': 'Minha Lista', 
+            'route': 'booking_client.shopping_list.index', 
+            'params': { 'workspace_profile_slug': workspaceProfile.getSlug() } 
+        },
+        { 'title': 'Finalizar Pedido' }
+    ] %}
 
-        {% set page_header_data = {
-            'back_route_name': 'booking_client.shopping_list.index',
-            'back_route_params': { 'workspace_profile_slug': workspaceProfile.getSlug() },
-            'urlLogo': commercial_logo_path(workspaceProfile),
-            'breadcrumbs': breadcrumbs,
-            'title': 'Finalizar Pedido'
-        } %}
+	{{ ui.page_header({
+        'title': 'Finalizar Pedido',
+        'back_url': path('booking_client.shopping_list.index', { 'workspace_profile_slug': workspaceProfile.getSlug() }),
+        'urlLogo': commercial_logo_path(workspaceProfile),
+        'breadcrumbs': breadcrumbs
+    }) }}
 
-        {% include '/partials/_page_header_with_logo.html.twig' with page_header_data %}
-        
-        {# ----------------------------------------------------------- #}
-        {# Início do Formulário de Checkout #}
-        {# ----------------------------------------------------------- #}
-        {{ form_start(form, {
+    {% if not validation.isAllowed() %}
+        <div class="flex flex-col items-center justify-center min-h-[550px] px-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+            <div class="relative mb-12">
+                <div class="absolute inset-0 bg-zinc-100/50 dark:bg-zinc-800/30 rounded-[3rem] rotate-3 scale-110"></div>
+                <div class="relative flex items-center justify-center w-24 h-24 bg-white dark:bg-zinc-900 border border-zinc-200/60 dark:border-zinc-800 rounded-[2.5rem] shadow-sm">
+                    <svg class="w-10 h-10 text-zinc-300 dark:text-zinc-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4M10 14l4 4m0-4l-4 4" />
+                    </svg>
+                </div>
+            </div>
+            <div class="text-center max-w-sm flex flex-col items-center">
+                <h2 class="text-2xl font-black text-zinc-900 dark:text-zinc-100 mb-4 tracking-tight">
+                    Checkout Indisponível
+                </h2>
+                
+                <p class="text-zinc-400 dark:text-zinc-500 text-[13px] leading-relaxed mb-6 uppercase tracking-widest font-medium">
+                    Restrição Detectada
+                </p>
+                <div class="max-w-[300px]">
+                    <span class="font-medium text-zinc-800 dark:text-zinc-200 leading-snug tracking-tight">
+                        {{ validation.getMessage()|raw }}
+                    </span>
+                </div>
+                <div class="mt-8 h-px w-12 bg-zinc-200 dark:bg-zinc-800"></div>
+            </div>
+            <a href="{{ path('booking_client.shopping_list.index', { 'workspace_profile_slug': workspaceProfile.slug }) }}" 
+            class="mt-12 group flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all">
+                <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                </svg>
+                Voltar ao Início
+            </a>
+        </div>
+    {% else %}
+
+		{# ----------------------------------------------------------- #}
+		{# Início do Formulário de Checkout #}
+		{# ----------------------------------------------------------- #}
+		{{ form_start(form, {
             'method': 'POST',
             'attr' : {
                 'class': 'js-checkout-form',
@@ -36,56 +78,66 @@
             }
         }) }}
 
-        <div class="mt-8">
-            
-            {# Layout em Duas Colunas (Responsivo) #}
-            <div class="lg:grid lg:grid-cols-3 lg:gap-8">
+			<div
+			class="mt-8"> {# Layout em Duas Colunas (Responsivo) #}
+			<div class="lg:grid lg:grid-cols-3 lg:gap-8">
 
-                <div class="lg:col-span-2 space-y-6"> 
-                    {# Partials Core #}
-                    {% include '@Core/components/checkout/_delivery_section.html.twig' with {
+				<div class="lg:col-span-2 space-y-6">
+					<div>
+						{% include '@Core/components/checkout/_delivery_section.html.twig' with {
                         form: form,
-                        change_user_address: true
+                        change_user_address: true,
+                        deliveryTypes: deliveryTypes
                     } only %}
-                    {% include '@Core/components/checkout/_schedule_section.html.twig' with {
-                        form: form,
-                        default_type: firstType is not null and firstType.isPickup() ? 'pickup' : 'delivery'
+					</div>
+					<div class="mt-10">
+						{% include '@Core/components/checkout/_schedule_section_v2.html.twig' with {
+                            form: form,
+                            deliveryTypes: deliveryTypes,
+                            scheduleOptions: scheduleOptions
+                        } only %}
+					</div>
+					<div class="mt-10">
+						{% include '@Core/components/checkout/_payment_section_v2.html.twig' with {
+                        paymentMethods: paymentMethods,
+                        form: form
                     } only %}
-                    {% include '@Core/components/checkout/_payment_section.html.twig' %}
-                    {# Seção de Notas #}
-                    <div class="space-y-3">
-                        <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300">{{ form.notes.vars.label }}</h3>
-                        {{ form_widget(form.notes, {
+					</div>
+					{# Seção de Notas #}
+					<div class="space-y-3">
+						<h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300">{{ form.notes.vars.label }}</h3>
+						{{ form_widget(form.notes, {
                             'attr': {'class': ui_textarea_classes() }
                         }) }}
-                        <div id="{{ feedback_id(form.notes) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                            {{ form_errors(form.notes) }}
-                        </div>
-                    </div>
-                </div>
+						<div id="{{ feedback_id(form.notes) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+							{{ form_errors(form.notes) }}
+						</div>
+					</div>
+				</div>
 
-                <!-- Coluna de Resumo do Pedido - Ocupa 1/3 da largura no desktop -->
-                <div class="lg:col-span-1 mt-8 lg:mt-0">
-                    <div class="bg-white border border-indigo-100 dark:bg-gray-800 dark:border-indigo-900/30 group p-6 rounded-2xl shadow-sm sticky top-20">
-                        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6 border-b pb-3">
-                            Resumo da Reserva
-                        </h2>
-                        
-                        {{ include('@Core/components/checkout/_summary.html.twig', {
+				<!-- Coluna de Resumo do Pedido - Ocupa 1/3 da largura no desktop -->
+				<div class="lg:col-span-1 mt-8 lg:mt-0">
+					<div class="bg-white border border-indigo-100 dark:bg-gray-800 dark:border-indigo-900/30 group p-6 rounded-2xl shadow-sm sticky top-20">
+
+						<div class="flex items-center gap-2 mb-6">
+							{{ ux_icon('lucide:shopping-cart', {class: 'w-5 h-5 text-indigo-500'}) }}
+							<h2 class="text-lg font-bold text-gray-800 dark:text-zinc-100">Resumo do Pedido</h2>
+						</div>
+
+						{{ include('@Core/components/checkout/_summary.html.twig', {
                             'subtotalCents': shoppingList.getTotal(),
                             'totalCents': shoppingList.getTotal(),
                             'itemsCount': shoppingList.getItemsCount()
                         }) }}
 
-                        <!-- Botão de Finalizar -->
-                        {{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('justify-center mt-8 w-full') }}) }}
+						<!-- Botão de Finalizar -->
+						{{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('justify-center mt-8 w-full') }}) }}
 
-                        <p class="mt-4 text-xs text-center text-gray-500 dark:text-gray-400">Ao clicar em confirmar, você concorda com nossos termos de serviço.</p>
-                    </div>
-                </div>
-        </div>
-        {{ form_row(form._token) }}
-        {{ form_end(form, {'render_rest': false}) }}
-    </div>
-{% endblock %}
-
+						<p class="mt-4 text-xs text-center text-gray-500 dark:text-gray-400">Ao clicar em confirmar, você concorda com nossos termos de serviço.</p>
+					</div>
+				</div>
+			</div>
+			{{ form_row(form._token) }}
+			{{ form_end(form, {'render_rest': false}) }}
+		{% endif %}
+	{% endblock %}

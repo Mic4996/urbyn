@@ -21,6 +21,9 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\Regex;
 
+/**
+ * @deprecated
+ */
 abstract class BaseCheckoutType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -30,7 +33,7 @@ abstract class BaseCheckoutType extends AbstractType
 
         $builder->add('deliveryType', ChoiceType::class, [
             'label' => 'Tipo de Logistica',
-            'choices' => $config->enabledDeliveryTypes,
+            'choices' => $config->deliveryTypes,
             'choice_value' => fn(?DeliveryOption $opt) => $opt?->getType()->value,
             'choice_label' => fn(DeliveryOption $opt) => $opt->getLabel(),
             'expanded' => true,
@@ -47,7 +50,7 @@ abstract class BaseCheckoutType extends AbstractType
             // Transform: Do DTO para o Form (O DTO tem o Enum, precisamos achar o objeto Option correspondente)
             function (?DeliveryType $enumFromDto) use ($config): ?DeliveryOption {
                 if (!$enumFromDto) return null;
-                foreach ($config->enabledDeliveryTypes as $option) {
+                foreach ($config->deliveryTypes as $option) {
                     if ($option->getType() === $enumFromDto) return $option;
                 }
                 return null;
@@ -58,7 +61,22 @@ abstract class BaseCheckoutType extends AbstractType
             }
         ));
 
-        $paymentChoices = array_merge($config->enabledPaymentOnlineMethods, $config->enabledPaymentLocalMethods);
+        $builder->add('paymentMethod', ChoiceType::class, [
+            'label' => 'Forma de Pagamento',
+            'expanded' => true,
+            'multiple' => false,
+            'choices' => $config->paymentOptions,
+            'choice_value' => fn(?PaymentOption $opt) => $opt?->getMethod()->value,
+            'choice_label' => fn(PaymentOption $opt) => $opt->getLabel(),
+            'choice_attr' => fn(PaymentOption $opt) => [
+                'data-icon' => $opt->getIcon(),
+                'data-description' => $opt->getDescription(),
+                'data-flow' => $opt->getFlow()->isOnline() ? 'online' : 'local',
+                'class' => 'js-payment-method-option hidden',
+            ],
+        ]);
+
+/*         $paymentChoices = array_merge($config->enabledPaymentOnlineMethods, $config->enabledPaymentLocalMethods);
 
         $builder->add('paymentFlow', ChoiceType::class, [
             'label' => 'Como deseja pagar?',
@@ -121,7 +139,7 @@ abstract class BaseCheckoutType extends AbstractType
                 'data-icon' => $m->getIcon(),
                 'data-color' => $m->getColorClass(),
             ],
-        ]);
+        ]); */
 
         $builder->add('notes', TextareaType::class, [
             'required' => false,

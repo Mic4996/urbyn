@@ -26,6 +26,9 @@ class TailwindUiFunctions extends AbstractExtension
             new TwigFunction('ui_alert_button_primary', [$this, 'getAlertButtonPrimary']),
             new TwigFunction('ui_alert_button_secondary', [$this, 'getAlertButtonSecondary']),
             new TwigFunction('ui_alert_button_danger', [$this, 'getAlertButtonDanger']),
+            new TwigFunction('ui_radio_card_container_classes', [$this, 'getRadioCardContainerClasses']),
+            new TwigFunction('ui_radio_input_classes', [$this, 'getRadioInputClasses']),
+            new TwigFunction('ui_radio_card_label_classes', [$this, 'getRadioCardLabelClasses']),
         ];
     }
 
@@ -106,5 +109,20 @@ class TailwindUiFunctions extends AbstractExtension
     public function getAlertButtonDanger(?string $additionalClasses = null): string
     {
         return TailwindForms::combineClasses(TailwindForms::ALERT_BUTTON_DANGER_CLASSES, $additionalClasses);
+    }
+
+    public function getRadioCardContainerClasses(?string $additionalClasses = null): string
+    {
+        return TailwindForms::combineClasses(TailwindForms::RADIO_CARD_CONTAINER_CLASSES, $additionalClasses);
+    }
+
+    public function getRadioInputClasses(?string $additionalClasses = null): string
+    {
+        return TailwindForms::combineClasses(TailwindForms::RADIO_INPUT_CLASSES, $additionalClasses);
+    }
+
+    public function getRadioCardLabelClasses(?string $additionalClasses = null): string
+    {
+        return TailwindForms::combineClasses(TailwindForms::RADIO_CARD_LABEL_CLASSES, $additionalClasses);
     }
 }

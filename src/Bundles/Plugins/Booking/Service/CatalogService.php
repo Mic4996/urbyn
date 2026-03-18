@@ -170,8 +170,6 @@ class CatalogService
         $item->setMaxQuantity($form->get('maxQuantity')->getData());
         $item->setUnitType($form->get('unitType')->getData());
         $item->setUnitAmount($form->get('unitAmount')->getData());
-        $item->setIsAvailableForPickup($form->get('isAvailableForPickup')->getData());
-        $item->setIsAvailableForDelivery($form->get('isAvailableForDelivery')->getData());
         $item->setIsAvailable($form->get('isAvailable')->getData());
 
         $catalog = $item->getCatalog();

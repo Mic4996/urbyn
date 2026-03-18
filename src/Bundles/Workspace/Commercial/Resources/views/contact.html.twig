@@ -1,7 +1,7 @@
 {# @wpc/contact.html.twig #}
 {% extends '@wpc/base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
-{% import 'macros/switch_field.html.twig' as switch %}
+{% import 'macros/form_macros.html.twig' as form_macros %}
 
 {% block title %} Contato - {{ workspace.profile.name }} - {{ parent() }}{% endblock %}
 
@@ -84,7 +84,7 @@
                                 {{ form_errors(form.phone) }}
                             </div>
                         </div>
-                        {{ switch.switch_field(form.phoneIsWhatsapp) }}
+                        {{ form_macros.switch(form.phoneIsWhatsapp) }}
                     </div>
 
                     <div class="col-span-2">

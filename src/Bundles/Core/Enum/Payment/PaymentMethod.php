@@ -71,5 +71,13 @@ enum PaymentMethod: string
             default           => null,
         };
     }
+
+    public function isOnline(): bool
+    {
+        return match($this) {
+            self::PIX, self::CREDIT_CARD, self::TICKET => true,
+            default => false,
+        };
+    }
     
 }

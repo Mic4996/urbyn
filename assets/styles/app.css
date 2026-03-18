@@ -189,32 +189,49 @@ img.fileUploadPreview[data-proportion="square"] {
     opacity: 1;
 }
 
-/* --- ESTADO SELECIONADO (CHECKED) --- */
-/* Mantemos a lógica para quando está habilitado */
+/* --- ESTADO SELECIONADO (CHECKED - ATIVO) --- */
 .card-selector:has(input:checked:not(:disabled)) > div {
-    border-color: var(--color-indigo-500) !important;
-    border-width: 2px;
-    background-color: rgba(99, 102, 241, 0.05);
+    /* Usando border sutil em vez de 2px pesado para manter o estilo clean */
+    border-color: #6366f1 !important; /* Indigo-500 */
+    border-width: 1.5px;
+    background-color: rgba(99, 102, 241, 0.04); /* Fundo quase imperceptível */
+    box-shadow: 0 1px 3px 0 rgba(99, 102, 241, 0.1), 0 1px 2px -1px rgba(99, 102, 241, 0.1);
 }
 
-/* --- ESTADO SELECIONADO E DESABILITADO --- */
-/* Aqui garantimos que o check continue aparecendo, mas com estilo "ghost" */
+/* Dark Mode para Selecionado */
+.dark .card-selector:has(input:checked:not(:disabled)) > div {
+    background-color: rgba(99, 102, 241, 0.08);
+    border-color: rgba(129, 140, 248, 0.4) !important; /* Indigo-400 com transparência */
+}
+
+/* --- ESTADO SELECIONADO E DESABILITADO (GHOST) --- */
 .card-selector:has(input:checked:disabled) > div {
-    border-color: rgb(209, 213, 219) !important; /* border-gray-300 */
-    border-width: 2px;
-    background-color: rgb(243, 244, 246); /* bg-gray-100 */
-    opacity: 0.8;
+    border-color: #d1d5db !important; /* border-gray-300 */
+    background-color: #f9fafb; /* bg-gray-50 */
+    opacity: 0.6;
 }
 
-/* Forçamos a exibição da bolinha de check no estado disabled */
+.dark .card-selector:has(input:checked:disabled) > div {
+    border-color: #374151 !important; /* border-gray-700 */
+    background-color: rgba(31, 41, 55, 0.5);
+}
+
+/* --- O CHECK ICON --- */
+/* Forçamos a exibição da bolinha de check no estado selecionado */
 .card-selector:has(input:checked) .check-icon {
     opacity: 1 !important;
     transform: scale(1);
+    visibility: visible;
 }
 
-/* Se estiver desabilitado, mudamos a cor da bolinha de check para cinza */
+/* Cor da bolinha: Indigo para Ativo, Cinza para Disabled */
+.card-selector:has(input:checked:not(:disabled)) .check-icon span {
+    background-color: #4f46e5; /* indigo-600 */
+}
+
 .card-selector:has(input:disabled) .check-icon span {
-    @apply bg-gray-400 shadow-none; /* Usando utility do tailwind para simplificar */
+    background-color: #9ca3af !important; /* gray-400 */
+    box-shadow: none;
 }
 
 /* --- ESTADO DESABILITADO GERAL --- */
@@ -223,20 +240,20 @@ img.fileUploadPreview[data-proportion="square"] {
 }
 
 .card-selector:has(input:disabled) > div {
-    filter: grayscale(0.8);
+    filter: grayscale(1);
+    opacity: 0.5;
     pointer-events: none;
-}
-
-/* Dark Mode */
-.dark .card-selector:has(input:checked:disabled) > div {
-    border-color: rgb(75, 85, 99) !important; /* border-gray-600 */
-    background-color: rgba(55, 65, 81, 0.5);
-}
-
-.dark .card-selector:has(input:disabled) .check-icon span {
-    @apply bg-gray-600;
 }
 
 .js-hour-up {
     transition: color 0.3s ease;
+}
+
+.auto-save-toast {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.auto-save-toast.fade-out {
+    opacity: 0;
+    transform: translateY(20px);
 }

@@ -1,4 +1,4 @@
-{% import 'macros/switch_field.html.twig' as switch %}
+{% import 'macros/form_macros.html.twig' as form_macros %}
 {% import "macros/alert.html.twig" as alert %}
 {% set booking = current_booking() %}
 {% set booking_config = current_booking_config() %}
@@ -29,22 +29,24 @@
         <div class="col-span-2 mt-2 mb-2 gap-y-8 grid">
             {# Construção da mensagem dinâmica #}
             {% set msg = 'Os valores informados abaixo são <strong>adicionais</strong>. O preço final será a soma do valor base' %}
-            
+
             {% if hasColors and hasSizes %}
                 {% set msg = msg ~ ' + adicional de cor + adicional de tamanho.' %}
             {% elseif hasColors %}
                 {% set msg = msg ~ ' + o adicional da cor selecionada.' %}
             {% elseif hasSizes %}
                 {% set msg = msg ~ ' + o adicional do tamanho selecionado.' %}
+            {% else %}
+                {% set msg = msg ~ '.' %}
             {% endif %}
 
-            {{ alert.banner(
+            {{ alert.render(
+                'info',
                 'Configuração de Adicionais',
                 msg,
                 null,
-                null,
-                'lucide:info',
-                'lucide:calculator'
+                false,
+                margin_bottom: 'mb-0'
             ) }}
         </div>
 
@@ -206,36 +208,9 @@
             {{ form_help(form.maxQuantity, { 'help_attr': { class: ui_help_text_classes() }}) }}
         </div>
     </div>
-
-    <!-- Disponibilidade Delivery -->
-    <div class="col-span-2 lg:col-span-1">
-        {{ switch.switch_field(form.isAvailableForDelivery) }}
-        {# ---------------------------------------------------- #}
-        {# Informação/Ajuda sobre a Taxa de Entrega #}
-        {# ---------------------------------------------------- #}
-        <div class="mt-2 pl-12">
-            {% if booking.getDeliveryFeeCents() > 0 %}
-                {# Se a taxa está definida e é positiva #}
-                <p class="{{ ui_help_text_classes() }}">
-                    A taxa de entrega é de <strong>{{ booking.getDeliveryFeeAsFloat()|brl }}</strong> e será adicionada ao total do pedido se este item for reservado.
-                </p>
-            {% else %}
-                {# Se a taxa não está definida ou é 0.00 #}
-                <p class="{{ ui_help_text_classes() }}">
-                    <strong>Taxa de Entrega ({{ 'R$ 0,00'|brl }})</strong>: Para cobrar a entrega, defina um valor nas <a href="{{ path('booking_manager.settings.index') }}" class="font-medium text-indigo-600 hover:text-indigo-500">Configurações</a>.
-                </p>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- Disponibilidade Pickup -->
-    <div class="col-span-2 -mb-4">
-        {{ switch.switch_field(form.isAvailableForPickup) }}
-    </div>
-
     <!-- Disponível geral -->
-    <div class="bg-slate-100 col-span-2 dark:bg-slate-700 mb-2 mt-2 p-2 px-6 rounded-xl">
-        {{ switch.switch_field(form.isAvailable) }}
+    <div class="col-span-2">
+        {{ form_macros.switch(form.isAvailable) }}
     </div>
 
     <!-- Botão -->

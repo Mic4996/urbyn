@@ -501,10 +501,10 @@ editLogistics: function() {
         } else {
             const typeValue = selectedType.value;
             if (typeValue === 'delivery') {
-                const addressSelect = editForm.querySelector('.js-delivery-address-select');
+                const addressSelect = editForm.querySelector('.js-delivery-address-radio');
                 if (!addressSelect.value) errors.push("Selecione o endereço de entrega.");
             } else if (typeValue === 'pickup') {
-                const pickupSelect = editForm.querySelector('.js-pickup-location-select');
+                const pickupSelect = editForm.querySelector('.js-pickup-location-radio');
                 if (!pickupSelect.value) errors.push("Selecione o local de retirada.");
             }
         }
@@ -1196,6 +1196,124 @@ function theme() {
         }
     })();
 
+(function() {
+    const form = document.querySelector('.js-form-auto-submit');
+    if (!form) return;
+
+    let saveTimeout = null;
+    let countdownInterval = null;
+    let countdownSeconds = 5;
+    let toast = null;
+    let lastChangedField = null;
+    let isRollingBack = false;
+
+    const initial = new Map();
+    const fields = form.querySelectorAll('select, input, textarea');
+    
+    fields.forEach(el => {
+        const val = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+        initial.set(el, val);
+    });
+
+    const AutoSaveToast = {
+        show: () => {
+            AutoSaveToast.removeOnly();
+            
+            toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 bg-zinc-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-4 z-[9999] border border-zinc-800 animate-in fade-in slide-in-from-bottom-4';
+            toast.innerHTML = `
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-black uppercase tracking-widest text-indigo-400">Auto-Save</span>
+                    <span class="text-sm font-medium">Salvando em <strong class="text-indigo-400">${countdownSeconds}</strong>s...</span>
+                </div>
+                <button type="button" class="bg-white/10 hover:bg-white/20 px-3 py-1 rounded-lg text-[11px] font-bold transition-colors cancel-btn">Cancelar</button>
+            `;
+            
+            document.body.appendChild(toast);
+            toast.querySelector('.cancel-btn').addEventListener('click', AutoSaveToast.cancel);
+            AutoSaveToast.startCountdown();
+        },
+
+        startCountdown: () => {
+            let remaining = countdownSeconds;
+            countdownInterval = setInterval(() => {
+                remaining--;
+                if (toast) toast.querySelector('strong').textContent = remaining;
+                if (remaining <= 0) {
+                    clearInterval(countdownInterval);
+                    form.submit();
+                }
+            }, 1000);
+        },
+
+        removeOnly: () => {
+            if (toast) {
+                toast.remove();
+                toast = null;
+            }
+        },
+
+        cancel: () => {
+            clearTimeout(saveTimeout);
+            clearInterval(countdownInterval);
+            
+            if (lastChangedField) {
+                isRollingBack = true; // Ativa a trava
+                const originalValue = initial.get(lastChangedField);
+                
+                if (lastChangedField.type === 'checkbox' || lastChangedField.type === 'radio') {
+                    lastChangedField.checked = originalValue;
+                } else {
+                    lastChangedField.value = originalValue;
+                }
+                
+                // Dispara o evento, mas a trava 'isRollingBack' vai impedir o loop
+                lastChangedField.dispatchEvent(new Event('change', { bubbles: true }));
+                
+                isRollingBack = false; // Libera a trava
+                lastChangedField = null;
+            }
+
+            AutoSaveToast.removeOnly();
+        },
+
+        trigger: (field) => {
+            lastChangedField = field;
+            AutoSaveToast.removeOnly(); // Limpa sem rollback para começar novo timer
+            AutoSaveToast.show();
+        }
+    };
+
+    const handleFieldChange = (e) => {
+        // Se a mudança veio do cancelamento (rollback), ignore!
+        if (isRollingBack) return;
+
+        const el = e.currentTarget;
+        const currentVal = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+
+        if (currentVal === initial.get(el)) {
+            AutoSaveToast.removeOnly();
+            clearTimeout(saveTimeout);
+            clearInterval(countdownInterval);
+            return;
+        }
+
+        if (el.type === 'checkbox' || el.type === 'radio' || el.tagName === 'SELECT') {
+            AutoSaveToast.trigger(el);
+        } else {
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => AutoSaveToast.trigger(el), 1000);
+        }
+    };
+
+    fields.forEach(el => {
+        const eventType = (el.type === 'checkbox' || el.type === 'radio' || el.tagName === 'SELECT') ? 'change' : 'input';
+        el.addEventListener(eventType, handleFieldChange);
+    });
+
+    window.AutoSaveToast = AutoSaveToast;
+})();
+
 /*     (function() {
         const form = document.getElementById('payment-methods-form');
         if (!form) return;
@@ -1217,7 +1335,7 @@ function theme() {
         }
     })(); */
 
-    (function() {
+/*     (function() {
         const form = document.querySelector('.js-form-auto-submit');
         if (!form) return;
 
@@ -1276,10 +1394,7 @@ function theme() {
             remove: () => {
                 if (toast) {
                     toast.classList.add('fade-out');
-                /*  setTimeout(() => {
-                        toast.remove();
-                        toast = null;
-                    }, 300); */
+               
                 }
             },
 
@@ -1314,8 +1429,6 @@ function theme() {
             },
         };
 
-        // --- Novo Handler de Eventos Unificado e Simplificado ---
-        
         const handleFieldChange = (e) => {
             const el = e.currentTarget;
 
@@ -1358,7 +1471,7 @@ function theme() {
         // Disponibiliza globalmente (mantido)
         window.AutoSaveToast = AutoSaveToast;
     })();
-
+ */
 
     (() => {
         const container = document.getElementById("activity-timeline");

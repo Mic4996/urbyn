@@ -48,7 +48,16 @@ class TailwindForms
     public const ALERT_BUTTON_SECONDARY_CLASSES = 'inline-flex items-center gap-2 px-3 py-1.5 bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-md text-[11px] font-bold transition-colors dark:bg-zinc-800 dark:text-slate-300 dark:border-slate-700';
 
     public const ALERT_BUTTON_DANGER_CLASSES = 'text-[12px] font-bold text-red-600 hover:text-red-700 underline flex items-center gap-1 transition-colors dark:text-red-400 dark:hover:text-red-300';
-        
+     
+    // Classes para o CONTAINER do Radio Card (O card que envolve o input)
+    public const RADIO_CARD_CONTAINER_CLASSES = 'flex items-center p-4 rounded-xl border border-slate-200 bg-white cursor-pointer transition-all hover:border-indigo-500 has-[:checked]:border-indigo-600 has-[:checked]:ring-1 has-[:checked]:ring-indigo-600/20 dark:bg-zinc-950 dark:border-slate-700 dark:hover:border-indigo-400';
+
+    // Classes para o INPUT RADIO em si (A bolinha)
+    public const RADIO_INPUT_CLASSES = 'size-4 text-indigo-600 border-slate-300 focus:ring-indigo-500 focus:ring-offset-white dark:border-slate-600 dark:bg-zinc-900 dark:focus:ring-offset-zinc-950';
+
+    // Classes para o TEXTO dentro do Radio Card
+    public const RADIO_CARD_LABEL_CLASSES = 'ml-3 block text-sm font-medium text-slate-700 dark:text-slate-300';
+
     /**
      * Combina classes base com classes adicionais.
      */

@@ -31,6 +31,12 @@ trait BookingConfigurationTrait
     #[ORM\Column(type: Types::INTEGER, options: ["default" => 7])]
     private int $schedulingMaxDays = 7;
 
+    #[ORM\Column(type: Types::BOOLEAN, options: ["default" => false])]
+    private bool $isDeliveryEnabled = true;
+
+    #[ORM\Column(type: Types::BOOLEAN, options: ["default" => false])]
+    private bool $isPickupEnabled = true;
+
     public function getDeliveryFeeCents(): int { return $this->deliveryFeeCents; }
     public function setDeliveryFeeCents(int $fee): self { $this->deliveryFeeCents = $fee; return $this; }
     
@@ -87,5 +93,27 @@ trait BookingConfigurationTrait
     { 
         $this->schedulingMaxDays = $days; 
         return $this; 
+    }
+
+    public function isDeliveryEnabled(): bool
+    {
+        return $this->isDeliveryEnabled;
+    }
+
+    public function setIsDeliveryEnabled(bool $isDeliveryEnabled): self
+    {
+        $this->isDeliveryEnabled = $isDeliveryEnabled;
+        return $this;
+    }
+
+    public function isPickupEnabled(): bool
+    {
+        return $this->isPickupEnabled;
+    }
+
+    public function setIsPickupEnabled(bool $isPickupEnabled): self
+    {
+        $this->isPickupEnabled = $isPickupEnabled;
+        return $this;
     }
 }

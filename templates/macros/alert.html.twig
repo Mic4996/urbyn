@@ -1,5 +1,5 @@
 {# templates/macros/alert.html.twig #}
-{% macro render(type = 'info', title = null, message = null, actions = null, dismissible = true) %}
+{% macro render(type = 'info', title = null, message = null, actions = null, dismissible = true, margin_bottom = 'mb-6') %}
     {% set variants = {
         'info':    'border-l-indigo-600',
         'warning': 'border-l-amber-500',
@@ -22,7 +22,7 @@
     } %}
 
     {# Alterado para bg-white e shadow-sm para destacar do fundo da página #}
-    <div class="flex items-start gap-4 p-4 bg-white border border-gray-200 border-l-[6px] rounded-md {{ variants[type]|default(variants.info) }} mb-6 relative group transition-all shadow-sm dark:bg-zinc-950 dark:border-zinc-800" role="alert">
+    <div class="flex items-start gap-4 p-4 bg-white border border-gray-200 border-l-[6px] rounded-md {{ variants[type]|default(variants.info) }} {{ margin_bottom }} relative group transition-all shadow-sm dark:bg-zinc-950 dark:border-zinc-800" role="alert">
         
         {# Ícone minimalista #}
         <div class="flex-shrink-0 mt-0.5 {{ icon_colors[type]|default(icon_colors.info) }}">

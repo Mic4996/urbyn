@@ -1,234 +1,153 @@
 {% extends '@BookingPlugin/layout/frontend.html.twig' %}
 {% import '@BookingPlugin/macros/item.html.twig' as item_macros %}
 {% import 'components/dialog_macros.html.twig' as dialogs %}
+{% import 'macros/ui.html.twig' as ui %}
 
-{% block title %}Minha Lista - {{ workspaceProfile.name }} | {{ parent() }}{% endblock %}
+{% block title %}Minha Lista -
+	{{ workspaceProfile.name }}
+	|
+	{{ parent() }}
+{% endblock %}
 
 {% block content %}
-    {% set breadcrumbs = [
-        { 'title': workspaceProfile.name, 'route': 'booking_client.catalog.index', 'params': { 
-            'workspace_profile_slug': workspaceProfile.getSlug() 
-            } 
-        }
+	{% set breadcrumbs = [
+        { 
+            'title': workspaceProfile.name, 
+            'route': 'booking_client.catalog.index', 
+            'params': { 'workspace_profile_slug': workspaceProfile.getSlug() } 
+        },
+        { 'title': 'Minha Lista' }
     ] %}
-
-    {% set page_header_data = {
-        'back_route_name': 'booking_client.catalog.index',
-        'back_route_params': { 'workspace_profile_slug': workspaceProfile.getSlug() },
+	{{ ui.page_header({
+        'title': 'Minha Lista',
+        'back_url': path('booking_client.catalog.index', { 'workspace_profile_slug': workspaceProfile.getSlug() }),
         'urlLogo': commercial_logo_path(workspaceProfile),
-        'breadcrumbs': breadcrumbs,
-        'title': 'Minha Lista'
-    } %}
+        'breadcrumbs': breadcrumbs
+    }) }}
 
-    {% include '/partials/_page_header_with_logo.html.twig' with page_header_data %}
-
-    <div class="mt-8 max-w-7xl">
-        {% if not validation.isAllowed() and shoppingList is not null and shoppingList.items is not empty %}
-            <div role="alert" class="p-4 mb-4 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-gray-800 dark:text-yellow-400 border border-yellow-300 dark:border-yellow-700">
-                <div class="flex items-center space-x-3">
-                    {{ ux_icon('lucide:alert-triangle', { class: 'flex-shrink-0 w-5 h-5' }) }}
-                    <span class="sr-only">Aviso</span>
-                    <h3 class="text-lg font-bold">Atenção</h3>
+<div class="mt-8 max-w-5xl mx-auto px-4 pb-20">
+        
+        {# 1. MENSAGEM DE RESTRIÇÃO (Refinada e Textual) #}
+        {% if not validation.isAllowed() and shoppingList is not null and not shoppingList.items.empty %}
+            <div class="animate-in bg-zinc-50 border border-zinc-100 dark:bg-zinc-900/50 dark:border-zinc-800 duration-500 fade-in flex gap-4 items-start mb-10 px-4 py-2 rounded-2xl slide-in-from-top-2">
+                <div class="flex-shrink-0 mt-0.5">
+                    {{ ux_icon('lucide:info', { class: 'w-5 h-5 text-zinc-400' }) }}
                 </div>
-                <p class="mt-2 ml-8">
-                    {{ validation.getMessage()|boldify|raw }}
-                </p>
+                <div class="flex-1">
+                    <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                        {{ validation.getMessage()|raw }}
+                    </p>
+                </div>
             </div>
         {% endif %}
-        
-        {# Botão de Ação Principal: Finalizar Pedido #}
-        {% if shoppingList is not null and shoppingList.items is not empty %}
-            <div class="mb-8 flex flex-col sm:flex-row justify-between items-center gap-4 bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700 shadow-sm">
-                <div class="text-sm text-slate-500">
-                    Você tem <span class="font-bold text-slate-900 dark:text-white">{{ shoppingList.items|length }}</span> {{ shoppingList.items|length > 1 ? 'itens' : 'item' }} na sua lista
-                </div>
+
+        {% if shoppingList is not null and not shoppingList.items.empty %}
+            
+            {# 2. HEADER DA LISTA E BOTÃO FLUTUANTE/FIXO #}
+            <div class="flex items-center justify-between mb-8 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+                <h3 class="text-sm font-black uppercase tracking-widest text-zinc-400">
+                    {{ shoppingList.items|length }} {{ shoppingList.items|length > 1 ? 'itens' : 'item' }}
+                </h3>
+                
                 {% if validation.isAllowed() %}
                     <a href="{{ path('booking_client.checkout.index', {'workspace_profile_slug': workspaceProfile.getSlug()}) }}" 
-                    class="{{ ui_button_primary_classes() }} w-full sm:w-auto flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20">
+                       class="inline-flex items-center gap-3 px-6 py-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl text-xs font-black uppercase tracking-widest hover:opacity-90 transition-all active:scale-95 shadow-xl shadow-zinc-200/50 dark:shadow-none">
                         <span>Finalizar</span>
-                        <span class="opacity-50 text-xs">|</span>
-                        <span class="font-bold">{{ shoppingList.getItemsTotalAsFloat()|brl }}</span>
-                        {{ ux_icon('lucide:arrow-right', { class: 'w-4 h-4' }) }}
+                        <span class="w-px h-3 bg-white/20 dark:bg-black/20"></span>
+                        <span>{{ shoppingList.getItemsTotalAsFloat()|brl }}</span>
                     </a>
                 {% else %}
-                    <span class="{{ ui_button_primary_classes() }} w-full sm:w-auto flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 opacity-50 cursor-not-allowed pointer-events-none" title="Não é possível finalizar a reserva.">
-                        <span>Finalizar</span>
-                        <span class="opacity-50 text-xs">|</span>
-                        <span class="font-bold">{{ shoppingList.getItemsTotalAsFloat()|brl }}</span>
-                        {{ ux_icon('lucide:lock', { class: 'w-4 h-4' }) }}
-                    </span>
+                    <div class="inline-flex items-center gap-3 px-6 py-3 bg-zinc-100 dark:bg-zinc-800 text-zinc-400 rounded-xl text-xs font-black uppercase tracking-widest cursor-not-allowed">
+                        <span>Checkout Bloqueado</span>
+                        {{ ux_icon('lucide:lock', { class: 'w-3 h-3' }) }}
+                    </div>
                 {% endif %}
             </div>
-        {% endif %}
 
-        {# ----------------------------------------------------------- #}
-        {# LISTA DE ITENS #}
-        {# ----------------------------------------------------------- #}
-        {% if shoppingList is not null and shoppingList.items is not empty %}
-            <div class="space-y-4">
+            {# 3. LISTA DE ITENS MINIMALISTA #}
+            <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {% for listItem in shoppingList.items %}
-
-                    {# Item do catalogo #}
                     {% set catalogItem = listItem.item %}
+                    {% set item_search_route = path('booking_client.catalog.index', { 'workspace_profile_slug': workspaceProfile.getSlug(), 'q': catalogItem.name }) %}
 
-                    {# Define o link de busca do item #}
-                    {% set item_search_params = { 
-                        'workspace_profile_slug': workspaceProfile.getSlug(),
-                        'q': catalogItem.name
-                    } %}
-                    {% set item_search_route = path('booking_client.catalog.index', item_search_params) %}
-                    
-                    <div class="bg-white dark:bg-gray-800 shadow-md rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between">
-                        {# Informações do Item (Imagem, Nome, Cor/Tamanho/Preço) #}
-                        <div class="flex items-start space-x-4 flex-1 min-w-0 mb-4 md:mb-0">
-                        
-                            <a href="{{ item_search_route }}" 
-                                class="flex-shrink-0 h-16 w-16 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 hover:opacity-75 transition-opacity">
-                                <img src="{{ booking_item_image_path(catalogItem) }}" alt="{{ catalogItem.name }}" draggable="false" class="w-full h-full object-cover">
+                    <div class="py-6 flex items-center gap-5 group">
+                        {# Imagem Compacta #}
+                        <a href="{{ item_search_route }}" class="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
+                            <img src="{{ booking_item_image_path(catalogItem) }}" alt="{{ catalogItem.name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        </a>
+
+                        {# Info do Item #}
+                        <div class="flex-1 min-w-0">
+                            <a href="{{ item_search_route }}" class="text-base font-bold text-zinc-900 dark:text-zinc-100 hover:text-indigo-600 transition-colors truncate block">
+                                {{ catalogItem.name }}
                             </a>
-                            
-                            <div class="flex flex-col min-w-0">
-                                <div class="flex items-center gap-1.5 mb-1.5">
-                                    {# Badge para Retirada no Local #}
-                                    {% if catalogItem.isAvailableForPickup() %}
-                                        <span class="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-700/10 dark:bg-indigo-900/30 dark:text-indigo-300 dark:ring-indigo-500/20">
-                                            {{ ux_icon('lucide:store', { class: 'size-3' }) }}
-                                            Retirada
-                                        </span>
-                                    {% endif %}
-
-                                    {# Badge para Entrega #}
-                                    {% if catalogItem.isAvailableForDelivery() %}
-                                        <span class="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-700/10 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-500/20">
-                                            {{ ux_icon('lucide:truck', { class: 'size-3' }) }}
-                                            Entrega
-                                        </span>
-                                    {% endif %}
-                                </div>
-                                <a href="{{ item_search_route }}" 
-                                    class="text-lg font-semibold text-gray-900 dark:text-white truncate hover:text-indigo-600 transition-colors">
-                                    {{ catalogItem.name }}
-                                </a>
-
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                                    {% if listItem.itemColor %}
-                                        <span class="mr-3">Cor: {{ listItem.itemColor.name }}</span>
-                                    {% endif %}
-                                    {% if listItem.itemSize %}
-                                        <span>Tamanho: {{ listItem.itemSize.abbreviation }}</span>
-                                    {% endif %}
-                                </p>
-                                
-                                <p class="text-sm font-medium text-indigo-600 dark:text-indigo-400 mt-1">
-                                    {{ listItem.getEffectiveUnitPriceAsFloat()|brl }} / {{ catalogItem.unitType.getLabel() }}
-                                </p>
-                            </div>
-                        </div>
-
-                        {# Quantidade, Subtotal e Ações. Layout horizontal em MD+, vertical/bloco em SM. #}
-                        <div class="flex items-end justify-between md:items-center md:space-x-6 w-full md:w-auto pt-4 md:pt-0 border-t md:border-t-0 border-gray-100 dark:border-gray-700">
-            
-                            <div class="text-left md:text-center w-1/2 md:w-auto">
-                                <span class="block text-sm text-gray-500 dark:text-gray-400">Qtd.</span>
-                                
-                                {# Botão que preserva a tipografia original mas adiciona interação #}
-                                <button type="button" 
-                                        command="show-modal" 
-                                        commandfor="modal-edit-{{ listItem.id }}"
-                                        class="group flex items-center gap-1.5 focus:outline-none"
-                                        title="Clique para ajustar quantidade ou variações">
-                                    
-                                    <span class="block text-base font-bold text-gray-800 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                                        {{ listItem.quantity|format_quantity(catalogItem.unitType) }}
-                                        {{ catalogItem.unitType.getLabel() }}
+                            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1">
+                                <span class="text-xs text-zinc-400 font-medium tracking-tight">
+                                    {{ listItem.quantity|format_quantity(catalogItem.unitType) }} {{ catalogItem.unitType.getLabel() }}
+                                </span>
+                                {% if listItem.itemColor or listItem.itemSize %}
+                                    <span class="text-xs text-zinc-300 dark:text-zinc-700">/</span>
+                                    <span class="text-xs text-zinc-500 uppercase tracking-tighter">
+                                        {{ listItem.itemColor ? listItem.itemColor.name }} {{ listItem.itemSize ? listItem.itemSize.abbreviation }}
                                     </span>
-
-                                    {# Ícones discretos para indicar que é um seletor #}
-                                    <div class="flex flex-col text-gray-400 group-hover:text-indigo-500 opacity-60 group-hover:opacity-100 transition-all">
-                                        {{ ux_icon('lucide:chevron-up', { class: 'size-3' }) }}
-                                        {{ ux_icon('lucide:chevron-down', { class: 'size-3 -mt-1.5' }) }}
-                                    </div>
-                                </button>
-
-                                {# Renderiza o Modal de Edição (Usando o novo macro dedicado) #}
-                                {% if editForms[listItem.id] is defined %}
-                                    {{ item_macros.item_details_edit(
-                                        'modal-edit-' ~ listItem.id, 
-                                        listItem, 
-                                        editForms[listItem.id], 
-                                        booking
-                                    ) }}
                                 {% endif %}
                             </div>
                             
-                            {# Subtotal do Item #}
-                            <div class="text-right w-1/2 md:w-24">
-                                <span class="block text-sm text-gray-500 dark:text-gray-400">Subtotal</span>
-                                <span class="block text-lg font-extrabold text-gray-900 dark:text-white">
-                                    {# Uso do subtotal float, formatado para BRL. #}
-                                    {{ listItem.getTotalAsFloat()|brl }}
-                                </span>
-                            </div>
-                            
-                            {# Botão de Ação #}
-                            <div class="flex space-x-2 flex-shrink-0 ml-4 md:ml-0">
-                                <div class="flex items-center">
-                                    {# Botão que apenas abre o Modal #}
-                                    <button type="button" 
-                                            command="show-modal" 
-                                            commandfor="modal-remove-{{ listItem.id }}"
-                                            class="p-2 text-red-500 hover:text-red-700 rounded-full hover:bg-red-50 dark:hover:bg-red-900/50 transition-colors"
-                                            title="Remover Item">
-                                        {{ ux_icon('lucide:trash-2', { class: 'h-5 w-5' }) }}
-                                    </button>
-                                    {% if deleteForms[listItem.id] is defined %}
-                                        {{ dialogs.form_confirm_dialog(
-                                            'modal-remove-' ~ listItem.id,
-                                            'Remover item da lista?',
-                                            'Você está prestes a remover ' ~ ('**' ~ listItem.item.name ~ '**')|boldify ~ ' da sua lista.',
-                                            deleteForms[listItem.id],
-                                            'Sim, remover',
-                                            'Manter item'
-                                        ) }}
-                                    {% endif %}
-                                </div>
+                            {# Ações de Edição/Remoção em linha #}
+                            <div class="mt-3 flex items-center gap-4">
+                                <button type="button" command="show-modal" commandfor="modal-edit-{{ listItem.id }}" class="text-[10px] font-black uppercase tracking-widest text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">
+                                    Editar
+                                </button>
+                                <button type="button" command="show-modal" commandfor="modal-remove-{{ listItem.id }}" class="text-[10px] font-black uppercase tracking-widest text-red-400/70 hover:text-red-600 transition-colors">
+                                    Remover
+                                </button>
                             </div>
                         </div>
+
+                        {# Preço à Direita #}
+                        <div class="text-right">
+                            <p class="text-lg font-black text-zinc-900 dark:text-zinc-100 tracking-tighter">
+                                {{ listItem.getTotalAsFloat()|brl }}
+                            </p>
+                        </div>
                     </div>
+
+                    {# Modais Invisíveis #}
+                    {% if editForms[listItem.id] is defined %}
+                        {{ item_macros.item_details_edit('modal-edit-' ~ listItem.id, listItem, editForms[listItem.id], booking) }}
+                    {% endif %}
+                    {% if deleteForms[listItem.id] is defined %}
+                        {{ dialogs.form_confirm_dialog('modal-remove-' ~ listItem.id, 'Remover item?', 'Remover ' ~ catalogItem.name ~ ' da sua lista?', deleteForms[listItem.id], 'Sim, remover', 'Manter') }}
+                    {% endif %}
                 {% endfor %}
             </div>
-            
-            {# Resumo do Pedido (Total) #}
-            <div class="mt-8 p-6 bg-white dark:bg-gray-800 rounded-lg shadow-xl border-t-4 border-indigo-600">
-                {# Total Final #}
-                <div class="flex justify-between items-center">
-                    <span class="text-xl font-bold text-gray-900 dark:text-white">Total dos iten(s)</span>
-                    <span class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
+
+            {# 4. RESUMO TOTAL (Minimalista) #}
+            <div class="mt-12 pt-8 border-t-2 border-zinc-900 dark:border-zinc-100 flex justify-between items-end">
+                <div>
+                    <h4 class="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 mb-1">Total Estimado</h4>
+                    <p class="text-xs text-zinc-400 max-w-[200px]">Custos de entrega/retirada serão calculados no checkout.</p>
+                </div>
+                <div class="text-right">
+                    <span class="text-2xl font-black text-zinc-900 dark:text-zinc-100 tracking-tighter">
                         {{ shoppingList.getItemsTotalAsFloat()|brl }}
                     </span>
                 </div>
-                <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">O total não inclui custos de entrega, que serão calculados na próxima etapa.</p>
             </div>
 
         {% else %}
-            {# Estado Vazio #}
-            <div class="bg-white dark:bg-slate-800 dark:border-gray-700 flex flex-col items-center justify-center mt-12 p-8 rounded-xl text-center">
-                {{ ux_icon('lucide:package-open', { class: 'size-16 mb-4 text-indigo-600 dark:text-indigo-400' }) }}
-                <h3 class="text-xl font-semibold text-gray-800 dark:text-white mb-2">Sua lista de reserva está vazia</h3>
-                <p class="text-slate-600 dark:text-slate-400 mb-6">
-                {# {% if not validation.isAllowed() %}
-                    {{ validation.getMessage()|boldify|raw }}
-                {% else %} #}
-                    Parece que você ainda não adicionou nenhum item.
-                {# {% endif %} #}
-                </p>
+            {# ESTADO VAZIO #}
+            <div class="flex flex-col items-center justify-center py-24 text-center">
+                <div class="w-20 h-20 bg-zinc-50 dark:bg-zinc-900 rounded-3xl flex items-center justify-center mb-6">
+                    {{ ux_icon('lucide:shopping-bag', { class: 'w-8 h-8 text-zinc-300' }) }}
+                </div>
+                <h3 class="text-xl font-bold text-zinc-900 dark:text-zinc-100 mb-2">Sua lista está vazia</h3>
+                <p class="text-sm text-zinc-500 mb-8 max-w-[280px]">Parece que você ainda não escolheu seus produtos favoritos.</p>
                 <a href="{{ path('booking_client.catalog.index', {'workspace_profile_slug': workspaceProfile.getSlug()}) }}" 
-                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm 
-                            text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
-                    Começar a adicionar itens
+                   class="px-8 py-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-black uppercase tracking-[0.2em] rounded-xl">
+                    Explorar Catálogo
                 </a>
             </div>
         {% endif %}
-
     </div>
 {% endblock %}

@@ -1,0 +1,77 @@
+{# templates/macros/ui.html.twig #}
+{% macro page_header(options = {}) %}
+    {# Defaults #}
+    {% set title = options.title|default('Título') %}
+    {% set back_url = options.back_url|default(null) %}
+    {% set urlLogo = options.urlLogo|default(null) %}
+    {% set breadcrumbs = options.breadcrumbs|default([]) %}
+    {# Slots para busca e ações extras #}
+    {% set search_html = options.search_html|default(null) %}
+    {% set actions_html = options.actions_html|default(null) %}
+
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        
+        <div class="flex items-center gap-x-4 min-w-0">
+            {# Botão de Voltar #}
+            {% if back_url %}
+                <a href="{{ back_url }}"
+                   class="flex flex-shrink-0 h-10 w-10 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:text-gray-300 dark:hover:bg-zinc-800 transition-colors">
+                    {{ ux_icon('lucide:chevron-left', { 'class': 'h-6 w-6' }) }}
+                </a>
+            {% endif %}
+
+            {# Logo Comercial #}
+            {% if urlLogo %}
+                <div class="flex-shrink-0 overflow-hidden rounded-full size-10 border border-gray-100 dark:border-zinc-800 {{ back_url ? '-ml-2' : '' }}">
+                    <img src="{{ urlLogo }}" alt="Logo" class="w-full h-full object-cover" draggable="false">
+                </div>
+            {% endif %}
+
+            {# Breadcrumb e Título #}
+            <div class="min-w-0">
+                {% if breadcrumbs is not empty %}
+                    <nav aria-label="Breadcrumb" class="mb-0.5">
+                        <ol role="list" class="flex items-center space-x-1.5">
+                            {% for crumb in breadcrumbs %}
+                                <li class="flex items-center">
+                                    {% if not loop.first %}
+                                        <span class="text-gray-300 dark:text-zinc-700 mr-1.5">/</span>
+                                    {% endif %}
+
+                                    {% if crumb.route is defined and not loop.last %}
+                                        <a href="{{ path(crumb.route, crumb.params|default({})) }}" 
+                                           class="text-[11px] font-medium uppercase tracking-wider text-gray-500 hover:text-indigo-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors">
+                                            {{ crumb.title }}
+                                        </a>
+                                    {% else %}
+                                        <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-zinc-600">
+                                            {{ crumb.title }}
+                                        </span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ol>
+                    </nav>
+                {% endif %}
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white truncate">
+                    {{ title }}
+                </h1>
+            </div>
+        </div>
+
+        {# Lado Direito: Busca e Ações #}
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            {% if search_html %}
+                <div class="flex-1 md:w-64 lg:w-80">
+                    {{ search_html|raw }}
+                </div>
+            {% endif %}
+            
+            {% if actions_html %}
+                <div class="flex flex-shrink-0 items-center gap-2">
+                    {{ actions_html|raw }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}

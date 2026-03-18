@@ -179,7 +179,15 @@ class PaymentMethods
      */
     public function hasOnDeliveryOptions(): bool
     {
-        return $this->acceptCash || $this->acceptCardOnDelivery || $this->acceptPixOnDelivery;
+        return $this->acceptCash || $this->acceptCardOnDelivery || $this->acceptPixOnDelivery | $this->acceptStoreCredit;
+    }
+
+    /**
+     * Retorna se o lojista aceita QUALQUER forma de pagamento online
+     */
+    public function hasOnlineOptions(): bool
+    {
+        return $this->pixOnlineEnabled || $this->cardOnlineEnabled || $this->ticketOnlineEnabled;
     }
 
     /**

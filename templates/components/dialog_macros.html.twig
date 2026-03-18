@@ -275,20 +275,6 @@
                             {{ form_start(methods_form) }}
                                 <div class="space-y-1 mb-8">
 
-                                    {# <div class="bg-indigo-50/50 border border-indigo-100 dark:bg-indigo-900/10 dark:border-indigo-800/30 p-4 rounded-2xl transition-all mb-4">
-                                        <div class="flex gap-3">
-                                            <div class="flex-shrink-0">
-                                                {{ ux_icon('lucide:info', { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
-                                            </div>
-                                            <div>
-                                                <h4 class="text-sm font-bold text-indigo-900 dark:text-indigo-200 leading-none">Disponibilidade dos Métodos</h4>
-                                                <p class="mt-1.5 text-[12px] leading-relaxed text-indigo-700/80 dark:text-indigo-400/80">
-                                                    Certos métodos de pagamento podem ser restringidos automaticamente pela plataforma <span class="font-bold">{{ app_name }}</span> ou caso existam transações pendentes que exijam a manutenção do método atual.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div> #}
-
                                     {# Pix #}
                                     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between py-4 sm:py-3 px-2 hover:bg-gray-50 dark:hover:bg-gray-700/20 rounded-xl transition-colors gap-4 sm:gap-0">
                                         <div class="flex items-center gap-3 text-gray-700 dark:text-gray-300">
@@ -298,7 +284,7 @@
                                             <span class="text-sm font-semibold">Aceitar PIX</span>
                                         </div>
                                         <div class="pl-11 sm:pl-0">
-                                            {{ form_macros.switch_field(methods_form.allowPix, margin_bottom: null) }}
+                                            {{ form_macros.switch(methods_form.allowPix, {margin_bottom: null}) }}
                                         </div>
                                     </div>
                                     
@@ -311,7 +297,7 @@
                                             <span class="text-sm font-semibold">Cartão de Crédito</span>
                                         </div>
                                         <div class="pl-11 sm:pl-0">
-                                            {{ form_macros.switch_field(methods_form.allowCreditCard, margin_bottom: null) }}
+                                            {{ form_macros.switch(methods_form.allowCreditCard, {margin_bottom: null}) }}
                                         </div>
                                     </div>
 
@@ -324,7 +310,7 @@
                                             <span class="text-sm font-semibold">Boleto Bancário</span>
                                         </div>
                                         <div class="pl-11 sm:pl-0">
-                                            {{ form_macros.switch_field(methods_form.allowTicket, margin_bottom: null) }}
+                                            {{ form_macros.switch(methods_form.allowTicket, {margin_bottom: null}) }}
                                         </div>
                                     </div>
                                 </div>

@@ -2,13 +2,13 @@
 
 namespace App\Bundles\Plugins\Booking\Controller\Client;
 
+use App\Bundles\Core\Dto\Order\OrderCheckoutDataConfigDto;
+use App\Bundles\Core\Dto\Order\OrderCheckoutDto;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Form\Order\CheckoutType;
 use App\Bundles\Core\Service\Workspace\CheckoutPolicy;
 use App\Bundles\Core\Traits\Http\HttpResponderTrait;
 use App\Bundles\PaymentBundle\Checkout\Registry\CheckoutValidatorRegistry;
-use App\Bundles\Plugins\Booking\Dto\BookingCheckoutConfigurationDto;
-use App\Bundles\Plugins\Booking\Dto\BookingOrderCheckoutDto;
-use App\Bundles\Plugins\Booking\Form\BookingCheckoutType;
 use App\Bundles\Plugins\Booking\Provider\BookingClientProvider;
 use App\Bundles\Plugins\Booking\Service\CheckoutProcessor;
 use App\Bundles\Plugins\Booking\Service\SchedulerService;
@@ -55,8 +55,7 @@ class CheckoutController extends AbstractController
             ])
         );
 
-        if (!$validation->isAllowed()) {
-            $this->addFlash(Toast::ERROR, $validation->getMessage());
+        if (!$validation->isAllowed() && $shoppingList->getItems()->isEmpty()) {
             return $this->redirectToRoute('booking_client.shopping_list.index', [
                 'workspace_profile_slug' => $profile->getSlug()
             ]);
@@ -65,27 +64,22 @@ class CheckoutController extends AbstractController
         /** @var User $user */
         $user = $this->getUser();
 
-        $enabledDeliveryTypes = $this->checkoutPolicy->getAvailableDeliveryTypes($shoppingList->getItems(), $booking);
-        // Obter o primeiro type dos types
-        $firstType = null;
-        if (count($enabledDeliveryTypes) > 0) {
-            $firstType = $enabledDeliveryTypes[0]?->getType();
-        }
-
+        $deliveryTypes = $this->checkoutPolicy->getAvailableDeliveryTypes($booking);
+        $scheduleOptions =$this->checkoutPolicy->getAvailableScheduleOptions($profile, $booking);
         $availableSlots = $this->schedulerService->getAvailableSlots($profile, $booking);
-
+        $paymentOptions = $this->checkoutPolicy->getPaymentOptions($profile);
+    
         // Setup do Formulário
-        $checkoutDto = new BookingOrderCheckoutDto();
-        $configDto = new BookingCheckoutConfigurationDto(
-            enabledDeliveryTypes: $enabledDeliveryTypes,
-            enabledPaymentOnlineMethods: $this->checkoutPolicy->getAvailablePaymentOnlineOptions($profile),
-            enabledPaymentLocalMethods: $this->checkoutPolicy->getAvailablePaymentLocalOptions($profile),
-            enabledPickupAddresses: $this->checkoutPolicy->getAvailablePickupAddresses($profile),
-            enabledUserDeliveryAddresses: $this->checkoutPolicy->getAvailableUserDeliveryAddresses($user),
-            enabledScheduleOptions: $this->checkoutPolicy->getAvailableScheduleOptions($profile, $booking, $firstType),
-            dayOptions: $availableSlots
+        $checkoutDto = new OrderCheckoutDto();
+        $configDto = new OrderCheckoutDataConfigDto(
+            deliveryTypes: $deliveryTypes,
+            paymentOptions: $paymentOptions,
+            pickupAddresses: $this->checkoutPolicy->getAvailablePickupAddresses($profile),
+            userAddresses: $this->checkoutPolicy->getAvailableUserDeliveryAddresses($user),
+            scheduleOptions: $scheduleOptions,
+            scheduleDays: $availableSlots
         );
-        $form = $this->createForm(BookingCheckoutType::class, $checkoutDto, [
+        $form = $this->createForm(CheckoutType::class, $checkoutDto, [
             'config' => $configDto
         ]);
 
@@ -94,7 +88,7 @@ class CheckoutController extends AbstractController
         if ($form->isSubmitted()) {
             if ($form->isValid()) {
                 try {
-                    /** @var BookingOrderCheckoutDto $data */
+                    /** @var OrderCheckoutDto $data */
                     $data = $form->getData();
                     $this->checkoutProcessor->process($shoppingList, $data, $availableSlots);
                     $this->addFlash(Toast::SUCCESS, 'Seu pedido foi finalizado com sucesso.');
@@ -115,7 +109,10 @@ class CheckoutController extends AbstractController
             "form" => $form->createView(),
             "workspaceProfile" => $profile,
             "shoppingList" => $shoppingList,
-            "firstType" => $firstType
+            "paymentMethods" => $profile->getPaymentMethods(),
+            "scheduleOptions" => $scheduleOptions,
+            "deliveryTypes" => $deliveryTypes,
+            "validation" => $validation
         ]);
     }
 }

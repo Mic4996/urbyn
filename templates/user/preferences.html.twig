@@ -1,6 +1,6 @@
 {# templates/user/preferences.html.twig #}
 {% extends 'base.html.twig' %}
-{% import 'macros/switch_field.html.twig' as switch %}
+{% import 'macros/form_macros.html.twig' as form_macros %}
 
 {% block title %}Preferências - Perfil Pessoal |
 	{{ parent() }}
@@ -30,7 +30,7 @@
             'method': 'post'
         }) }}
             <h2 class="dark:text-white font-semibold leading-7 mb-5 text-base text-gray-900">Aparência</h2>
-			{{ switch.switch_field(form.themeDark, 'js-theme-toggle') }}
+			{{ form_macros.switch(form.themeDark, { additional_classes: 'js-theme-toggle' }) }}
 			{{ form_widget(form.submit, { 'attr':{ class: ui_button_primary_classes('!mt-5') }}) }}
 
 			{{ form_end(form) }}

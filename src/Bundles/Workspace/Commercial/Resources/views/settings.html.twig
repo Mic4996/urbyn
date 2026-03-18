@@ -46,7 +46,7 @@
                     }
                 }) }}
                     
-                    {{ form_macros.switch_field(formSettings.isActive) }}
+                    {{ form_macros.switch(formSettings.isActive) }}
                     {{ textarea.textarea_field(formSettings.absenceMessage, style: 'resize: none;') }}
 
                     <div class="flex justify-end pt-4">
@@ -213,7 +213,7 @@
                                 <div class="size-10 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center">
                                     {{ ux_icon('lucide:qr-code', { class: 'size-5 text-emerald-600' }) }}
                                 </div>
-                                {{ form_macros.switch_field(formPaymentMethods.pixOnlineEnabled, margin_bottom: null) }}
+                                {{ form_macros.switch(formPaymentMethods.pixOnlineEnabled, { margin_bottom: null }) }}
                             </div>
                             <h4 class="font-bold text-gray-900 dark:text-white text-sm">PIX Online</h4>
                             <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Recebimento instantâneo.</p>
@@ -232,7 +232,7 @@
                                 <div class="size-10 rounded-full bg-indigo-50 dark:bg-indigo-950/30 flex items-center justify-center">
                                     {{ ux_icon('lucide:credit-card', { class: 'size-5 text-indigo-600' }) }}
                                 </div>
-                                {{ form_macros.switch_field(formPaymentMethods.cardOnlineEnabled, margin_bottom: null) }}
+                                {{ form_macros.switch(formPaymentMethods.cardOnlineEnabled, { margin_bottom: null }) }}
                             </div>
                             <h4 class="font-bold text-gray-900 dark:text-white text-sm">Cartão de Crédito</h4>
                             <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Parcelamento e maior taxa de aprovação.</p>
@@ -251,7 +251,7 @@
                                 <div class="size-10 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center">
                                     {{ ux_icon('lucide:barcode', { class: 'size-5 text-amber-600' }) }}
                                 </div>
-                                {{ form_macros.switch_field(formPaymentMethods.ticketOnlineEnabled, margin_bottom: null) }}
+                                {{ form_macros.switch(formPaymentMethods.ticketOnlineEnabled, { margin_bottom: null }) }}
                             </div>
                             <h4 class="font-bold text-gray-900 dark:text-white text-sm">Boleto Bancário</h4>
                             <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Ideal para pagamentos de maior valor.</p>
@@ -274,36 +274,44 @@
                     <div class="flex flex-wrap items-start gap-y-6">
                         {# Crédito da Loja #}
                         <div class="w-full md:w-1/2 lg:w-1/4 pr-4 border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50 last:border-0">
-                            {{ form_macros.switch_field(formPaymentMethods.acceptStoreCredit, 
-                                label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
-                                margin_bottom: 'mb-1' 
+                            {{ form_macros.switch(formPaymentMethods.acceptStoreCredit, 
+                                {
+                                    label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
+                                    margin_bottom: 'mb-1'
+                                } 
                             ) }}
                             <p class="text-[10px] text-gray-400 ml-13 leading-tight">Saldo interno do cliente</p>
                         </div>
 
                         {# Dinheiro #}
                         <div class="w-full md:w-1/2 lg:w-1/4 px-0 md:px-4 border-r-0 md:border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50">
-                            {{ form_macros.switch_field(formPaymentMethods.acceptCash, 
-                                label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
-                                margin_bottom: 'mb-1' 
+                            {{ form_macros.switch(formPaymentMethods.acceptCash, 
+                                {
+                                    label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
+                                    margin_bottom: 'mb-1'
+                                } 
                             ) }}
                             <p class="text-[10px] text-gray-400 ml-13 leading-tight">Pagamento físico no local</p>
                         </div>
 
                         {# Cartão na Entrega #}
                         <div class="w-full md:w-1/2 lg:w-1/4 px-0 md:px-4 border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50">
-                            {{ form_macros.switch_field(formPaymentMethods.acceptCardOnDelivery, 
-                                label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
-                                margin_bottom: 'mb-1' 
+                            {{ form_macros.switch(formPaymentMethods.acceptCardOnDelivery, 
+                                {
+                                    label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
+                                    margin_bottom: 'mb-1'
+                                } 
                             ) }}
                             <p class="text-[10px] text-gray-400 ml-13 leading-tight">Crédito, débito e pix.</p>
                         </div>
 
                         {# Pix na Entrega #}
                         <div class="w-full md:w-1/2 lg:w-1/4 pl-4">
-                            {{ form_macros.switch_field(formPaymentMethods.acceptPixOnDelivery, 
-                                label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
-                                margin_bottom: 'mb-1' 
+                            {{ form_macros.switch(formPaymentMethods.acceptPixOnDelivery, 
+                                {
+                                    label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
+                                    margin_bottom: 'mb-1'
+                                } 
                             ) }}
                             <p class="text-[10px] text-gray-400 ml-13 leading-tight">QR Code ou Chave Pix</p>
                         </div>

@@ -1,7 +1,7 @@
 {# @wpc/weekday_hours.html.twig #}
 {% extends '@wpc/base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
-{% import 'macros/switch_field.html.twig' as switch %}
+{% import 'macros/form_macros.html.twig' as form_macros %}
 {% import 'macros/alert.html.twig' as alert %}
 
 {% block title %} Horários - {{ workspace.profile.name }} - {{ parent() }}{% endblock %}
@@ -178,10 +178,12 @@
                                 </div>
                                 {# Switch de Aberto/Fechado #}
                                 <div class="mt-2 md:mt-0 md:ml-4">
-                                    {{ switch.switch_field(
-                                        field: day.isBusinessOpen, 
-                                        additional_classes: 'js-hour-enabled', 
-                                        label_text_classes: 'js-hour-enabled-text'
+                                    {{ form_macros.switch(
+                                        day.isBusinessOpen, 
+                                        {
+                                            additional_classes: 'js-hour-enabled', 
+                                            label_text_classes: 'js-hour-enabled-text'
+                                        }
                                     )}}
                                 </div>
                             </div>

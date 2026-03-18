@@ -1,11 +1,14 @@
 {% extends '@BookingPlugin/layout/backend.html.twig' %}
-{% import 'macros/switch_field.html.twig' as switch %}
+{% import 'macros/form_macros.html.twig' as form_macros %}
 {% import "components/dialog_macros.html.twig" as dialogs %}
+{% import "macros/alert.html.twig" as alert %}
 
-{% block title %}Configurações - Booking | {{ parent() }}{% endblock %}
+{% block title %}Configurações - Booking |
+	{{ parent() }}
+{% endblock %}
 
 {% block content %}
-    {{ include('partials/_page_header.html.twig', {
+	{{ include('partials/_page_header.html.twig', {
         route_name: 'booking_manager.catalog.index',
         title: 'Configurações do Plugin',
         breadcrumbs: [
@@ -14,256 +17,322 @@
         ]
     }) }}
 
-<div class="max-w-4xl mt-8">
-    {{ form_start(form, {
-        'attr': {
-            'action': path('booking_manager.settings.update'),
-            'class': 'space-y-10',
-            'data-turbo': 'false'
-        },
-        'method': 'post'
-    }) }}
+	<div
+		class="max-w-4xl mt-8 space-y-8">
+		{# _activation #}
 
-        {# --- CONFIGURAÇÕES E FUNCIONALIDADES --- #}
-        <section class="space-y-6">
-            <div class="flex items-end justify-between border-b border-gray-100 dark:border-slate-800 pb-4">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        {{ ux_icon('lucide:settings-2', { class: 'size-5 text-indigo-500' }) }}
-                        Geral e Itens
-                    </h3>
-                    <p class="text-xs text-gray-500">Controle a disponibilidade do plugin e as variantes dos seus produtos.</p>
-                </div>
-                <button type="submit" name="{{ form.submit.vars.full_name }}" class="{{ ui_button_primary_classes() }} py-1.5 text-xs">Salvar Alterações</button>
+		<div
+			class="flex flex-col gap-2 mb-6">
+			{# Status Pulse #}
+			<div class="flex items-center gap-1.5">
+				<span class="relative flex h-1.5 w-1.5">
+					{% if activationForm.isActive.vars.data %}
+						<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+						<span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+					{% else %}
+						<span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-slate-300"></span>
+					{% endif %}
+				</span>
+				<span class="text-[9px] font-black uppercase tracking-tighter {{ activationForm.isActive.vars.data ? 'text-emerald-600' : 'text-slate-400' }}">
+					{{ activationForm.isActive.vars.data ? 'Online' : 'Offline' }}
+				</span>
+			</div>
+
+			{# Form sem botão de submit #}
+			{{ form_start(activationForm) }}
+			{{ form_macros.switch(activationForm.isActive) }}
+			{{ form_rest(activationForm) }}
+			{{ form_end(activationForm) }}
+		</div>
+
+		{{ form_start(featuresForm) }}
+		<h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">Extensões</h3>
+		<div
+			class="divide-y divide-slate-100 dark:divide-zinc-800">
+
+			{# Item: Cores #}
+			<div class="py-5 flex items-center justify-between">
+				<div class="flex flex-col gap-1">
+					{{ form_label(featuresForm.hasColors, null, {'label_attr': {'class': ui_label_classes() }}) }}
+					<p class="text-xs text-slate-500">{{ featuresForm.hasColors.vars.help|raw }}</p>
+				</div>
+				{{ form_macros.switch(featuresForm.hasColors, { label: false, help: false, margin_bottom: 'mb-0' }) }}
+			</div>
+
+			{# Item: Tamanhos #}
+			<div class="py-5 flex items-center justify-between">
+				<div class="flex flex-col gap-1">
+					{{ form_label(featuresForm.hasSizes, null, {'label_attr': {'class': ui_label_classes() }}) }}
+					<p class="text-xs text-slate-500">{{ featuresForm.hasSizes.vars.help|raw }}</p>
+				</div>
+				{{ form_macros.switch(featuresForm.hasSizes, { label: false, help: false, margin_bottom: 'mb-0' }) }}
+			</div>
+
+			{# Item: Estoque #}
+			<div class="py-5 flex items-center justify-between">
+				<div class="flex flex-col gap-1">
+					{{ form_label(featuresForm.autoReactivateStock, null, {'label_attr': {'class': ui_label_classes() }}) }}
+					<p class="text-xs text-slate-500">{{ featuresForm.autoReactivateStock.vars.help|raw }}</p>
+				</div>
+				{{ form_macros.switch(featuresForm.autoReactivateStock, { label: false, help: false, margin_bottom: 'mb-0' }) }}
+			</div>
+		</div>
+
+		<div class="mt-8 flex justify-end">
+			{{ form_widget(featuresForm.submit, { 
+            'label': 'Salvar Extensões', 
+            'attr': { 
+                'class': ui_button_primary_classes() 
+            } 
+        }) }}
+		</div>
+		{{ form_rest(featuresForm) }}
+		{{ form_end(featuresForm) }}
+
+		{# Agendamento #}
+		{{ form_start(schedulingForm) }}
+
+		<div class="flex items-center justify-between mb-4">
+			<h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+				Agendamento
+			</h3>
+		</div>
+
+		{% set weekdayHoursUrl = path('wpc.weekday_hours.index') %}
+		{{ alert.render(
+			'info',
+			'Vendas sempre ativas',
+			'Mesmo com o agendamento desativado, seus clientes podem continuar comprando normalmente para entrega ou retirada imediata com base na <b data-highlight="logistics" class="font-bold hover:underline text-indigo-700 cursor-pointer">Logística e Prazos</b> e <a class="font-bold hover:underline text-indigo-700" href=' ~ weekdayHoursUrl ~ '>Horários</a> configurados.',
+			null,
+			false,
+			'mb-0'
+		) }}
+
+		<div class="divide-y divide-slate-100 dark:divide-zinc-800">
+			<div class="py-5 flex items-center justify-between">
+				<div class="flex flex-col gap-1">
+					{{ form_label(schedulingForm.isSchedulingEnabled, null, {'label_attr': {'class': ui_label_classes() }}) }}
+					<p class="text-xs text-slate-500">{{ schedulingForm.isSchedulingEnabled.vars.help|raw }}</p>
+				</div>
+				{# Usando seu macro de switch #}
+				{{ form_macros.switch(schedulingForm.isSchedulingEnabled, { label: false, help: false, margin_bottom: 'mb-0' }) }}
+			</div>
+
+			{# Área do seletor de dias #}
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+				<div class="space-y-1">
+					{{ form_label(schedulingForm.schedulingMaxDays, null, {'label_attr': {'class': ui_label_classes() }}) }}
+					<div class="w-42">
+						{{ form_widget(schedulingForm.schedulingMaxDays, { attr: { class: ui_select_classes() } }) }}
+					</div>
+					{{ form_help(schedulingForm.schedulingMaxDays, { help_attr: { class: ui_help_text_classes() }}) }}
+				</div>
+			</div>
+		</div>
+
+		<div class="mt-8 flex justify-end">
+			{{ form_widget(schedulingForm.submit, { 
+				'label': 'Salvar Agendamento', 
+				'attr': { 
+					'class': ui_button_primary_classes() 
+				} 
+			}) }}
+		</div>
+
+		{{ form_rest(schedulingForm) }}
+		{{ form_end(schedulingForm) }}
+
+
+{{ form_start(logisticsForm) }}
+
+<div id="logistics" class="space-y-10">
+    {# 1. Configurações Globais #}
+    <div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            Logística e Prazos
+        </h3>
+        <p class="text-sm text-slate-500 mt-1">Regras gerais aplicadas a todos os tipos de pedidos.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+            <div class="space-y-1">
+                {{ form_label(logisticsForm.minimumOrderValueCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(logisticsForm.minimumOrderValueCents, { attr: { class: ui_input_classes() } }) }}
+                {{ form_help(logisticsForm.minimumOrderValueCents, { help_attr: { class: ui_help_text_classes() }}) }}
             </div>
-
-            {# Linha de Destaque: Ativação Principal #}
-            <div class="p-4 rounded-2xl bg-indigo-50/40 dark:bg-indigo-900/10 border border-indigo-100/50 dark:border-indigo-800/30">
-                <div class="max-w-xs">
-                    {{ switch.switch_field(form.isActive) }}
-                </div>
-            </div>
-
-        {# Grid de Funcionalidades Específicas #}
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-4">
-            
-            {# Variação: Cores #}
-            <div class="group relative p-5 py-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-                <div class="absolute top-0 left-0 w-1 h-full bg-pink-500"></div>
-                <div class="flex items-center gap-4">
-                    <div class="flex-shrink-0 size-10 rounded-xl bg-pink-50 dark:bg-pink-900/20 flex items-center justify-center text-pink-600 dark:text-pink-400 group-hover:scale-110 transition-transform">
-                        {{ ux_icon('lucide:palette', { class: 'size-6' }) }}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <span class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Catálogo</span>
-                        {{ switch.switch_field(form.hasColors) }}
-                    </div>
-                </div>
-            </div>
-
-            {# Variação: Tamanhos #}
-            <div class="group relative p-5 py-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-                <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
-                <div class="flex items-center gap-4">
-                    <div class="flex-shrink-0 size-10 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
-                        {{ ux_icon('lucide:maximize', { class: 'size-6' }) }}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <span class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Catálogo</span>
-                        {{ switch.switch_field(form.hasSizes) }}
-                    </div>
-                </div>
-            </div>
-
-            {# Logística: Estoque #}
-            <div class="group relative p-5 py-2 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden">
-                <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
-                <div class="flex items-center gap-4">
-                    <div class="flex-shrink-0 size-10 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
-                        {{ ux_icon('lucide:refresh-cw', { class: 'size-6' }) }}
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <span class="block text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-1">Logística</span>
-                        {{ switch.switch_field(form.autoReactivateStock) }}
-                    </div>
-                </div>
-            </div>
-
-        </div>
-        </section>
-
-        {# --- LOGÍSTICA E VALORES (Centavos) --- #}
-        <section class="space-y-4">
-            <div class="flex items-end justify-between border-b border-gray-100 dark:border-slate-800 pb-4">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        {{ ux_icon('lucide:banknote', { class: 'size-5 text-indigo-500' }) }}
-                        Financeiro e Prazos
-                    </h3>
-                    <p class="text-xs text-gray-500">Taxas, valores mínimos e tempos de operação.</p>
-                </div>
-                <button type="submit" name="{{ form.submit.vars.full_name }}" class="{{ ui_button_primary_classes() }} py-1.5 text-xs">Salvar Logística</button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
-                {# Taxa de Entrega #}
-                <div class="space-y-1">
-                    {{ form_label(form.deliveryFeeCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                    {{ form_widget(form.deliveryFeeCents, { attr: { class: ui_input_classes() } }) }}
-                    {{ form_help(form.deliveryFeeCents, { help_attr: { class: ui_help_text_classes() }} ) }}
-                </div>
-
-                {# Taxa de Retirada #}
-                <div class="space-y-1">
-                    {{ form_label(form.pickupFeeCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                    {{ form_widget(form.pickupFeeCents, { attr: { class: ui_input_classes() } }) }}
-                    {{ form_help(form.pickupFeeCents, { help_attr: { class: ui_help_text_classes() }} ) }}
-                </div>
-
-                {# Valor Mínimo #}
-                <div class="space-y-1">
-                    {{ form_label(form.minimumOrderValueCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                    {{ form_widget(form.minimumOrderValueCents, { attr: { class: ui_input_classes() } }) }}
-                    {{ form_help(form.minimumOrderValueCents, { help_attr: { class: ui_help_text_classes() }} ) }}
-                </div>
-
-                <div class="hidden md:block"></div> {# Spacer #}
-
-                {# Tempo de Preparo #}
-                <div class="space-y-1">
-                    {{ form_label(form.deliveryPreparationTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                    {{ form_widget(form.deliveryPreparationTime, { attr: { class: ui_select_classes() } }) }}
-                    {{ form_help(form.deliveryPreparationTime, { help_attr: { class: ui_help_text_classes() }} ) }}
-                </div>
-
-                {# Tempo de Viagem #}
-                <div class="space-y-1">
-                    {{ form_label(form.deliveryTravelTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                    {{ form_widget(form.deliveryTravelTime, { attr: { class: ui_select_classes() } }) }}
-                    {{ form_help(form.deliveryTravelTime, { help_attr: { class: ui_help_text_classes() }} ) }}
-                </div>
-            </div>
-        </section>
-
-        {# --- SEÇÃO 3: AGENDAMENTO (O NOVO CORAÇÃO) --- #}
-        <section class="space-y-4 pb-12">
-            <div class="flex items-end justify-between border-b border-gray-100 dark:border-slate-800 pb-4">
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        {{ ux_icon('lucide:calendar-check', { class: 'size-5 text-indigo-500' }) }}
-                        Agendamento
-                    </h3>
-                    <p class="text-xs text-gray-500">Configure como os clientes podem reservar horários.</p>
-                </div>
-                {{ form_widget(form.submit, { 'label': 'Salvar Agendamento', 'attr':{ class: ui_button_primary_classes() ~ ' py-1.5 text-xs' }}) }}
-            </div>
-
-            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm space-y-6">
-                <div class="max-w-md">
-                    {{ switch.switch_field(form.isSchedulingEnabled) }}
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-gray-50 dark:border-slate-700/50">
-                    <div class="space-y-1">
-                        {{ form_label(form.schedulingMaxDays, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                        <div class="w-42">
-                            {{ form_widget(form.schedulingMaxDays, { attr: { class: ui_select_classes() } }) }}
-                        </div>
-                        {{ form_help(form.schedulingMaxDays, { help_attr: { class: ui_help_text_classes() }} ) }}
-                    </div>
-                </div>
-            </div>
-        </section>
-    {{ form_end(form) }}
-
-    {# --- ZONA DE PERIGO: DESINSTALAÇÃO DO PLUGIN --- #}
-    <section class="mt-10 pt-10 border-t border-red-100 dark:border-red-900/30">
-        <div class="mb-6">
-            <h2 class="text-sm font-bold uppercase tracking-widest text-red-600 dark:text-red-400 mb-2">Zona de Perigo</h2>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Desinstalar Plugin Booking</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
-                Esta ação removerá permanentemente todos os itens do seu catálogo, fotos, configurações de taxas e históricos de agendamento vinculados a este plugin.
-            </p>
-        </div>
-
-        <div class="w-full bg-red-50/50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-2xl p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-                <div class="space-y-1">
-                    <p class="text-sm font-medium text-red-900 dark:text-red-200">Atenção aos dados</p>
-                    <p class="text-xs text-gray-600 dark:text-gray-400 max-w-md">
-                        Ao desinstalar, um acerto financeiro (pro-rata) será processado na sua fatura da assinatura atual referente ao período de uso.
-                    </p>
-                </div>
-                <div>
-                <button command="show-modal" commandfor="confirm-uninstall-booking-modal" {{ booking.isActive ? 'disabled' : ''}} class="{{ ui_button_danger_classes() }}">
-                    {{ ux_icon('lucide:trash-2', { class: 'size-4 mr-2' }) }}
-                    Desinstalar
-                </button>
-                {% if booking.isActive %}
-                    <p class="mt-2 text-[10px] text-red-500 font-medium flex items-center gap-1">
-                        {{ ux_icon('lucide:lock', { class: 'size-3' }) }}
-                        Desative o módulo no topo da página para habilitar a desinstalação.
-                    </p>
-                {% endif %}
-                </div>
+            <div class="space-y-1">
+                {{ form_label(logisticsForm.deliveryPreparationTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(logisticsForm.deliveryPreparationTime, { attr: { class: ui_select_classes() } }) }}
+                {{ form_help(logisticsForm.deliveryPreparationTime, { help_attr: { class: ui_help_text_classes() }}) }}
             </div>
         </div>
-    </section>
+    </div>
 
-    {# --- MODAL DE CONFIRMAÇÃO --- #}
-    {% set uninstallBody %}
-        <div class="space-y-4 mt-6">
-            {# ALERTA DE DADOS (ZONA DE PERIGO) #}
-            <div class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-red-700 dark:text-red-400 text-xs leading-relaxed">
-                <div class="flex gap-3">
-                    {{ ux_icon('lucide:alert-octagon', { class: 'size-5 flex-shrink-0 text-red-600' }) }}
-                    <div>
-                        <strong class="block mb-1 text-sm font-bold">Ação Irreversível</strong>
-                        Ao confirmar, o catálogo, agendamentos e configurações do plugin serão removidos permanentemente. O sistema não poderá recuperar estes dados.
-                    </div>
+    <hr class="border-slate-100 dark:border-zinc-800">
+
+    {# 2. Seção de Entrega #}
+    <div class="space-y-6">
+        {# Cabeçalho: Explicação na Esquerda, Switch na Direita #}
+        <div class="flex items-start justify-between gap-4">
+            <div class="items-center flex gap-4">
+                <span class="flex-shrink-0 p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                    {{ ux_icon('lucide:truck', { class: 'size-6' }) }}
+                </span>
+                <div>
+                    <h4 class="font-bold text-slate-900 dark:text-white">Entrega em Domicílio</h4>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md">Habilite para que seus clientes recebam os pedidos em casa com taxas e tempos de deslocamento.</p>
                 </div>
             </div>
-
-            {# ALERTA FINANCEIRO (PRO-RATA) #}
-            {% set estimated_due = booking.installation.estimatedDueInCents %}
-            {% if estimated_due >= 50 %}
-                <div class="flex gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/30">
-                    {{ ux_icon('lucide:receipt', { class: 'size-5 text-amber-600 shrink-0' }) }}
-                    <p class="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                        <span class="font-semibold block text-sm mb-1">Acerto de Uso Proporcional</span>
-                        Um valor de <strong>{{ (estimated_due / 100)|brl }}</strong> (referente ao uso desde o último ciclo) será incluído na sua próxima fatura.
-                    </p>
-                </div>
-            {% endif %}
-
-            {# INSTRUÇÃO E CHECKBOX DE CONFIRMAÇÃO #}
-            <div class="pt-2">
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                    Confirme a desinstalação de <strong>{{ booking.installation.pluginKernelSync.name }}</strong> marcando a opção abaixo:
-                </p>
-
-                <div class="flex items-center">
-                    <div class="flex items-center h-5">
-                        {{ form_widget(uninstallBookingForm.confirm, { 'attr': { 'class': 'size-4 rounded border-gray-300 text-red-600 focus:ring-red-500 cursor-pointer' } }) }}
-                    </div>
-                    <div class="ml-3 text-xs">
-                        {{ form_label(uninstallBookingForm.confirm, null, { 'label_attr': { 'class': 'font-medium text-gray-700 dark:text-gray-300 cursor-pointer' } }) }}
-                    </div>
-                </div>
+            <div class="flex-shrink-0">
+                {{ form_macros.switch(logisticsForm.isDeliveryEnabled, { label: false, help: false, margin_bottom: 'mb-0' }) }}
             </div>
         </div>
-    {% endset %}
 
-    {# Renderização do Modal #}
-    {{ dialogs.form_dialog(
-        'confirm-uninstall-booking-modal', 
-        'Confirmar Desinstalação', 
-        uninstallBookingForm,
-        uninstallBody,
-        'Sim, desinstalar agora',
-        'Cancelar',
-        'lucide:alert-triangle',
-        'red'
-    ) }}
+        {# Inputs: Grid abaixo do cabeçalho #}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-1">
+                {{ form_label(logisticsForm.deliveryFeeCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(logisticsForm.deliveryFeeCents, { attr: { class: ui_input_classes() } }) }}
+            </div>
+            <div class="space-y-1">
+                {{ form_label(logisticsForm.deliveryTravelTime, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(logisticsForm.deliveryTravelTime, { attr: { class: ui_select_classes() } }) }}
+            </div>
+        </div>
+    </div>
+
+    <hr class="border-slate-100 dark:border-zinc-800">
+
+    {# 3. Seção de Retirada #}
+    <div class="space-y-6">
+        {# Cabeçalho #}
+        <div class="flex items-start justify-between gap-4">
+            <div class="items-center flex gap-4">
+                <span class="flex-shrink-0 p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
+                    {{ ux_icon('lucide:store', { class: 'size-6' }) }}
+                </span>
+                <div>
+                    <h4 class="font-bold text-slate-900 dark:text-white">Retirada no Local</h4>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md">Permita que os clientes busquem os pedidos diretamente na sua unidade física.</p>
+                </div>
+            </div>
+            <div class="flex-shrink-0">
+                {{ form_macros.switch(logisticsForm.isPickupEnabled, { label: false, help: false, margin_bottom: 'mb-0' }) }}
+            </div>
+        </div>
+
+        {# Inputs #}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-1">
+                {{ form_label(logisticsForm.pickupFeeCents, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                {{ form_widget(logisticsForm.pickupFeeCents, { attr: { class: ui_input_classes() } }) }}
+            </div>
+        </div>
+    </div>
 </div>
+
+<div class="mt-8 flex justify-end">
+    {{ form_widget(logisticsForm.submit, { 
+        'label': 'Salvar Logística e Prazos', 
+        'attr': { 'class': ui_button_primary_classes() } 
+    }) }}
+</div>
+
+{{ form_rest(logisticsForm) }}
+{{ form_end(logisticsForm) }}
+
+		{# --- ZONA DE PERIGO: DESINSTALAÇÃO DO PLUGIN --- #}
+		<section class="mt-10 pt-10 border-t border-red-100 dark:border-red-900/30">
+			<div class="mb-6">
+				<h2 class="text-sm font-bold uppercase tracking-widest text-red-600 dark:text-red-400 mb-2">Zona de Perigo</h2>
+				<h3 class="text-xl font-semibold text-gray-900 dark:text-white">Desinstalar Plugin Booking</h3>
+				<p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
+					Esta ação removerá permanentemente todos os itens do seu catálogo, fotos, configurações de taxas e históricos de agendamento vinculados a este plugin.
+				</p>
+			</div>
+
+			<div class="w-full bg-red-50/50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-2xl p-6">
+				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+					<div class="space-y-1">
+						<p class="text-sm font-medium text-red-900 dark:text-red-200">Atenção aos dados</p>
+						<p class="text-xs text-gray-600 dark:text-gray-400 max-w-md">
+							Ao desinstalar, um acerto financeiro (pro-rata) será processado na sua fatura da assinatura atual referente ao período de uso.
+						</p>
+					</div>
+					<div>
+						<button command="show-modal" commandfor="confirm-uninstall-booking-modal" {{ booking.isActive ? 'disabled' : ''}} class="{{ ui_button_danger_classes() }}">
+							{{ ux_icon('lucide:trash-2', { class: 'size-4 mr-2' }) }}
+							Desinstalar
+						</button>
+						{% if booking.isActive %}
+							<p class="mt-2 text-[10px] text-red-500 font-medium flex items-center gap-1">
+								{{ ux_icon('lucide:lock', { class: 'size-3' }) }}
+								Desative o módulo no topo da página para habilitar a desinstalação.
+							</p>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</section>
+
+		{# --- MODAL DE CONFIRMAÇÃO --- #}
+		{% set uninstallBody %}
+		<div
+			class="space-y-4 mt-6">
+			{# ALERTA DE DADOS (ZONA DE PERIGO) #}
+			<div class="p-4 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-xl text-red-700 dark:text-red-400 text-xs leading-relaxed">
+				<div class="flex gap-3">
+					{{ ux_icon('lucide:alert-octagon', { class: 'size-5 flex-shrink-0 text-red-600' }) }}
+					<div>
+						<strong class="block mb-1 text-sm font-bold">Ação Irreversível</strong>
+						Ao confirmar, o catálogo, agendamentos e configurações do plugin serão removidos permanentemente. O sistema não poderá recuperar estes dados.
+					</div>
+				</div>
+			</div>
+
+			{# ALERTA FINANCEIRO (PRO-RATA) #}
+			{% set estimated_due = booking.installation.estimatedDueInCents %}
+			{% if estimated_due >= 50 %}
+				<div class="flex gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/30">
+					{{ ux_icon('lucide:receipt', { class: 'size-5 text-amber-600 shrink-0' }) }}
+					<p class="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+						<span class="font-semibold block text-sm mb-1">Acerto de Uso Proporcional</span>
+						Um valor de
+						<strong>{{ (estimated_due / 100)|brl }}</strong>
+						(referente ao uso desde o último ciclo) será incluído na sua próxima fatura.
+					</p>
+				</div>
+			{% endif %}
+
+			{# INSTRUÇÃO E CHECKBOX DE CONFIRMAÇÃO #}
+			<div class="pt-2">
+				<p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
+					Confirme a desinstalação de
+					<strong>{{ booking.installation.pluginKernelSync.name }}</strong>
+					marcando a opção abaixo:
+				</p>
+
+				<div class="flex items-center">
+					<div class="flex items-center h-5">
+						{{ form_widget(uninstallBookingForm.confirm, { 'attr': { 'class': 'size-4 rounded border-gray-300 text-red-600 focus:ring-red-500 cursor-pointer' } }) }}
+					</div>
+					<div class="ml-3 text-xs">
+						{{ form_label(uninstallBookingForm.confirm, null, { 'label_attr': { 'class': 'font-medium text-gray-700 dark:text-gray-300 cursor-pointer' } }) }}
+					</div>
+				</div>
+			</div>
+		</div>
+		{% endset %}
+
+		{# Renderização do Modal #}
+		{{ dialogs.form_dialog(
+			'confirm-uninstall-booking-modal', 
+			'Confirmar Desinstalação', 
+			uninstallBookingForm,
+			uninstallBody,
+			'Sim, desinstalar agora',
+			'Cancelar',
+			'lucide:alert-triangle',
+			'red'
+		) }}
+	</div>
 {% endblock %}

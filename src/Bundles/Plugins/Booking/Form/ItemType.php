@@ -225,15 +225,6 @@ class ItemType extends AbstractType
                 ],
                 'help' => $isLocked ? 'Máximo bloqueado: existem clientes com este item na lista de compras.' : 'Máximo que uma pessoa pode reservar.'
             ])
-            ->add('isAvailableForPickup', CheckboxType::class, [
-                'label' => 'Disponível para Retirada',
-                'required' => false,
-                'help' => 'Marque esta opção para permitir que os clientes solicitem a retirada deste item.',
-            ])
-            ->add('isAvailableForDelivery', CheckboxType::class, [
-                'label' => 'Disponível para Entrega',
-                'required' => false,
-            ])
             ->add('isAvailable', CheckboxType::class, [
                 'label' => 'Disponível',
                 'required' => false,

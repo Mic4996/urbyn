@@ -116,7 +116,7 @@ class OrdersController extends AbstractController
         if ($this->processEditForm($request, $scheduleForm, function($data) use ($order, $booking) {
             $estimated = $this->schedulerService->calculateScheduledTime($booking->getWorkspace(), $order->getDeliveryType(), $booking, true);
             $availableSlots = $this->schedulerService->getAvailableSlots($booking->getWorkspace(), $booking);
-            $this->orderService->updateSchedule($order, $data['schedule'], $data['scheduled_day'], $data['scheduled_hour'], $availableSlots, $estimated);
+            $this->orderService->updateSchedule($order, $data['schedule'], $data['scheduledDay'], $data['scheduledHour'], $availableSlots, $estimated);
         }, 'Agendamento atualizado!')) return $this->refresh($id);
 
         // Ajustes

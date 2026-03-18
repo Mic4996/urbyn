@@ -2,14 +2,13 @@
 
 namespace App\Bundles\Plugins\Booking\Entity;
 
-use App\Bundles\Core\Contracts\Platform\ShoppingCartItemInterface;
 use App\Bundles\Plugins\Booking\Repository\ShoppingListItemRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ShoppingListItemRepository::class)]
 #[ORM\Table(name: 'booking__shopping_list_item')]
-class ShoppingListItem implements ShoppingCartItemInterface
+class ShoppingListItem
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -106,10 +105,4 @@ class ShoppingListItem implements ShoppingCartItemInterface
     {
         return (float) $this->getTotal() / 100;
     }
-
-    // --- Interface ShoppingCartItemInterface
-    public function isPickup(): bool { return $this->getItem()->isAvailableForPickup(); }
-    public function isDelivery(): bool { return $this->getItem()->isAvailableForDelivery(); }
-    // end --- Interface ShoppingCartItemInterface
-    
 }

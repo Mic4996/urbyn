@@ -1,0 +1,99 @@
+{# --- SEÇÃO DE PAGAMENTO V2 --- #}
+{% if paymentMethods|length > 0 %}
+    <div class="space-y-4">
+        <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
+            {{ label ?? 'Forma de Pagamento' }}
+        </h3>
+
+        <div class="space-y-2">
+            {% if paymentMethods is not defined or (paymentMethods.hasOnlineOptions() == false and paymentMethods.hasOnDeliveryOptions() == false) %}
+                <div class="flex items-center gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/20 text-amber-700 dark:text-amber-400">
+                    {{ ux_icon('lucide:alert-circle', {class: 'w-5 h-5 shrink-0'}) }}
+                    <p class="text-xs font-medium">Nenhuma forma de pagamento disponível no momento.</p>
+                </div>
+            {% else %}
+                
+                {# GRUPO: ONLINE #}
+                {% if paymentMethods.hasOnlineOptions() %}
+                    <details class="group" open>
+                        <summary class="list-none flex items-center justify-between py-3 cursor-pointer outline-none border-b border-gray-100 dark:border-zinc-800/50">
+                            <div class="flex items-center gap-3">
+                                <div class="text-gray-400 group-open:text-indigo-500 transition-colors">
+                                    {{ ux_icon('lucide:zap', {class: 'w-5 h-5'}) }}
+                                </div>
+                                <div>
+                                    <span class="block text-sm font-bold text-gray-700 dark:text-zinc-200 uppercase tracking-tight">Pagamento Online</span>
+                                    <span class="block text-[10px] text-gray-400 uppercase">Liberação imediata</span>
+                                </div>
+                            </div>
+                            <div class="text-gray-300 group-open:rotate-180 transition-transform duration-300">
+                                {{ ux_icon('lucide:chevron-down', {class: 'w-4 h-4'}) }}
+                            </div>
+                        </summary>
+                        <div class="grid grid-cols-1 gap-1 mt-2 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
+                            {% for child in form.paymentMethod %}
+                                {% if child.vars.attr['data-flow'] == 'online' %}
+                                    {{ _self.render_minimal_row(child) }}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+
+                {# GRUPO: NO LOCAL #}
+                {% if paymentMethods.hasOnDeliveryOptions() %}
+                    <details class="group" {% if not paymentMethods.hasOnlineOptions() %}open{% endif %}>
+                        <summary class="list-none flex items-center justify-between py-3 cursor-pointer outline-none border-b border-gray-100 dark:border-zinc-800/50">
+                            <div class="flex items-center gap-3">
+                                <div class="text-gray-400 group-open:text-indigo-500 transition-colors">
+                                    {{ ux_icon('lucide:hand-coins', {class: 'w-5 h-5'}) }}
+                                </div>
+                                <div>
+                                    <span class="block text-sm font-bold text-gray-700 dark:text-zinc-200 uppercase tracking-tight">Pagar na Entrega/Retirada</span>
+                                    <span class="block text-[10px] text-gray-400 uppercase">Dinheiro, Crédito ou Maquininha</span>
+                                </div>
+                            </div>
+                            <div class="text-gray-300 group-open:rotate-180 transition-transform duration-300">
+                                {{ ux_icon('lucide:chevron-down', {class: 'w-4 h-4'}) }}
+                            </div>
+                        </summary>
+                        <div class="grid grid-cols-1 gap-1 mt-2 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
+                            {% for child in form.paymentMethod %}
+                                {% if child.vars.attr['data-flow'] != 'online' %}
+                                    {{ _self.render_minimal_row(child) }}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </details>
+                {% endif %}
+
+            {% endif %}
+        </div>
+    </div>
+
+    {% macro render_minimal_row(child) %}
+        <label class="card-selector group/item block cursor-pointer transition-all duration-200">
+            <div class="flex items-center p-3 rounded-xl border border-transparent 
+                        hover:bg-gray-100/50 dark:hover:bg-zinc-800/50 
+                        transition-all duration-200">
+                
+                <div class="flex items-center h-5">
+                    {{ form_widget(child, { attr: { class: ui_radio_input_classes() ~ ' js-payment-radio' } }) }}
+                </div>
+                
+                <div class="ml-3 flex-1">
+                    <span class="block text-[12px] font-bold text-gray-600 dark:text-zinc-300 
+                                group-hover/item:text-indigo-600 
+                                group-has-[:checked]:text-indigo-600 
+                                group-has-[:disabled]:text-gray-400
+                                transition-colors uppercase tracking-tight">
+                        {{ child.vars.label }}
+                    </span>
+                </div>
+                <div class="text-gray-300 group-has-[:checked]:text-indigo-500 transition-colors">
+                    {{ ux_icon(child.vars.attr['data-icon'] ?? 'lucide:circle-dollar-sign', {class: 'w-4 h-4'}) }}
+                </div>
+            </div>
+        </label>
+    {% endmacro %}
+{% endif %}

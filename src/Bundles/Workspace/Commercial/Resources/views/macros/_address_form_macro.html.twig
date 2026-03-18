@@ -1,6 +1,6 @@
 {# @wpc/macros/_address_form_macro.html.twig #}
 {% macro address_form_body(form) %}
-    {% import 'macros/switch_field.html.twig' as switch %}
+    {% import 'macros/form_macros.html.twig' as form_macros %}
     <div class="mt-8">
         <!-- Coluna de campos do formulário -->
         <div class="lg:col-span-2">
@@ -116,7 +116,7 @@
                     <div id="{{ form.postalCode.vars.id }}_feedback" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">{{ form_errors(form.postalCode) }}</div>
                 </div>
                 <div class="md:col-span-6">
-                    {{ switch.switch_field(form.isMainAddress) }}
+                    {{ form_macros.switch(form.isMainAddress) }}
                 </div> 
             </div>
         </div>

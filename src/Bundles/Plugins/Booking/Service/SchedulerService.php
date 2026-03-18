@@ -16,79 +16,6 @@ class SchedulerService
 {
     public function __construct(private readonly LoggerInterface $logger) {}
 
-/*     public function calculateScheduledTime(
-        WorkspaceProfile $account,
-        DeliveryType $deliveryType,
-        Booking $booking,
-        bool $onlyToday = false
-    ): \DateTimeInterface {
-        $now = new \DateTimeImmutable();
-        
-        // 1. A BASE é sempre AGORA (já que removemos o processing time)
-        $estimated = $now->add(new \DateInterval('PT' . $booking->getDeliveryPreparationTime() . 'M'));
-        
-        if ($deliveryType->isDelivery() && $booking->getDeliveryTravelTime() > 0) {
-            $estimated = $estimated->add(new \DateInterval('PT' . $booking->getDeliveryTravelTime() . 'M'));
-        }
-
-        $weekdayHour = $account->getWeekdayHour();
-        if (!$weekdayHour || $weekdayHour->isFullTime() || $weekdayHour->isScheduleTime()) {
-            return $estimated;
-        }
-
-        // 2. LÓGICA DE VERIFICAÇÃO DE EXPEDIENTE
-        if ($weekdayHour->isSelectedTime()) {
-            $currentDay = strtolower($estimated->format('D'));
-            $dailyHour = $this->findDailyHourByDay($weekdayHour, $currentDay);
-
-            // Se estiver fechado hoje ou o horário estimado já passou do fechamento
-            if (!$dailyHour || !$dailyHour->isBusinessOpen() || $this->isAfterClosing($estimated, $dailyHour)) {
-
-                // Se for apenas para hoje, retornamos o limite do dia (ou tratamos no controller)
-                if ($onlyToday) {
-                    return $estimated; // Retorna o estimado mesmo fora do horário para o Controller negar o card
-                }
-                
-                $nextDaily = $this->findNextOpenDay($weekdayHour, $estimated);
-                if ($nextDaily) {
-                    // Ajuste crítico: calcular a data do próximo dia aberto corretamente
-                    $nextDate = $this->calculateNextAvailableDate($estimated, $nextDaily->getWeekday()->getEnglishName());
-                    
-                    return $nextDate->setTime(
-                        (int)$nextDaily->getOpeningTime()->format('H'),
-                        (int)$nextDaily->getOpeningTime()->format('i')
-                    );
-                }
-            }
-
-            // 3. Se está ANTES de abrir hoje, ajusta para a abertura
-            $openTime = (int)$dailyHour->getOpeningTime()->format('Hi');
-            $estimatedTime = (int)$estimated->format('Hi');
-
-            if ($estimatedTime < $openTime) {
-                return $estimated->setTime(
-                    (int)$dailyHour->getOpeningTime()->format('H'),
-                    (int)$dailyHour->getOpeningTime()->format('i')
-                );
-            }
-            
-            // Se houver intervalo (almoço), e cair no meio dele:
-            if ($dailyHour->isAdditionalTimeSaved()) {
-                $closeNormal = (int)$dailyHour->getClosingTime()->format('Hi');
-                $openAdd = (int)$dailyHour->getAdditionalOpeningTime()->format('Hi');
-                
-                if ($estimatedTime > $closeNormal && $estimatedTime < $openAdd) {
-                    return $estimated->setTime(
-                        (int)$dailyHour->getAdditionalOpeningTime()->format('H'),
-                        (int)$dailyHour->getAdditionalOpeningTime()->format('i')
-                    );
-                }
-            }
-        }
-
-        return $estimated;
-    } */
-
     public function calculateScheduledTime(
         WorkspaceProfile $account,
         DeliveryType $deliveryType,
@@ -307,7 +234,7 @@ class SchedulerService
     /**
      * Tradução simples para os cards do frontend
      */
-    private function getTranslatedDayName(\DateTimeInterface $date): string
+   /*  private function getTranslatedDayName(\DateTimeInterface $date): string
     {
         $days = [
             'Mon' => 'Seg', 'Tue' => 'Ter', 'Wed' => 'Qua', 
@@ -316,6 +243,24 @@ class SchedulerService
         
         $now = new \DateTimeImmutable();
         if ($date->format('Y-m-d') === $now->format('Y-m-d')) return 'Hoje';
+        
+        return $days[$date->format('D')] ?? $date->format('D');
+    } */
+
+    private function getTranslatedDayName(\DateTimeInterface $date): string
+    {
+        $days = [
+            'Mon' => 'Segunda', 'Tue' => 'Terça', 'Wed' => 'Quarta', 
+            'Thu' => 'Quinta', 'Fri' => 'Sexta', 'Sat' => 'Sábado', 'Sun' => 'Domingo'
+        ];
+        
+        $now = new \DateTimeImmutable();
+        $today = $now->format('Y-m-d');
+        $tomorrow = $now->modify('+1 day')->format('Y-m-d');
+        $target = $date->format('Y-m-d');
+
+        if ($target === $today) return 'hoje';
+        if ($target === $tomorrow) return 'amanhã';
         
         return $days[$date->format('D')] ?? $date->format('D');
     }
@@ -386,5 +331,57 @@ class SchedulerService
         }
 
         return false;
+    }
+
+    /**
+     * Retorna uma mensagem apenas se a loja estiver FECHADA.
+     * Caso esteja aberta, retorna null.
+     */
+    public function getBusinessStatusMessage(WorkspaceProfile $account): ?string
+    {
+        $now = new \DateTimeImmutable();
+        $weekdayHour = $account->getWeekdayHour();
+
+        // Se não tem configuração ou é 24h/Aberto agora, não retornamos mensagem de bloqueio
+        if (!$weekdayHour || $weekdayHour->isFullTime() || $this->isBusinessOpenAt($account, $now)) {
+            return null;
+        }
+
+        // Tentamos primeiro verificar se abre ainda hoje (turno da tarde ou noite)
+        $todayStr = strtolower($now->format('D'));
+        $dailyHour = $this->findDailyHourByDay($weekdayHour, $todayStr);
+
+        if ($dailyHour && $dailyHour->isBusinessOpen()) {
+            $nowInt = (int)$now->format('Hi');
+            $openNormal = (int)$dailyHour->getOpeningTime()->format('Hi');
+            
+            // Ainda não abriu o primeiro turno hoje
+            if ($nowInt < $openNormal) {
+                return sprintf("Fechado. Abre hoje às %s", $dailyHour->getOpeningTime()->format('H:i'));
+            }
+
+            // Já passou o primeiro, mas tem o segundo turno hoje
+            if ($dailyHour->isAdditionalTimeSaved()) {
+                $openAdd = (int)$dailyHour->getAdditionalOpeningTime()->format('Hi');
+                if ($nowInt < $openAdd) {
+                    return sprintf("Fechado. Abre hoje às %s", $dailyHour->getAdditionalOpeningTime()->format('H:i'));
+                }
+            }
+        }
+
+        // Se não abre mais hoje, buscamos o próximo dia disponível na semana
+        $nextDaily = $this->findNextOpenDay($weekdayHour, $now);
+        if ($nextDaily) {
+            $nextDate = $this->calculateNextAvailableDate($now, $nextDaily->getWeekday()->getEnglishName());
+            $dayName = $this->getTranslatedDayName($nextDate);
+            
+            return sprintf(
+                "Fechado. Abre %s às %s", 
+                $dayName, 
+                $nextDaily->getOpeningTime()->format('H:i')
+            );
+        }
+
+        return "Fechado temporariamente.";
     }
 }

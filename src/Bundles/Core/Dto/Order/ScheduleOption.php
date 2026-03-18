@@ -11,10 +11,14 @@ class ScheduleOption
         private readonly string $label,
         private readonly string $description,
         private readonly string $icon = 'lucide:calendar-range',
+        private readonly ?string $timeDelivery = null,
+        private readonly ?string $timePickup = null
     ) {}
 
     public function getType(): ScheduleType { return $this->type; }
     public function getLabel(): string { return $this->label; }
     public function getDescription(): string { return $this->description; }
     public function getIcon(): string { return $this->icon; }
+    public function getTimeDelivery(): ?string { return $this->timeDelivery; }
+    public function getTimePickup(): ?string { return $this->timePickup; }
 }

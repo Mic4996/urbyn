@@ -5,11 +5,11 @@ namespace App\Bundles\Plugins\Booking\Validator;
 use App\Bundles\PaymentBundle\Contract\CheckoutValidatorInterface;
 use App\Bundles\PaymentBundle\Checkout\CheckoutValidationResult;
 use App\Bundles\Core\Contracts\Platform\ShoppingCartInterface;
-use App\Bundles\Core\Enum\Order\DeliveryType;
-use App\Bundles\Core\Service\Workspace\CheckoutPolicy;
 use App\Bundles\Plugins\Booking\Entity\BookingOrder;
+use App\Bundles\Plugins\Booking\Entity\Catalog;
 use App\Bundles\Plugins\Booking\Entity\ShoppingList;
 use App\Bundles\Plugins\Booking\Service\SchedulerService;
+use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Helper\NumberHelper;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,7 +22,6 @@ class BookingRulesValidator implements CheckoutValidatorInterface
     public function __construct(
         private readonly Security $security,
         private readonly SchedulerService $schedulerService,
-        private readonly CheckoutPolicy $checkoutPolicy,
         private readonly EntityManagerInterface $em
     ) {}
 
@@ -37,34 +36,69 @@ class BookingRulesValidator implements CheckoutValidatorInterface
 
         $booking = $shoppingCart->getBooking();
         $workspace = $booking->getWorkspace();
+        $user = $this->security->getUser();
 
-        $availableSlots = $this->schedulerService->getAvailableSlots($workspace, $booking);
-        $scheduleOptions = $this->checkoutPolicy->getAvailableScheduleOptions($workspace, $booking, DeliveryType::DELIVERY);
-        if (empty($availableSlots) && empty($scheduleOptions)) {
+        // VALIDAÇÃO DE DISPONIBILIDADE (HORÁRIOS)
+        $statusMsg = $this->schedulerService->getBusinessStatusMessage($workspace);
+        if ($statusMsg) {
+            return CheckoutValidationResult::deny($statusMsg);
+        }
+
+        // --- VALIDAÇÃO DE CONFIGURAÇÃO DE LOGÍSTICA ---
+        if (!$booking->isDeliveryEnabled() && !$booking->isPickupEnabled()) {
             return CheckoutValidationResult::deny(
-                'No momento, não há horários disponíveis para entrega ou retirada deste pedido. Por favor, verifique os horários de funcionamento deste estabelecimento e tente novamente mais tarde.'
+                'Este estabelecimento não está aceitando pedidos para entrega ou retirada no momento.'
             );
         }
 
-        // --- VALIDAÇÃO DE SELF-CHECKOUT ---
-        $currentUser = $this->security->getUser();
-        $owner = $workspace->getUser();
-        if ($currentUser && $owner && $currentUser->getId() === $owner->getId()) {
-            return CheckoutValidationResult::deny(
-                'Você não pode realizar pedidos no seu próprio estabelecimento. Remova os items para que eles voltem ao estoque.'
-            );
+        // VALIDAÇÃO DE INTEGRIDADE DA LISTA
+        if ($shoppingCart->getItems()->isEmpty()) {
+            return CheckoutValidationResult::deny('Sua lista de desejos está vazia.');
         }
 
-        // --- VALIDAÇÃO DE PEDIDO ATIVO ---
-        // Buscamos se existe algum pedido que NÃO esteja finalizado para este usuário e catálogo
+        foreach ($shoppingCart->getItems() as $item) {
+            $product = $item->getItem();
+            // Verifica disponibilidade real e estoque
+            if (!$product->isAvailable() || $product->getEffectiveMaxQuantity() <= 0) {
+                return CheckoutValidationResult::deny(sprintf('O item "%s" acabou de ficar indisponível.', $product->getName()));
+            }
+        }
+
+        // VALIDAÇÃO DE IDENTIDADE (ANTI-SELF-ORDER)
+        if ($user && $workspace->getUser() && $user->getId() === $workspace->getUser()->getId()) {
+            return CheckoutValidationResult::deny('Gestores não podem realizar pedidos no próprio estabelecimento.');
+        }
+
+        // VALIDAÇÃO DE PEDIDOS EM ANDAMENTO (TRAVA DE SEGURANÇA)
+        if ($this->hasActiveOrder($user, $booking->getCatalog())) {
+            return CheckoutValidationResult::deny('Você já possui um pedido em processamento. Aguarde a conclusão.');
+        }
+
+        // VALIDAÇÃO DE VALOR MÍNIMO
+        $minCents = $booking->getMinimumOrderValueCents();
+        if ($minCents > 0 && $shoppingCart->getSubtotal() < $minCents) {
+            return CheckoutValidationResult::deny(sprintf(
+                'O valor mínimo para pedido é %s (Faltam %s)', 
+                NumberHelper::formatToBRL($minCents / 100),
+                NumberHelper::formatToBRL(($minCents - $shoppingCart->getSubtotal()) / 100)
+            ));
+        }
+
+        return CheckoutValidationResult::allow();
+    }
+    
+    private function hasActiveOrder(?User $user, Catalog $catalog): bool
+    {
+        if (!$user) return false;
+
         $activeOrder = $this->em->getRepository(BookingOrder::class)
             ->createQueryBuilder('o')
             ->select('o.id')
             ->where('o.user = :user')
             ->andWhere('o.catalog = :catalog')
             ->andWhere('o.status NOT IN (:statuses)')
-            ->setParameter('user', $currentUser)
-            ->setParameter('catalog', $shoppingCart->getBooking()->getCatalog())
+            ->setParameter('user', $user)
+            ->setParameter('catalog', $catalog)
             ->setParameter('statuses', [
                     OrderStatus::DRAFT,
                     OrderStatus::COMPLETED,
@@ -76,69 +110,6 @@ class BookingRulesValidator implements CheckoutValidatorInterface
             ->getQuery()
             ->getOneOrNullResult();
 
-        if ($activeOrder) {
-            return CheckoutValidationResult::deny(sprintf(
-                'Você já possui um pedido em andamento (#%s). Aguarde a conclusão para realizar um novo.',
-                $activeOrder['id']
-            ));
-        }
-
-        // Validação de Itens Vazios
-        if ($shoppingCart->getItems()->isEmpty()) {
-            return CheckoutValidationResult::deny('Sua lista de itens está vazia.');
-        }
-
-        // Verificar se tem itens qua nao estão mais disponiveis
-        foreach ($shoppingCart->getItems() as $item) {
-            if (!$item->getItem()->isAvailable() && $item->getItem()->getEffectiveMaxQuantity() >= $item->getItem()->getMaxQuantity()) {
-                return CheckoutValidationResult::deny(sprintf(
-                    'O item "%s" não está mais disponível. Por favor, remova-o da lista para continuar.',
-                    $item->getItem()->getName()
-                ));
-            }
-        }
-        
-        // Validação de Conflito de Logística (Entrega vs Retirada)
-        if ($this->hasShippingTypeConflict($shoppingCart)) {
-            return CheckoutValidationResult::deny(
-                'Conflito detectado: Alguns itens exigem entrega e outros apenas retirada. ' .
-                'Padronize os itens para prosseguir.'
-            );
-        }
-
-        // Validação de Valor Mínimo
-        $minimumOrderValue = $shoppingCart->getBooking()->getMinimumOrderValueCents();
-        if ($minimumOrderValue > 0 && $shoppingCart->getSubtotal() < $minimumOrderValue) {
-            return CheckoutValidationResult::deny(sprintf('O valor mínimo é %s', NumberHelper::formatToBRL($minimumOrderValue / 100)));
-        }
-
-        return CheckoutValidationResult::allow();
-    }
-
-    private function hasShippingTypeConflict(ShoppingList $list): bool
-    {
-        if ($list->getItems()->isEmpty()) return false;
-
-        $canDeliverGlobally = true;
-        $canPickupGlobally = true;
-
-        foreach ($list->getItems() as $item) {
-            // Se um item NÃO aceita delivery, a entrega global é invalidada
-            if (!$item->isDelivery()) {
-                $canDeliverGlobally = false;
-            }
-            // Se um item NÃO aceita pickup, a retirada global é invalidada
-            if (!$item->isPickup()) {
-                $canPickupGlobally = false;
-            }
-            
-            // Se em algum momento descobrimos que não dá nem pra entregar tudo, 
-            // nem pra retirar tudo, temos o conflito real.
-            if (!$canDeliverGlobally && !$canPickupGlobally) {
-                return true;
-            }
-        }
-
-        return false;
+        return $activeOrder !== null;
     }
 }

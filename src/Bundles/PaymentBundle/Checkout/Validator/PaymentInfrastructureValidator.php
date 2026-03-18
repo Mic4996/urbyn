@@ -20,7 +20,7 @@ class PaymentInfrastructureValidator implements CheckoutValidatorInterface
         // Bloqueio por ausência de configuração
         if (!$settings) {
             return CheckoutValidationResult::deny(
-                'Este estabelecimento ainda não configurou as formas de recebimento.'
+                'Pagamento Indisponível. O estabelecimento ainda não definiu os métodos de recebimento.'
             );
         }
 
@@ -36,7 +36,7 @@ class PaymentInfrastructureValidator implements CheckoutValidatorInterface
         // Se não tem nada (nem online válido, nem local ativo), barra o checkout
         if (!$hasLocalActive && !$hasValidOnline) {
             return CheckoutValidationResult::deny(
-                'Nenhuma forma de pagamento está disponível no momento. Por favor, tente novamente mais tarde.'
+                'Não há métodos de pagamento operacionais no momento. Por favor, tente novamente em instantes.'
             );
         }
 
