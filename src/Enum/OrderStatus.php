@@ -73,7 +73,7 @@ enum OrderStatus: string
             self::CONFIRMED, self::PAID => 'emerald',
             self::AWAITING_PAYMENT => 'orange',
             self::PROCESSING => 'blue',
-            self::READY => 'indigo',
+            self::READY => 'zinc',
             self::DELIVERING => 'purple',
             self::COMPLETED => 'green',
             self::REJECTED_NO_STOCK, self::REJECTED_END_ESPEDIENT, self::CANCELED => 'red',
@@ -128,7 +128,7 @@ enum OrderStatus: string
             self::CONFIRMED => 'text-green-500',
             self::AWAITING_PAYMENT => 'text-blue-500',
             self::PAID => 'text-green-500',
-            self::PROCESSING, self::READY, self::DELIVERING => 'text-indigo-500',
+            self::PROCESSING, self::READY, self::DELIVERING => 'text-zinc-500',
             self::COMPLETED => 'text-green-600',
             self::REJECTED_NO_STOCK, self::REJECTED_END_ESPEDIENT, self::CANCELED => 'text-red-600',
         };
@@ -142,7 +142,7 @@ enum OrderStatus: string
             self::CONFIRMED => 'bg-green-100 text-green-800',
             self::AWAITING_PAYMENT => 'bg-blue-100 text-blue-800',
             self::PAID => 'bg-green-100 text-green-800',
-            self::PROCESSING, self::READY, self::DELIVERING => 'bg-indigo-100 text-indigo-800',
+            self::PROCESSING, self::READY, self::DELIVERING => 'bg-zinc-100 text-zinc-950',
             self::COMPLETED => 'bg-green-100 text-green-800',
             self::REJECTED_NO_STOCK, self::REJECTED_END_ESPEDIENT, self::CANCELED => 'bg-red-100 text-red-800',
         };

@@ -12,13 +12,13 @@ enum RefundStatus: string
     case CANCELED = 'canceled';               // Cancelado manualmente (raro)
 
     /**
-     * Retorna a cor para o layout Tailwind do Urbyn (Uso com Indigo como primária).
+     * Retorna a cor para o layout Tailwind.
      */
     public function getColor(): string
     {
         return match ($this) {
             self::PENDING => 'bg-slate-100 text-slate-700',
-            self::PROCESSING => 'bg-indigo-100 text-indigo-700',
+            self::PROCESSING => 'bg-zinc-100 text-zinc-900',
             self::COMPLETED => 'bg-emerald-100 text-emerald-700',
             self::RETRY_SCHEDULED => 'bg-amber-100 text-amber-700 border border-amber-200',
             self::FAILED_CRITICAL => 'bg-red-100 text-red-700 font-bold',

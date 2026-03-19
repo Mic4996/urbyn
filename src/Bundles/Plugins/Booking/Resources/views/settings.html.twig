@@ -99,10 +99,13 @@
 		</div>
 
 		{% set weekdayHoursUrl = path('wpc.weekday_hours.index') %}
+
 		{{ alert.render(
 			'info',
 			'Vendas sempre ativas',
-			'Mesmo com o agendamento desativado, seus clientes podem continuar comprando normalmente para entrega ou retirada imediata com base na <b data-highlight="logistics" class="font-bold hover:underline text-indigo-700 cursor-pointer">Logística e Prazos</b> e <a class="font-bold hover:underline text-indigo-700" href=' ~ weekdayHoursUrl ~ '>Horários</a> configurados.',
+			'Mesmo com o agendamento desativado, seus clientes podem continuar comprando normalmente para entrega ou retirada imediata com base na 
+			<b data-highlight="logistics" class="font-bold hover:underline text-zinc-900 dark:text-white cursor-pointer">Logística e Prazos</b> e 
+			<a class="font-bold hover:underline text-zinc-900 dark:text-white" href="' ~ weekdayHoursUrl ~ '">Horários</a> configurados.',
 			null,
 			false,
 			'mb-0'
@@ -119,7 +122,7 @@
 			</div>
 
 			{# Área do seletor de dias #}
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+			<div class="grid grid-cols-1 py-1.8 md:grid-cols-2 gap-6 pt-6">
 				<div class="space-y-1">
 					{{ form_label(schedulingForm.schedulingMaxDays, null, {'label_attr': {'class': ui_label_classes() }}) }}
 					<div class="w-42">
@@ -174,7 +177,7 @@
         {# Cabeçalho: Explicação na Esquerda, Switch na Direita #}
         <div class="flex items-start justify-between gap-4">
             <div class="items-center flex gap-4">
-                <span class="flex-shrink-0 p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                <span class="flex-shrink-0 p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-900/10 text-zinc-900 dark:text-zinc-300">
                     {{ ux_icon('lucide:truck', { class: 'size-6' }) }}
                 </span>
                 <div>

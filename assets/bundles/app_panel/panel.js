@@ -19,10 +19,10 @@ document.addEventListener('DOMContentLoaded', () => {
             let prototypeHtml = container.dataset.prototype.replace(/__name__/g, index);
             newEntry.innerHTML = `
                 <div class="flex-1">
-                    ${getInputField(prototypeHtml, '[key]', 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 disabled:opacity-50 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm')}
+                    ${getInputField(prototypeHtml, '[key]', 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 disabled:opacity-50 placeholder-gray-500 focus:z-10 focus:border-zinc-900 focus:outline-none focus:ring-zinc-900 sm:text-sm')}
                 </div>
                 <div class="flex-1">
-                    ${getInputField(prototypeHtml, '[value]', 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 disabled:opacity-50 placeholder-gray-500 focus:z-10 focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm')}
+                    ${getInputField(prototypeHtml, '[value]', 'relative block w-full appearance-none rounded-md border border-gray-300 px-3 py-2 text-gray-900 disabled:opacity-50 placeholder-gray-500 focus:z-10 focus:border-zinc-900 focus:outline-none focus:ring-zinc-900 sm:text-sm')}
                 </div>
                 <div class="w-auto flex items-center">
                     <button type="button" class="remove-entry p-2 cursor-pointer text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors duration-200 focus:outline-none rounded-full" title="Remover Metadado">

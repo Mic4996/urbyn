@@ -18,7 +18,7 @@
                     <details class="group" open>
                         <summary class="list-none flex items-center justify-between py-3 cursor-pointer outline-none border-b border-gray-100 dark:border-zinc-800/50">
                             <div class="flex items-center gap-3">
-                                <div class="text-gray-400 group-open:text-indigo-500 transition-colors">
+                                <div class="text-gray-400 group-open:text-zinc-500 transition-colors">
                                     {{ ux_icon('lucide:zap', {class: 'w-5 h-5'}) }}
                                 </div>
                                 <div>
@@ -45,7 +45,7 @@
                     <details class="group" {% if not paymentMethods.hasOnlineOptions() %}open{% endif %}>
                         <summary class="list-none flex items-center justify-between py-3 cursor-pointer outline-none border-b border-gray-100 dark:border-zinc-800/50">
                             <div class="flex items-center gap-3">
-                                <div class="text-gray-400 group-open:text-indigo-500 transition-colors">
+                                <div class="text-gray-400 group-open:text-zinc-500 transition-colors">
                                     {{ ux_icon('lucide:hand-coins', {class: 'w-5 h-5'}) }}
                                 </div>
                                 <div>
@@ -83,14 +83,14 @@
                 
                 <div class="ml-3 flex-1">
                     <span class="block text-[12px] font-bold text-gray-600 dark:text-zinc-300 
-                                group-hover/item:text-indigo-600 
-                                group-has-[:checked]:text-indigo-600 
+                                group-hover/item:text-zinc-900 
+                                group-has-[:checked]:text-zinc-900 
                                 group-has-[:disabled]:text-gray-400
                                 transition-colors uppercase tracking-tight">
                         {{ child.vars.label }}
                     </span>
                 </div>
-                <div class="text-gray-300 group-has-[:checked]:text-indigo-500 transition-colors">
+                <div class="text-gray-300 group-has-[:checked]:text-zinc-500 transition-colors">
                     {{ ux_icon(child.vars.attr['data-icon'] ?? 'lucide:circle-dollar-sign', {class: 'w-4 h-4'}) }}
                 </div>
             </div>

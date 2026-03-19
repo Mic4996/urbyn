@@ -5,17 +5,17 @@
         <nav class="mb-6">
             <ul class="flex flex-wrap justify-center gap-x-8 gap-y-4 text-sm font-medium text-gray-500 dark:text-gray-400">
                 <li>
-                    <a href="{{ path('app_legal_terms') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors underline-offset-4 hover:underline">
+                    <a href="{{ path('app_legal_terms') }}" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors underline-offset-4 hover:underline">
                         Termos de Uso
                     </a>
                 </li>
                 <li>
-                    <a href="{{ path('app_legal_privacy') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors underline-offset-4 hover:underline">
+                    <a href="{{ path('app_legal_privacy') }}" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors underline-offset-4 hover:underline">
                         Privacidade
                     </a>
                 </li>
                 <li>
-                    <a href="{{ path('support.index') }}" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors underline-offset-4 hover:underline">
+                    <a href="{{ path('support.index') }}" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors underline-offset-4 hover:underline">
                         Central de Ajuda
                     </a>
                 </li>
@@ -26,7 +26,7 @@
         <div class="space-y-1">
             {% set year = "now"|date("Y") %}
             <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
-                &copy; {{ year }} <span class="text-indigo-600 dark:text-indigo-400 font-bold uppercase tracking-tight">{{ app_name }}</span>
+                &copy; {{ year }} <span class="text-zinc-900 dark:text-zinc-300 font-bold uppercase tracking-tight">{{ app_name }}</span>
             </p>
             <p class="text-xs text-gray-400 dark:text-gray-500">
                 Todos os direitos reservados.
@@ -38,7 +38,7 @@
     <button 
         id="scrollToTopBtn"
         aria-label="Voltar ao topo"
-        class="fixed bottom-6 right-6 p-3 rounded-xl bg-indigo-600 text-white shadow-xl shadow-indigo-200 dark:shadow-none hover:bg-indigo-700 hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition-all opacity-0 invisible z-50"
+        class="fixed bottom-6 right-6 p-3 rounded-xl bg-zinc-900 text-white shadow-xl shadow-zinc-900/10 dark:shadow-none hover:bg-black hover:-translate-y-1 focus:outline-none focus:ring-4 focus:ring-zinc-900/10 transition-all opacity-0 invisible z-50"
     >
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />

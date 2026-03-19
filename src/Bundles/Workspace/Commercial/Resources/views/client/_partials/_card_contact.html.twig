@@ -1,18 +1,18 @@
 <div
-    class="bg-indigo-50/50 p-6 rounded-3xl border border-indigo-100/50 shadow-sm dark:bg-slate-800/50 dark:border-slate-700 relative overflow-hidden group">
-    {# Ícone de fundo agora em um tom sutil de indigo #}
-    <div class="absolute -right-4 -top-4 opacity-[0.03] text-indigo-900 rotate-12 group-hover:rotate-0 transition-transform duration-500">
+    class="bg-zinc-50/50 p-6 rounded-3xl border border-zinc-100/50 shadow-sm dark:bg-slate-800/50 dark:border-slate-700 relative overflow-hidden group">
+    {# Ícone de fundo agora em um tom sutil #}
+    <div class="absolute -right-4 -top-4 opacity-[0.03] text-zinc-950 rotate-12 group-hover:rotate-0 transition-transform duration-500">
         {{ ux_icon('lucide:headset', {class: 'size-24'}) }}
     </div>
 
-    <h3 class="relative z-10 text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-5">Canais de Contato</h3>
+    <h3 class="relative z-10 text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-5">Canais de Contato</h3>
 
     <div class="relative z-10 space-y-4">
         {% for item in items %}
             <a
                 href="{{ item.link }}" target="_blank" class="flex items-center gap-3 group/link">
                 {# Ícone com círculo colorido sutil #}
-                <div class="p-2 bg-indigo-100 text-indigo-600 rounded-xl group-hover/link:bg-indigo-600 group-hover/link:text-white transition-all duration-300">
+                <div class="p-2 bg-zinc-100 text-zinc-900 rounded-xl group-hover/link:bg-zinc-900 group-hover/link:text-white transition-all duration-300">
                     {{ ux_icon(item.icon, {class: 'size-5'}) }}
                 </div>
                 <div class="flex flex-col">

@@ -1,96 +1,110 @@
 {% import 'macros/drawer.html.twig' as drawer %}
 
+{# Menu do Plugin Booking #}
 {% set sidebar_options %}
-    {# Menu do Plugin #}
-    <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
-        <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Booking</h4>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('booking_manager.catalog.new_item') }}">
-            {{ ux_icon('lucide:plus-circle', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Novo Item
-        </a>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('booking_manager.catalog.index') }}">
-            {{ ux_icon('lucide:layout-list', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Catálogo
-        </a>
-        <a class="group flex items-center justify-between text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" 
-        href="{{ path('booking_manager.orders.index') }}">
-            
-            <div class="flex items-center">
-                {{ ux_icon('lucide:clipboard-list', { class: 'size-4.5 mr-2 text-gray-500 group-hover:text-indigo-500 dark:text-gray-400' }) }} 
-                <span>Pedidos</span>
-            </div>
+{# Padronização de classes para manutenção fácil #}
+{% set link_classes = "flex items-center text-slate-600 dark:text-slate-400 py-2.5 px-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white transition-all duration-200 group" %}
+{% set icon_classes = "size-4.5 mr-2.5 text-slate-400 dark:text-slate-500 group-hover:text-slate-900 dark:group-hover:text-slate-300 transition-colors" %}
 
-            {# Chamada dinâmica para o PluginRegistry via Runtime #}
-            {# {% set count = plugin_notifications('booking', workspace.profile) %}
-            
-            {% if count > 0 %}
-                <span class="ml-auto inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-bold bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded-full animate-pulse">
-                    {{ count > 99 ? '99+' : count }}
-                </span>
-            {% endif %} #}
-        </a>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('booking_manager.settings.index') }}">
-            {{ ux_icon('lucide:settings', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Configurações
-        </a>
-        
-    </nav>
+<nav class="flex flex-col pb-4 border-b border-slate-200 dark:border-slate-700/60 mt-4">
+	<h4 class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase mb-3 tracking-widest px-3">Booking</h4>
 
-    <nav class="flex flex-col pt-4">
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.index') }}">
-            {{ ux_icon('lucide:building', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Perfil Comercial
-        </a>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_user.hub') }}">
-            {{ ux_icon('lucide:user-round', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Perfil Pessoal
-        </a>
+	<a class="{{ link_classes }}" href="{{ path('booking_manager.catalog.new_item') }}">
+		{{ ux_icon('lucide:plus-circle', { class: icon_classes }) }}
+		Novo Item
+	</a>
 
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('support.my_tickets') }}">
-            {{ ux_icon('lucide:help-circle', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Ajuda
-        </a>
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_logout') }}">
-            {{ ux_icon('lucide:log-out', { class: 'size-4.5 mr-2 text-gray-500 dark:text-gray-400' }) }} Sair
-        </a>
-    </nav>
+	<a class="{{ link_classes }}" href="{{ path('booking_manager.catalog.index') }}">
+		{{ ux_icon('lucide:layout-list', { class: icon_classes }) }}
+		Catálogo
+	</a>
+
+	<a class="{{ link_classes }} justify-between" href="{{ path('booking_manager.orders.index') }}">
+		<div class="flex items-center">
+			{{ ux_icon('lucide:clipboard-list', { class: icon_classes }) }}
+			<span>Pedidos</span>
+		</div>
+
+		{# Exemplo de contador integrado ao tema Urbyn #}
+		{# {% set count = plugin_notifications('booking', workspace.profile) %}
+		            {% if count > 0 %}
+		                <span class="inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-400/10 dark:text-amber-400 rounded-full shadow-sm animate-pulse">
+		                    {{ count > 99 ? '99+' : count }}
+		                </span>
+		            {% endif %} #}
+	</a>
+
+	<a class="{{ link_classes }}" href="{{ path('booking_manager.settings.index') }}">
+		{{ ux_icon('lucide:settings', { class: icon_classes }) }}
+		Configurações
+	</a>
+</nav>
+
+<nav class="flex flex-col pt-4 space-y-0.5">
+	<a class="{{ link_classes }}" href="{{ path('wpc.index') }}">
+		{{ ux_icon('lucide:building', { class: icon_classes }) }}
+		Perfil Comercial
+	</a>
+
+	<a class="{{ link_classes }}" href="{{ path('app_user.hub') }}">
+		{{ ux_icon('lucide:user-round', { class: icon_classes }) }}
+		Perfil Pessoal
+	</a>
+
+	<a class="{{ link_classes }}" href="{{ path('support.my_tickets') }}">
+		{{ ux_icon('lucide:help-circle', { class: icon_classes }) }}
+		Ajuda
+	</a>
+
+	<a class="flex items-center text-rose-600 dark:text-rose-400 py-2.5 px-3 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-400/10 transition-colors duration-200 font-medium" href="{{ path('app_logout') }}">
+		{{ ux_icon('lucide:log-out', { class: 'size-4.5 mr-2.5' }) }}
+		Sair
+	</a>
+</nav>
 {% endset %}
 
 <div class="w-full lg:w-3/12 lg:flex-shrink-0 lg:pr-6 max-w-md">
-    <div class="lg:sticky lg:top-8 lg:h-screen lg:overflow-y-auto">
+	<div
+		class="lg:sticky lg:top-8 lg:h-screen lg:overflow-y-auto">
 
-        {# Botão para abrir a sidebar em telas pequenas #}
-        <button type="button" command="show-modal" commandfor="sidebar-drawer" 
-            class="lg:hidden fixed bottom-4 left-4 p-3 z-30 bg-indigo-600 rounded-full text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform duration-200 hover:scale-105">
-            {{ ux_icon('lucide:menu', { class: 'size-6' }) }}
-        </button>
+		{# Botão para abrir a sidebar em telas pequenas #}
+		<button type="button" command="show-modal" commandfor="sidebar-drawer" class="lg:hidden fixed bottom-4 left-4 p-3 z-30 bg-zinc-900 rounded-full text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 transition-transform duration-200 hover:scale-105">
+			{{ ux_icon('lucide:menu', { class: 'size-6' }) }}
+		</button>
 
-        {# Sidebar principal (para desktop) #}
-        <aside class="hidden lg:block lg:relative lg:w-72 lg:shadow-none lg:p-0 lg:!pt-[80px]">
-            <!-- Conteúdo da Sidebar (menu) para desktop -->
-            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
-                {{ sidebar_options }}
-            </div>
-        </aside>
+		{# Sidebar principal (para desktop) #}
+		<aside
+			class="hidden lg:block lg:relative lg:w-72 lg:shadow-none lg:p-0 lg:!pt-[80px]">
+			<!-- Conteúdo da Sidebar (menu) para desktop -->
+			<div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
+				{{ sidebar_options }}
+			</div>
+		</aside>
 
-        {# Sidebar (drawer) para mobile #}
-        {% set sidebarHeader %}
-            {% set accountName = workspace.profile.name is defined and workspace.profile.name ? workspace.profile.name : 'Perfil Comercial' %}
-            {% set logoExists = workspace.profile.name is defined and workspace.profile.name %}
+		{# Sidebar (drawer) para mobile #}
+		{% set sidebarHeader %}
+		{% set accountName = workspace.profile.name is defined and workspace.profile.name ? workspace.profile.name : 'Perfil Comercial' %}
+		{% set logoExists = workspace.profile.name is defined and workspace.profile.name %}
 
-            <div class="flex-shrink-0">
-                <a href="{{ path('wpc.index') }}" class="text-slate-800 dark:text-white flex items-center">
-                    {% if logoExists %}
-                        <img src="{{ commercial_logo_path(workspace.profile) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
-                    {% else %}
-                        {{ ux_icon('lucide:building', { class: 'size-8 mr-2 text-gray-500 dark:text-gray-400' }) }}
-                    {% endif %}
-                    {{ accountName }}
-                </a>
-            </div>
-        {% endset %}
+		<div class="flex-shrink-0">
+			<a href="{{ path('wpc.index') }}" class="text-slate-800 dark:text-white flex items-center">
+				{% if logoExists %}
+					<img src="{{ commercial_logo_path(workspace.profile) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
+				{% else %}
+					{{ ux_icon('lucide:building', { class: 'size-8 mr-2 text-gray-500 dark:text-gray-400' }) }}
+				{% endif %}
+				{{ accountName }}
+			</a>
+		</div>
+		{% endset %}
 
-        {% set sidebarContent %}
-            <!-- Conteúdo da Sidebar (menu) para mobile -->
-            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
-                {{ sidebar_options }}
-            </div>
-        {% endset %}
+		{% set sidebarContent %}
+		<!-- Conteúdo da Sidebar (menu) para mobile -->
+		<div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
+			{{ sidebar_options }}
+		</div>
+		{% endset %}
 
-        {{ drawer.left_drawer(sidebarHeader, sidebarContent, 'sidebar-drawer') }}
-    </div>
+		{{ drawer.left_drawer(sidebarHeader, sidebarContent, 'sidebar-drawer') }}
+	</div>
 </div>

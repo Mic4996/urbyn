@@ -127,7 +127,7 @@ img.fileUploadPreview[data-proportion="square"] {
 
 .message-bubble-right::after {
   right: -12px;
-  border-left-color: rgb(79 57 246); /* indigo-600 */
+  border-left-color: rgb(24 24 27);
   border-bottom-left-radius: inherit;
 }
 
@@ -157,7 +157,7 @@ img.fileUploadPreview[data-proportion="square"] {
   color: #1d4ed8; /* azul forte */
 }
 
-/* Links dentro do bubble à direita (mensagens enviadas, fundo indigo-600) */
+/* Links dentro do bubble à direita */
 .message-bubble-right .message-content a[href^="mailto:"] {
   color: #bbf7d0; /* verde claro */
 }
@@ -192,7 +192,7 @@ img.fileUploadPreview[data-proportion="square"] {
 /* --- ESTADO SELECIONADO (CHECKED - ATIVO) --- */
 .card-selector:has(input:checked:not(:disabled)) > div {
     /* Usando border sutil em vez de 2px pesado para manter o estilo clean */
-    border-color: #6366f1 !important; /* Indigo-500 */
+    border-color: #18181b !important;
     border-width: 1.5px;
     background-color: rgba(99, 102, 241, 0.04); /* Fundo quase imperceptível */
     box-shadow: 0 1px 3px 0 rgba(99, 102, 241, 0.1), 0 1px 2px -1px rgba(99, 102, 241, 0.1);
@@ -201,7 +201,7 @@ img.fileUploadPreview[data-proportion="square"] {
 /* Dark Mode para Selecionado */
 .dark .card-selector:has(input:checked:not(:disabled)) > div {
     background-color: rgba(99, 102, 241, 0.08);
-    border-color: rgba(129, 140, 248, 0.4) !important; /* Indigo-400 com transparência */
+    border-color: rgba(161, 161, 170, 0.4) !important;
 }
 
 /* --- ESTADO SELECIONADO E DESABILITADO (GHOST) --- */
@@ -224,9 +224,8 @@ img.fileUploadPreview[data-proportion="square"] {
     visibility: visible;
 }
 
-/* Cor da bolinha: Indigo para Ativo, Cinza para Disabled */
 .card-selector:has(input:checked:not(:disabled)) .check-icon span {
-    background-color: #4f46e5; /* indigo-600 */
+    background-color: #18181b;
 }
 
 .card-selector:has(input:disabled) .check-icon span {
@@ -256,4 +255,47 @@ img.fileUploadPreview[data-proportion="square"] {
 .auto-save-toast.fade-out {
     opacity: 0;
     transform: translateY(20px);
+}
+
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.50rem center;
+    background-repeat: no-repeat;
+    background-size: 1.25em 1.25em;
+    padding-right: 2rem !important;
+}
+.dark select {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+}
+
+/* Customização da Barra de Progresso do Turbo */
+.turbo-progress-bar {
+    height: 3px; /* Um pouco mais espessa para o brilho aparecer */
+    background: #18181b; /* zinc-900 */
+    box-shadow: 0 0 10px rgba(24, 24, 27, 0.3); /* Brilho sutil no light */
+    transition: background-color 0.2s;
+}
+
+/* Ajuste para o Dark Mode */
+.dark .turbo-progress-bar {
+    background: #e4e4e7; /* zinc-200 */
+    box-shadow: 0 0 12px rgba(228, 228, 231, 0.5); /* Brilho mais intenso no dark */
+}
+
+/* Opcional: Efeito de "pulsação" enquanto carrega */
+.turbo-progress-bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: turbo-shimmer 1.5s infinite;
+}
+
+@keyframes turbo-shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
 }

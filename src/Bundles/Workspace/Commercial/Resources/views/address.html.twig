@@ -4,19 +4,24 @@
 {% import 'macros/alert.html.twig' as alert %}
 {% import '@wpc/macros/_address_form_macro.html.twig' as addressForm %}
 
-{% block title %} Endereço(s) - {{ workspace.profile.name }} - {{ parent() }}{% endblock %}
+{% block title %}
+	Endereço(s) -
+	{{ workspace.profile.name }}
+	-
+	{{ parent() }}
+{% endblock %}
 
 {% block body_javascript %}
-<script>
-    window.googleMapsApiKey = "{{ google_maps_api_key }}";
-    window.statesAndCities = {{ statesAndCitiesJson|raw }};
-</script>
+	<script>
+		window.googleMapsApiKey = "{{ google_maps_api_key }}";
+window.statesAndCities = {{ statesAndCitiesJson|raw }};
+	</script>
 {% endblock %}
 
 {% block content %}
-<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+	<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
 
-    {{ include('partials/_page_header.html.twig', {
+		{{ include('partials/_page_header.html.twig', {
         route_name: 'wpc.index',
         title: 'Endereço(s)',
         breadcrumbs: [
@@ -25,128 +30,151 @@
         ]
     }) }}
 
-    {# Variáveis de Controle #}
-    {% set addresses = workspace.profile.getAddresses() %}
-    {% set usedAddresses = addresses|length %}
-    {% set totalAllowed = multiAddressAccess.isEnabled() ? multiAddressAccess.getLimit() + 1 : 1 %}
-    {% set allowAddNewAddress = totalAllowed > usedAddresses %}
+		{# Variáveis de Controle #}
+		{% set addresses = workspace.profile.getAddresses() %}
+		{% set usedAddresses = addresses|length %}
+		{% set totalAllowed = multiAddressAccess.isEnabled() ? multiAddressAccess.getLimit() + 1 : 1 %}
+		{% set allowAddNewAddress = totalAllowed > usedAddresses %}
 
-    <div class="space-y-6">
+		<div class="space-y-6">
 
-        {% if multiAddressAccess.isEnabled() and multiAddressAccess.getLimit() > 0 %}
-            {#  Usuário com Plano Multi-Endereço #}
-            {% set addressDescription %}
-                <span class="font-bold text-indigo-600 dark:text-indigo-400">Benefício da sua assinatura:</span> 
-                Você tem {{ totalAllowed }} endereços disponíveis ({{ usedAddresses }} utilizados).
-            {% endset %}
+			{% if multiAddressAccess.isEnabled() and multiAddressAccess.getLimit() > 0 %}
 
-            {{ alert.banner(
+				{% set message %}
+				<span class="font-bold text-zinc-900 dark:text-zinc-300">Benefício da sua assinatura:</span>
+				Você tem
+				{{ totalAllowed }}
+				endereços disponíveis ({{ usedAddresses }}
+				utilizados).
+				{% endset %}
+
+				{% set actions = null %}
+				{% if allowAddNewAddress %}
+					{% set actions %}
+					<button command="show-modal" commandfor="address-add-drawer" type="button" class="{{ ui_alert_button_secondary() }}">
+						{{ ux_icon('lucide:plus', { class: 'size-3.5' }) }}
+						Adicionar Endereço
+					</button>
+					{% endset %}
+				{% endif %}
+
+				{{ alert.render(
+                type: 'notice',
                 title: 'Multi-endereços Liberado',
-                description: addressDescription,
-                linkText: allowAddNewAddress ? 'Adicionar Endereço' : null,
-                linkIcon: 'lucide:plus',
-                icon: 'lucide:sparkles',
-                command: allowAddNewAddress ? 'show-modal' : null,
-                commandFor: allowAddNewAddress ? 'address-add-drawer' : null
+                message: message,
+                actions: actions,
+                dismissible: false
             ) }}
 
-        {% elseif allowAddNewAddress %}
-            {# Usuário Plano Simples, mas ainda não cadastrou o endereço permitido #}
-            <div class="flex justify-end">
-                <button command="show-modal" commandfor="address-add-drawer" type="button" class="{{ ui_button_primary_classes() }}">
-                    {{ ux_icon('lucide:plus', { class: 'size-4 mr-2' }) }} Adicionar Endereço
-                </button>
-            </div>
-        {% endif %}
+			{% elseif allowAddNewAddress %}
+				{# Usuário Plano Simples, mas ainda não cadastrou o endereço permitido #}
+				<div class="flex justify-end">
+					<button command="show-modal" commandfor="address-add-drawer" type="button" class="{{ ui_button_primary_classes() }}">
+						{{ ux_icon('lucide:plus', { class: 'size-4 mr-2' }) }}
+						Adicionar Endereço
+					</button>
+				</div>
+			{% endif %}
 
-        {# Mensagem sobre o filtro de busca - Sempre visível #}
-        {% set searchRuleDescription %}
-            Seu perfil é exibido nas buscas baseando-se na cidade do 
-            <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-400">
-                Endereço Principal
-            </span>. 
-            Demais endereços são informativos e não influenciam no filtro.
-        {% endset %}
+			{% set searchRuleDescription %}
+			Seu perfil é exibido nas buscas baseando-se na cidade do
+			<span class="inline-flex items-center rounded-md bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 text-[10px] font-bold text-zinc-900 dark:text-zinc-200">
+				Endereço Principal
+			</span>. 
+			            Demais endereços são informativos e não influenciam no filtro de localização.
+			{% endset %}
 
-        {{ alert.banner(
+			{{ alert.render(
+            type: 'info',
             title: 'Visibilidade nas Buscas',
-            description: searchRuleDescription,
-            icon: 'lucide:search-check'
+            message: searchRuleDescription,
+            dismissible: false,
+            margin_bottom: 'mb-8'
         ) }}
 
-        {% if addresses is not empty %}
-            <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
-            {% for address in addresses %}
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 flex flex-col transition-all hover:shadow-md group">
-                    <div class="flex justify-between items-start">
-                        <div class="flex items-start gap-3">
-                            {# Ícone de localização no estilo Urbyn #}
-                            <div class="size-10 rounded-full bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center shrink-0 border border-gray-100 dark:border-gray-700">
-                                {{ ux_icon('lucide:map-pin', { class: 'size-5 text-gray-500' }) }}
-                            </div>
-                            
-                            <div>
-                                <h3 class="text-base font-bold text-gray-900 dark:text-white leading-tight">
-                                    {{ address.name }}
-                                </h3>
-                                {% if address.isMainAddress() %}
-                                    <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-400 mt-1 uppercase tracking-wider">
-                                        Principal
-                                    </span>
-                                {% endif %}
-                            </div>
-                        </div>
+			{% if addresses is not empty %}
+				<div class="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
+					{% for address in addresses %}
+						<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700/50 p-5 flex flex-col transition-all hover:shadow-md group">
+							<div class="flex justify-between items-start">
+								<div
+									class="flex items-start gap-3">
+									{# Ícone de localização no estilo Urbyn #}
+									<div class="size-10 rounded-full bg-gray-50 dark:bg-gray-900/50 flex items-center justify-center shrink-0 border border-gray-100 dark:border-gray-700">
+										{{ ux_icon('lucide:map-pin', { class: 'size-5 text-gray-500' }) }}
+									</div>
 
-                        {# Dropdown de Ações (Manteve a lógica, ajuste apenas no estilo do trigger) #}
-                        <el-dropdown class="relative">
-                            <button type="button" class="flex items-center justify-center h-8 w-8 rounded-xl text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                                {{ ux_icon('lucide:more-horizontal', { class: 'size-5' }) }}
-                            </button>
+									<div>
+										<h3 class="text-base font-bold text-gray-900 dark:text-white leading-tight">
+											{{ address.name }}
+										</h3>
+										{% if address.isMainAddress() %}
+											<span class="inline-flex items-center rounded-full bg-zinc-50 dark:bg-zinc-800/30 px-2 py-0.5 text-[10px] font-bold text-zinc-900 dark:text-zinc-300 mt-1 uppercase tracking-wider">
+												Principal
+											</span>
+										{% endif %}
+									</div>
+								</div>
 
-                            <el-menu anchor="bottom end" popover class="w-56 rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-100 dark:border-gray-700 p-1">
-                                <div class="flex flex-col gap-1">
-                                    <button command="show-modal" commandfor="pf_address_edit_drawer_{{ address.id }}" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                                        {{ ux_icon('lucide:pen-line', { class: 'w-4 h-4' }) }} Editar
-                                    </button>
-                                    
-                                    <div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
+								{# Dropdown de Ações (Manteve a lógica, ajuste apenas no estilo do trigger) #}
+								<el-dropdown class="relative">
+									<button type="button" class="flex items-center justify-center h-8 w-8 rounded-xl text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+										{{ ux_icon('lucide:more-horizontal', { class: 'size-5' }) }}
+									</button>
 
-                                    <form action="{{ path('core_bundle.workspace_address.delete', { id: address.id }) }}" method="POST">
-                                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ address.id) }}">
-                                        <input type="hidden" name="_method" value="DELETE">
-                                        <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
-                                            {{ ux_icon('lucide:trash-2', { class: 'w-4 h-4' }) }} Excluir
-                                        </button>
-                                    </form>
-                                </div>
-                            </el-menu>
-                        </el-dropdown>
-                    </div>
+									<el-menu anchor="bottom end" popover class="w-56 rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-100 dark:border-gray-700 p-1">
+										<div class="flex flex-col gap-1">
+											<button command="show-modal" commandfor="pf_address_edit_drawer_{{ address.id }}" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+												{{ ux_icon('lucide:pen-line', { class: 'w-4 h-4' }) }}
+												Editar
+											</button>
 
-                    {# Conteúdo do Endereço com tipografia Urbyn #}
-                    <address class="mt-4 text-sm not-italic text-gray-600 dark:text-gray-400 space-y-0.5 ml-[52px]">
-                        <p class="text-gray-900 dark:text-gray-200 font-medium">{{ address.street }}{% if address.number %}, {{ address.number }}{% endif %}</p>
-                        <p>{{ address.neighborhood }}</p>
-                        <p>{{ address.city }}, {{ address.state }} — {{ address.postalCode }}</p>
-                    </address>
+											<div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
 
-                    {# Mapa com bordas arredondadas Urbyn #}
-                    {% if address.getMapEmbedUrl() is not null %}
-                        <div class="mt-5 relative group/map overflow-hidden rounded-xl border border-gray-100 dark:border-gray-700">
-                            <iframe class="h-32 w-full grayscale-[20%] group-hover/map:grayscale-0 transition-all duration-500" frameborder="0" scrolling="no" src="{{ address.getMapEmbedUrl() }}"></iframe>
-                            <div class="absolute inset-0 pointer-events-none border border-black/5 rounded-xl"></div>
-                        </div>
-                    {% endif %}
+											<form action="{{ path('core_bundle.workspace_address.delete', { id: address.id }) }}" method="POST">
+												<input type="hidden" name="_token" value="{{ csrf_token('delete' ~ address.id) }}">
+												<input type="hidden" name="_method" value="DELETE">
+												<button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
+													{{ ux_icon('lucide:trash-2', { class: 'w-4 h-4' }) }}
+													Excluir
+												</button>
+											</form>
+										</div>
+									</el-menu>
+								</el-dropdown>
+							</div>
 
-                    {# Drawer de Edição para este endereço específico #}
-                    {% set titleDrawer %}
-                        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Editar Endereço</h2>
-                    {% endset %}
+							{# Conteúdo do Endereço com tipografia Urbyn #}
+							<address class="mt-4 text-sm not-italic text-gray-600 dark:text-gray-400 space-y-0.5 ml-[52px]">
+								<p class="text-gray-900 dark:text-gray-200 font-medium">{{ address.street }}
+									{% if address.number %},
+										{{ address.number }}
+									{% endif %}
+								</p>
+								<p>{{ address.neighborhood }}</p>
+								<p>{{ address.city }},
+									{{ address.state }}
+									—
+									{{ address.postalCode }}</p>
+							</address>
 
-                    {% set drawerId = 'pf_address_edit_drawer_' ~ address.id %}
-                    {% set contentDrawer %}
-                        {% set editForm = editForms[address.id] %}
-                        {{ form_start(editForm,
+							{# Mapa com bordas arredondadas Urbyn #}
+							{% if address.getMapEmbedUrl() is not null %}
+								<div class="mt-5 relative group/map overflow-hidden rounded-xl border border-gray-100 dark:border-gray-700">
+									<iframe class="h-32 w-full grayscale-[20%] group-hover/map:grayscale-0 transition-all duration-500" frameborder="0" scrolling="no" src="{{ address.getMapEmbedUrl() }}"></iframe>
+									<div class="absolute inset-0 pointer-events-none border border-black/5 rounded-xl"></div>
+								</div>
+							{% endif %}
+
+							{# Drawer de Edição para este endereço específico #}
+							{% set titleDrawer %}
+							<h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Editar Endereço</h2>
+							{% endset %}
+
+							{% set drawerId = 'pf_address_edit_drawer_' ~ address.id %}
+							{% set contentDrawer %}
+							{% set editForm = editForms[address.id] %}
+							{{ form_start(editForm,
                             {
                                 'method': 'POST',
                                 'attr' : {
@@ -155,46 +183,43 @@
                                 }
                             }
                         ) }}
-                            <input type="hidden" name="addressId" value="{{ address.id }}">
-                            {{ addressForm.address_form_body(editForm) }}
-                            <!-- Botões -->
-                            <div class="flex items-center justify-end gap-x-6 pt-6">
-                                <button type="button" command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">Cancelar</button>
-                                {{ form_widget(editForm.submit, {attr: { class: ui_button_primary_classes() } }) }}
-                            </div>
-                        {{ form_end(editForm) }}
-                    {% endset %}
+							<input type="hidden" name="addressId" value="{{ address.id }}">
+							{{ addressForm.address_form_body(editForm) }}
+							<!-- Botões -->
+							<div class="flex items-center justify-end gap-x-6 pt-6">
+								<button type="button" command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">Cancelar</button>
+								{{ form_widget(editForm.submit, {attr: { class: ui_button_primary_classes() } }) }}
+							</div>
+							{{ form_end(editForm) }}
+							{% endset %}
 
-                    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
+							{{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
 
-                </div>
-            {% endfor %}
-            </div>
+						</div>
+					{% endfor %}
+				</div>
 
-        {% else %}
-            {# Estado Vazio: Nenhum Endereço Cadastrado #}
-            {{ alert.empty_state(
-                title: 'Nenhum endereço cadastrado',
-                description: 'Adicione sua localização para que seus clientes saibam onde encontrar sua empresa e para melhorar sua visibilidade.',
-                icon: 'lucide:map-pin',
-                buttonText: 'Adicionar Endereço',
-                drawerId: 'address-add-drawer'
-            ) }}
-        {% endif %}
+			{% else %}
+				{{ alert.empty_state(
+					title: 'Nenhum endereço ainda',
+					description: 'Cadastre seus locais de atendimento para que os clientes saibam onde encontrar seus serviços.',
+					icon: 'lucide:map-pin',
+					buttonText: 'Cadastrar Primeiro Endereço',
+					drawerId: 'address-add-drawer'
+				) }}
+			{% endif %}
+		</div>
+	</div>
 
-    </div>
+	{% if totalAllowed > usedAddresses %}
+		{# Drawer de Adicionar Endereço #}
+		{% set titleDrawer %}
+		<h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Adicionar Endereço</h2>
+		{% endset %}
 
-</div>
-
-{% if totalAllowed > usedAddresses %}
-    {# Drawer de Adicionar Endereço #}
-    {% set titleDrawer %}
-        <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Adicionar Endereço</h2>
-    {% endset %}
-
-    {% set drawerId = 'address-add-drawer'%}
-    {% set contentDrawer %}
-        {{ form_start(addForm, {
+		{% set drawerId = 'address-add-drawer'%}
+		{% set contentDrawer %}
+		{{ form_start(addForm, {
             'method': 'POST',
             'attr' : {
                 'class': 'js-form-with-map',
@@ -203,17 +228,17 @@
             }
         }) }}
 
-            {{ addressForm.address_form_body(addForm) }}
+		{{ addressForm.address_form_body(addForm) }}
 
-            <!-- Botões -->
-            <div class="flex items-center justify-end gap-x-6 pt-6">
-                <button type="button" command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">Cancelar</button>
-                {{ form_widget(addForm.submit, {attr: { class: ui_button_primary_classes() } }) }}
-            </div>
-        {{ form_end(addForm) }}
-    {% endset %}
+		<!-- Botões -->
+		<div class="flex items-center justify-end gap-x-6 pt-6">
+			<button type="button" command="close" commandfor="{{ drawerId }}" class="{{ ui_button_secondary_classes() }}">Cancelar</button>
+			{{ form_widget(addForm.submit, {attr: { class: ui_button_primary_classes() } }) }}
+		</div>
+		{{ form_end(addForm) }}
+		{% endset %}
 
-    {{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId) }}
-{% endif %}
+		{{ drawer.right_drawer(titleDrawer, contentDrawer, drawerId, '32rem') }}
+	{% endif %}
 
 {% endblock %}

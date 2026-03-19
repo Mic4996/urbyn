@@ -17,11 +17,37 @@
         }) }}
 
         <div class="space-y-6">
-            {{ alert.banner(
-                'Identificador Único',
-                'O slug define o endereço do seu perfil. <span class="font-bold text-indigo-600 dark:text-indigo-400">' ~ app_domain ~ '/' ~ workspace.profile.getSlug() ~ '</span>',
-                null, null, null,
-                'lucide:at-sign'
+
+            {% set fullProfileUrl = app_domain ~ '/' ~ workspace.profile.getSlug() %}
+
+            {% set slugMessage %}
+                O slug define o endereço público do seu perfil profissional: 
+                <span class="font-mono font-bold text-zinc-900 dark:text-zinc-200 bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-[11px]">
+                    {{ fullProfileUrl }}
+                </span>
+            {% endset %}
+
+            {% set slugActions %}
+                <button type="button" 
+                        data-copy="{{ fullProfileUrl }}"
+                        class="{{ ui_alert_button_secondary() }} transition-all duration-200"
+                        title="Copiar link do perfil">
+                    {{ ux_icon('lucide:copy', { 
+                        class: 'size-3.5',
+                        'data-lucide': 'copy' 
+                    }) }}
+                    <span>Copiar Link</span>
+                </button>
+            {% endset %}
+
+            {{ alert.render(
+                type: 'notice',
+                title: 'Identificador Único',
+                message: slugMessage,
+                icon: 'lucide:at-sign',
+                actions: slugActions,
+                dismissible: false,
+                margin_bottom: 'mb-6'
             ) }}
 
             {% if lastSlugChange is null or lastSlugChange.isAllowedToChangeSlug() %}
@@ -64,7 +90,7 @@
                 {{ form_end(form) }}
 
             {% else %}
-                <div class="flex items-start p-4 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 border-l-4 border-indigo-500 text-indigo-800 dark:text-indigo-300">
+                <div class="flex items-start p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/20 border-l-4 border-zinc-900 text-zinc-950 dark:text-zinc-200">
                     <span class="flex-shrink-0 mt-0.5 mr-3">
                         {{ ux_icon('lucide:lock', { class: 'size-5' }) }}
                     </span>
@@ -75,7 +101,7 @@
 
                 <div class="py-4 text-center">
                     <p class="text-sm mb-1 text-gray-500 dark:text-gray-400">Seu slug atual</p>
-                    <h3 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">{{ workspace.profile.getSlug() }}</h3>
+                    <h3 class="text-2xl font-bold text-zinc-900 dark:text-zinc-300">{{ workspace.profile.getSlug() }}</h3>
                 </div>
             {% endif %}
 

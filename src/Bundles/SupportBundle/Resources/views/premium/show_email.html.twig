@@ -45,7 +45,7 @@
                 <div class="flex-shrink-0">
                     {% if authorIsUser %}
                         <img src="{{ avatar_path(message.author) }}" 
-                             class="w-10 h-10 rounded-full ring-2 ring-indigo-400 dark:ring-indigo-500" 
+                             class="w-10 h-10 rounded-full ring-2 ring-zinc-900/20 dark:ring-zinc-500" 
                              alt="Avatar do Usuário">
                     {% else %}
                         <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 24 24" class="text-slate-400 dark:text-slate-500">
@@ -59,7 +59,7 @@
                     <div class="
                         px-5 py-4 rounded-2xl shadow-sm border
                         {% if authorIsUser %}
-                            bg-indigo-50 dark:bg-indigo-900/40 border-indigo-200 dark:border-indigo-700
+                            bg-zinc-50 dark:bg-zinc-900/40 border-zinc-200 dark:border-zinc-700
                         {% else %}
                             bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700
                         {% endif %}
@@ -67,7 +67,7 @@
                         <div class="flex-col items-center mb-2">
                             <h4 class="text-sm font-medium
                                 {% if authorIsUser %}
-                                    text-indigo-600 dark:text-indigo-400 text-right
+                                    text-zinc-900 dark:text-zinc-300 text-right
                                 {% else %}
                                     text-gray-800 dark:text-gray-200 text-left
                                 {% endif %}

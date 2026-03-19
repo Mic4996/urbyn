@@ -29,26 +29,39 @@
                 {% set isBusinessOpenNow = weekdayHour.isOpenNow() %}
                 {% set weekdays_order = { 'sun': 0, 'mon': 1, 'tue': 2, 'wed': 3, 'thu': 4, 'fri': 5, 'sat': 6 } %}
 
-                {# Banner de Status do Atendimento #}
-                <div class="mb-6">
-                    {% set statusTitle = isBusinessOpenNow ? 'Atendimento Aberto' : 'Atendimento Fechado' %}
-                    {% set statusIcon = isBusinessOpenNow ? 'lucide:store' : 'lucide:moon-star' %}
-                    {% set statusDescription = isBusinessOpenNow 
-                        ? "Seu negócio está operando agora conforme o cronograma de <span class='font-bold text-indigo-600 dark:text-indigo-400'>" ~ hourType ~ "</span>."
-                        : "No momento não há expediente. O status será atualizado automaticamente no próximo horário configurado." 
-                    %}
+                {% set statusTitle = isBusinessOpenNow ? 'Atendimento Aberto' : 'Atendimento Fechado' %}
+                {% set statusIcon = isBusinessOpenNow ? 'lucide:store' : 'lucide:moon-star' %}
 
-                    {{ alert.banner(
-                        statusTitle,
-                        statusDescription,
-                        null,
-                        'Editar Agenda',
-                        'lucide:chevron-right',
-                        statusIcon,
-                        'show-modal',
-                        'weekday-hours-drawer'
-                    ) }}
-                </div>
+                {% set statusDescription %}
+                    {% if isBusinessOpenNow %}
+                        Seu negócio está operando agora conforme o cronograma de 
+                        <span class='font-bold text-zinc-900 dark:text-zinc-200'>{{ hourType }}</span>.
+                    {% else %}
+                        No momento não há expediente. O status será atualizado automaticamente no próximo horário configurado.
+                    {% endif %}
+                {% endset %}
+
+                {% set statusActions %}
+                    <button 
+                        command="show-modal"
+                        commandfor="weekday-hours-drawer"
+                        type="button"
+                        class="{{ ui_alert_button_secondary() }}"
+                    >
+                        Editar Agenda
+                        {{ ux_icon('lucide:chevron-right', { class: 'size-3.5' }) }}
+                    </button>
+                {% endset %}
+
+                {{ alert.render(
+                    type: 'notice',
+                    title: statusTitle,
+                    message: statusDescription,
+                    icon: statusIcon,
+                    actions: statusActions,
+                    dismissible: false,
+                    margin_bottom: 'mb-6'
+                ) }}
 
                 {# Grid de dias da semana #}
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -63,7 +76,7 @@
                             <div class="flex-1 min-w-0">
                                 {# Nome do dia da semana com indicador minimalista #}
                                 <div class="flex items-center gap-3 mb-1">
-                                    <span class="size-2 rounded-full {% if dailyHour.isBusinessOpen() %} bg-indigo-500 {% else %} bg-gray-300 dark:bg-gray-600 {% endif %}"></span>
+                                    <span class="size-2 rounded-full {% if dailyHour.isBusinessOpen() %} bg-zinc-900 {% else %} bg-gray-300 dark:bg-gray-600 {% endif %}"></span>
                                     <span class="font-bold text-sm text-gray-900 dark:text-white tracking-tight">
                                         {{ dailyHour.getWeekday().getDayName() }}
                                     </span>
@@ -74,7 +87,7 @@
                                     {% if dailyHour.isBusinessOpen() %}
                                         <div class="text-[13px] font-medium text-gray-600 dark:text-gray-300">
                                             {% if weekdayHour.isFullTime() %}
-                                                <span class="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 font-bold">
+                                                <span class="flex items-center gap-1.5 text-zinc-900 dark:text-zinc-300 font-bold">
                                                     {{ ux_icon('lucide:infinity', {class:'size-3.5'}) }} 24 horas
                                                 </span>
                                             {% elseif weekdayHour.isScheduleTime() %}
@@ -113,7 +126,6 @@
                     {% endfor %}
                 </div>
             {% else %}
-                {# Empty State: Nenhum horário configurado #}
                 {{ alert.empty_state(
                     title: 'Nenhum horário configurado',
                     description: 'Adicione os horários para que seus clientes possam saber quando você está disponível.',

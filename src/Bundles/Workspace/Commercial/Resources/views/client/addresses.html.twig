@@ -12,15 +12,15 @@
                 
                 <div class="mb-2">
                     <a href="{{ path('wpc.client.index', {workspace_profile_slug: profile.slug}) }}" 
-                       class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-indigo-600 transition-colors uppercase tracking-widest">
+                       class="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-zinc-900 transition-colors uppercase tracking-widest">
                         {{ ux_icon('lucide:chevron-left', {class: 'size-3'}) }}
                         Voltar
                     </a>
                 </div>
 
                 <div class="flex items-center gap-3 mb-8">
-                    <div class="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg">
-                        {{ ux_icon('lucide:map-pin', {class: 'size-5 text-indigo-600 dark:text-indigo-400'}) }}
+                    <div class="p-2 bg-zinc-100 dark:bg-zinc-800/30 rounded-lg">
+                        {{ ux_icon('lucide:map-pin', {class: 'size-5 text-zinc-900 dark:text-zinc-300'}) }}
                     </div>
                     <h2 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">
                         Nossas Unidades
@@ -47,9 +47,8 @@
                                 <div class="flex-1 p-6">
                                     <div class="flex items-start justify-between gap-4">
                                         <div class="flex items-start gap-4">
-                                            {# Ícone Indigo Urbyn #}
-                                            <div class="flex-shrink-0 w-10 h-10 bg-indigo-50 dark:bg-indigo-900/30 rounded-full flex items-center justify-center">
-                                                {{ ux_icon('lucide:map-pin', {class: 'size-5 text-indigo-600 dark:text-indigo-400'}) }}
+                                            <div class="flex-shrink-0 w-10 h-10 bg-zinc-50 dark:bg-zinc-800/30 rounded-full flex items-center justify-center">
+                                                {{ ux_icon('lucide:map-pin', {class: 'size-5 text-zinc-900 dark:text-zinc-300'}) }}
                                             </div>
 
                                             <div>
@@ -58,7 +57,7 @@
                                                         {{ address.name }}
                                                     </h3>
                                                     {% if address.isMainAddress %}
-                                                        <span class="px-2 py-0.5 bg-indigo-500 text-white text-[9px] font-black uppercase rounded-full">Principal</span>
+                                                        <span class="px-2 py-0.5 bg-zinc-900 text-white text-[9px] font-black uppercase rounded-full">Principal</span>
                                                     {% endif %}
                                                 </div>
                                                 
@@ -78,7 +77,7 @@
                                         <div class="flex flex-col gap-2">
                                             <a href="https://www.google.com/maps/search/?api=1&query={{ address.coordsLat }},{{ address.coordsLng }}" 
                                             target="_blank"
-                                            class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm shadow-indigo-200 dark:shadow-none">
+                                            class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-zinc-900 hover:bg-black text-white text-xs font-bold rounded-xl transition-all shadow-sm shadow-zinc-900/10 dark:shadow-none">
                                                 {{ ux_icon('lucide:navigation', {class: 'size-3.5'}) }}
                                                 Abrir GPS
                                             </a>

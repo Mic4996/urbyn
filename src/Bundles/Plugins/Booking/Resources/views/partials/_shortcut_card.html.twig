@@ -1,5 +1,5 @@
 <div
-	class="group bg-white dark:bg-gray-800 rounded-3xl p-3 shadow-sm hover:shadow-xl hover:shadow-indigo-500/5 border border-gray-100 dark:border-gray-700 transition-all duration-500 flex flex-col">
+	class="group bg-white dark:bg-gray-800 rounded-3xl p-3 shadow-sm hover:shadow-xl hover:shadow-zinc-950/5 border border-gray-100 dark:border-gray-700 transition-all duration-500 flex flex-col">
 	{# Área da Imagem com Aspect Ratio 1:1 #}
 	<div class="relative aspect-square overflow-hidden rounded-[2rem] bg-gray-50 dark:bg-gray-900 mb-4">
 		<img src="{{ item.imageUrl ?: asset('images/box-open-full.png') }}" alt="{{ item.title }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
@@ -16,11 +16,11 @@
 	{# Informações do Produto #}
 	<div class="px-2 flex-grow">
 		{% if item.link %}
-			<a href="{{ item.link }}" class="text-sm font-black text-gray-900 dark:text-white leading-tight group-hover:text-indigo-600 transition-colors">
+			<a href="{{ item.link }}" class="text-sm font-black text-gray-900 dark:text-white leading-tight group-hover:text-zinc-900 transition-colors">
 				{{ item.title }}
 			</a>
 		{% else %}
-			<h4 class="text-sm font-black text-gray-900 dark:text-white leading-tight group-hover:text-indigo-600 transition-colors">
+			<h4 class="text-sm font-black text-gray-900 dark:text-white leading-tight group-hover:text-zinc-900 transition-colors">
 				{{ item.title }}
 			</h4>
 		{% endif %}

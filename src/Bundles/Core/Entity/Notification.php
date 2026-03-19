@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 class Notification
 {
     // Constantes de Tipo (Identidade Visual Urbyn)
-    public const TYPE_INFO = 'info';       // Azul/Indigo
+    public const TYPE_INFO = 'info';       // Azul
     public const TYPE_SUCCESS = 'success'; // Verde
     public const TYPE_WARNING = 'warning'; // Laranja/Amarelo
     public const TYPE_ERROR = 'error';     // Vermelho

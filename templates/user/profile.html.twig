@@ -159,7 +159,7 @@
                                         <button type="button" 
                                                 command="show-modal" 
                                                 commandfor="modal-edit-phone" 
-                                                class="flex items-center gap-x-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-500 transition-colors w-fit">
+                                                class="flex items-center gap-x-1.5 text-sm font-semibold text-zinc-900 hover:text-zinc-500 transition-colors w-fit">
                                             {{ ux_icon(actionIcon, { class: 'size-4' }) }}
                                             {{ actionLabel }}
                                         </button>
@@ -186,7 +186,7 @@
 
 													<p class="text-xs text-gray-400 mt-2">
 														Número incorreto ou não recebeu?<br>
-														<a href="{{ path('app_user.phone_validation.reset') }}" class="text-indigo-600 hover:underline">Tentar novamente</a>
+														<a href="{{ path('app_user.phone_validation.reset') }}" class="text-zinc-900 hover:underline">Tentar novamente</a>
 													</p>
 												</div>
 											{% else %}
@@ -227,7 +227,7 @@
                                             submitText,
                                             'Agora não',
                                             'lucide:message-square-plus',
-                                            'indigo',
+                                            'zinc',
                                             'js-whatsapp-verify-form'
                                         ) }}
 									</div>
@@ -240,7 +240,7 @@
 							<dd class="flex items-center justify-between mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
 								<span>{{ app.user.hasNativeAuth ? '************' : 'Autenticado com Google' }}</span>
 								<div class="relative flex justify-center">
-									<button {{ app.user.isEmailConfirmed() ?: 'disabled' }} command="show-modal" commandfor="confirm-password-modal" class="flex items-center gap-x-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-500 transition-colors w-fit">
+									<button {{ app.user.isEmailConfirmed() ?: 'disabled' }} command="show-modal" commandfor="confirm-password-modal" class="flex items-center gap-x-1.5 text-sm font-semibold text-zinc-900 hover:text-zinc-500 transition-colors w-fit">
 										{{ ux_icon('lucide:key-round', { class: 'size-4' }) }}{{ app.user.hasNativeAuth ? 'Alterar' : 'Definir Senha' }}
 									</button>
  
@@ -260,7 +260,7 @@
                                             'Sim',
                                             'Agora não',
                                             'lucide:lock',
-                                            'indigo',
+                                            'zinc',
                                         ) }}
 								</div>
 							</dd>

@@ -1,10 +1,10 @@
 {# templates/components/dialog_macros.html.twig #}
-{% macro form_dialog(id, title, form, body, confirm_label, cancel_label, icon, variant = 'indigo', form_class = '', submit_disabled = false) %}
+{% macro form_dialog(id, title, form, body, confirm_label, cancel_label, icon, variant = 'zinc', form_class = '', submit_disabled = false) %}
     {% set colors = {
-        'indigo': {
-            'bg_icon': 'bg-indigo-100 dark:bg-indigo-900/20',
-            'icon': 'text-indigo-600 dark:text-indigo-400',
-            'button': 'bg-indigo-600 hover:bg-indigo-700 border-indigo-600'
+        'zinc': {
+            'bg_icon': 'bg-zinc-100 dark:bg-zinc-800/20',
+            'icon': 'text-zinc-900 dark:text-zinc-300',
+            'button': 'bg-zinc-900 hover:bg-black border-zinc-900'
         },
         'red': {
             'bg_icon': 'bg-red-100 dark:bg-red-900/20',
@@ -12,7 +12,7 @@
             'button': 'bg-red-600 hover:bg-red-700 border-red-600'
         }
     } %}
-    {% set theme = colors[variant] ?? colors.indigo %}
+    {% set theme = colors[variant] ?? colors.zinc %}
 
 <el-dialog>
     <dialog id="{{ id }}" role="dialog" class="fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent focus:outline-none">
@@ -57,13 +57,13 @@
 </el-dialog>
 {% endmacro %}
 
-{% macro form_confirm_dialog(id, title, message, form, confirm_label, cancel_label, icon, variant = 'indigo') %}
+{% macro form_confirm_dialog(id, title, message, form, confirm_label, cancel_label, icon, variant = 'zinc') %}
     {# Mapeamento de cores para manter o layout limpo #}
     {% set colors = {
-        'indigo': {
-            'bg_icon': 'bg-indigo-100 dark:bg-indigo-900/20',
-            'icon': 'text-indigo-600 dark:text-indigo-400',
-            'button': 'bg-indigo-600 hover:bg-indigo-700 border-indigo-600'
+        'zinc': {
+            'bg_icon': 'bg-zinc-100 dark:bg-zinc-800/20',
+            'icon': 'text-zinc-900 dark:text-zinc-300',
+            'button': 'bg-zinc-900 hover:bg-black border-zinc-900'
         },
         'rose': {
             'bg_icon': 'bg-rose-100 dark:bg-rose-900/20',
@@ -71,7 +71,7 @@
             'button': 'bg-rose-600 hover:bg-rose-700 border-rose-600'
         }
     } %}
-    {% set theme = colors[variant] ?? colors.indigo %}
+    {% set theme = colors[variant] ?? colors.zinc %}
 
 <el-dialog>
     <dialog id="{{ id }}" role="dialog" 
@@ -192,8 +192,8 @@
                 <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4 rounded-t-md">
                     <div class="sm:flex sm:items-start">
                         <div class="mx-auto flex h-12 w-12 flex-shrink-0 items-center justify-center 
-                                    rounded-full bg-indigo-100 sm:mx-0 sm:h-10 sm:w-10 dark:bg-indigo-900/20">
-                            {{ ux_icon(icon ?? 'lucide:info', { class: 'size-6 text-indigo-600 dark:text-indigo-400' }) }}
+                                    rounded-full bg-zinc-100 sm:mx-0 sm:h-10 sm:w-10 dark:bg-zinc-800/20">
+                            {{ ux_icon(icon ?? 'lucide:info', { class: 'size-6 text-zinc-900 dark:text-zinc-300' }) }}
                         </div>
                         <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
                             <h3 class="text-base font-semibold leading-6 text-gray-900 dark:text-white" id="{{ id }}-title">
@@ -228,12 +228,12 @@
 {% endmacro %}
 
 
-{% macro gateway_dialog(id, title, icon, status_body, methods_form = null, variant = 'indigo') %}
+{% macro gateway_dialog(id, title, icon, status_body, methods_form = null, variant = 'zinc') %}
     {% set colors = {
-        'indigo': { 'bg_icon': 'bg-indigo-100 dark:bg-indigo-900/20', 'icon': 'text-indigo-600 dark:text-indigo-400', 'btn': 'bg-indigo-600 hover:bg-indigo-700' },
+        'zinc': { 'bg_icon': 'bg-zinc-100 dark:bg-zinc-800/20', 'icon': 'text-zinc-900 dark:text-zinc-300', 'btn': 'bg-zinc-900 hover:bg-black' },
         'blue': { 'bg_icon': 'bg-blue-100 dark:bg-blue-900/20', 'icon': 'text-blue-600 dark:text-blue-400', 'btn': 'bg-blue-600 hover:bg-blue-700' }
     } %}
-    {% set theme = colors[variant] ?? colors.indigo %}
+    {% set theme = colors[variant] ?? colors.zinc %}
     {% import 'macros/form_macros.html.twig' as form_macros %}
 
 <el-dialog>

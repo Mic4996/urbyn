@@ -442,7 +442,7 @@ createMessageHTML(message, isOptimistic = false) {
 
     // Bolha da mensagem
     const messageBoxClasses = isCurrentUser
-        ? "bg-indigo-600 text-white ml-auto rounded-2xl rounded-br-none message-bubble-right"
+        ? "bg-zinc-900 text-white ml-auto rounded-2xl rounded-br-none message-bubble-right"
         : "bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 mr-auto rounded-2xl rounded-bl-none message-bubble-left";
 
     //const optimisticClass = isOptimistic ? "opacity-70" : "";

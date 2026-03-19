@@ -1,131 +1,132 @@
 {% import 'macros/drawer.html.twig' as drawer %}
 
+{# Menu de Perfil Comercial #}
 {% set sidebar_options %}
+{# Variáveis de estilo para consistência #}
+{% set link_classes = "flex items-center text-slate-600 dark:text-slate-400 py-2 px-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700/50 hover:text-slate-900 dark:hover:text-white transition-all duration-200 group" %}
+{% set icon_classes = "size-5 mr-2.5 text-slate-400 dark:text-slate-500 group-hover:text-slate-900 dark:group-hover:text-slate-300 transition-colors" %}
 
-    {# Recursos da Assinatura #}
-{#     {% if is_granted('SUBSCRIPTION_HAS_FEATURES') %}
-        {{ include('@wpc/partials/_subscription_features_menu.html.twig') }}
-    {% endif %} #}
+<nav class="flex flex-col pb-4 border-b border-slate-200 dark:border-slate-700/60 mt-4">
+	<h4 class="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase mb-3 tracking-widest px-3">Perfil Comercial</h4>
 
-    {# Menu de Perfil #}
-    <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-4">
-        <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Perfil Comercial</h4>
-        
-        <a class="flex items-center justify-between text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200 group" href="{{ path('wpc.index') }}">
-            <div class="flex items-center">
-                {{ ux_icon('lucide:building', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}
-                Perfil
-            </div>
+	{# Perfil com Barra de Onboarding #}
+	<a class="{{ link_classes }} justify-between" href="{{ path('wpc.index') }}">
+		<div class="flex items-center">
+			{{ ux_icon('lucide:building', { class: icon_classes }) }}
+			Perfil
+		</div>
 
-            {% set registry = onboarding_registry() %}
-            {% if workspace.profile.onboardingStatus == 'pending' and registry.getPendingSteps()|length > 0 %}
-                {% set progress = registry.getProgressPercent() %}
-                {% set isComplete = (progress == 100) %}
-                {% if not isComplete %}
-                    <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-bold text-indigo-600">{{ progress }}%</span>
-                        <div class="w-10 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                            <div class="h-full bg-indigo-600" style="width: {{ progress }}%"></div>
-                        </div>
-                    </div>
-                {% endif %}
-            {% endif %}
-        </a>
+		{% set registry = onboarding_registry() %}
+		{% if workspace.profile.onboardingStatus == 'pending' and registry.getPendingSteps()|length > 0 %}
+			{% set progress = registry.getProgressPercent() %}
+			{% if progress < 100 %}
+				<div class="flex items-center gap-2">
+					<span class="text-[10px] font-bold text-slate-900 dark:text-slate-200">{{ progress }}%</span>
+					<div class="w-10 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+						<div class="h-full bg-slate-900 dark:bg-emerald-500 transition-all duration-500" style="width: {{ progress }}%"></div>
+					</div>
+				</div>
+			{% endif %}
+		{% endif %}
+	</a>
 
-        {# Sobre nós #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.about.index') }}">
-            {{ ux_icon('lucide:info', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Sobre nós
-        </a>
-        
-        {# Endereço #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.address.index') }}" aria-disabled="true">
-           {{ ux_icon('lucide:map-pin', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Endereço
-        </a>
-        
-        {# Contato #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.contact.index') }}">
-            {{ ux_icon('lucide:phone', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Contato
-        </a>
-        
-        {# Horários #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.weekday_hours.index') }}">
-            {{ ux_icon('lucide:calendar-days', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Horários
-        </a>
-        
-        {# Plugins (com verificação de acesso) #}
-        {% if is_granted('PLUGIN_STORE_ACCESS') %}
-            <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.installed_plugins.index') }}">
-                {{ ux_icon('lucide:puzzle', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }}Plugins Instalados
-            </a>
-        {% endif %}
-        
-        {# Configurações #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.settings.index') }}">
-            {{ ux_icon('lucide:settings', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} Configurações
-        </a>
-    </nav>
-    
-    {# Nav com opçoes de sair (logout) e ajuda. #}
-    <nav class="flex flex-col pt-4">
+	<a class="{{ link_classes }}" href="{{ path('wpc.about.index') }}">
+		{{ ux_icon('lucide:info', { class: icon_classes }) }}
+		Sobre nós
+	</a>
 
-        {# Perfil Pessoal #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_user.hub') }}">
-            {{ ux_icon('lucide:user-round', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} Perfil Pessoal
-        </a>
+	<a class="{{ link_classes }}" href="{{ path('wpc.address.index') }}">
+		{{ ux_icon('lucide:map-pin', { class: icon_classes }) }}
+		Endereço
+	</a>
 
-        {# Ajuda #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('support.my_tickets') }}">
-            {{ ux_icon('lucide:help-circle', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} Ajuda
-        </a>
-        
-        {# Sair #}
-        <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('app_logout') }}">
-            {{ ux_icon('lucide:log-out', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} Sair
-        </a>
-    </nav>
+	<a class="{{ link_classes }}" href="{{ path('wpc.contact.index') }}">
+		{{ ux_icon('lucide:phone', { class: icon_classes }) }}
+		Contato
+	</a>
+
+	<a class="{{ link_classes }}" href="{{ path('wpc.weekday_hours.index') }}">
+		{{ ux_icon('lucide:calendar-days', { class: icon_classes }) }}
+		Horários
+	</a>
+
+	{% if is_granted('PLUGIN_STORE_ACCESS') %}
+		<a class="{{ link_classes }}" href="{{ path('wpc.installed_plugins.index') }}">
+			{{ ux_icon('lucide:puzzle', { class: icon_classes }) }}
+			Plugins Instalados
+		</a>
+	{% endif %}
+
+	<a class="{{ link_classes }}" href="{{ path('wpc.settings.index') }}">
+		{{ ux_icon('lucide:settings', { class: icon_classes }) }}
+		Configurações
+	</a>
+</nav>
+
+<nav
+	class="flex flex-col pt-4 space-y-0.5">
+	{# Perfil Pessoal #}
+	<a class="{{ link_classes }}" href="{{ path('app_user.hub') }}">
+		{{ ux_icon('lucide:user-round', { class: icon_classes }) }}
+		Perfil Pessoal
+	</a>
+
+	{# Ajuda #}
+	<a class="{{ link_classes }}" href="{{ path('support.my_tickets') }}">
+		{{ ux_icon('lucide:help-circle', { class: icon_classes }) }}
+		Ajuda
+	</a>
+
+	{# Sair #}
+	<a class="flex items-center text-rose-600 dark:text-rose-400 py-2 px-3 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-400/10 transition-colors duration-200 font-medium" href="{{ path('app_logout') }}">
+		{{ ux_icon('lucide:log-out', { class: 'size-5 mr-2.5' }) }}
+		Sair
+	</a>
+</nav>
 {% endset %}
 
 <div class="w-full lg:w-3/12 lg:flex-shrink-0 lg:pr-6 max-w-md">
-    <div class="lg:sticky lg:top-8 lg:h-screen lg:overflow-y-auto">
+	<div
+		class="lg:sticky lg:top-8 lg:h-screen lg:overflow-y-auto">
 
-        {# Botão para abrir a sidebar em telas pequenas #}
-        <button type="button" command="show-modal" commandfor="sidebar-drawer" 
-            class="lg:hidden fixed bottom-4 left-4 p-3 z-30 bg-indigo-600 rounded-full text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform duration-200 hover:scale-105">
-            {{ ux_icon('lucide:menu', { class: 'size-6' }) }}
-        </button>
+		{# Botão para abrir a sidebar em telas pequenas #}
+		<button type="button" command="show-modal" commandfor="sidebar-drawer" class="lg:hidden fixed bottom-4 left-4 p-3 z-30 bg-zinc-900 rounded-full text-white shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-900 transition-transform duration-200 hover:scale-105">
+			{{ ux_icon('lucide:menu', { class: 'size-6' }) }}
+		</button>
 
-        {# Sidebar principal (para desktop) #}
-        <aside class="hidden lg:block lg:relative lg:w-72 lg:shadow-none lg:p-0 lg:!pt-[80px]">
-            <!-- Conteúdo da Sidebar (menu) para desktop -->
-            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
-                {{ sidebar_options }}
-            </div>
-        </aside>
+		{# Sidebar principal (para desktop) #}
+		<aside
+			class="hidden lg:block lg:relative lg:w-72 lg:shadow-none lg:p-0 lg:!pt-[80px]">
+			<!-- Conteúdo da Sidebar (menu) para desktop -->
+			<div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
+				{{ sidebar_options }}
+			</div>
+		</aside>
 
-        {# Sidebar (drawer) para mobile #}
-        {% set sidebarHeader %}
-            {% set accountName = workspace.profile.name is defined and workspace.profile.name ? workspace.profile.name : 'Perfil Comercial' %}
-            {% set logoExists = workspace.profile.name is defined and workspace.profile.name %}
+		{# Sidebar (drawer) para mobile #}
+		{% set sidebarHeader %}
+		{% set accountName = workspace.profile.name is defined and workspace.profile.name ? workspace.profile.name : 'Perfil Comercial' %}
+		{% set logoExists = workspace.profile.name is defined and workspace.profile.name %}
 
-            <div class="flex-shrink-0">
-                <a href="{{ path('wpc.index') }}" class="text-slate-800 dark:text-white flex items-center">
-                    {% if logoExists %}
-                        <img src="{{ commercial_logo_path(workspace.profile) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
-                    {% else %}
-                        {{ ux_icon('lucide:building', { class: 'size-8 mr-2 text-gray-500 dark:text-gray-400' }) }}
-                    {% endif %}
-                    {{ accountName }}
-                </a>
-            </div>
-        {% endset %}
+		<div class="flex-shrink-0">
+			<a href="{{ path('wpc.index') }}" class="text-slate-800 dark:text-white flex items-center">
+				{% if logoExists %}
+					<img src="{{ commercial_logo_path(workspace.profile) }}" alt="{{ accountName }}" class="w-8 h-8 rounded-full mr-2">
+				{% else %}
+					{{ ux_icon('lucide:building', { class: 'size-8 mr-2 text-gray-500 dark:text-gray-400' }) }}
+				{% endif %}
+				{{ accountName }}
+			</a>
+		</div>
+		{% endset %}
 
-        {% set sidebarContent %}
-            <!-- Conteúdo da Sidebar (menu) para mobile -->
-            <div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
-                {{ sidebar_options }}
-            </div>
-        {% endset %}
+		{% set sidebarContent %}
+		<!-- Conteúdo da Sidebar (menu) para mobile -->
+		<div class="offcanvas-body flex flex-col h-full p-4 lg:p-0">
+			{{ sidebar_options }}
+		</div>
+		{% endset %}
 
-        {{ drawer.left_drawer(sidebarHeader, sidebarContent, 'sidebar-drawer') }}
-    </div>
+		{{ drawer.left_drawer(sidebarHeader, sidebarContent, 'sidebar-drawer') }}
+	</div>
 </div>

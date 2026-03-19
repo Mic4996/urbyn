@@ -1,146 +1,96 @@
 {# templates/macros/alert.html.twig #}
-{% macro render(type = 'info', title = null, message = null, actions = null, dismissible = true, margin_bottom = 'mb-6') %}
-    {% set variants = {
-        'info':    'border-l-indigo-600',
+{% macro render(type = 'notice', title = null, message = null, actions = null, dismissible = true, margin_bottom = 'mb-6', icon = null) %}
+
+	{# Variantes de Borda #}
+	{% set variants = {
+        'notice':  'border-l-zinc-900 dark:border-l-zinc-500',
+        'info':    'border-l-blue-500 dark:border-l-blue-400',
         'warning': 'border-l-amber-500',
-        'error':   'border-l-red-600',
+        'error':   'border-l-rose-500',
         'success': 'border-l-emerald-500'
     } %}
 
-    {% set icon_colors = {
-        'info':    'text-indigo-600',
-        'warning': 'text-amber-500',
-        'error':   'text-red-600',
-        'success': 'text-emerald-500'
+	{# Cores de Ícone #}
+	{% set icon_colors = {
+        'notice':  'text-zinc-900 dark:text-zinc-400',
+        'info':    'text-blue-600 dark:text-blue-400',
+        'warning': 'text-amber-500 dark:text-amber-400',
+        'error':   'text-rose-600 dark:text-rose-400',
+        'success': 'text-emerald-600 dark:text-emerald-400'
     } %}
 
-    {% set icons = {
+	{# Ícones Padrão #}
+	{% set icons = {
+        'notice':  'lucide:sparkles',
         'info':    'lucide:info',
         'warning': 'lucide:alert-triangle',
         'error':   'lucide:x-circle',
         'success': 'lucide:check-circle'
     } %}
 
-    {# Alterado para bg-white e shadow-sm para destacar do fundo da página #}
-    <div class="flex items-start gap-4 p-4 bg-white border border-gray-200 border-l-[6px] rounded-md {{ variants[type]|default(variants.info) }} {{ margin_bottom }} relative group transition-all shadow-sm dark:bg-zinc-950 dark:border-zinc-800" role="alert">
-        
-        {# Ícone minimalista #}
-        <div class="flex-shrink-0 mt-0.5 {{ icon_colors[type]|default(icon_colors.info) }}">
-            {{ ux_icon(icons[type]|default(icons.info), { class: 'size-5' }) }}
-        </div>
+	<div class="flex items-start gap-4 p-4 bg-white border border-zinc-200 border-l-[6px] rounded-xl {{ variants[type]|default(variants.notice) }} {{ margin_bottom }} relative group transition-all shadow-sm dark:bg-zinc-900 dark:border-zinc-800" role="alert">
 
-        <div class="flex-1 pr-8">
-            {% if title %}
-                <h5 class="text-[13px] font-bold leading-tight mb-1 tracking-tight text-gray-900 dark:text-zinc-100">
-                    {{ title }}
-                </h5>
-            {% endif %}
-            
-            {% if message %}
-                <div class="text-[12px] text-gray-600 dark:text-zinc-400 leading-normal">
-                    {{ message|raw }}
-                </div>
-            {% endif %}
-            
-            {% if actions %}
-                <div class="mt-3 flex items-center gap-4">
-                    {{ actions|raw }}
-                </div>
-            {% endif %}
-        </div>
+		<div class="flex-shrink-0 mt-0.5 {{ icon_colors[type]|default(icon_colors.notice) }}">
+			{{ ux_icon(icon|default(icons[type]|default(icons.notice)), { class: 'size-5' }) }}
+		</div>
 
-        {% if dismissible %}
-            <button type="button" 
-                    data-dismiss="alert" 
-                    class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-zinc-100 transition-colors">
-                {{ ux_icon('lucide:x', { class: 'size-4' }) }}
-            </button>
-        {% endif %}
-    </div>
-{% endmacro %}
+		<div class="flex-1 pr-8">
+			{% if title %}
+				<h5 class="text-[13px] font-bold leading-tight mb-1 tracking-tight text-zinc-900 dark:text-white">
+					{{ title }}
+				</h5>
+			{% endif %}
 
+			{% if message %}
+				<div class="text-[12px] text-zinc-600 dark:text-zinc-400 leading-normal">
+					{{ message|raw }}
+				</div>
+			{% endif %}
 
-{% macro banner(title, description = null, linkUrl = null, linkText = 'Ver detalhes', linkIcon = null, icon = 'lucide:sparkles', command = null, commandFor = null) %}
-    <div class="mt-8 bg-white dark:bg-gray-800 border border-indigo-100 dark:border-indigo-900/30 p-4 rounded-2xl shadow-sm group">
-        <div class="flex items-center gap-4">
-            {# Ícone em Círculo #}
-            <div class="size-10 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center shrink-0">
-                {{ ux_icon(icon, { class: 'size-5 text-indigo-600 dark:text-indigo-400' }) }}
-            </div>
+			{% if actions %}
+				<div class="mt-3 flex items-center gap-4 pt-3 border-t border-zinc-100 dark:border-zinc-800/50">
+					{{ actions|raw }}
+				</div>
+			{% endif %}
+		</div>
 
-            <div class="flex-1 min-w-0">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h4 class="text-sm font-bold text-gray-900 dark:text-white leading-none">
-                            {{ title }}
-                        </h4>
-                        {% if description %}
-                            <div class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                {{ description|raw }}
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    {% set btnClasses = "inline-flex items-center justify-center px-4 py-2 text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-all group-hover:gap-3 gap-2 shrink-0 border-0 cursor-pointer" %}
-
-                    {# Lógica Semântica: Button para Commands, A para Links #}
-                    {% if command and commandFor %}
-                        <button type="button" 
-                                command="{{ command }}" 
-                                commandfor="{{ commandFor }}" 
-                                class="{{ btnClasses }}">
-                            {{ linkText }}
-                            {% if linkIcon %}{{ ux_icon(linkIcon, { class: 'size-3' }) }}{% endif %}
-                        </button>
-                    {% elseif linkUrl %}
-                        <a href="{{ linkUrl }}" class="{{ btnClasses }} decoration-0">
-                            {{ linkText }}
-                            {% if linkIcon %}{{ ux_icon(linkIcon, { class: 'size-3' }) }}{% endif %}
-                        </a>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
+		{% if dismissible %}
+			<button type="button" class="absolute top-4 right-4 text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-200 transition-colors" aria-label="Fechar">
+				{{ ux_icon('lucide:x', { class: 'size-4 stroke-[2.5]' }) }}
+			</button>
+		{% endif %}
+	</div>
 {% endmacro %}
 
 {% macro empty_state(title, description, icon = 'lucide:layers', buttonText = null, drawerId = null, url = null, command = 'show-modal', buttonIcon = 'lucide:external-link') %}
-<div class="flex flex-col items-center justify-center py-12 px-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700/50 shadow-sm w-full">
-    
-    {# Círculo de Ícone Indigo #}
-    <div class="size-16 bg-indigo-50 dark:bg-indigo-900/30 rounded-full flex items-center justify-center mb-5">
-        {{ ux_icon(icon, { class: 'size-7 text-indigo-600 dark:text-indigo-400' }) }}
-    </div>
+	<div class="flex flex-col items-center justify-center px-6 py-16 w-full">
 
-    {# Tipografia Forte Urbyn #}
-    <h3 class="dark:text-white font-bold leading-none text-2xl text-gray-900 tracking-tight text-center">
-        {{ title }}
-    </h3>
-    
-    <p class="text-[13px] text-gray-500 dark:text-gray-400 mt-2 mb-6 text-center max-w-xs leading-snug">
-        {{ description }}
-    </p>
+		<div class="size-16 bg-zinc-50 dark:bg-zinc-800/40 rounded-full flex items-center justify-center mb-6 border border-zinc-100 dark:border-zinc-800/50">
+			{{ ux_icon(icon, { class: 'size-8 text-zinc-900 dark:text-zinc-300' }) }}
+		</div>
 
-    {# Lógica de Botão Versátil #}
-    {% if buttonText %}
-        {% set btnClasses = ui_button_primary_classes('!gap-2') %}
+		<h3 class="text-zinc-900 dark:text-white font-bold leading-none text-2xl tracking-tight text-center">
+			{{ title }}
+		</h3>
 
-        {% if drawerId %}
-            {# Ação interna via Drawer #}
-            <button type="button" 
-                    command="{{ command }}" 
-                    commandfor="{{ drawerId }}" 
-                    class="{{ btnClasses }}">
-                {{ ux_icon('lucide:settings-2', { class: 'size-3.5' }) }}
-                {{ buttonText }}
-            </button>
-        {% elseif url %}
-            {# Navegação para outra rota #}
-            <a href="{{ url }}" class="{{ btnClasses }}">
-                {{ ux_icon(buttonIcon, { class: 'size-3.5' }) }}
-                {{ buttonText }}
-            </a>
-        {% endif %}
-    {% endif %}
-</div>
+		<p class="text-[13px] text-zinc-500 dark:text-zinc-400 mt-3 mb-8 text-center max-w-sm leading-relaxed">
+			{{ description }}
+		</p>
+
+		{% if buttonText %}
+			{% set btnClasses = ui_button_primary_classes('!gap-2') %}
+
+			{% if drawerId %}
+				<button type="button" command="{{ command }}" commandfor="{{ drawerId }}" class="{{ btnClasses }}">
+					{{ ux_icon('lucide:plus', { class: 'size-4' }) }}
+					{{ buttonText }}
+				</button>
+			{% elseif url %}
+				<a href="{{ url }}" class="{{ btnClasses }}">
+					{{ ux_icon(buttonIcon, { class: 'size-4' }) }}
+					{{ buttonText }}
+				</a>
+			{% endif %}
+		{% endif %}
+	</div>
 {% endmacro %}

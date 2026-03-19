@@ -34,7 +34,7 @@
                 
                 {# Contador de Tempo #}
                 <div class="inline-flex items-center justify-center px-6 py-4 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 mb-6">
-                    <span class="text-4xl font-black text-indigo-600 dark:text-indigo-400">
+                    <span class="text-4xl font-black text-zinc-900 dark:text-zinc-300">
                         {{ retry_after_in_minutes }}
                     </span>
                     <span class="ml-2 text-lg font-bold text-slate-700 dark:text-slate-300">
@@ -48,7 +48,7 @@
                     </p>
                     
                     <div class="pt-4 flex flex-col gap-3">
-                        <a href="{{ path('security.forgot_password_request') }}" class="font-bold text-indigo-600 hover:text-indigo-500 text-sm transition-colors">
+                        <a href="{{ path('security.forgot_password_request') }}" class="font-bold text-zinc-900 hover:text-zinc-500 text-sm transition-colors">
                             Esqueci minha senha
                         </a>
                         <a href="{{ path('app_login') }}" class="inline-flex items-center justify-center gap-2 font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm transition-colors">

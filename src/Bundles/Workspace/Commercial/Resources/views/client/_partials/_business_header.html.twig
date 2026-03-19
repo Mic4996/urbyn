@@ -1,5 +1,5 @@
 <div class="relative mb-16 pt-8">
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-64 bg-gradient-to-b from-indigo-50/50 to-transparent dark:from-indigo-900/10 rounded-full blur-3xl -z-10"></div>
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-64 bg-gradient-to-b from-zinc-100/50 to-transparent dark:from-zinc-800/10 rounded-full blur-3xl -z-10"></div>
     <div
         class="flex flex-col md:flex-row items-center md:items-end gap-8 px-4 relative z-10">
         {# Verificamos o tipo de logo #}
@@ -7,7 +7,7 @@
         <div
             class="relative group">
             {# Efeito de Glow dinâmico baseado na proporção #}
-            <div class="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-500
+            <div class="absolute -inset-1 bg-gradient-to-r from-zinc-900 to-purple-500
                                 {{ isRectangle ? 'rounded-[1.5rem]' : 'rounded-[2.5rem]' }}
                                 blur opacity-15 group-hover:opacity-25 transition duration-1000"></div>
 
@@ -32,7 +32,7 @@
                 </div>
                 <div class="flex flex-wrap justify-center md:justify-start items-center gap-x-4 gap-y-2 mt-3">
                     {% if profile.categoryLabel or profile.subcategoryLabel %}
-                        <span class="text-indigo-600 dark:text-indigo-400 font-bold text-sm flex items-center gap-1.5">
+                        <span class="text-zinc-900 dark:text-zinc-300 font-bold text-sm flex items-center gap-1.5">
                             {{ ux_icon('lucide:tag', {class: 'size-4'}) }}
                             {{ profile.subcategoryLabel ?: profile.categoryLabel }}
                         </span>
@@ -50,7 +50,7 @@
         <div
             class="flex items-center gap-3">
             {# Botão "Sobre o Negócio" #}
-            <a href="{{ path('wpc.client.about', { 'workspace_profile_slug': profile.slug }) }}" class="group flex items-center justify-center gap-2 px-4 h-12 bg-white dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:text-indigo-600 rounded-2xl border border-gray-100 dark:border-gray-700 transition-all hover:shadow-lg hover:-translate-y-0.5">
+            <a href="{{ path('wpc.client.about', { 'workspace_profile_slug': profile.slug }) }}" class="group flex items-center justify-center gap-2 px-4 h-12 bg-white dark:bg-gray-800 text-slate-600 dark:text-gray-300 hover:text-zinc-900 rounded-2xl border border-gray-100 dark:border-gray-700 transition-all hover:shadow-lg hover:-translate-y-0.5">
                 {{ ux_icon('lucide:info', {class: 'size-5'}) }}
                 <span class="text-sm font-bold">Sobre</span>
             </a>
@@ -58,18 +58,18 @@
             {# Dropdown de Compartilhamento #}
             <div class="relative">
                 <el-dropdown>
-                    <button type="button" class="group flex items-center justify-center w-12 h-12 bg-white dark:bg-gray-800 text-gray-400 hover:text-indigo-600 rounded-2xl border border-gray-100 dark:border-gray-700 transition-all hover:shadow-lg hover:-translate-y-0.5 focus:outline-none">
+                    <button type="button" class="group flex items-center justify-center w-12 h-12 bg-white dark:bg-gray-800 text-gray-400 hover:text-zinc-900 rounded-2xl border border-gray-100 dark:border-gray-700 transition-all hover:shadow-lg hover:-translate-y-0.5 focus:outline-none">
                         {{ ux_icon('lucide:share-2', {class: 'size-5'}) }}
                     </button>
 
                     <el-menu anchor="bottom end" popover class="w-56 rounded-2xl bg-white dark:bg-slate-800 shadow-xl border border-gray-100 dark:border-slate-700 p-2">
                         <div class="px-3 py-2 mb-1">
-                            <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">Compartilhar</p>
+                            <p class="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Compartilhar</p>
                         </div>
 
                         {# Botão que usa seu JS dataCopy #}
-                        <button type="button" data-copy="{{ commercial_url(profile) }}" class="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 hover:text-indigo-600 rounded-xl transition-all group/copy">
-                            <div class="p-1.5 bg-slate-100 dark:bg-slate-700 rounded-lg group-hover/copy:bg-indigo-100 dark:group-hover/copy:bg-indigo-500/20">
+                        <button type="button" data-copy="{{ commercial_url(profile) }}" class="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-zinc-700/10 hover:text-zinc-900 rounded-xl transition-all group/copy">
+                            <div class="p-1.5 bg-slate-100 dark:bg-slate-700 rounded-lg group-hover/copy:bg-zinc-100 dark:group-hover/copy:bg-zinc-900/20">
                                 {{ ux_icon('lucide:copy', {class: 'size-4', 'data-lucide': 'copy'}) }}
                             </div>
                             Copiar Link do Perfil

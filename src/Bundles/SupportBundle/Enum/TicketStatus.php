@@ -34,7 +34,7 @@ enum TicketStatus: string
     {
         return match ($this) {
             self::AWAITING_SUPPORT => 'bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-200',
-            self::OPEN => 'bg-indigo-100 dark:bg-indigo-800 text-indigo-800 dark:text-indigo-200',
+            self::OPEN => 'bg-zinc-100 dark:bg-zinc-800 text-zinc-950 dark:text-zinc-400',
             self::PENDING_USER_REPLY => 'bg-yellow-100 dark:bg-yellow-800 text-yellow-800 dark:text-yellow-200',
             self::RESOLVED => 'bg-green-100 dark:bg-green-800 text-green-800 dark:text-green-200',
             self::CLOSED => 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200',

@@ -28,14 +28,14 @@
     <section class="mt-8">
         {# Verifica se o usuário tem permissão para acessar o suporte premium #}
         {% if is_granted('PREMIUM_SUPPORT_ACCESS') %}
-            <div class="mt-4 mb-4 p-4 text-sm text-indigo-700 bg-indigo-100 rounded-lg dark:bg-indigo-900 dark:text-indigo-200" role="alert">
+            <div class="mt-4 mb-4 p-4 text-sm text-zinc-900 bg-zinc-100 rounded-lg dark:bg-zinc-900 dark:text-zinc-400" role="alert">
                 <div class="sm:items-center">
                     <span class="font-medium flex items-center mb-2 sm:mb-0">
                         {{ ux_icon('lucide:badge-check', { class: 'size-4 mr-2' }) }} Benefício da sua assinatura:
                     </span>
                     <span>
                         Acesse o seu suporte exclusivo **Premium** para atendimento prioritário e especializado.
-                        <a href="{{ path('support.premium_index') }}" class="text-indigo-700 dark:text-indigo-400 underline font-semibold">Inicie um ticket aqui</a>
+                        <a href="{{ path('support.premium_index') }}" class="text-zinc-900 dark:text-zinc-300 underline font-semibold">Inicie um ticket aqui</a>
                     </span>
                 </div>
             </div>
@@ -68,7 +68,7 @@
                             <li class="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-800/50 dark:bg-gray-800 transition">
                                 <!-- Ícone + Assunto -->
                                 <div class="flex items-center gap-4">
-                                    <div class="relative flex-shrink-0 h-11 w-11 flex items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-700 text-indigo-600 dark:text-indigo-200">
+                                    <div class="relative flex-shrink-0 h-11 w-11 flex items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-400">
                                         {% if ticket.type.value == 'chat' %}
                                             <!-- Icone de Chat -->
                                             <svg fill="currentColor" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6">

@@ -45,7 +45,7 @@ enum PaymentMethod: string
     {
         return match($this) {
             self::PIX, self::PIX_DELIVERY => 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/30',
-            self::CREDIT_CARD, self::CARD_POS => 'text-indigo-500 bg-indigo-50 dark:bg-indigo-950/30',
+            self::CREDIT_CARD, self::CARD_POS => 'text-zinc-500 bg-zinc-50 dark:bg-zinc-950/50',
             self::TICKET => 'text-amber-500 bg-amber-50 dark:bg-amber-950/30',
             self::STORE_CREDIT => 'text-purple-500 bg-purple-50 dark:bg-purple-950/30',
             self::CASH => 'text-green-600 bg-green-50 dark:bg-green-950/30',

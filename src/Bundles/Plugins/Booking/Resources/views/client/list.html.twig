@@ -43,28 +43,25 @@
 
         {% if shoppingList is not null and not shoppingList.items.empty %}
             
-            {# 2. HEADER DA LISTA E BOTÃO FLUTUANTE/FIXO #}
             <div class="flex items-center justify-between mb-8 pb-4 border-b border-zinc-100 dark:border-zinc-800">
                 <h3 class="text-sm font-black uppercase tracking-widest text-zinc-400">
                     {{ shoppingList.items|length }} {{ shoppingList.items|length > 1 ? 'itens' : 'item' }}
                 </h3>
                 
-                {% if validation.isAllowed() %}
-                    <a href="{{ path('booking_client.checkout.index', {'workspace_profile_slug': workspaceProfile.getSlug()}) }}" 
-                       class="inline-flex items-center gap-3 px-6 py-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl text-xs font-black uppercase tracking-widest hover:opacity-90 transition-all active:scale-95 shadow-xl shadow-zinc-200/50 dark:shadow-none">
-                        <span>Finalizar</span>
-                        <span class="w-px h-3 bg-white/20 dark:bg-black/20"></span>
-                        <span>{{ shoppingList.getItemsTotalAsFloat()|brl }}</span>
-                    </a>
-                {% else %}
-                    <div class="inline-flex items-center gap-3 px-6 py-3 bg-zinc-100 dark:bg-zinc-800 text-zinc-400 rounded-xl text-xs font-black uppercase tracking-widest cursor-not-allowed">
-                        <span>Checkout Bloqueado</span>
-                        {{ ux_icon('lucide:lock', { class: 'w-3 h-3' }) }}
+                <a href="{{ path('booking_client.checkout.index', {'workspace_profile_slug': workspaceProfile.getSlug()}) }}" 
+                class="{{ ui_button_primary_classes('!justify-between') }}">
+                    
+                    <div class="flex items-center gap-3">
+                        {{ ux_icon('lucide:shopping-bag', { class: 'size-5' }) }}
+                        <span class="font-bold">Finalizar Pedido</span>
                     </div>
-                {% endif %}
-            </div>
 
-            {# 3. LISTA DE ITENS MINIMALISTA #}
+                    <div class="flex items-center gap-4 ms-2">
+                        {{ ux_icon('lucide:chevron-right', { class: 'size-4 opacity-50' }) }}
+                    </div>
+                </a>
+            </div>
+            
             <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {% for listItem in shoppingList.items %}
                     {% set catalogItem = listItem.item %}
@@ -78,7 +75,7 @@
 
                         {# Info do Item #}
                         <div class="flex-1 min-w-0">
-                            <a href="{{ item_search_route }}" class="text-base font-bold text-zinc-900 dark:text-zinc-100 hover:text-indigo-600 transition-colors truncate block">
+                            <a href="{{ item_search_route }}" class="text-base font-bold text-zinc-900 dark:text-zinc-100 hover:text-zinc-900 transition-colors truncate block">
                                 {{ catalogItem.name }}
                             </a>
                             <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1">
@@ -122,7 +119,6 @@
                 {% endfor %}
             </div>
 
-            {# 4. RESUMO TOTAL (Minimalista) #}
             <div class="mt-12 pt-8 border-t-2 border-zinc-900 dark:border-zinc-100 flex justify-between items-end">
                 <div>
                     <h4 class="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 mb-1">Total Estimado</h4>
@@ -144,7 +140,7 @@
                 <h3 class="text-xl font-bold text-zinc-900 dark:text-zinc-100 mb-2">Sua lista está vazia</h3>
                 <p class="text-sm text-zinc-500 mb-8 max-w-[280px]">Parece que você ainda não escolheu seus produtos favoritos.</p>
                 <a href="{{ path('booking_client.catalog.index', {'workspace_profile_slug': workspaceProfile.getSlug()}) }}" 
-                   class="px-8 py-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-black uppercase tracking-[0.2em] rounded-xl">
+                   class="{{ ui_button_primary_classes() }}">
                     Explorar Catálogo
                 </a>
             </div>

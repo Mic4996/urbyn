@@ -51,7 +51,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-2 ml-1">
                             {{ form_label(form._password, 'Senha', {'label_attr': {'class': 'text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400'}}) }}
-                            <a href="{{ path('security.forgot_password_request') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-500 transition-colors">
+                            <a href="{{ path('security.forgot_password_request') }}" class="text-xs font-bold text-zinc-900 hover:text-zinc-500 transition-colors">
                                 Esqueceu?
                             </a>
                         </div>
@@ -77,13 +77,13 @@
 
                     {# Lembrar-me #}
                     <div class="flex items-center">
-                        <input id="remember_me" name="_remember_me" type="checkbox" class="size-4 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                        <input id="remember_me" name="_remember_me" type="checkbox" class="size-4 rounded-md border-slate-300 text-zinc-900 focus:ring-zinc-900 cursor-pointer">
                         <label for="remember_me" class="ml-2 block text-sm font-medium text-slate-600 dark:text-slate-400 cursor-pointer">Mantenha-me conectado</label>
                     </div>
 
                     {# Botão Entrar #}
                     <div class="pt-2">
-                        <button type="submit" class="w-full flex justify-center py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-lg shadow-indigo-200 dark:shadow-none transition-all hover:-translate-y-0.5 active:scale-[0.98]">
+                        <button type="submit" class="w-full flex justify-center py-3.5 px-4 rounded-2xl bg-zinc-900 hover:bg-black text-white text-sm font-bold shadow-lg shadow-zinc-900/10 dark:shadow-none transition-all hover:-translate-y-0.5 active:scale-[0.98]">
                             Entrar na Plataforma
                         </button>
                     </div>
@@ -115,7 +115,7 @@
             {# Rodapé do Login #}
             <p class="mt-8 text-center text-sm text-slate-500">
                 Ainda não tem uma conta? 
-                <a href="{{ path('app_register') }}" class="font-bold text-indigo-600 hover:text-indigo-500 transition-colors">
+                <a href="{{ path('app_register') }}" class="font-bold text-zinc-900 hover:text-zinc-500 transition-colors">
                     Comece agora gratuitamente
                 </a>
             </p>

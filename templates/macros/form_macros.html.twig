@@ -8,48 +8,48 @@
     {% set show_label = options.label is defined ? options.label : true %}
     {% set show_help = options.help is defined ? options.help : true %}
 
-    <div class="flex items-start {{ margin_bottom }}">
-        <label
-            for="{{ field.vars.id }}"
-            class="flex items-center {% if field.vars.disabled %}cursor-not-allowed opacity-50{% else %}cursor-pointer{% endif %} {{ label_classes }}"
-        >
+<div class="flex items-start {{ margin_bottom }}">
+        <label for="{{ field.vars.id }}" class="flex items-center {% if field.vars.disabled %}cursor-not-allowed opacity-50{% else %}cursor-pointer{% endif %} {{ label_classes }}">
             <div class="relative">
                 {{ form_widget(field, {
                     attr: {
                         class: 'sr-only js-switch-input ' ~ additional_classes,
-                        id: field.vars.id,
-                        'data-checked': field.vars.data ? 'true' : 'false',
-                        'data-disabled': field.vars.disabled ? 'true' : 'false'
+                        id: field.vars.id
                     }
                 }) }}
 
-                <div
-                    class="block w-10 h-3.5 bg-slate-200 dark:bg-slate-600 rounded-full shadow-inner switch-track
-                    {% if field.vars.data %} switch-track-checked {% endif %}
-                    {% if field.vars.disabled %} opacity-90 {% endif %}"
-                ></div>
+                {# TRILHO (TRACK) - Urbyn Slate Mode #}
+                <div class="js-switch-track block w-10 h-3.5 rounded-full shadow-inner transition-colors duration-200
+                    {% if field.vars.data %} 
+                        bg-zinc-900 dark:bg-slate-600 
+                    {% else %} 
+                        bg-zinc-300 dark:bg-slate-800 
+                    {% endif %}">
+                </div>
 
-                <div
-                    class="-left-1 -top-1 absolute bg-white border border-gray-300 dot h-5.5 rounded-full shadow transition w-5.5
-                    {% if field.vars.data %} translate-x-full {% endif %}"
-                ></div>
+                {# BOLINHA (DOT) - Urbyn Slate Mode #}
+                <div class="js-switch-dot dot absolute -left-1 -top-1 h-5.5 w-5.5 rounded-full shadow-md transition-all duration-200 border
+                    {% if field.vars.data %} 
+                        translate-x-full border-zinc-900 dark:border-slate-400 bg-white dark:bg-slate-100
+                    {% else %} 
+                        border-zinc-300 dark:border-slate-600 bg-white dark:bg-slate-300
+                    {% endif %}">
+                </div>
             </div>
 
-            {# Bloco de Texto (Label e Help) #}
-            {% if show_label or (show_help and field.vars.help is defined) %}
-                <div class="ml-3 flex flex-col">
-                    {% if show_label and field.vars.label is not same as(false) %}
-                        <span class="{{ ui_label_classes(label_text_classes) }}">
-                            {{ field.vars.label|trans }}
-                        </span>
-                    {% endif %}
-                    
-                    {% if show_help and field.vars.help is defined %}
-                        <span class="text-sm text-gray-500 dark:text-gray-400">
-                            {{ field.vars.help|raw }}
-                        </span>
-                    {% endif %}
-                </div>
+            {# Bloco de Texto #}
+            {% if show_label or show_help %}
+            <div class="ml-3 flex flex-col">
+                {% if show_label and field.vars.label is defined %}
+                <span class="{{ ui_label_classes(label_text_classes) }}">
+                    {{ field.vars.label|trans }}
+                </span>
+                {% endif %}
+                {% if show_help and field.vars.help is defined %}
+                    {# Mudamos o help text para Slate também para harmonizar #}
+                    <span class="text-sm text-zinc-500 dark:text-slate-400">{{ field.vars.help|raw }}</span>
+                {% endif %}
+            </div>
             {% endif %}
         </label>
     </div>
@@ -65,7 +65,7 @@
             {# Input real do radio #}
             {{ form_widget(field, {
                 attr: {
-                    class: 'h-4 w-4 text-indigo-600 border-gray-300 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-500 ' ~ additional_classes,
+                    class: 'h-4 w-4 text-zinc-900 border-gray-300 focus:ring-zinc-900 dark:bg-gray-700 dark:border-gray-500 ' ~ additional_classes,
                     id: field.vars.id,
                     'aria-checked': field.vars.checked ? 'true' : 'false',
                     'aria-disabled': field.vars.disabled ? 'true' : 'false'

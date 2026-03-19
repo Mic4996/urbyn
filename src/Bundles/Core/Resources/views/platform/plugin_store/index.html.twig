@@ -31,7 +31,7 @@
             {% else %}
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {% for view in plugins %}
-                        <div class="group relative bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm transition-all hover:shadow-md hover:border-indigo-100 dark:hover:border-indigo-900/30 overflow-hidden">
+                        <div class="group relative bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm transition-all hover:shadow-md hover:border-zinc-100 dark:hover:border-zinc-800/30 overflow-hidden">
                             
                             {# Status Badge Superior #}
                             <div class="absolute top-4 right-4 z-10">
@@ -45,7 +45,7 @@
 
                             <div class="p-6 flex-1 flex flex-col">
                                 {# Cabeçalho do Card #}
-                                <div class="size-14 bg-indigo-50 dark:bg-indigo-950/30 rounded-2xl flex items-center justify-center mb-5 transition-colors group-hover:bg-indigo-600 group-hover:text-white text-indigo-600 dark:text-indigo-400">
+                                <div class="size-14 bg-zinc-50 dark:bg-zinc-950/50 rounded-2xl flex items-center justify-center mb-5 transition-colors group-hover:bg-zinc-900 group-hover:text-white text-zinc-900 dark:text-zinc-300">
                                     {{ ux_icon(view.entity.icon|default('lucide:box'), { class: 'size-7' }) }}
                                 </div>
 
@@ -67,7 +67,7 @@
                                 {# Ações #}
                                 <div class="mt-8 pt-5 border-t border-gray-50 dark:border-gray-700/50 flex items-center justify-between">
                                     <button type="button"
-                                            class="text-sm font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors"
+                                            class="text-sm font-bold text-zinc-900 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors"
                                             command="show-modal" 
                                             commandfor="modal-plugin-details-{{ view.entity.id }}">
                                         Ver detalhes
@@ -75,13 +75,13 @@
 
                                     {% if not view.isInstalled %}
                                         <form action="{{ path('core_bundle.plugin_store.install', { id: view.entity.id }) }}" method="post">
-                                            <button type="submit" class="flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-indigo-600 text-white text-xs font-bold rounded-xl hover:bg-indigo-600 dark:hover:bg-indigo-500 transition-all">
+                                            <button type="submit" class="flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-zinc-900 text-white text-xs font-bold rounded-xl hover:bg-zinc-900 dark:hover:bg-zinc-700 transition-all">
                                                 {{ ux_icon('lucide:plus', { class: 'size-3' }) }}
                                                 Ativar
                                             </button>
                                         </form>
                                     {% else %}
-                                         <a href="{{ view.managerUrl }}" class="p-2 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors" title="Configurar">
+                                         <a href="{{ view.managerUrl }}" class="p-2 text-gray-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors" title="Configurar">
                                             {{ ux_icon('lucide:settings-2', { class: 'size-5' }) }}
                                         </a>
                                     {% endif %}

@@ -2,8 +2,6 @@
     Este partial centraliza a exibição dos recursos
     da assinatura do usuário, usando os voters do Symfony
     para verificar o acesso.
-    
-    A cor primária é indigo, e o estilo usa Tailwind CSS.
 #}
 <nav class="flex flex-col pb-4 border-b border-gray-200 dark:border-gray-700 mt-8 lg:mt-0">
     <h4 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase mb-2">Recursos da Assinatura</h4>
@@ -16,7 +14,7 @@
         {# 1. Verifica acesso à Loja de Plugins #}
         {% if is_granted('PLUGIN_STORE_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('core_bundle.plugin_store.index') }}">
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-200" href="{{ path('core_bundle.plugin_store.index') }}">
                     {{ ux_icon('lucide:plug-2', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone para Plugin/Conexão #}
                     Loja de Plugins
                 </a>
@@ -26,7 +24,7 @@
         {# 2. Verifica acesso ao Suporte Premium #}
         {% if is_granted('PREMIUM_SUPPORT_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('support.premium_index') }}">
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-200" href="{{ path('support.premium_index') }}">
                     {{ ux_icon('lucide:star', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone de Estrela para Premium #}
                     Suporte Premium
                 </a>
@@ -36,7 +34,7 @@
         {# 3. Verifica acesso a Multi-Endereços (multi_address_access) #}
         {% if is_granted('MULTI_ADDRESS_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.address.index') }}">
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-200" href="{{ path('wpc.address.index') }}">
                     {{ ux_icon('lucide:map-pin', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone de Pino/Localização #}
                     Multi-Endereços
                 </a>
@@ -46,7 +44,7 @@
         {# 4. Verifica acesso ao Gateway Stripe Connect #}
         {% if is_granted('STRIPE_CONNECT_GATEWAY_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.settings.index') }}">
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-200" href="{{ path('wpc.settings.index') }}">
                     {{ ux_icon('lucide:credit-card', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone de Cartão de Crédito #}
                     Stripe Connect Gateway
                 </a>
@@ -56,7 +54,7 @@
         {# 5. Verifica acesso ao Gateway Mercado Pago #}
         {% if is_granted('MERCADOPAGO_GATEWAY_ACCESS') %}
             <li>
-                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors duration-200" href="{{ path('wpc.settings.index') }}">
+                <a class="flex items-center text-gray-700 dark:text-gray-300 py-2 px-3 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors duration-200" href="{{ path('wpc.settings.index') }}">
                     {{ ux_icon('lucide:wallet', { class: 'size-5 mr-2 text-gray-500 dark:text-gray-400' }) }} {# Ícone de Carteira para Pagamento/Mercado Pago #}
                     Mercado Pago Gateway
                 </a>

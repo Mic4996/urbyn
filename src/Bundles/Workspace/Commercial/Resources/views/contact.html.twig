@@ -2,6 +2,7 @@
 {% extends '@wpc/base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
 {% import 'macros/form_macros.html.twig' as form_macros %}
+{% import 'macros/alert.html.twig' as alert %}
 
 {% block title %} Contato - {{ workspace.profile.name }} - {{ parent() }}{% endblock %}
 
@@ -60,8 +61,6 @@
             </div>
         </div>
         {% else %}
-            {% import 'macros/alert.html.twig' as alert %}
-
             {{ alert.empty_state(
                 title: 'Conecte-se com seus clientes',
                 description: 'Seu perfil não tem contatos públicos. Configure agora para facilitar o atendimento.',

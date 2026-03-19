@@ -23,7 +23,7 @@
 											{# <p class="text-sm text-gray-400 font-medium">Confira os destaques do momento</p> #}
 										</div>
 										
-										<a href="{{ shortcut.link }}" class="flex items-center gap-2 text-xs font-black text-indigo-600 uppercase tracking-widest hover:underline">
+										<a href="{{ shortcut.link }}" class="flex items-center gap-2 text-xs font-black text-zinc-900 uppercase tracking-widest hover:underline">
 											{{ shortcut.linkText }}
 											<i class="lucide-arrow-right size-4"></i>
 										</a>
@@ -46,7 +46,7 @@
 									Sobre nós
 								</h2>
 								{# Um pequeno detalhe visual índigo para manter a identidade #}
-								<div class="h-1 w-12 bg-indigo-500 rounded-full"></div>
+								<div class="h-1 w-12 bg-zinc-900 rounded-full"></div>
 							</div>
 
 							{# Texto com Tipografia Refinada #}
@@ -57,7 +57,7 @@
 							</div>
 							{% set cover = commercial_cover_path(profile) %}
 							{% if profile.coverPath %}
-								<div class="relative group overflow-hidden rounded-2xl shadow-sm border border-indigo-50/50">
+								<div class="relative group overflow-hidden rounded-2xl shadow-sm border border-zinc-100/50">
 									<img
 									src="{{ cover }}" alt="Capa de {{ profile.name }}" class="w-full h-40 md:h-56 object-cover transform group-hover:scale-105 transition-transform duration-[1.5s] ease-out">
 
@@ -107,10 +107,10 @@
 								{% set phoneRaw = profile.contact.getPhone(false) %}
 								{% set phoneFormatted = profile.contact.getPhone(true) %}
 
-								<a href="{{ isWhatsapp ? 'https://wa.me/' ~ phoneRaw : 'tel:' ~ phoneRaw }}" target="_blank" class="flex items-center gap-2.5 px-6 py-2.5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-full shadow-sm hover:shadow-indigo-100 dark:hover:shadow-none hover:-translate-y-0.5 transition-all group">
+								<a href="{{ isWhatsapp ? 'https://wa.me/' ~ phoneRaw : 'tel:' ~ phoneRaw }}" target="_blank" class="flex items-center gap-2.5 px-6 py-2.5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-full shadow-sm hover:shadow-zinc-200 dark:hover:shadow-none hover:-translate-y-0.5 transition-all group">
 
-									<div class="p-1 bg-indigo-50 dark:bg-indigo-900/30 rounded-full group-hover:bg-indigo-100 transition-colors">
-										{{ ux_icon(isWhatsapp ? 'lucide:message-circle' : 'lucide:phone', {class: 'size-3.5 text-indigo-600 dark:text-indigo-400'}) }}
+									<div class="p-1 bg-zinc-50 dark:bg-zinc-800/30 rounded-full group-hover:bg-zinc-100 transition-colors">
+										{{ ux_icon(isWhatsapp ? 'lucide:message-circle' : 'lucide:phone', {class: 'size-3.5 text-zinc-900 dark:text-zinc-300'}) }}
 									</div>
 
 									<span class="text-xs font-bold text-gray-700 dark:text-gray-200">

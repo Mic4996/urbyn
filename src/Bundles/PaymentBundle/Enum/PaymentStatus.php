@@ -55,8 +55,8 @@ enum PaymentStatus: string
             self::CANCELED => 'text-gray-500 dark:text-gray-400',
             self::NO_PAYMENT_REQUIRED => 'text-emerald-600 dark:text-emerald-400',
             self::REFUND_PENDING => 'text-amber-600 dark:text-amber-400',
-            self::REFUNDED => 'text-indigo-600 dark:text-indigo-400',
-            //self::PARTIALLY_REFUNDED => 'text-indigo-500',
+            self::REFUNDED => 'text-zinc-900 dark:text-zinc-300',
+            //self::PARTIALLY_REFUNDED => 'text-zinc-500',
             default => 'text-gray-500'
         };
     }
@@ -73,8 +73,8 @@ enum PaymentStatus: string
             self::CANCELED => 'bg-gray-100 text-gray-800',
             self::NO_PAYMENT_REQUIRED => 'bg-emerald-100 text-emerald-800',
             self::REFUND_PENDING => 'bg-amber-100 text-amber-800',
-            self::REFUNDED => 'bg-indigo-100 text-indigo-800',
-            //self::PARTIALLY_REFUNDED => 'bg-indigo-50 text-indigo-700',
+            self::REFUNDED => 'bg-zinc-100 text-zinc-950',
+            //self::PARTIALLY_REFUNDED => 'bg-zinc-50 text-zinc-900',
             default => 'bg-gray-100 text-gray-800'
         };
     }

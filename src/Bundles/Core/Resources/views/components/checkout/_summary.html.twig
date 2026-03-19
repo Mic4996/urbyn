@@ -37,7 +37,7 @@
     <div class="border-t border-dashed border-gray-300 dark:border-gray-700 pt-3"></div>
 
     {# Total Final (Calculado dinamicamente pelo JS) #}
-    <div class="flex justify-between items-center text-xl font-extrabold text-indigo-700 dark:text-indigo-400">
+    <div class="flex justify-between items-center text-xl font-extrabold text-zinc-900 dark:text-zinc-300">
         <span>Total Final</span>
         <span class="js-total" data-value="{{ totalCents|default(0) }}">
             {{ (totalCents|default(0) / 100)|brl }}

@@ -24,14 +24,14 @@
         <div class="space-y-3">
           {% for purchase in purchases %}
             <a href="{{ path('user.purchases.details', {'id': purchase.id}) }}" class="group block">
-              <div class="p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-200 hover:border-indigo-300 dark:hover:border-indigo-500 hover:shadow-md">
+              <div class="p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-200 hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-md">
                 
                 <div class="flex items-center justify-between gap-4">
                   
                   {# LADO ESQUERDO: Ícone e Info Principal #}
                   <div class="flex items-center gap-3 min-w-0">
                     {# Ícone com círculo colorido (padrão Urbyn) #}
-                    <div class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+                    <div class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-zinc-50 dark:bg-zinc-800/30 text-zinc-900 dark:text-zinc-300">
                       {{ ux_icon('lucide:shopping-bag', { class: 'w-5 h-5' }) }}
                     </div>
 
@@ -65,13 +65,13 @@
                     {# Valor Total #}
                     <div class="text-right">
                       <span class="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">Total</span>
-                      <span class="text-sm font-black text-indigo-600 dark:text-indigo-400">
+                      <span class="text-sm font-black text-zinc-900 dark:text-zinc-300">
                         {{ (purchase.getTotalCents() / 100)|brl }}
                       </span>
                     </div>
 
                     {# Seta indicadora #}
-                    <div class="text-gray-300 group-hover:text-indigo-500 transition-colors">
+                    <div class="text-gray-300 group-hover:text-zinc-500 transition-colors">
                       {{ ux_icon('lucide:chevron-right', { class: 'w-5 h-5' }) }}
                     </div>
                   </div>

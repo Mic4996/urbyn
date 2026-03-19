@@ -25,7 +25,7 @@ class BaseColorType extends AbstractType
             ->add('name', TextType::class, [
                 'label' => 'Nome da cor',
                 'attr' => [
-                    'placeholder' => 'Ex: Azul Indigo',
+                    'placeholder' => 'Ex: Azul',
                     'data-color-name' => '',
                 ],
                 'constraints' => [

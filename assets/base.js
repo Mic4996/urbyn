@@ -247,7 +247,7 @@ const Urbyn = {
         msg.className = `js-field-error w-full text-[10px] font-bold py-2 px-3 rounded-lg animate-in fade-in slide-in-from-top-1 ${
             type === 'error' 
                 ? 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400' 
-                : 'bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400'
+                : 'bg-zinc-50 dark:bg-zinc-800/20 text-zinc-900 dark:text-zinc-300'
         }`;
         
         // Adicionei um ícone pequeno para combinar com o estilo do Urbyn
@@ -273,7 +273,7 @@ const Urbyn = {
     showToast: function(message, type = 'info') {
         const toast = document.createElement('div');
         toast.className = `fixed bottom-5 right-5 z-50 animate-in fade-in slide-in-from-right-5 p-4 rounded-2xl shadow-2xl text-white font-bold text-sm transition-all duration-300 ${
-            type === 'error' ? 'bg-red-500' : 'bg-indigo-600'
+            type === 'error' ? 'bg-red-500' : 'bg-zinc-900'
         }`;
         toast.innerHTML = message;
         
@@ -1104,11 +1104,11 @@ function theme() {
 
             const applyValidStyles = (input) => {
                 input.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500', 'dark:border-red-500');
-                input.classList.add('border-slate-200', 'dark:border-slate-700', 'focus:border-indigo-500');
+                input.classList.add('border-slate-200', 'dark:border-slate-700', 'focus:border-zinc-900');
             };
 
             const applyInvalidStyles = (input) => {
-                input.classList.remove('border-slate-200', 'dark:border-slate-700', 'focus:border-indigo-500');
+                input.classList.remove('border-slate-200', 'dark:border-slate-700', 'focus:border-zinc-900');
                 input.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500', 'dark:border-red-500');
             };
 
@@ -1220,13 +1220,23 @@ function theme() {
             AutoSaveToast.removeOnly();
             
             toast = document.createElement('div');
-            toast.className = 'fixed bottom-5 right-5 bg-zinc-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-4 z-[9999] border border-zinc-800 animate-in fade-in slide-in-from-bottom-4';
+            toast.className = 'fixed bottom-5 right-5 bg-slate-800 text-slate-100 px-5 py-4 rounded-2xl shadow-2xl flex items-center gap-6 z-[9999] border border-slate-700 animate-in fade-in slide-in-from-bottom-4 transition-all';
             toast.innerHTML = `
-                <div class="flex flex-col">
-                    <span class="text-[10px] font-black uppercase tracking-widest text-indigo-400">Auto-Save</span>
-                    <span class="text-sm font-medium">Salvando em <strong class="text-indigo-400">${countdownSeconds}</strong>s...</span>
+                <div class="flex items-center gap-3">
+                    <div class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-slate-400"></span>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400/80">Auto-Save</span>
+                        <span class="text-sm font-medium leading-none mt-1">
+                            Salvando em <strong class="text-white font-black tabular-nums tracking-tight">${countdownSeconds}s</strong>
+                        </span>
+                    </div>
                 </div>
-                <button type="button" class="bg-white/10 hover:bg-white/20 px-3 py-1 rounded-lg text-[11px] font-bold transition-colors cancel-btn">Cancelar</button>
+                <button type="button" class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cancel-btn border border-slate-600/50">
+                    Cancelar
+                </button>
             `;
             
             document.body.appendChild(toast);
@@ -1313,165 +1323,6 @@ function theme() {
 
     window.AutoSaveToast = AutoSaveToast;
 })();
-
-/*     (function() {
-        const form = document.getElementById('payment-methods-form');
-        if (!form) return;
-
-        const toggle = form.querySelector('.js-online-payment-switch');
-        const container = document.getElementById('gateway-selection-container');
-
-        if (toggle && container) {
-            toggle.addEventListener('change', function() {
-                if (this.checked) {
-                    container.classList.remove('hidden');
-                    // Pequeno delay para animação de fade se desejar usar opacidade
-                    container.style.opacity = '0';
-                    setTimeout(() => { container.style.opacity = '1'; }, 10);
-                } else {
-                    container.classList.add('hidden');
-                }
-            });
-        }
-    })(); */
-
-/*     (function() {
-        const form = document.querySelector('.js-form-auto-submit');
-        if (!form) return;
-
-        let saveTimeout = null;
-        let countdownInterval = null;
-        let countdownSeconds = 10;
-        let toast = null;
-
-        // --- Helper Functions para Detecção de Mudança ---
-        
-        // Armazena o valor RAW (incluindo espaços) para comparação precisa com o estado inicial.
-        const getInitialValue = (el) => {
-            if (el.type === 'checkbox' || el.type === 'radio') return el.checked;
-            return el.value ?? ''; // Retorna o valor bruto, sem trim.
-        };
-
-        // Verifica se o valor atual é diferente do valor inicial (incluindo espaços).
-        const isChanged = (el) => getInitialValue(el) !== initial.get(el);
-
-        // Verifica se o campo está vazio (considerando o trim).
-        const isEmpty = (el) => (el.value ?? '').trim() === '';
-
-        // --- Inicialização do Estado ---
-        const initial = new Map();
-        const fields = form.querySelectorAll(
-            'select, input[type="text"], input[type="date"], input[type="time"], input[type="datetime-local"], textarea, input[type="checkbox"], input[type="radio"]'
-        );
-        fields.forEach((el) => initial.set(el, getInitialValue(el)));
-
-        // --- Lógica do Toast e Auto-Save ---
-
-        const AutoSaveToast = {
-            show: (message = `Os dados serão salvos em (<strong>${countdownSeconds}</strong>)`) => {
-                if (toast){
-                        toast.remove();
-                        toast = null;
-                }
-                toast = document.createElement('div');
-                toast.className = 'auto-save-toast';
-                toast.innerHTML = `
-                    <span class="message">${message}</span>
-                    <button class="cancel-btn" aria-label="Cancelar">✕</button>
-                `;
-                document.body.appendChild(toast);
-                toast.querySelector('.cancel-btn').addEventListener('click', AutoSaveToast.cancel);
-                AutoSaveToast.startCountdown();
-            },
-
-            updateCountdown: (seconds) => {
-                if (toast) {
-                    const strong = toast.querySelector('strong');
-                    if (strong) strong.textContent = seconds;
-                }
-            },
-
-            remove: () => {
-                if (toast) {
-                    toast.classList.add('fade-out');
-               
-                }
-            },
-
-            startCountdown: () => {
-                let remaining = countdownSeconds;
-                AutoSaveToast.updateCountdown(remaining);
-                countdownInterval = setInterval(() => {
-                    remaining--;
-                    AutoSaveToast.updateCountdown(remaining);
-                    if (remaining <= 0) {
-                        clearInterval(countdownInterval);
-                        AutoSaveToast.remove();
-                        form.submit();
-                    }
-                }, 1000);
-            },
-
-            cancel: () => {
-                clearTimeout(saveTimeout);
-                clearInterval(countdownInterval);
-                AutoSaveToast.remove();
-            },
-
-            trigger: () => {
-                AutoSaveToast.cancel();
-                AutoSaveToast.show();
-            },
-
-            debounceChange: () => {
-                AutoSaveToast.cancel();
-                saveTimeout = setTimeout(AutoSaveToast.trigger, 1500);
-            },
-        };
-
-        const handleFieldChange = (e) => {
-            const el = e.currentTarget;
-
-            // Se o campo voltou ao estado inicial, cancele o auto-save pendente.
-            if (!isChanged(el)) {
-                AutoSaveToast.cancel();
-                return;
-            }
-
-            // Se o campo mudou E é requerido E está vazio (ou seja, é inválido), cancele. Não salva estado inválido.
-            if (el.required && isEmpty(el)) {
-                AutoSaveToast.cancel();
-                return;
-            }
-            
-            // Se mudou e é um estado válido para salvar, inicie o debounce.
-            // Usamos debounceChange para inputs de texto (tempo para digitação)
-            // e trigger (imediato) para selects (mudança instantânea)
-            if (el.tagName === 'SELECT') {
-                AutoSaveToast.trigger();
-            } else {
-                AutoSaveToast.debounceChange();
-            }
-        };
-        
-        // Listeners para campos de input (debounce)
-        form.querySelectorAll(
-            'input[type="text"], input[type="date"], input[type="time"], input[type="datetime-local"], textarea'
-        ).forEach((input) => {
-            input.addEventListener('input', handleFieldChange);
-        });
-
-        // Listeners para selects e outros campos que disparam 'change' (imediato)
-        form.querySelectorAll(
-            'select, input[type="checkbox"], input[type="radio"]'
-        ).forEach((input) => {
-            input.addEventListener('change', handleFieldChange);
-        });
-
-        // Disponibiliza globalmente (mantido)
-        window.AutoSaveToast = AutoSaveToast;
-    })();
- */
 
     (() => {
         const container = document.getElementById("activity-timeline");
@@ -1894,12 +1745,12 @@ function theme() {
             }
 
             if (errorMessage) {
-                customQuantityInput.classList.remove('!focus:ring-indigo-300');
+                customQuantityInput.classList.remove('!focus:ring-zinc-900/20');
                 customQuantityInput.classList.add('!border-red-500', '!focus:ring-red-500');
                 feedbackDiv.textContent = errorMessage;
             } else {
                 customQuantityInput.classList.remove('!border-red-500', '!focus:ring-red-500');
-                customQuantityInput.classList.add('!focus:ring-indigo-300');
+                customQuantityInput.classList.add('!focus:ring-zinc-900/20');
             }
 
             if (submitBtn) {
@@ -1987,11 +1838,11 @@ function theme() {
       if (error) {
         feedbackEl.textContent = error;
         input.classList.add("!border-red-500", "focus:ring-red-500/20");
-        input.classList.remove("focus:border-indigo-500", "focus:ring-indigo-500/20");
+        input.classList.remove("focus:border-zinc-900", "focus:ring-zinc-900/10");
       } else {
         feedbackEl.textContent = "";
         input.classList.remove("!border-red-500", "focus:ring-red-500/20");
-        input.classList.add("focus:border-indigo-500", "focus:ring-indigo-500/20");
+        input.classList.add("focus:border-zinc-900", "focus:ring-zinc-900/10");
       }
     });
   }
@@ -2368,40 +2219,40 @@ function theme() {
     })(); */
 
 
-    // Switches personalizados
-    (function () {
-        const switches = document.querySelectorAll('.js-switch-input');
-        if (switches.length === 0) {
-            return;
-        }
-        // Itera sobre todos os switches na página
-        switches.forEach(input => {
-            // Função para atualizar a aparência visual do switch
-            const updateSwitchAppearance = () => {
-                const parentLabel = input.closest('label');
-                const track = parentLabel.querySelector('.switch-track');
-                const dot = parentLabel.querySelector('.dot');
+(function () {
+    const switches = document.querySelectorAll('.js-switch-input');
+    
+    switches.forEach(input => {
+        const parent = input.closest('label');
+        const track = parent.querySelector('.js-switch-track');
+        const dot = parent.querySelector('.js-switch-dot');
+
+        const update = () => {
+            if (input.checked) {
+                // ESTADO ATIVADO (Slate Blue Focus)
+                track.classList.replace('bg-zinc-300', 'bg-zinc-900');
+                track.classList.replace('dark:bg-slate-800', 'dark:bg-slate-600');
                 
-                if (input.checked) {
-                    // Ativa o estado visual
-                    track.classList.add('bg-indigo-600');
-                    track.classList.remove('bg-slate-200', 'dark:bg-slate-600');
-                    dot.classList.add('translate-x-full');
-                } else {
-                    // Desativa o estado visual
-                    track.classList.remove('bg-indigo-600');
-                    track.classList.add('bg-slate-200', 'dark:bg-slate-600');
-                    dot.classList.remove('translate-x-full');
-                }
-            };
+                dot.classList.add('translate-x-full');
+                dot.classList.replace('border-zinc-300', 'border-zinc-900');
+                dot.classList.replace('dark:border-slate-600', 'dark:border-slate-400');
+                dot.classList.replace('dark:bg-slate-300', 'dark:bg-slate-100');
+            } else {
+                // ESTADO DESATIVADO (Slate Muted)
+                track.classList.replace('bg-zinc-900', 'bg-zinc-300');
+                track.classList.replace('dark:bg-slate-600', 'dark:bg-slate-800');
+                
+                dot.classList.remove('translate-x-full');
+                dot.classList.replace('border-zinc-900', 'border-zinc-300');
+                dot.classList.replace('dark:border-slate-400', 'dark:border-slate-600');
+                dot.classList.replace('dark:bg-slate-100', 'dark:bg-slate-300');
+            }
+        };
 
-            // Executa a função na carga inicial da página
-            updateSwitchAppearance();
-
-            // Adiciona o listener de evento para reagir às mudanças
-            input.addEventListener('change', updateSwitchAppearance);
-        });
-    })();
+        input.addEventListener('change', update);
+        update(); 
+    });
+})();
 
     /**
      * Gerencia o tema claro/escuro da aplicação para teste no botao switch pois a preferencia e usada para a aplicação.
@@ -2434,105 +2285,85 @@ function theme() {
         });
     })();
     
+
 /**
- * Módulo para copiar texto via Clipboard API e trocar ícone Lucide (Symfony UX Icon).
+ * Módulo para copiar texto via Clipboard API com feedback apenas no ÍCONE.
  */
 var dataCopy = (function () {
-  'use strict';
+    'use strict';
 
-  async function copyTextToClipboard(text) {
-    // Requer HTTPS (ou localhost)
-    if (!navigator.clipboard || !window.isSecureContext) {
-      console.error('Clipboard API indisponível (precisa de HTTPS ou localhost).');
-      return false;
+    async function copyTextToClipboard(text) {
+        if (!navigator.clipboard || !window.isSecureContext) return false;
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch (err) {
+            return false;
+        }
     }
 
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch (err) {
-      console.error('Erro ao copiar:', err);
-      return false;
+    function setFeedback(button, isSuccess) {
+        // Buscamos o SVG original (injetado pelo Symfony UX Icon ou Lucide)
+        const originalIcon = button.querySelector('svg');
+        if (!originalIcon) return;
+
+        if (isSuccess) {
+            // Guardamos o HTML original do ícone para restaurar depois
+            if (!button.dataset.originalIconHtml) {
+                button.dataset.originalIconHtml = originalIcon.outerHTML;
+            }
+
+            // Mudamos apenas o ícone para o Check (Zinc Emerald)
+            button.classList.add('!text-emerald-600', 'dark:!text-emerald-400');
+            
+            // Injetamos o SVG de Check mantendo o tamanho do original
+            const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check animate-in zoom-in duration-200"><path d="M20 6 9 17l-5-5"/></svg>`;
+            
+            originalIcon.outerHTML = checkIcon;
+            button.style.pointerEvents = 'none'; // Trava cliques repetidos
+        } else {
+            // Restaura o ícone original
+            const currentIcon = button.querySelector('svg');
+            if (currentIcon && button.dataset.originalIconHtml) {
+                currentIcon.outerHTML = button.dataset.originalIconHtml;
+            }
+            
+            button.classList.remove('!text-emerald-600', 'dark:!text-emerald-400');
+            button.style.pointerEvents = 'auto';
+            delete button.dataset.originalIconHtml;
+        }
     }
-  }
 
-  function rerenderLucide(container) {
-    // Se Lucide estiver global (muito comum), ele re-renderiza os SVGs
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons({ root: container });
-    }
-  }
+    async function handleCopyClick(event) {
+        event.preventDefault();
+        const button = event.currentTarget;
+        const text = button.getAttribute('data-copy');
 
-  function setFeedback(button, isSuccess) {
-    const svg = button.querySelector('svg');
+        if (!text || button.style.pointerEvents === 'none') return;
 
-    if (!svg) {
-      console.error('SVG do ícone não encontrado dentro do botão [data-copy].');
-      return;
-    }
+        const success = await copyTextToClipboard(text);
 
-    // Lucide costuma usar nomes SEM "lucide:"
-    const current = svg.getAttribute('data-lucide') || 'copy';
-
-    if (!button.dataset.originalIcon) {
-      button.dataset.originalIcon = current;
+        if (success) {
+            setFeedback(button, true);
+            setTimeout(() => setFeedback(button, false), 1800);
+        }
     }
 
-    const originalIcon = button.dataset.originalIcon;
-    const successIcon = 'check-circle';
+    function initialize() {
+        document.querySelectorAll('[data-copy]:not([data-copy-init])').forEach((button) => {
+            button.addEventListener('click', handleCopyClick);
+            button.setAttribute('data-copy-init', 'true');
+        });
+    }
 
-    if (isSuccess) {
-      svg.setAttribute('data-lucide', successIcon);
-      rerenderLucide(button);
-
-      button.classList.add('text-green-600', 'dark:text-green-400');
-      button.classList.remove('text-gray-400', 'hover:text-indigo-600', 'dark:hover:text-indigo-400');
-
-      button.disabled = true;              // ✅ bloqueia clique do jeito certo
-      button.dataset.copyLocked = '1';     // ✅ trava lógica também
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initialize);
     } else {
-      svg.setAttribute('data-lucide', originalIcon);
-      rerenderLucide(button);
-
-      button.classList.remove('text-green-600', 'dark:text-green-400');
-      button.classList.add('text-gray-400', 'hover:text-indigo-600', 'dark:hover:text-indigo-400');
-
-      button.disabled = false;
-      delete button.dataset.copyLocked;
+        initialize();
     }
-  }
 
-  async function handleCopyClick(event) {
-    const button = event.currentTarget;
-
-    if (button.dataset.copyLocked === '1') return;
-
-    const text = button.getAttribute('data-copy');
-    if (!text) return;
-
-    const success = await copyTextToClipboard(text);
-
-    if (success) {
-      setFeedback(button, true);
-      setTimeout(() => setFeedback(button, false), 2000);
-    } else {
-      // opcional: feedback de erro
-      console.warn('Cópia falhou.');
-    }
-  }
-
-  function initialize() {
-    document.querySelectorAll('[data-copy]').forEach((button) => {
-      button.addEventListener('click', handleCopyClick);
-      button.style.cursor = 'pointer';
-    });
-  }
-
-  initialize();
-
-  return { copy: copyTextToClipboard };
+    return { initialize: initialize };
 })();
-
 
 
     // Função para rolar suavemente até o elemento e ajustar a posição
@@ -2720,11 +2551,11 @@ var dataCopy = (function () {
 
             const applyValidStyles = (input) => {
                 input.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
-                input.classList.add('border-gray-300', 'focus:border-indigo-500', 'focus:ring-indigo-500');
+                input.classList.add('border-gray-300', 'focus:border-zinc-900', 'focus:ring-zinc-900');
             };
 
             const applyInvalidStyles = (input) => {
-                input.classList.remove('border-gray-300', 'focus:border-indigo-500', 'focus:ring-indigo-500');
+                input.classList.remove('border-gray-300', 'focus:border-zinc-900', 'focus:ring-zinc-900');
                 input.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
             };
 
