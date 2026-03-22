@@ -3,7 +3,7 @@
 namespace App\Controller\_User;
 
 use App\Bundles\Core\Controller\Platform\Traits\MediaHandlerTrait;
-use App\Bundles\Core\Dto\Messaging\WhatsAppVerificationDto;
+use App\Bundles\Core\Dto\Platform\Messaging\WhatsAppVerificationDto;
 use App\Bundles\Core\Enum\Platform\Messaging\WhatsAppStatus;
 use App\Bundles\Core\File\UserAvatarManager;
 use App\Bundles\Core\Form\Platform\PhoneFormType;

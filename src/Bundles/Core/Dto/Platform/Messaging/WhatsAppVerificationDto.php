@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Bundles\Core\Dto\Messaging;
+namespace App\Bundles\Core\Dto\Platform\Messaging;
 
 use App\Bundles\Core\Enum\Platform\Messaging\WhatsAppStatus;
 use Symfony\Component\Validator\Constraints as Assert;

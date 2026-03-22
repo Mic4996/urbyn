@@ -2,7 +2,7 @@
 
 namespace App\Bundles\Core\Form\Platform;
 
-use App\Bundles\Core\Dto\Messaging\WhatsAppVerificationDto;
+use App\Bundles\Core\Dto\Platform\Messaging\WhatsAppVerificationDto;
 use App\Bundles\Core\Enum\Platform\Messaging\WhatsAppStatus;
 use App\Bundles\Core\Form\DataTransformer\PhoneTransformer;
 use App\Helper\FormIdHelper;
