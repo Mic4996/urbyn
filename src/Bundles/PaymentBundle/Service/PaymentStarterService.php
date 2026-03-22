@@ -101,10 +101,18 @@ class PaymentStarterService
         $successUrl = $this->urlGenerator->generate('user.purchases.details', ['id' => $order->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
         $cancelUrl = $successUrl;
 
-        // Execução da Estratégia do Gateway (Criará um NOVO registro)
         $gateway = null;
+        $paymentMethod = $order->getPaymentMethod();
+        switch (true) {
+            case $paymentMethod->isPix():
+                $gateway = $seller->getPaymentMethods()->getPixOnlineGateway();
+                break;
+            default:
+                throw new UserFacingException('Método de pagamento online não suportado.');
+        }
+
         if (!$gateway) {
-            throw new UserFacingException('Gateway não configurado pelo vendedor.');
+            throw new UserFacingException('Este estabelecimento não configurou um Gateway para ' . $paymentMethod->getLabel());
         }
 
         $this->logger->info('[Checkout] Gerando nova tentativa de pagamento', [
