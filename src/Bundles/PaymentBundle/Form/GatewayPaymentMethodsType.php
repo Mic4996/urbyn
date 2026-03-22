@@ -45,7 +45,7 @@ class GatewayPaymentMethodsType extends AbstractType
             ->add('allowPix', CheckboxType::class, [
                 'required' => false,
                 'label' => false,
-                'disabled' => $isLocked || !$config->isPixEnabled(),
+                'disabled' => false /* $isLocked || !$config->isPixEnabled() */,
                 'help' => $isLocked ? $lockMessage : (!$config->isPixEnabled() ? 'Indisponível' : null),
             ])
             ->add('allowCreditCard', CheckboxType::class, [
