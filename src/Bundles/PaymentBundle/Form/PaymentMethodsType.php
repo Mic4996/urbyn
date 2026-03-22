@@ -22,16 +22,13 @@ class PaymentMethodsType extends AbstractType
         /** @var WorkspaceProfile $profile */
         $profile = $options['profile'];
 
-        /** @var PaymentMethods $data */
-        $data = $builder->getData();
-        
         // Mapeamos quais gateways estão disponíveis e ativos para cada tipo
         $pixGateways = $this->getAvailableGateways($profile, 'pix');
         $cardGateways = $this->getAvailableGateways($profile, 'card');
         $ticketGateways = $this->getAvailableGateways($profile, 'ticket');
 
         // Desabilitar campos
-        $disabledPix = false; //empty($pixGateways) || $this->guard->isMethodLocked($profile, PaymentMethod::PIX);
+        $disabledPix = empty($pixGateways) || $this->guard->isMethodLocked($profile, PaymentMethod::PIX);
         $disabledCard = empty($cardGateways) || $this->guard->isMethodLocked($profile, PaymentMethod::CREDIT_CARD);
         $disabledTicket = empty($ticketGateways) || $this->guard->isMethodLocked($profile, PaymentMethod::TICKET);
 

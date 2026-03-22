@@ -62,7 +62,7 @@ class PaymentStarterService
         $paymentsCount = count($payments);
         $currentPayment = !empty($payments) ? $payments[0] : null;
 
-        if ($currentPayment) {
+        /* if ($currentPayment) {
             // Se localmente já está pago, nem tenta sincronizar, apenas barra.
             if ($currentPayment->isPaid()) {
                 throw new UserFacingException('Este pedido já consta como pago.');
@@ -95,7 +95,7 @@ class PaymentStarterService
                 "Você atingiu o limite de {$maxAttempts} tentativas de pagamento. " .
                 "Para sua segurança, este pedido foi cancelado automaticamente."
             );
-        }
+        } */
 
         // Preparação de URLs de Retorno
         $successUrl = $this->urlGenerator->generate('user.purchases.details', ['id' => $order->getId()], UrlGeneratorInterface::ABSOLUTE_URL);

@@ -10,6 +10,7 @@ use App\Entity\Abstracts\AbstractOrder;
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
 use Doctrine\ORM\EntityManagerInterface;
+use Exception;
 use MercadoPago\Client\Payment\PaymentClient;
 use MercadoPago\Client\Common\RequestOptions;
 use Psr\Log\LoggerInterface;
@@ -58,6 +59,8 @@ class MercadoPagoPixService
             $requestOptions->setCustomHeaders([
                 "X-Idempotency-Key: pix_order_{$order->getId()}_{$payment->getId()}"
             ]);
+
+            throw new Exception($mpAccount->getAccessToken());
 
             $user = $order->getUser();
             $expiresInMin = $this->globalConfig->getSessionExpirationMinutes();

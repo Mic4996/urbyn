@@ -427,10 +427,10 @@ class StripeConnectController extends AbstractController
         ]);
 
         // Bloqueio por segurança se houver pedidos pendentes
-        /* if ($guard->isConfigurationLocked($profile)) {
+        if ($guard->isConfigurationLocked($profile)) {
             $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes usando o Stripe.');
             return $this->redirect($returnUrl);
-        } */
+        }
 
         // Estado inicial antes da alteração
         $wasAlreadySilent = !$account->isAllowPix() && 
