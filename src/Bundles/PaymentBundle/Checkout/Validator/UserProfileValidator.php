@@ -46,7 +46,18 @@ class UserProfileValidator implements CheckoutValidatorInterface
                 'Seu número de contato é essencial para finalizar o pedido. ' .
                 '<a href="'.$profileUrl.'" class="font-black border-b border-current">Atualize seu perfil aqui</a>.'
             );
+        } else if ($user->getPhoneStatus()->isPending()) {
+
+            $profileUrl = $this->urlGenerator->generate('app_user.profile', [
+                'redirect' => $returnUrl
+            ]);
+
+            return CheckoutValidationResult::deny(
+                'Seu WhatsApp ainda não foi verificado. ' .
+                '<a href="'.$profileUrl.'" class="font-black border-b border-current">Verifique seu número</a> para continuar.'
+            );
         }
+        
 
         // Endereço Base (Exigência para todos os usuários)
         // Mesmo que ele retire, a plataforma quer saber de onde o cliente vem.

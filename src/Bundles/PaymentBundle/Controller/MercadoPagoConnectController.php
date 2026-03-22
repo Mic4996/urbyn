@@ -51,7 +51,9 @@ class MercadoPagoConnectController extends AbstractController
     public function authorize(): Response
     {
         // Fallback de segurança para erros
-        $fallbackUrl = $this->urlResolver->resolveRoute('settings.index');
+        $fallbackUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
@@ -88,7 +90,9 @@ class MercadoPagoConnectController extends AbstractController
     #[Route(path: '/callback', name: 'callback', methods: ['GET'])]
     public function callback(Request $request): Response
     {
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
@@ -125,7 +129,9 @@ class MercadoPagoConnectController extends AbstractController
     public function disconnectAccount(Request $request): Response 
     {
         // Url de retorno
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
 
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::MERCADOPAGO);
@@ -168,7 +174,9 @@ class MercadoPagoConnectController extends AbstractController
         PaymentConfigurationGuard $guard
     ): Response {
         $profile = $account->getProfile();
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
 
         if ($guard->isConfigurationLocked($profile)) {
             $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes usando esta conta.');

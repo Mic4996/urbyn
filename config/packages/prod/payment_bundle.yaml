@@ -6,8 +6,16 @@ payment_bundle:
     gateways:
         stripe:
             mode: 'live'
+            payment_methods:
+                credit_card: { enabled: true }
+                pix: { enabled: false }
+                ticket: { enabled: false }
         mercadopago:
             test_mode: false
+            payment_methods:
+                credit_card: { enabled: false }
+                pix: { enabled: true }
+                ticket: { enabled: false }
             webhook_url: 'https://www.urbyn.com.br/payment-hub/webhook/mercadopago'
             connect:
                 redirect_uri: 'https://www.urbyn.com.br/payment-hub/mercadopago/connect/callback'

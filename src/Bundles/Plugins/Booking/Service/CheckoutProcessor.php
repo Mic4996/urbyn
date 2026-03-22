@@ -59,7 +59,7 @@ class CheckoutProcessor
                 // Detalhes da Operação
                 $order->setDeliveryType($dto->getDeliveryType());
                 $order->setPaymentFlow($dto->getPaymentFlow());
-                $order->setPaymentMethod($dto->getPaymentFlow()?->isOnline() ? $dto->getOnlineMethod() : $dto->getLocalMethod());
+                $order->setPaymentMethod($dto->getPaymentMethod());
                 $order->setNotes($dto->getNotes());
                 
                 // Endereço (Snapshot se for entrega)

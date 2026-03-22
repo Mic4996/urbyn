@@ -4,6 +4,9 @@ namespace App\Bundles\Core\Dto\Order;
 
 use App\Bundles\Core\Contracts\Order\PaymentConfigurationInterface;
 
+/**
+ * @deprecated
+ */
 class OrderPaymentUpdateConfigDto implements PaymentConfigurationInterface
 {
     public function __construct(

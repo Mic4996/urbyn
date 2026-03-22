@@ -18,10 +18,6 @@ payment_bundle:
             secret_key: '%env(STRIPE_SECRET_KEY)%'
             publishable_key: '%env(STRIPE_PUBLIC_KEY)%'
             webhook_secret: '%env(STRIPE_WEBHOOK_SECRET)%'
-            payment_methods:
-                credit_card: { enabled: true }
-                pix: { enabled: true }
-                ticket: { enabled: true }
             gateway_fees:
                 credit_card: { percentage: 3.99, fixed_fee: 0, international_extra: 2.0 }
                 pix: { percentage: 1.19, fixed_fee: 0 }
@@ -38,10 +34,6 @@ payment_bundle:
             client_id: '%env(MERCADOPAGO_CLIENT_ID)%'
             client_secret: '%env(MERCADOPAGO_CLIENT_SECRET)%'
             access_token: '%env(MERCADOPAGO_ACCESS_TOKEN)%'
-            payment_methods:
-                credit_card: { enabled: true }
-                pix: { enabled: true }
-                ticket: { enabled: true }
             gateway_fees:
                 credit_card: { percentage: 4.98, fixed_fee: 0, international_extra: 0.0 }
                 pix: { percentage: 0.99, fixed_fee: 0 }

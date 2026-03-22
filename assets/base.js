@@ -2,12 +2,12 @@
 import './bootstrap.js';
 import './js/jquery/3.1.0/jquery.min.js';
 import './js/croppie/croppie.min.js';
-import './js/croppie/util/single-crop.min.js'
+import './js/croppie/util/single-crop.min.js';
+import OrderFlow from './js/order-flow.js';
 import 'simplebar';
 import '@tailwindplus/elements';
 import { initializeGoogleMaps } from './js/map-loader.min.js';
 import { citySelector } from './js/city-selector.min.js';
-import Cleave from 'cleave.js';
 import PushManager from './js/push_manager.min.js';
 import { initializeChatSafely } from './js/chat-loader.min.js';
 import NumericFormat from './js/numeric_format.js'
@@ -533,11 +533,11 @@ editLogistics: function() {
         const editForm = document.querySelector('.js-edit-payment-form');
         if (!editForm) return;
 
-        const paymentFlowInputs = editForm.querySelectorAll('.js-payment-flow-option');
-        const methodsOnline = editForm.querySelector('#js-methods-online');
-        const methodsLocal = editForm.querySelector('#js-methods-local');
+        //const paymentFlowInputs = editForm.querySelectorAll('.js-payment-flow-option');
+        //const methodsOnline = editForm.querySelector('#js-methods-online');
+        //const methodsLocal = editForm.querySelector('#js-methods-local');
 
-        const togglePaymentFlow = (input) => {
+       /*  const togglePaymentFlow = (input) => {
             const flow = input.dataset.flow; // 'online' ou 'on_delivery'
 
             if (flow === 'online') {
@@ -549,18 +549,18 @@ editLogistics: function() {
                 this.hideSmooth(methodsOnline);
                 this.clearInputsRadios(methodsOnline);
             }
-        };
+        }; */
 
-        paymentFlowInputs.forEach(input => {
+        /* paymentFlowInputs.forEach(input => {
             input.addEventListener('change', () => togglePaymentFlow(input));
-        });
+        }); */
     
         // --- Validação de Contexto antes do Submit ---
         editForm.addEventListener('submit', (e) => {
             let errors = [];
 
             // Validar Fluxo Principal
-            const selectedFlow = editForm.querySelector('.js-payment-flow-option:checked');
+           /*  const selectedFlow = editForm.querySelector('.js-payment-flow-option:checked');
             
             if (!selectedFlow) {
                 errors.push("Selecione como o pagamento será processado (Online ou no Local).");
@@ -578,7 +578,7 @@ editLogistics: function() {
                 if (flowValue === 'on_delivery' && !subMethodLocal) {
                     errors.push("Selecione como será o pagamento no local (Dinheiro, Cartão...).");
                 }
-            }
+            } */
 
             // --- Execução do Bloqueio ---
             const submitBtn = editForm.querySelector('button[type="submit"]');
@@ -598,10 +598,10 @@ editLogistics: function() {
         });
 
         // Estado Inicial ao abrir o modal
-        const currentFlow = editForm.querySelector('.js-payment-flow-option:checked');
+        /* const currentFlow = editForm.querySelector('.js-payment-flow-option:checked');
         if (currentFlow) {
             setTimeout(() => togglePaymentFlow(currentFlow), 100);
-        }
+        } */
     },
     
     /**
@@ -612,11 +612,11 @@ editLogistics: function() {
         if (!checkoutForm) return;
 
         const deliveryOptions = checkoutForm.querySelectorAll('.js-delivery-type-option');
-        const paymentFlowInputs = checkoutForm.querySelectorAll('.js-payment-flow-option');
+        //const paymentFlowInputs = checkoutForm.querySelectorAll('.js-payment-flow-option');
         const pickupContainer = document.getElementById('js-pickup-selection-container');
         const deliveryContainer = document.getElementById('js-delivery-selection-container');
-        const methodsOnline = document.getElementById('js-methods-online');
-        const methodsLocal = document.getElementById('js-methods-local');
+        //const methodsOnline = document.getElementById('js-methods-online');
+        //const methodsLocal = document.getElementById('js-methods-local');
         // Summary
         const elShippingFee = checkoutForm.querySelector('.js-shipping-fee');
         const elShippingName = checkoutForm.querySelector('.js-shipping-fee-name');
@@ -801,7 +801,7 @@ editLogistics: function() {
         /**
          * Gerenciamento de Fluxo de Pagamento (Online vs Local)
          */
-        paymentFlowInputs.forEach(input => {
+     /*    paymentFlowInputs.forEach(input => {
             // Marcar o primeiro como checado
             if (input === paymentFlowInputs[0]) {
                 input.checked = true;
@@ -821,17 +821,17 @@ editLogistics: function() {
                     this.clearInputsRadios(methodsOnline);
                 }
             });
-        });
+        }); */
 
         const currentDelivery = checkoutForm.querySelector('.js-delivery-type-option:checked');
         if (currentDelivery) {
             currentDelivery.dispatchEvent(new Event('change'));
         }
 
-        const currentFlow = checkoutForm.querySelector('.js-payment-flow-option:checked');
+        /* const currentFlow = checkoutForm.querySelector('.js-payment-flow-option:checked');
         if (currentFlow) {
             currentFlow.dispatchEvent(new Event('change'));
-        }
+        } */
 
         if (hasSchedule) {
             const currentType = document.querySelector('.js-schedule-type-option:checked');
@@ -852,10 +852,10 @@ editLogistics: function() {
                 errors.push("Selecione uma opção de logística (Entrega ou Retirada).");
             } else {
                 if (deliveryType.value === 'delivery') {
-                    const address = checkoutForm.querySelector('.js-delivery-address-select');
+                    const address = checkoutForm.querySelector('.js-delivery-address-radio');
                     if (!address || !address.value) errors.push("Por favor, selecione um endereço de entrega.");
                 } else {
-                    const pickup = checkoutForm.querySelector('.js-pickup-location-select');
+                    const pickup = checkoutForm.querySelector('.js-pickup-address-radio');
                     if (!pickup || !pickup.value) errors.push("Por favor, selecione o local de retirada.");
                 }
             }
@@ -876,10 +876,10 @@ editLogistics: function() {
             }
 
             // --- Validação de Pagamento ---
-            const paymentFlow = checkoutForm.querySelector('.js-payment-flow-option:checked');
-            if (!paymentFlow) {
-                errors.push("Selecione como deseja pagar (Online ou no Local).");
-            } else {
+            const payment = checkoutForm.querySelector('.js-payment-radio:checked');
+            if (!payment) {
+                errors.push("Selecione um meio de pagamento.");
+            } /* else {
                 const flowValue = paymentFlow.dataset.flow; // online ou on_delivery
                 const subMethodOnline = checkoutForm.querySelector('.js-online-method-option:checked');
                 const subMethodLocal = checkoutForm.querySelector('.js-local-method-option:checked');
@@ -890,7 +890,7 @@ editLogistics: function() {
                 if (flowValue === 'on_delivery' && !subMethodLocal) {
                     errors.push("Selecione como pagará no local (Dinheiro, Cartão...).");
                 }
-            }
+            } */
 
             // --- Execução do Bloqueio ---
             const submitBtn = checkoutForm.querySelector('button[type="submit"]');
@@ -1003,7 +1003,7 @@ editLogistics: function() {
     // auto-executar
     init: function() {
         this.initSlugChecker();
-        this.checkout();
+        //this.checkout();
         this.initSubmitHandlers();
         this.editPayment();
         this.editLogistics();
@@ -1016,7 +1016,6 @@ editLogistics: function() {
     }
 };
 
-
 // Chama a função no carregamento inicial da página.
 //document.addEventListener('DOMContentLoaded', theme);
 // Isso garante que o listener seja reanexado ao novo DOM.
@@ -1025,6 +1024,7 @@ document.addEventListener('turbo:load', theme);
 function theme() {
 
     Urbyn.init();
+    OrderFlow.init();
 
     /** Serviço de Notificação Push **/
     const vapidPublicKey = document.body.dataset.vapidPublicKey;
@@ -2508,91 +2508,6 @@ var dataCopy = (function () {
             });
         });
     })();
-
-
-
-    /**
-     * Validação de Inputs com Regex e Exibição de Tooltips
-     *
-     * Este script aplica validação personalizada a campos de formulário que possuem o atributo `data-pattern`.
-     * A validação é feita utilizando uma expressão regular definida no atributo `data-pattern` e exibe 
-     * feedback ao usuário durante a digitação.
-     */
-/*     (function () {
-        const inputs = document.querySelectorAll('[data-pattern]');
-
-        if (inputs.length === 0) {
-            return;
-        }
-        inputs.forEach(input => {
-            const patternData = JSON.parse(input.getAttribute('data-pattern'));
-            const pattern = new RegExp(patternData.pattern);
-            const message = patternData.message;
-            const feedbackId = patternData['feedback-id'];
-            const feedback = feedbackId ? document.getElementById(feedbackId) : null;
-            //const initialValue = input.value.trim();
-            const debounceDelay = 1000;
-
-            let typingTimer = null;
-
-            const showMessage = (text) => {
-                if (feedback) {
-                    feedback.innerText = text;
-                    feedback.classList.remove('hidden');
-                }
-            };
-
-            const hideMessage = () => {
-                if (feedback) {
-                    feedback.innerText = '';
-                    feedback.classList.add('hidden');
-                }
-            };
-
-            const applyValidStyles = (input) => {
-                input.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
-                input.classList.add('border-gray-300', 'focus:border-zinc-900', 'focus:ring-zinc-900');
-            };
-
-            const applyInvalidStyles = (input) => {
-                input.classList.remove('border-gray-300', 'focus:border-zinc-900', 'focus:ring-zinc-900');
-                input.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
-            };
-
-            const validate = () => {
-                const value = input.value.trim();
-                //const hasChanged = value !== initialValue;
-
-                if (value === '') {
-                    input.setCustomValidity('');
-                    hideMessage();
-                    return;
-                }
-
-                clearTimeout(typingTimer);
-                typingTimer = setTimeout(() => {
-                    const isValid = pattern.test(value);
-
-                    if (isValid) {
-                        input.setCustomValidity('');
-                        hideMessage();
-                        applyValidStyles(input);
-                    } else {
-                        input.setCustomValidity(message);
-                        showMessage(message);
-                        applyInvalidStyles(input);
-                    }
-                }, debounceDelay);
-            };
-
-            input.addEventListener('input', validate);
-            input.addEventListener('change', validate);
-            input.addEventListener('focus', hideMessage);
-        });
-
-    })(); */
-
-
 
 }
 

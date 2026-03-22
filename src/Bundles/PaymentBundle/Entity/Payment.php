@@ -42,6 +42,20 @@ class Payment
     #[ORM\Column(type: Types::STRING, length: 180, nullable: true)]
     private ?string $gatewayTransactionId = null;
 
+    /**
+     * Código "Copia e Cola" do Pix (EMV BR Code).
+     * Usado para que o cliente possa colar no App do banco.
+     */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $pixQrCode = null;
+
+    /**
+     * Imagem do QR Code em Base64.
+     * Pode ser injetado direto no <img src="data:image/png;base64,{{ payment.pixQrCodeBase64 }}">
+     */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $pixQrCodeBase64 = null;
+
     // Criar coluna gateway_coupon_id (string, nullable) para armazenar o ID do cupom usado no gateway (ex: Stripe Coupon ID, MP Campaign ID)
     #[ORM\Column(type: Types::STRING, length: 180, nullable: true)]
     private ?string $gatewayCouponId = null;
@@ -175,6 +189,28 @@ class Payment
     public function setGatewayTransactionId(?string $gatewayTransactionId): self
     {
         $this->gatewayTransactionId = $gatewayTransactionId;
+        return $this;
+    }
+
+    public function getPixQrCode(): ?string
+    {
+        return $this->pixQrCode;
+    }
+
+    public function setPixQrCode(?string $pixQrCode): self
+    {
+        $this->pixQrCode = $pixQrCode;
+        return $this;
+    }
+
+    public function getPixQrCodeBase64(): ?string
+    {
+        return $this->pixQrCodeBase64;
+    }
+
+    public function setPixQrCodeBase64(?string $pixQrCodeBase64): self
+    {
+        $this->pixQrCodeBase64 = $pixQrCodeBase64;
         return $this;
     }
 

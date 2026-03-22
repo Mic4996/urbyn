@@ -27,13 +27,14 @@
         ]
     }) }}
 
-		{{ include('partials/_email_status_alert.html.twig') }}
-
 		<div
 			class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
 
 			<!-- Seção Unificada: Perfil e Segurança -->
 			<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+
+               {{ include('partials/_email_status_alert.html.twig') }}
+
 				<div class="singleCrop">
 					{% set widgetAvatar = avatarForm.avatarFile %}
 					{% set attrs = widgetAvatar.vars.attr %}

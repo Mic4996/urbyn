@@ -1,6 +1,7 @@
 {# src/templates/user/purchases_details.html.twig #}
 {% extends 'base.html.twig' %}
 {% import "components/dialog_macros.html.twig" as dialogs %}
+{% import "macros/ui.html.twig" as ui %}
 
 {% set pageTitle = 'Minhas Compras - Pedido #' ~ order.id %}
 
@@ -20,7 +21,7 @@
                 { title: 'Detalhes', route: null }
             ]
         }) }}
-
+        
         <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             <div class="lg:col-span-8 space-y-5">
@@ -37,15 +38,23 @@
                 {% if order.status.isAwaitingConfirmation() %}
                     {% set isToday = order.scheduledAt|date('Y-m-d') == "now"|date('Y-m-d') %}
 
-                    <div class="mb-4 flex items-center gap-2 p-3 bg-zinc-50 border-l-4 border-zinc-900 rounded-r-md">
-                        {{ ux_icon('lucide:clock', { class: 'w-4 h-4 text-zinc-900' }) }}
-                        <p class="text-sm text-zinc-950">
-                            Aguardando confirmação do <b>{{ order.getSellerName() }}</b> até às 
-                            <span class="font-bold">
-                                {{ order.scheduledAt|date('H:i') }}
-                                {% if not isToday %} do dia {{ order.scheduledAt|date('d/m') }}{% else %} de hoje{% endif %}
-                            </span>.
-                        </p>
+                    <div class="mb-4 flex items-start gap-3 p-3 bg-zinc-50 border-l-4 border-zinc-900 rounded-r-md dark:bg-zinc-800/50 dark:border-zinc-500">
+                        <div class="mt-0.5">
+                            {{ ux_icon('lucide:clock', { class: 'w-4 h-4 text-zinc-900 dark:text-zinc-400' }) }}
+                        </div>
+                        
+                        <div class="flex-1">
+                            <div class="text-sm text-zinc-950 dark:text-zinc-200 leading-tight">
+                                Aguardando confirmação do <b>{{ order.getSellerName() }}</b> até às 
+                                <span class="font-bold underline decoration-zinc-300 underline-offset-2">
+                                    {{ order.scheduledAt|date('H:i') }}
+                                    {% if not isToday %} do dia {{ order.scheduledAt|date('d/m') }}{% else %} de hoje{% endif %}
+                                </span>.
+                                {{ ui.tooltip(
+                                    'Caso o estabelecimento não confirme até o horário limite, o pedido será <b>cancelado automaticamente</b> pelo sistema para sua segurança.', 
+                                ) }}
+                            </div>
+                        </div>
                     </div>
                 {% endif %}
 
@@ -57,19 +66,19 @@
                             (currentPayment is null or currentPayment.status.isFailed() or currentPayment.status.isExpired() or currentPayment.status.isCanceled()) 
                         %}
                         {% if order.paymentFlow.isOnline() and canShowPayButton and paymentForm is not null %}
-                                <div class="shrink-0">
-                                    {{ form_start(paymentForm, {'attr': {'class': 'inline', 'data-turbo': 'false'}}) }}
-                                        <button type="submit" class="{{ ui_button_primary_classes() }}">
-                                            <div class="flex items-center gap-2.5">
-                                                {{ ux_icon('lucide:credit-card', { class: 'w-4 h-4 group-hover:scale-110 transition-transform' }) }}
-                                                <span class="text-sm tracking-tight">
-                                                    {{ currentPayment is null ? 'Efetuar Pagamento' : 'Tentar Novamente' }}
-                                                </span>
-                                            </div>
-                                        </button>
-                                    {{ form_end(paymentForm) }}
-                                </div>
-                            {% endif %}
+                            <div class="shrink-0">
+                                {{ form_start(paymentForm, {'attr': {'class': 'inline', 'data-turbo': 'false'}}) }}
+                                    <button type="submit" class="{{ ui_button_primary_classes() }}">
+                                        <div class="flex items-center gap-2.5">
+                                            {{ ux_icon('lucide:credit-card', { class: 'w-4 h-4 group-hover:scale-110 transition-transform' }) }}
+                                            <span class="text-sm tracking-tight">
+                                                {{ currentPayment is null ? 'Efetuar Pagamento' : 'Tentar Novamente' }}
+                                            </span>
+                                        </div>
+                                    </button>
+                                {{ form_end(paymentForm) }}
+                            </div>
+                        {% endif %}
                     </div>
 
                     {# Historico de transaçoes #}
@@ -208,7 +217,7 @@
                             </span>
                             
                             <h4 class="text-sm font-bold text-gray-900 dark:text-white block">
-                                Pagamento {{ order.paymentFlow.isOnDelivery() ? 'na Entrega' : 'Online' }}
+                                {{ order.paymentFlow.isOnDelivery() ? 'Na Entrega' : 'Online' }}
                             </h4>
 
                             {# Detalhe do Método Específico (Cartão, Pix, etc) #}

@@ -139,7 +139,9 @@ class SettingsController extends AbstractController
             }
         }
 
-        return $this->redirectToRoute('wpc.settings.index');
+        return $this->redirectToRoute('wpc.settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
     }
 
     /**
@@ -155,7 +157,9 @@ class SettingsController extends AbstractController
             $this->addFlash(Toast::WARNING, 'Sua conta Stripe está em processo de verificação ou requer informações adicionais. Verifique a seção Recebíveis.');
         }
         
-        return $this->redirectToRoute('wpc.settings.index');
+        return $this->redirectToRoute('wpc.settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
     }
     
     /**
@@ -167,7 +171,9 @@ class SettingsController extends AbstractController
     {
         // A mensagem de expiração/falha é a mais apropriada para a 'refresh_url'.
         $this->addFlash(Toast::WARNING, 'A sessão de configuração da sua conta Stripe expirou ou foi interrompida. Por favor, inicie o processo novamente.');
-        return $this->redirectToRoute('wpc.settings.index');
+        return $this->redirectToRoute('wpc.settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
     }
 
     /** * Verifica se os detalhes da conta Stripe foram submetidos.
@@ -253,7 +259,9 @@ class SettingsController extends AbstractController
             'stripeMethodsForm' => $account ? $this->createForm(GatewayPaymentMethodsType::class, $account, [
                 'action' => $this->generateUrl('payment_bundle.stripe_connect.update_methods', [
                     'id' => $account->getId(),
-                    'return_url' => $this->generateUrl('wpc.settings.index')
+                    'return_url' => $this->generateUrl('wpc.settings.index', [
+                        'highlight' => 'payment_settings'
+                    ])
                 ]),
                 'gateway_config' => $stripeConfig,
                 'block_prefix' => 'stripe_methods',
@@ -278,7 +286,9 @@ class SettingsController extends AbstractController
             'mpMethodsForm' => $account ? $this->createForm(GatewayPaymentMethodsType::class, $account, [
                 'action' => $this->generateUrl('payment_bundle.mercadopago_connect.update_methods', [
                     'id' => $account->getId(),
-                    'return_url' => $this->generateUrl('wpc.settings.index')
+                    'return_url' => $this->generateUrl('wpc.settings.index', [
+                        'highlight' => 'payment_settings'
+                    ])
                 ]),
                 'gateway_config' => $mercadoPagoConfig,
                 'block_prefix' => 'mp_methods'
@@ -307,7 +317,9 @@ class SettingsController extends AbstractController
                     }
                     $em->flush();
                     $this->addFlash(Toast::SUCCESS, 'Configurações salvas com sucesso.');
-                    return $this->redirectToRoute('wpc.settings.index');
+                    return $this->redirectToRoute('wpc.settings.index', [
+                        'highlight' => 'payment_settings'
+                    ]);
                 } catch (\DomainException $e) {
                     // Captura as mensagens dos validadores
                     $this->addFlash(Toast::WARNING, $e->getMessage());
@@ -325,7 +337,9 @@ class SettingsController extends AbstractController
             }
         }
 
-        return $this->redirectToRoute('wpc.settings.index');
+        return $this->redirectToRoute('wpc.settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
     }
 
 }

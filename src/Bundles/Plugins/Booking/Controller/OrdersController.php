@@ -128,6 +128,9 @@ class OrdersController extends AbstractController
         $payment = $this->orderService->getLatestPayment($order);
         $payments = $this->orderService->getAllPayments($order);
 
+        $scheduleOptions = $checkoutPolicy->getAvailableScheduleOptions($workspace, $booking);
+        $deliveryTypes = $checkoutPolicy->getAvailableDeliveryTypes($booking);
+
         return $this->render("@BookingPlugin/order_details.html.twig", [
             'order' => $order,
             'currentPayment' => $payment,
@@ -140,7 +143,11 @@ class OrdersController extends AbstractController
             'scheduleForm' => $scheduleForm->createView(),
             'adjustmentForm' => $adjForm->createView(),
             'deleteForms' => $this->createDeleteForms($order),
-            'allowedFields' => $allowedFields
+            'allowedFields' => $allowedFields,
+
+            "paymentMethods" => $workspace->getPaymentMethods(),
+            "scheduleOptions" => $scheduleOptions,
+            "deliveryTypes" => $deliveryTypes,
         ]);
     }
 
@@ -161,35 +168,28 @@ class OrdersController extends AbstractController
 
     private function createLogisticsForm(AbstractOrder $order, Booking $booking, CheckoutPolicy $checkoutPolicy, array $allowedFields): FormInterface
     {
-        $config = new OrderLogistcUpdateConfigDto(
-            deliveryTypes: $checkoutPolicy->getGlobalDeliveryOptions($booking),
-            pickupAddresses: $checkoutPolicy->getAvailablePickupAddresses($booking->getWorkspace()),
-            userDeliveryAddress: $checkoutPolicy->getAvailableUserDeliveryAddresses($order->getUser())
-        );
+        $deliveryTypes = $checkoutPolicy->getGlobalDeliveryOptions($booking);
+        $pickupAddresses = $checkoutPolicy->getAvailablePickupAddresses($booking->getWorkspace());
+        $userDeliveryAddress = $checkoutPolicy->getAvailableUserDeliveryAddresses($order->getUser());
 
         return $this->createForm(OrderLogisticsUpdateType::class, [
             'deliveryType' => $order->getDeliveryType(),
             'pickupLocation' => $order->getPickupAddressText(),
             'userDeliveryAddress' => $order->getDeliveryAddressText(),
             ], [
-            'config' => $config,
+            'delivery_types' => $deliveryTypes,
+            'pickup_addresses' => $pickupAddresses,
+            'user_addresses' => $userDeliveryAddress,
             'disable_form' => !in_array(OrderChangeField::LOGISTICS, $allowedFields, true)
         ]);
     }
 
     private function createPaymentFlowForm(AbstractOrder $order, Booking $booking, CheckoutPolicy $checkoutPolicy, array $allowedFields): FormInterface
     {
-        $config = new OrderPaymentUpdateConfigDto(
-            onlineMethods: $checkoutPolicy->getAvailablePaymentOnlineOptions($booking->getWorkspace()),
-            localMethods: $checkoutPolicy->getAvailablePaymentLocalOptions($booking->getWorkspace()),
-        );
-
         return $this->createForm(OrderPaymentUpdateType::class, [
-            'paymentFlow' => $order->getPaymentFlow(),
-            'onlineMethod' => $order->getPaymentMethod(),
-            'localMethod' => $order->getPaymentMethod(),
+            'paymentMethod' => $order->getPaymentMethod(),
         ], [
-            'config' => $config,
+            'payment_options' => $checkoutPolicy->getPaymentOptions($booking->getWorkspace()),
             'disable_form' => !in_array(OrderChangeField::PAYMENT_FLOW, $allowedFields, true)
         ]);
     }
@@ -197,12 +197,8 @@ class OrdersController extends AbstractController
     private function createScheduleForm(AbstractOrder $order, Booking $booking, CheckoutPolicy $checkoutPolicy, array $allowedFields): FormInterface
     {
         $workspace = $booking->getWorkspace();
+        $scheduleOptions = $checkoutPolicy->getAvailableScheduleOptions($workspace, $booking);
         $availableSlots = $this->schedulerService->getAvailableSlots($workspace, $booking);
-
-        $config = new OrderScheduleUpdateConfigDto(
-            scheduleOptions: $checkoutPolicy->getAvailableScheduleOptions($workspace, $booking, $order->getDeliveryType()),
-            dayOptions: $availableSlots
-        );
 
         $hourRange = null;
         if ($order->getScheduleType()->isScheduled() && $order->getScheduledAt() && $order->getScheduledEndAt()) {
@@ -215,12 +211,13 @@ class OrdersController extends AbstractController
         
         $formData = array_filter([
             'schedule'       => $order->getScheduleType(),
-            'scheduled_day'  => $order->getScheduledAt()?->format('Y-m-d'),
-            'scheduled_hour' => $hourRange,
+            'scheduledDay'  => $order->getScheduledAt()?->format('Y-m-d'),
+            'scheduledHour' => $hourRange,
         ]);
 
         return $this->createForm(OrderScheduleUpdateType::class, $formData, [
-            'config'       => $config,
+            'schedule_options' => $scheduleOptions,
+            'schedule_day_options' => $availableSlots,
             'disable_form' => !in_array(OrderChangeField::SCHEDULE, $allowedFields, true)
         ]);
     }

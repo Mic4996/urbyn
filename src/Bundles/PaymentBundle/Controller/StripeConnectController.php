@@ -60,7 +60,9 @@ class StripeConnectController extends AbstractController
     public function onboarding(Request $request): Response
     {
         // Define o destino de retorno dinâmico para erros ou cancelamentos
-        $fallbackUrl = $this->urlResolver->resolveRoute('settings.index');
+        $fallbackUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         try {
@@ -160,7 +162,9 @@ class StripeConnectController extends AbstractController
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         // Define o destino fixo baseado no gateway index do workspace
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
 
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
 
@@ -206,7 +210,9 @@ class StripeConnectController extends AbstractController
     public function disconnectAccount(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
 
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
@@ -256,7 +262,9 @@ class StripeConnectController extends AbstractController
     public function cancelOnboarding(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
 
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::STRIPE);
@@ -311,7 +319,9 @@ class StripeConnectController extends AbstractController
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
 
         // O DTO mapeará accountId e securityPin
         $dto = new StripeConnectManualDTO(); 
@@ -362,7 +372,9 @@ class StripeConnectController extends AbstractController
     public function saveSecurityPin(Request $request): Response
     {
         // Define o destino de retorno (Gateway Index)
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
 
         // Criar o formulário para salvar o PIN de segurança
@@ -410,7 +422,9 @@ class StripeConnectController extends AbstractController
         PaymentConfigurationGuard $guard
     ): Response {
         $profile = $account->getProfile();
-        $returnUrl = $this->urlResolver->resolveRoute('settings.index');
+        $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
+            'highlight' => 'payment_settings'
+        ]);
 
         // Bloqueio por segurança se houver pedidos pendentes
         if ($guard->isConfigurationLocked($profile)) {

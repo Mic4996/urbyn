@@ -2,7 +2,6 @@
 
 namespace App\Bundles\Core\Form\Order;
 
-use App\Bundles\Core\Contracts\Order\ScheduleConfigurationInterface;
 use App\Bundles\Core\Form\Traits\ScheduleSectionTrait;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -14,7 +13,7 @@ class OrderScheduleUpdateType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $this->addScheduleSection($builder, $options['config'], $options['disable_form']);
+        $this->addScheduleSection($builder, $options['schedule_options'], $options['schedule_day_options'], $options['disable_form']);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
@@ -23,7 +22,8 @@ class OrderScheduleUpdateType extends AbstractType
             'disable_form' => false,
             'csrf_protection' => true,
         ]);
-        $resolver->setRequired('config');
-        $resolver->setAllowedTypes('config', [ScheduleConfigurationInterface::class]);
+        $resolver->setRequired(['schedule_options', 'schedule_day_options']);
+        $resolver->setAllowedTypes('schedule_options', 'array');
+        $resolver->setAllowedTypes('schedule_day_options', 'array');
     }
 }

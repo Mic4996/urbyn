@@ -79,5 +79,23 @@ enum PaymentMethod: string
             default => false,
         };
     }
+
+    public function isPhysical(): bool
+    {
+        return match($this) {
+            self::CASH, self::CARD_POS, self::PIX_DELIVERY => true,
+            default => false,
+        };
+    }
+
+    // is pix
+    public function isPix(): bool
+    {
+        return match($this) {
+            self::PIX, self::PIX_DELIVERY => true,
+            default => false,
+        };
+    }
+
     
 }

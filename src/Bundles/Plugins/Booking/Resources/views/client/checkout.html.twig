@@ -2,6 +2,12 @@
 {% import 'macros/form_macros.html.twig' as form_macros %}
 {% import 'macros/ui.html.twig' as ui %}
 
+{% block head %}
+    {{ parent() }}
+    {# Necessario para a atualização de todos os js do checkout #}
+    <meta name="turbo-visit-control" content="reload">
+{% endblock %}
+
 {% block title %}Finalizar Pedido -
 	{{ workspaceProfile.name }}
 	-
@@ -13,7 +19,7 @@
 	{% set breadcrumbs = [
         { 
             'title': workspaceProfile.name, 
-            'route': 'booking_client.catalog.index', 
+            'route': 'wpc.client.index', 
             'params': { 'workspace_profile_slug': workspaceProfile.getSlug() } 
         },
         { 
@@ -30,7 +36,7 @@
         'urlLogo': commercial_logo_path(workspaceProfile),
         'breadcrumbs': breadcrumbs
     }) }}
-
+    
     {% if not validation.isAllowed() %}
         <div class="flex flex-col items-center justify-center min-h-[550px] px-6 animate-in fade-in slide-in-from-bottom-4 duration-1000">
             <div class="relative mb-12">
@@ -73,8 +79,7 @@
             'method': 'POST',
             'attr' : {
                 'class': 'js-checkout-form',
-                'data-turbo': 'false',
-                'action': '#'
+                'data-turbo': 'false'
             }
         }) }}
 
@@ -104,7 +109,7 @@
                     } only %}
 					</div>
 					{# Seção de Notas #}
-					<div class="space-y-3">
+					<div data-checkout-notes class="space-y-3">
 						<h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300">{{ form.notes.vars.label }}</h3>
 						{{ form_widget(form.notes, {
                             'attr': {'class': ui_textarea_classes() }

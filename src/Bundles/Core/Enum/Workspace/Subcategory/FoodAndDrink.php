@@ -26,6 +26,7 @@ class FoodAndDrink implements SubcategoryInterface
             'Serviço de entrega de comida',
             'Cafeteria',
             'Açougue',
+            'Abatedouro',
             'Empresa de água engarrafada',
             'Barraca de comida',
             'Serviço de buffet',

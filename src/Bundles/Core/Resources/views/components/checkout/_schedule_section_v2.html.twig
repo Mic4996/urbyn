@@ -1,24 +1,43 @@
 {# --- SEÇÃO DE AGENDAMENTO --- #}
 {% if scheduleOptions|length > 0 and deliveryTypes|length > 0 %}
+
+    {% import "macros/alert.html.twig" as alert %}
+
+    {# Centralização de Alvos para o order-flow.js #}
+    {% set target = {
+		container: 'data-schedule-container',
+        title: 'data-schedule-title',
+		scheduleTypeOption: 'data-schedule-type-option',
+		scheduleDaysContainer: 'data-schedule-days-container',
+		scheduleDay: 'data-schedule-day',
+		scheduleDayLabel: 'data-schedule-day-label',
+		scheduleDayHoursContainer: 'data-schedule-day-hours-container',
+		hourItemTemplate: 'data-hour-item-template',
+		scheduleDayHour: 'data-schedule-day-hour',
+		scheduleDeliveryDesc: 'data-schedule-delivery-desc',
+		schedulePickupDesc: 'data-schedule-pickup-desc',
+    } %}
+
 	{% set main_cols = cols|default(2) %}
-	<div id="js-schedule-container" data-default-type="{{ (deliveryTypes|first).type.value }}" class="space-y-4">
+	{% set autoSelect = autoSelect|default({day: null, hour: null, type: null}) %}
+
+	<div {{ target.container }} data-default-type="{{ (deliveryTypes|first).type.value }}" class="space-y-4">
 		{% if scheduleOptions|length == 1 and (scheduleOptions|first).type.isImmediate() %}
-			<h3 class="js-schedule-session-title text-xl font-semibold text-gray-700 dark:text-gray-300 hidden">
+			<h3 {{ target.title }} class="text-xl font-semibold text-gray-700 dark:text-gray-300 hidden">
 				{{ label ?? form.schedule.vars.label }}
 			</h3>
 
-			{% import "macros/alert.html.twig" as alert %}
 			{# --- CENÁRIO: APENAS UMA OPÇÃO (EX: APENAS IMEDIATO) --- #}
 			{% set option = scheduleOptions|first %}
 			{% set child = form.schedule.children|filter(c => c.vars.value == option.type.value)|first %}
 
-			{{ form_widget(child, {'attr': {'class': 'js-schedule-type-option hidden', 'checked': 'checked'}}) }}
+			{{ form_widget(child, {'attr': { (target.scheduleTypeOption): '',  class: 'hidden', checked: 'checked', 'data-auto-select': '{"day": "' ~ autoSelect.day ~ '", "hour": "' ~ autoSelect.hour ~ '", "type": "' ~ autoSelect.type ~ '"}'}}) }}
 
 			{# --- SEÇÃO DE MENSAGEM DE HORÁRIO PREVISTO --- #}
 			{% set descEls %}
 				<div>
 					{# --- Mensagem de Entrega --- #}
-					<div class="js-schedule-delivery-desc flex items-center gap-2 transition-all duration-300">
+					<div {{ target.scheduleDeliveryDesc }} class="flex items-center gap-2 transition-all duration-300">
 						{{ ux_icon('lucide:truck', {class: 'size-3.5 text-zinc-400 dark:text-zinc-500'}) }}
 						<span class="text-[12px] text-zinc-600 dark:text-zinc-400">
 							Previsão de chegada às
@@ -30,7 +49,7 @@
 					</div>
 
 					{# --- Mensagem de Retirada (Hidden por padrão) --- #}
-					<div class="js-schedule-pickup-desc hidden flex items-center gap-2 transition-all duration-300">
+					<div {{ target.schedulePickupDesc }} class="hidden flex items-center gap-2 transition-all duration-300">
 						{{ ux_icon('lucide:package-check', {class: 'size-3.5 text-zinc-400 dark:text-zinc-500'}) }}
 						<span class="text-[12px] text-zinc-600 dark:text-zinc-400">
 							Disponível para retirada às
@@ -52,7 +71,7 @@
 			) }}
 
 		{% else %}
-			<h3 class="js-schedule-session-title text-xl font-semibold text-gray-700 dark:text-gray-300">
+			<h3 {{ target.title }} class="text-xl font-semibold text-gray-700 dark:text-gray-300">
 				{{ label ?? form.schedule.vars.label }}
 			</h3>
 			{# Cards de Fluxo Principal (Imediato vs Agendado) #}
@@ -60,7 +79,7 @@
 				{% for child in form.schedule %}
 					{% set attr = child.vars.attr %}
 					<label class="group cursor-pointer block card-selector">
-						{{ form_widget(child, {'attr': {'class': 'js-schedule-type-option hidden'}}) }}
+						{{ form_widget(child, {'attr': { (target.scheduleTypeOption): '',  class: 'hidden', 'data-auto-select': '{"day": "' ~ autoSelect.day ~ '", "hour": "' ~ autoSelect.hour ~ '", "type": "' ~ autoSelect.type ~ '"}'}}) }}
 
 						<div class="relative flex items-center gap-3 bg-white dark:bg-gray-800 border border-zinc-100 dark:border-zinc-800/50 p-3 rounded-2xl shadow-sm transition-all duration-200 group-hover:border-zinc-400">
 							<div class="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-zinc-50 dark:bg-zinc-800/20 text-zinc-900 dark:text-zinc-300">
@@ -89,7 +108,7 @@
 
 		{# Container de Opções de Data e Hora #}
 		<div class="mt-4">
-			<div id="js-schedule-options-container" class="hidden opacity-0 translate-y-4 transition-all duration-500 ease-out">
+			<div {{ target.scheduleDaysContainer }} class="hidden opacity-0 translate-y-4 transition-all duration-500 ease-out">
 				<p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-3 ml-1">Selecione o melhor momento</p>
 
 				<div
@@ -98,8 +117,8 @@
 					<div class="flex gap-3 overflow-x-auto pb-4 scrollbar-hide py-1 snap-x">
 						{% for child in form.scheduledDay %}
 							{% set attr = child.vars.attr %}
-							<label class="group cursor-pointer block flex-shrink-0 snap-start card-selector">
-								{{ form_widget(child, {'attr': {'class': 'js-schedule-day hidden'}}) }}
+							<label {{ target.scheduleDayLabel }} class="group cursor-pointer block flex-shrink-0 snap-start card-selector">
+								{{ form_widget(child, {'attr': { (target.scheduleDay): '', class: 'hidden'}}) }}
 
 								<div class="relative p-3 w-24 text-center border border-zinc-100 dark:border-zinc-800/50 rounded-2xl bg-white dark:bg-gray-800 transition-all duration-200 group-hover:border-zinc-400 shadow-sm">
 									<span class="block text-[9px] font-black uppercase tracking-tighter text-gray-400 group-hover:text-zinc-400 transition-colors">
@@ -127,18 +146,17 @@
 					{# Grid de Horários #}
 					<div class="space-y-3">
 						<p class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Horários Disponíveis</p>
-						<div
-							id="js-hour-container" data-current-hour="{{ form.scheduledHour.vars.value|default('') }}" class="grid grid-cols-3 sm:grid-cols-4 gap-2 transition-opacity duration-200">{# Populado via JS #}
+						<div {{ target.scheduleDayHoursContainer }} data-current-hour="{{ form.scheduledHour.vars.value|default('') }}" class="grid grid-cols-3 sm:grid-cols-4 gap-2 transition-opacity duration-200">{# Populado via JS #}
 						</div>
 						{% do form.scheduledHour.setRendered %}
 					</div>
 				</div>
 
 				{# Template Protótipo para o JS #}
-				<template id="js-hour-item-template">
+				<template {{ target.hourItemTemplate }}>
 					{% set isDisabled = form.scheduledHour.vars.disabled %}
 					<label class="cursor-pointer group card-selector">
-						<input type="radio" name="{{ form.scheduledHour.vars.full_name }}" value="__HOUR__" class="js-scheduled-hour hidden" {{ isDisabled ? 'disabled' : '' }}>
+						<input type="radio" name="{{ form.scheduledHour.vars.full_name }}" value="__HOUR__" {{ target.scheduleDayHour }} class="hidden" {{ isDisabled ? 'disabled' : '' }} checked="__CHECKED__">
 
 						<div class="relative py-2.5 px-2 text-center border border-zinc-100 dark:border-zinc-800/50 rounded-xl bg-white dark:bg-gray-800 transition-all duration-200 group-hover:border-zinc-400 shadow-sm">
 							<span class="block text-xs font-black text-gray-700 dark:text-gray-200 group-hover:text-zinc-900">

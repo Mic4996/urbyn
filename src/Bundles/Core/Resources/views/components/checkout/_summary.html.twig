@@ -1,45 +1,61 @@
-{# 
-   Componente de Resumo de Checkout
-   Params: subtotalCents, itemsCount, discountCents (optional), shippingCents (optional)
-#}
-<div class="space-y-3">
+{# @Core/components/checkout/_summary.html.twig #}
+{% set summary = {
+    container: 'data-checkout-summary',
+    itemsCount: 'data-summary-items-count',
+    shippingName: 'data-summary-shipping-name',
+    shippingValue: 'data-summary-shipping-value',
+    discountValue: 'data-summary-discount-value',
+    subtotalValue: 'data-summary-subtotal-value',
+    totalValue: 'data-summary-total-value'
+} %}
+
+<div {{ summary.container }} class="space-y-3">
     {# Contagem de Itens #}
-    <div class="flex justify-between text-gray-600 dark:text-gray-400">
+    <div class="flex justify-between text-zinc-500 dark:text-slate-400 text-sm">
         <span>Item(ns)</span>
-        <span class="font-semibold js-items-count">{{ itemsCount|default(0) }}</span>
+        <span {{ summary.itemsCount }} class="font-bold text-zinc-800 dark:text-zinc-200">
+            {{ itemsCount|default(0) }}
+        </span>
     </div>
 
-    {# Taxa Dinâmica (Entrega/Retirada) #}
-    <div class="flex justify-between text-gray-600 dark:text-gray-400">
-        <span class="js-shipping-fee-name">Logística</span>
-        <span class="font-semibold js-shipping-fee" data-value="{{ shippingCents|default(0) }}">
+    {# Logística (Entrega/Retirada) #}
+    <div class="flex justify-between text-zinc-500 dark:text-slate-400 text-sm">
+        <span {{ summary.shippingName }}>Logística</span>
+        <span {{ summary.shippingValue }} 
+              data-raw="{{ shippingCents|default(0) }}" 
+              class="font-bold text-zinc-800 dark:text-zinc-200">
             {{ (shippingCents|default(0) / 100)|brl }}
         </span>
     </div>
 
     {# Descontos #}
-    <div class="flex justify-between text-emerald-600 dark:text-emerald-400">
+    <div class="flex justify-between text-emerald-600 dark:text-emerald-500 text-sm">
         <span>Descontos</span>
-        <span class="font-semibold js-discount" data-value="{{ discountCents|default(0) }}">
+        <span {{ summary.discountValue }} 
+              data-raw="{{ discountCents|default(0) }}" 
+              class="font-bold">
             - {{ (discountCents|default(0) / 100)|brl }}
         </span>
     </div>
 
-    {# Subtotal (Soma dos itens sem taxas) #}
-    <div class="flex justify-between text-gray-800 dark:text-gray-200">
-        <span class="font-medium text-lg">Subtotal</span>
-        <span class="font-medium js-subtotal text-lg" data-value="{{ subtotalCents }}">
+    {# Subtotal #}
+    <div class="flex justify-between text-zinc-800 dark:text-zinc-100 pt-1">
+        <span class="font-medium">Subtotal</span>
+        <span {{ summary.subtotalValue }} 
+              data-raw="{{ subtotalCents|default(0) }}" 
+              class="font-bold text-lg">
             {{ (subtotalCents|default(0) / 100)|brl }}
         </span>
     </div>
 
-    {# Separador Style #}
-    <div class="border-t border-dashed border-gray-300 dark:border-gray-700 pt-3"></div>
+    {# Separador Padrão Urbyn #}
+    <div class="border-t border-dashed border-zinc-200 dark:border-slate-800 my-4"></div>
 
-    {# Total Final (Calculado dinamicamente pelo JS) #}
-    <div class="flex justify-between items-center text-xl font-extrabold text-zinc-900 dark:text-zinc-300">
-        <span>Total Final</span>
-        <span class="js-total" data-value="{{ totalCents|default(0) }}">
+    {# Total Final #}
+    <div class="flex justify-between items-center text-xl font-black text-zinc-900 dark:text-white">
+        <span>Total</span>
+        <span {{ summary.totalValue }} 
+              data-raw="{{ totalCents|default(0) }}">
             {{ (totalCents|default(0) / 100)|brl }}
         </span>
     </div>

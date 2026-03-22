@@ -6,8 +6,16 @@ payment_bundle:
     gateways:
         stripe:
             mode: 'sandbox'
+            payment_methods:
+                credit_card: { enabled: true }
+                pix: { enabled: true }
+                ticket: { enabled: true }
         mercadopago:
             test_mode: true
+            payment_methods:
+                credit_card: { enabled: true }
+                pix: { enabled: true }
+                ticket: { enabled: true }
             # URL para testes de webhook
             webhook_url: 'https://hml-9fa7.urbyn.com.br/payment-hub/webhook/mercadopago'
             connect:

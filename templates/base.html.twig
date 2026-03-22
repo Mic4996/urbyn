@@ -60,8 +60,11 @@
           {{ importmap('app') }}
         {% endblock %}
     {% endblock %}
+
+    {# Bloco de utilitarios de cabeçalho #}
+    {% block head %}{% endblock %}
 </head>
-<body class="font-sans antialiased" data-vapid-public-key="{{ support_config.vapid_public_key }}">
+<body class="font-sans antialiased" data-vapid-public-key="{{ support_config.vapid_public_key }}" {% block body_attributes %}{% endblock %}>
     {# Cabeçalho #}
     {% block header %}
         {{ include('partials/_simple_header.html.twig') }}

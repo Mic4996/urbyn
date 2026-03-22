@@ -1,6 +1,13 @@
 {# --- SEÇÃO DE PAGAMENTO V2 --- #}
 {% if paymentMethods|length > 0 %}
-    <div class="space-y-4">
+
+    {# Centralização de Alvos para o order-flow.js #}
+    {% set target = {
+		container: 'data-payment-methods-container',
+        methodTypeOption: 'data-payment-method'
+    } %}
+
+    <div {{ target.container }} class="space-y-4">
         <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
             {{ label ?? 'Forma de Pagamento' }}
         </h3>
@@ -33,7 +40,7 @@
                         <div class="grid grid-cols-1 gap-1 mt-2 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
                             {% for child in form.paymentMethod %}
                                 {% if child.vars.attr['data-flow'] == 'online' %}
-                                    {{ _self.render_minimal_row(child) }}
+                                    {{ _self.render_minimal_row(child, target.methodTypeOption) }}
                                 {% endif %}
                             {% endfor %}
                         </div>
@@ -42,7 +49,7 @@
 
                 {# GRUPO: NO LOCAL #}
                 {% if paymentMethods.hasOnDeliveryOptions() %}
-                    <details class="group" {% if not paymentMethods.hasOnlineOptions() %}open{% endif %}>
+                    <details class="group" open>
                         <summary class="list-none flex items-center justify-between py-3 cursor-pointer outline-none border-b border-gray-100 dark:border-zinc-800/50">
                             <div class="flex items-center gap-3">
                                 <div class="text-gray-400 group-open:text-zinc-500 transition-colors">
@@ -60,7 +67,7 @@
                         <div class="grid grid-cols-1 gap-1 mt-2 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
                             {% for child in form.paymentMethod %}
                                 {% if child.vars.attr['data-flow'] != 'online' %}
-                                    {{ _self.render_minimal_row(child) }}
+                                    {{ _self.render_minimal_row(child, target.methodTypeOption) }}
                                 {% endif %}
                             {% endfor %}
                         </div>
@@ -71,28 +78,29 @@
         </div>
     </div>
 
-    {% macro render_minimal_row(child) %}
+    {% macro render_minimal_row(child, targetType) %}
         <label class="card-selector group/item block cursor-pointer transition-all duration-200">
             <div class="flex items-center p-3 rounded-xl border border-transparent 
                         hover:bg-gray-100/50 dark:hover:bg-zinc-800/50 
                         transition-all duration-200">
                 
-                <div class="flex items-center h-5">
-                    {{ form_widget(child, { attr: { class: ui_radio_input_classes() ~ ' js-payment-radio' } }) }}
+                {# ICONE (INÍCIO) #}
+                <div class="mr-3 text-gray-300 group-has-[:checked]:text-zinc-500 transition-colors">
+                    {{ ux_icon(child.vars.attr['data-icon'] ?? 'lucide:circle-dollar-sign', {class: 'w-5 h-5'}) }}
                 </div>
-                
-                <div class="ml-3 flex-1">
-                    <span class="block text-[12px] font-bold text-gray-600 dark:text-zinc-300 
-                                group-hover/item:text-zinc-900 
-                                group-has-[:checked]:text-zinc-900 
-                                group-has-[:disabled]:text-gray-400
-                                transition-colors uppercase tracking-tight">
+
+                {# RADIO (CENTRO-ESQUERDA) #}
+                <div class="flex items-center h-5 mr-3">
+                    {{ form_widget(child, { attr: { (targetType): '', class: ui_radio_input_classes() } }) }}
+                </div>
+
+                {# TEXTO / LABEL (OCUPA O RESTO DO ESPAÇO) #}
+                <div class="flex-1">
+                    <span class="block dark:text-zinc-300 font-bold text-[12px] text-gray-600 tracking-tight transition-colors uppercase">
                         {{ child.vars.label }}
                     </span>
                 </div>
-                <div class="text-gray-300 group-has-[:checked]:text-zinc-500 transition-colors">
-                    {{ ux_icon(child.vars.attr['data-icon'] ?? 'lucide:circle-dollar-sign', {class: 'w-4 h-4'}) }}
-                </div>
+                
             </div>
         </label>
     {% endmacro %}

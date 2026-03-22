@@ -1,9 +1,20 @@
 {# --- SEÇÃO DE LOGÍSTICA --- #}
 {% if deliveryTypes|length > 0 %}
+    
+    {# Centralização de Alvos para o order-flow.js #}
+    {% set target = {
+		container: 'data-logistic-container',
+        type: 'data-logistic-type',
+		pickupAddress: 'data-pickup-address',
+		userAddress: 'data-delivery-address',
+        pickupContainer: 'data-pickup-container',
+        deliveryContainer: 'data-delivery-container',
+    } %}
+
 	{% set main_cols = cols|default(2) %}
 	{% set change_user_address = change_user_address is defined and change_user_address == true %}
 
-	<div class="space-y-6 mb-4 mt-4">
+	<div {{ target.container }} data-default-type="{{ (deliveryTypes|first).type.value }}" class="space-y-6 mb-4 mt-4">
 		<h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300">
 			{{ label ?? form.deliveryType.vars.label }}
 		</h3>
@@ -15,7 +26,7 @@
 				{% set cost = attr['data-cost'] %}
 
 				<label class="group cursor-pointer block card-selector">
-					{{ form_widget(child) }}
+					{{ form_widget(child, { attr: { (target.type): '', class: 'hidden' }}) }}
 
 					<div class="relative flex items-center gap-3 bg-white dark:bg-gray-800 border border-zinc-100 dark:border-zinc-800/50 p-3 rounded-2xl shadow-sm transition-all duration-200 group-hover:border-zinc-400">
 						<div class="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-zinc-50 dark:bg-zinc-800/20 text-zinc-900 dark:text-zinc-300">
@@ -51,7 +62,7 @@
 			class="mt-4">
 
 			{# RETIRADA (Pickup) #}
-			<div id="js-pickup-selection-container" class="hidden opacity-0 translate-y-2 transition-all duration-500 ease-out">
+			<div {{ target.pickupContainer }} class="hidden opacity-0 translate-y-2 transition-all duration-500 ease-out">
 				<div
 					class="pl-4 border-l-2 border-zinc-900/10 dark:border-zinc-100/10 py-1">
 
@@ -65,7 +76,7 @@
 					{# Lista de Locais de Retirada #}
 					<div class="grid grid-cols-1 gap-1 mt-2 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
 						{% for child in form.pickupLocation %}
-							{{ _self.render_minimal_row(child) }}
+							{{ _self.render_minimal_row(child, target.pickupAddress) }}
 						{% endfor %}
 					</div>
 
@@ -79,7 +90,7 @@
 			</div>
 
 			{# ENTREGA (Delivery) #}
-			<div id="js-delivery-selection-container" class="hidden opacity-0 translate-y-2 transition-all duration-500 ease-out">
+			<div {{ target.deliveryContainer }} class="hidden opacity-0 translate-y-2 transition-all duration-500 ease-out">
 				<div
 					class="pl-4 border-l-2 border-zinc-900/10 dark:border-zinc-100/10 py-1">
 
@@ -93,7 +104,7 @@
 					{# Lista de Endereços do Usuário em Radio Cards #}
 					<div class="grid grid-cols-1 gap-3">
 						{% for child in form.userDeliveryAddress %}
-							{{ _self.render_minimal_row(child) }}
+							{{ _self.render_minimal_row(child, target.userAddress) }}
 						{% endfor %}
 					</div>
 
@@ -119,14 +130,14 @@
 		</div>
 	</div>
 
-	{% macro render_minimal_row(child) %}
+	{% macro render_minimal_row(child, targetType) %}
 		<label class="card-selector group/item block cursor-pointer transition-all duration-200">
 			<div class="flex items-center p-3 rounded-xl border border-transparent 
 						hover:bg-gray-100/50 dark:hover:bg-zinc-800/50 
 						transition-all duration-200">
 				
 				<div class="flex items-center h-5">
-					{{ form_widget(child, { attr: { class: ui_radio_input_classes('js-delivery-address-radio') } }) }}
+					{{ form_widget(child, { attr: {  (targetType): '', class: ui_radio_input_classes() } }) }}
 				</div>
 				
 				<div class="ml-3 flex-1">

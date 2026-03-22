@@ -5,11 +5,13 @@
 {% import "macros/alert.html.twig" as alerts %}
 
 {% set pageTitle = 'Perfil Comercial - Configurações' %}
-{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+{% block title %}
+	{{ pageTitle ~ ' - ' ~ app_name }}
+{% endblock %}
 
 {% block content %}
 
-    {{ include('partials/_page_header.html.twig', {
+	{{ include('partials/_page_header.html.twig', {
         route_name: 'wpc.index',
         title: 'Configurações',
         breadcrumbs: [
@@ -18,101 +20,99 @@
         ]
     }) }}
 
-<div class="max-w-3xl mt-8 space-y-12">
+	<div
+		class="max-w-3xl mt-8 space-y-12">
 
-    {# Seção Minimalista 1 #}
-    <section class="border-b border-gray-100 dark:border-gray-800 pb-10">
-        <div class="">
-            
-            {# Coluna de Título Lateral (Estilo Moderno) #}
-            <div class="mb-6">
-                <h2 class="text-sm font-bold uppercase tracking-widest text-zinc-900 dark:text-zinc-300 mb-2">
-                    Geral
-                </h2>
-                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-                    Configurações do Perfil
-                </h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
-                    Controle como sua marca é exibida publicamente na plataforma.
-                </p>
-            </div>
+		{# Seção Minimalista 1 #}
+		<section class="border-b border-gray-100 dark:border-gray-800 pb-10">
+			<div
+				class="">
 
-            {# Conteúdo da Seção #}
-            <div class="w-full">
-                {{ form_start(formSettings, {
+				{# Coluna de Título Lateral (Estilo Moderno) #}
+				<div class="mb-6">
+					<h2 class="text-sm font-bold uppercase tracking-widest text-zinc-900 dark:text-zinc-300 mb-2">
+						Geral
+					</h2>
+					<h3 class="text-xl font-semibold text-gray-900 dark:text-white">
+						Configurações do Perfil
+					</h3>
+					<p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
+						Controle como sua marca é exibida publicamente na plataforma.
+					</p>
+				</div>
+
+				{# Conteúdo da Seção #}
+				<div class="w-full">
+					{{ form_start(formSettings, {
                     'attr': {
                         'action': path('wpc.settings.update'),
                         'class': 'space-y-6 mt-4'
                     }
                 }) }}
-                    
-                    {{ form_macros.switch(formSettings.isActive) }}
-                    {{ textarea.textarea_field(formSettings.absenceMessage, style: 'resize: none;') }}
 
-                    <div class="flex justify-end pt-4">
-                        {{ form_widget(formSettings.submit, { 'attr':{ class: ui_button_primary_classes() }}) }}
-                    </div>
-                {{ form_end(formSettings) }}
-            </div>
-        </div>
-    </section>
+					{{ form_macros.switch(formSettings.isActive) }}
+					{{ textarea.textarea_field(formSettings.absenceMessage, style: 'resize: none;') }}
 
-    {# Seção Minimalista 2 #}
-    {% if is_granted('GATEWAY_ACCESS') %}
-    <div class="space-y-8">
-        {# Cabeçalho da Seção #}
-        <div>
-            <h2 class="text-xl font-bold text-gray-900 dark:text-white">Configurações de Pagamento</h2>
-            <p class="text-sm text-gray-500">Gerencie como você deseja receber pelos seus serviços e produtos.</p>
-        </div>
-        
-        {# 1. BARRA DE BOTÕES (TOP DOS CARDS) #}
-        <div class="flex flex-wrap gap-4 mb-8">
-            
-            {# Botão Stripe #}
-            <button type="button" 
-                    command="show-modal" 
-                    commandfor="modal-gateway-stripe"
-                    class="flex items-center gap-3 p-2 pr-4 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all group">
-                <div class="size-10 rounded-2xl bg-zinc-50 dark:bg-zinc-800/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    {{ ux_icon('simple-icons:stripe', { class: 'size-5 text-zinc-900' }) }}
-                </div>
-                <div class="text-left">
-                    <p class="text-[10px] uppercase font-bold text-gray-400 leading-none mb-1">Stripe</p>
-                    <div class="flex items-center gap-1.5">
-                        <span class="size-2 rounded-full {{ stripe_account and stripe_account.status.isFullyActive ? 'bg-green-500' : 'bg-orange-500' }}"></span>
-                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                            {{ stripe_account ? stripe_account.status.label : 'Não Conectado' }}
-                        </span>
-                    </div>
-                </div>
-            </button>
+					<div class="flex justify-end pt-4">
+						{{ form_widget(formSettings.submit, { 'attr':{ class: ui_button_primary_classes() }}) }}
+					</div>
+					{{ form_end(formSettings) }}
+				</div>
+			</div>
+		</section>
 
-            {# Botão Mercado Pago #}
-            <button type="button" 
-                    command="show-modal" 
-                    commandfor="modal-gateway-mercadopago"
-                    class="flex items-center gap-3 p-2 pr-4 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all group">
-                <div class="size-10 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    {{ ux_icon('simple-icons:mercadopago', { class: 'size-5 text-blue-500' }) }}
-                </div>
-                <div class="text-left">
-                    <p class="text-[10px] uppercase font-bold text-gray-400 leading-none mb-1">Mercado Pago</p>
-                    <div class="flex items-center gap-1.5">
-                        <span class="size-2 rounded-full {{ mercadopago_account and mercadopago_account.status.isFullyActive ? 'bg-green-500' : 'bg-orange-500' }}"></span>
-                        <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">
-                            {{ mercadopago_account ? mercadopago_account.status.label : 'Não Conectado' }}
-                        </span>
-                    </div>
-                </div>
-            </button>
-        </div>
+		{# Seção Minimalista 2 #}
+		{% if is_granted('GATEWAY_ACCESS') %}
+			<div
+				id="payment_settings" class="space-y-8">
+				{# Cabeçalho da Seção #}
+				<div>
+					<h2 class="text-xl font-bold text-gray-900 dark:text-white">Configurações de Pagamento</h2>
+					<p class="text-sm text-gray-500">Gerencie como você deseja receber pelos seus serviços e produtos.</p>
+				</div>
+
+				{# BARRA DE BOTÕES (TOP DOS CARDS) #}
+				<div
+					class="flex flex-wrap gap-4 mb-8">
+
+					{# Botão Stripe #}
+					<button type="button" command="show-modal" commandfor="modal-gateway-stripe" class="flex items-center gap-3 p-2 pr-4 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all group">
+						<div class="size-10 rounded-2xl bg-zinc-50 dark:bg-zinc-800/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+							{{ ux_icon('simple-icons:stripe', { class: 'size-5 text-zinc-900' }) }}
+						</div>
+						<div class="text-left">
+							<p class="text-[10px] uppercase font-bold text-gray-400 leading-none mb-1">Stripe</p>
+							<div class="flex items-center gap-1.5">
+								<span class="size-2 rounded-full {{ stripe_account and stripe_account.status.isFullyActive ? 'bg-green-500' : 'bg-orange-500' }}"></span>
+								<span class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+									{{ stripe_account ? stripe_account.status.label : 'Não Conectado' }}
+								</span>
+							</div>
+						</div>
+					</button>
+
+					{# Botão Mercado Pago #}
+					<button type="button" command="show-modal" commandfor="modal-gateway-mercadopago" class="flex items-center gap-3 p-2 pr-4 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all group">
+						<div class="size-10 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+							{{ ux_icon('simple-icons:mercadopago', { class: 'size-5 text-blue-500' }) }}
+						</div>
+						<div class="text-left">
+							<p class="text-[10px] uppercase font-bold text-gray-400 leading-none mb-1">Mercado Pago</p>
+							<div class="flex items-center gap-1.5">
+								<span class="size-2 rounded-full {{ mercadopago_account and mercadopago_account.status.isFullyActive ? 'bg-green-500' : 'bg-orange-500' }}"></span>
+								<span class="text-xs font-semibold text-gray-700 dark:text-gray-300">
+									{{ mercadopago_account ? mercadopago_account.status.label : 'Não Conectado' }}
+								</span>
+							</div>
+						</div>
+					</button>
+				</div>
 
 
-        {# Modal Stripe #}
-        {% set stripeBody %}
-            {% if stripeConnectGatewayAccess.isEnabled() %}
-                {% include '@PaymentBundle/partials/_gateway_stripe.html.twig' with {
+				{# Modal Stripe #}
+				{% set stripeBody %}
+				{% if stripeConnectGatewayAccess.isEnabled() %}
+					{% include '@PaymentBundle/partials/_gateway_stripe.html.twig' with {
                     account: stripe_account,
                     connectManualForm: connectForm,
                     disconnectForm: disconnectForm,
@@ -124,37 +124,33 @@
                     }),
                     dashboard_url: path('payment_bundle.stripe_connect.login_link')
                 } only %}
-            {% endif %}
-        {% endset %}
+				{% endif %}
+				{% endset %}
 
-        {% set stripeMethods = (stripe_account and stripe_account.status.isFullyActive) ? stripeMethodsForm : null %}
-        {{ dialogs.gateway_dialog('modal-gateway-stripe', 'Configurações Stripe', 'simple-icons:stripe', stripeBody, stripeMethods, 'zinc') }}
+				{% set stripeMethods = (stripe_account and stripe_account.status.isFullyActive) ? stripeMethodsForm : null %}
+				{{ dialogs.gateway_dialog('modal-gateway-stripe', 'Configurações Stripe', 'simple-icons:stripe', stripeBody, stripeMethods, 'zinc') }}
 
-        {# Modal Mercado Pago #}
-        {% set mpBody %}
-            {% if mercadopagoGatewayAccess.isEnabled() %}
-                {% include '@PaymentBundle/partials/_gateway_mercadopago.html.twig' with {
+				{# Modal Mercado Pago #}
+				{% set mpBody %}
+				{% if mercadopagoGatewayAccess.isEnabled() %}
+					{% include '@PaymentBundle/partials/_gateway_mercadopago.html.twig' with {
                     account: mercadopago_account,
                     mpDisconnectForm: mpDisconnectForm,
                     connect_url: path('payment_bundle.mercadopago_connect.authorize'),
                     dashboard_url: 'https://www.mercadopago.com.br/hub-engine/hubs/my-profile',
                 } only %}
-            {% endif %}
-        {% endset %}
+				{% endif %}
+				{% endset %}
 
-        {% set mpMethods = (mercadopago_account and mercadopago_account.status.isFullyActive) ? mpMethodsForm : null %}
-        {{ dialogs.gateway_dialog('modal-gateway-mercadopago', 'Configurações Mercado Pago', 'simple-icons:mercadopago', mpBody, mpMethods, 'blue') }}
+				{% set mpMethods = (mercadopago_account and mercadopago_account.status.isFullyActive) ? mpMethodsForm : null %}
+				{{ dialogs.gateway_dialog('modal-gateway-mercadopago', 'Configurações Mercado Pago', 'simple-icons:mercadopago', mpBody, mpMethods, 'blue') }}
 
-        <button
-            type="button"
-            command="show-modal"
-            commandfor="dialog-tarifas"
-            class="font-medium hover:text-zinc-900 inline-flex items-center opacity-80 text-zinc-900 text-sm">
-            {{ ux_icon('lucide:info', { class: 'w-4 h-4 mr-1' }) }}
-            Ver detalhes das taxas
-        </button>
+				<button type="button" command="show-modal" commandfor="dialog-tarifas" class="font-medium hover:text-zinc-900 inline-flex items-center opacity-80 text-zinc-900 text-sm">
+					{{ ux_icon('lucide:info', { class: 'w-4 h-4 mr-1' }) }}
+					Ver detalhes das taxas
+				</button>
 
-        {{ dialogs.note_dialog(
+				{{ dialogs.note_dialog(
             'dialog-tarifas',
             'Detalhes das Taxas de Pagamento',
             'lucide:wallet',
@@ -192,186 +188,191 @@
             '
         ) }}
 
-        {% if hasAnyLock %}
-            {{ alerts.render(
+				{% if hasAnyLock %}
+					{{ alerts.render(
                 'warning', 
                 'Configurações Parcialmente Bloqueadas', 
                 'Alguns métodos de pagamento não podem ser alterados agora pois você possui pedidos pendentes.'
             ) }}
-        {% endif %}
+				{% endif %}
 
-        {{ form_start(formPaymentMethods) }}
-            <div class="space-y-6">
-                
-                {# --- SEÇÃO 1: PAGAMENTOS ONLINE (GATEWAYS) --- #}
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    
-                    {# Card PIX #}
-                    <div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="size-10 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center">
-                                    {{ ux_icon('lucide:qr-code', { class: 'size-5 text-emerald-600' }) }}
-                                </div>
-                                {{ form_macros.switch(formPaymentMethods.pixOnlineEnabled, { margin_bottom: null }) }}
-                            </div>
-                            <h4 class="font-bold text-gray-900 dark:text-white text-sm">PIX Online</h4>
-                            <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Recebimento instantâneo.</p>
-                        </div>
-                        
-                        <div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
-                            {{ form_label(formPaymentMethods.pixOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                            {{ form_widget(formPaymentMethods.pixOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
-                        </div>
-                    </div>
+				{{ form_start(formPaymentMethods) }}
+				<div
+					class="space-y-6">
 
-                    {# Card Cartão de Crédito #}
-                    <div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="size-10 rounded-full bg-zinc-50 dark:bg-zinc-950/50 flex items-center justify-center">
-                                    {{ ux_icon('lucide:credit-card', { class: 'size-5 text-zinc-900' }) }}
-                                </div>
-                                {{ form_macros.switch(formPaymentMethods.cardOnlineEnabled, { margin_bottom: null }) }}
-                            </div>
-                            <h4 class="font-bold text-gray-900 dark:text-white text-sm">Cartão de Crédito</h4>
-                            <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Parcelamento e maior taxa de aprovação.</p>
-                        </div>
+					{# --- SEÇÃO PAGAMENTOS ONLINE (GATEWAYS) --- #}
+					<div
+						class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-                        <div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
-                            {{ form_label(formPaymentMethods.cardOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                            {{ form_widget(formPaymentMethods.cardOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
-                        </div>
-                    </div>
+						{# Card PIX #}
+						<div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+							<div>
+								<div class="flex items-center justify-between mb-4">
+									<div class="size-10 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center">
+										{{ ux_icon('lucide:qr-code', { class: 'size-5 text-emerald-600' }) }}
+									</div>
+									{{ form_macros.switch(formPaymentMethods.pixOnlineEnabled, { margin_bottom: null }) }}
+								</div>
+								<h4 class="font-bold text-gray-900 dark:text-white text-sm">PIX Online</h4>
+								<p class="text-[11px] text-gray-500 leading-relaxed mt-1">Recebimento instantâneo.</p>
+							</div>
 
-                    {# Card Boleto #}
-                    <div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                        <div>
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="size-10 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center">
-                                    {{ ux_icon('lucide:barcode', { class: 'size-5 text-amber-600' }) }}
-                                </div>
-                                {{ form_macros.switch(formPaymentMethods.ticketOnlineEnabled, { margin_bottom: null }) }}
-                            </div>
-                            <h4 class="font-bold text-gray-900 dark:text-white text-sm">Boleto Bancário</h4>
-                            <p class="text-[11px] text-gray-500 leading-relaxed mt-1">Ideal para pagamentos de maior valor.</p>
-                        </div>
+							<div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
+								{{ form_label(formPaymentMethods.pixOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
+								{{ form_widget(formPaymentMethods.pixOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
+							</div>
+						</div>
 
-                        <div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
-                            {{ form_label(formPaymentMethods.ticketOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                            {{ form_widget(formPaymentMethods.ticketOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
-                        </div>
-                    </div>
-                </div>
+						{# Card Cartão de Crédito #}
+						<div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+							<div>
+								<div class="flex items-center justify-between mb-4">
+									<div class="size-10 rounded-full bg-zinc-50 dark:bg-zinc-950/50 flex items-center justify-center">
+										{{ ux_icon('lucide:credit-card', { class: 'size-5 text-zinc-900' }) }}
+									</div>
+									{{ form_macros.switch(formPaymentMethods.cardOnlineEnabled, { margin_bottom: null }) }}
+								</div>
+								<h4 class="font-bold text-gray-900 dark:text-white text-sm">Cartão de Crédito</h4>
+								<p class="text-[11px] text-gray-500 leading-relaxed mt-1">Parcelamento e maior taxa de aprovação.</p>
+							</div>
 
-                {# --- CRÉDITO E PRESENCIAL --- #}
-                <div class="bg-gray-50/50 dark:bg-slate-800/30 rounded-2xl p-6 border border-gray-100 dark:border-slate-700/50">
-                    <h4 class="text-[11px] font-black uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-6 flex items-center gap-2">
-                        {{ ux_icon('lucide:hand-coins', { class: 'size-3.5' }) }}
-                        Outros Métodos de Recebimento
-                    </h4>
-                    
-                    <div class="flex flex-wrap items-start gap-y-6">
-                        {# Crédito da Loja #}
-                        <div class="w-full md:w-1/2 lg:w-1/4 pr-4 border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50 last:border-0">
-                            {{ form_macros.switch(formPaymentMethods.acceptStoreCredit, 
+							<div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
+								{{ form_label(formPaymentMethods.cardOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
+								{{ form_widget(formPaymentMethods.cardOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
+							</div>
+						</div>
+
+						{# Card Boleto #}
+						<div class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+							<div>
+								<div class="flex items-center justify-between mb-4">
+									<div class="size-10 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center">
+										{{ ux_icon('lucide:barcode', { class: 'size-5 text-amber-600' }) }}
+									</div>
+									{{ form_macros.switch(formPaymentMethods.ticketOnlineEnabled, { margin_bottom: null }) }}
+								</div>
+								<h4 class="font-bold text-gray-900 dark:text-white text-sm">Boleto Bancário</h4>
+								<p class="text-[11px] text-gray-500 leading-relaxed mt-1">Ideal para pagamentos de maior valor.</p>
+							</div>
+
+							<div class="mt-4 pt-4 border-t border-gray-50 dark:border-slate-800">
+								{{ form_label(formPaymentMethods.ticketOnlineGateway, null, {'label_attr': {'class': ui_label_classes() }}) }}
+								{{ form_widget(formPaymentMethods.ticketOnlineGateway, { 'attr': { 'class': ui_select_classes() } }) }}
+							</div>
+						</div>
+					</div>
+
+					{# --- CRÉDITO E PRESENCIAL --- #}
+					<div class="bg-gray-50/50 dark:bg-slate-800/30 rounded-2xl p-6 border border-gray-100 dark:border-slate-700/50">
+						<h4 class="text-[11px] font-black uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-6 flex items-center gap-2">
+							{{ ux_icon('lucide:hand-coins', { class: 'size-3.5' }) }}
+							Outros Métodos de Recebimento
+						</h4>
+
+						<div
+							class="flex flex-wrap items-start gap-y-6">
+							{# Crédito da Loja #}
+							<div class="w-full md:w-1/2 lg:w-1/4 pr-4 border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50 last:border-0">
+								{{ form_macros.switch(formPaymentMethods.acceptStoreCredit, 
                                 {
                                     label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
                                     margin_bottom: 'mb-1'
                                 } 
                             ) }}
-                            <p class="text-[10px] text-gray-400 ml-13 leading-tight">Saldo interno do cliente</p>
-                        </div>
+								<p class="text-[10px] text-gray-400 ml-13 leading-tight">Saldo interno do cliente</p>
+							</div>
 
-                        {# Dinheiro #}
-                        <div class="w-full md:w-1/2 lg:w-1/4 px-0 md:px-4 border-r-0 md:border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50">
-                            {{ form_macros.switch(formPaymentMethods.acceptCash, 
+							{# Dinheiro #}
+							<div class="w-full md:w-1/2 lg:w-1/4 px-0 md:px-4 border-r-0 md:border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50">
+								{{ form_macros.switch(formPaymentMethods.acceptCash, 
                                 {
                                     label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
                                     margin_bottom: 'mb-1'
                                 } 
                             ) }}
-                            <p class="text-[10px] text-gray-400 ml-13 leading-tight">Pagamento físico no local</p>
-                        </div>
+								<p class="text-[10px] text-gray-400 ml-13 leading-tight">Pagamento físico no local</p>
+							</div>
 
-                        {# Cartão na Entrega #}
-                        <div class="w-full md:w-1/2 lg:w-1/4 px-0 md:px-4 border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50">
-                            {{ form_macros.switch(formPaymentMethods.acceptCardOnDelivery, 
+							{# Cartão na Entrega #}
+							<div class="w-full md:w-1/2 lg:w-1/4 px-0 md:px-4 border-r-0 lg:border-r border-gray-200/50 dark:border-slate-700/50">
+								{{ form_macros.switch(formPaymentMethods.acceptCardOnDelivery, 
                                 {
                                     label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
                                     margin_bottom: 'mb-1'
                                 } 
                             ) }}
-                            <p class="text-[10px] text-gray-400 ml-13 leading-tight">Crédito, débito e pix.</p>
-                        </div>
+								<p class="text-[10px] text-gray-400 ml-13 leading-tight">Crédito, débito e pix.</p>
+							</div>
 
-                        {# Pix na Entrega #}
-                        <div class="w-full md:w-1/2 lg:w-1/4 pl-4">
-                            {{ form_macros.switch(formPaymentMethods.acceptPixOnDelivery, 
+							{# Pix na Entrega #}
+							<div class="w-full md:w-1/2 lg:w-1/4 pl-4">
+								{{ form_macros.switch(formPaymentMethods.acceptPixOnDelivery, 
                                 {
                                     label_text_classes: '!text-xs !font-bold !text-gray-700 dark:!text-gray-300',
                                     margin_bottom: 'mb-1'
                                 } 
                             ) }}
-                            <p class="text-[10px] text-gray-400 ml-13 leading-tight">QR Code ou Chave Pix</p>
-                        </div>
-                    </div>
-                </div>
+								<p class="text-[10px] text-gray-400 ml-13 leading-tight">QR Code ou Chave Pix</p>
+							</div>
+						</div>
+					</div>
 
-                {# Botão de Salvar #}
-                <div class="flex justify-end pt-4">
-                    <button type="submit" class="{{ ui_button_primary_classes('flex items-center gap-2') }}">
-                        {{ ux_icon('lucide:save', { class: 'size-4' }) }}
-                        Salvar Configurações
-                    </button>
-                </div>
-            </div>
-        {{ form_end(formPaymentMethods) }}
-    </div>
-    {% endif %}
+					{# Botão de Salvar #}
+					<div class="flex justify-end pt-4">
+						<button type="submit" class="{{ ui_button_primary_classes('flex items-center gap-2') }}">
+							{{ ux_icon('lucide:save', { class: 'size-4' }) }}
+							Salvar Configurações
+						</button>
+					</div>
+				</div>
+				{{ form_end(formPaymentMethods) }}
+			</div>
+		{% endif %}
 
-    {# Seção de Perigo #}
-    <section class="pt-10 border-t border-red-100 dark:border-red-900/30">
-        <div class="mb-6">
-            <h2 class="text-sm font-bold uppercase tracking-widest text-red-600 dark:text-red-400 mb-2">Zona de Perigo</h2>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Excluir Perfil Comercial</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
-                Esta ação removerá permanentemente seu perfil, endereços e integrações.
-            </p>
-        </div>
+		{# Seção de Perigo #}
+		<section class="pt-10 border-t border-red-100 dark:border-red-900/30">
+			<div class="mb-6">
+				<h2 class="text-sm font-bold uppercase tracking-widest text-red-600 dark:text-red-400 mb-2">Zona de Perigo</h2>
+				<h3 class="text-xl font-semibold text-gray-900 dark:text-white">Excluir Perfil Comercial</h3>
+				<p class="text-xs text-gray-500 dark:text-gray-400 mt-2 pr-4">
+					Esta ação removerá permanentemente seu perfil, endereços e integrações.
+				</p>
+			</div>
 
-        <div class="w-full bg-red-50/50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-xl p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <p class="text-xs text-gray-600 dark:text-gray-400 max-w-md">
-                    Ao clicar no botão ao lado, você iniciará o processo de remoção definitiva deste perfil comercial.
-                </p>
-                
-                <button command="show-modal" commandfor="confirm-delete-profile-modal" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-semibold rounded-lg text-white bg-red-600 hover:bg-red-700 transition-all">
-                    {{ ux_icon('lucide:trash-2', { class: 'size-4 mr-2' }) }}
-                    Excluir Perfil
-                </button>
-            </div>
-        </div>
-    </section>
+			<div class="w-full bg-red-50/50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded-xl p-6">
+				<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+					<p class="text-xs text-gray-600 dark:text-gray-400 max-w-md">
+						Ao clicar no botão ao lado, você iniciará o processo de remoção definitiva deste perfil comercial.
+					</p>
 
-    {# Definição do conteúdo interno do Modal #}
-    {% set deleteFormBody %}
-        <div class="space-y-4">
-            <div class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-lg text-red-700 dark:text-red-400 text-xs leading-relaxed">
-                <strong>Atenção:</strong> Esta operação não pode ser desfeita. Se você possuir plugins ativos, certifique-se de desinstalá-los antes de prosseguir.
-            </div>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
-                Para confirmar a exclusão definitiva e irreversível do perfil <strong>{{ workspace.profile.name }}</strong>, marque a opção abaixo e clique em confirmar.
-            </p>
-            <div class="py-2">
-                {{ form_widget(formDelete.confirm, { 'attr': { 'class': 'size-4 rounded border-red-300 text-red-600' } }) }}
-                {{ form_label(formDelete.confirm, null, { 'label_attr': { 'class': 'ml-2 text-xs font-medium text-gray-700 dark:text-gray-300' } }) }}
-            </div>
-        </div>
-    {% endset %}
+					<button command="show-modal" commandfor="confirm-delete-profile-modal" class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-semibold rounded-lg text-white bg-red-600 hover:bg-red-700 transition-all">
+						{{ ux_icon('lucide:trash-2', { class: 'size-4 mr-2' }) }}
+						Excluir Perfil
+					</button>
+				</div>
+			</div>
+		</section>
 
-    {# Renderização do Modal #}
-    {{ dialogs.form_dialog(
+		{# Definição do conteúdo interno do Modal #}
+		{% set deleteFormBody %}
+		<div class="space-y-4">
+			<div class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/30 rounded-lg text-red-700 dark:text-red-400 text-xs leading-relaxed">
+				<strong>Atenção:</strong>
+				Esta operação não pode ser desfeita. Se você possuir plugins ativos, certifique-se de desinstalá-los antes de prosseguir.
+			</div>
+			<p class="text-sm text-gray-500 dark:text-gray-400">
+				Para confirmar a exclusão definitiva e irreversível do perfil
+				<strong>{{ workspace.profile.name }}</strong>, marque a opção abaixo e clique em confirmar.
+			</p>
+			<div class="py-2">
+				{{ form_widget(formDelete.confirm, { 'attr': { 'class': 'size-4 rounded border-red-300 text-red-600' } }) }}
+				{{ form_label(formDelete.confirm, null, { 'label_attr': { 'class': 'ml-2 text-xs font-medium text-gray-700 dark:text-gray-300' } }) }}
+			</div>
+		</div>
+		{% endset %}
+
+		{# Renderização do Modal #}
+		{{ dialogs.form_dialog(
         'confirm-delete-profile-modal', 
         'Confirmar Exclusão', 
         formDelete,
@@ -382,6 +383,6 @@
         'red'
     ) }}
 
-</div>
+	</div>
 
 {% endblock %}

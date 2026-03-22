@@ -16,6 +16,7 @@ use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Order\AdjustmentType;
 use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Bundles\PaymentBundle\Enum\PaymentFeeCollectionStatus;
+use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPixService;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,6 +34,7 @@ class PaymentStarterService
         private readonly MercadoPagoGatewayConfig $mercadoPagoGatewayConfig,
         private readonly PaymentBundleGlobalConfig $globalConfig,
         private readonly MercadoPagoPaymentMethodsResolver $mpPaymentMethodsResolver,
+        private readonly MercadoPagoPixService $mpPixService,
         private readonly PaymentService $paymentService,
         private readonly AbstractOrderService $orderService,
         private readonly UrlGeneratorInterface $urlGenerator,
@@ -443,13 +445,17 @@ class PaymentStarterService
             );
         }
 
-        $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
-        
         // Pegamos o valor REAL final (já com descontos aplicados)
         $finalAmount = $order->getTotalWithAdjustments();
         
         // Comissão da plataforma (convertida para float em Reais)
         $platformFee = (float) ($this->resolvePlatformFee($finalAmount) / 100);
+
+        return $this->mpPixService->createPixPayment($order, '688.278.220-20', $platformFee);
+
+
+
+        $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
         
         // Obter total de descontos (SUBTRACT) para exibição
         $totalDiscountCents = $this->getTotalDiscountCents($order);

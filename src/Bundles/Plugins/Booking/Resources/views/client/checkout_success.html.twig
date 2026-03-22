@@ -1,0 +1,118 @@
+{% extends '@BookingPlugin/layout/frontend.html.twig' %}
+
+{% block title %}Pedido Finalizado #{{ order.id }} | {{ parent() }}{% endblock %}
+
+{% block content %}
+
+    <div class="mt-8 max-w-2xl mx-auto px-4 pb-20 flex flex-col items-center">
+        
+        <div class="mb-6 relative">
+            <div class="absolute inset-0 rounded-3xl bg-emerald-500/20 animate-ping"></div>
+            <div class="relative w-20 h-20 bg-emerald-500 rounded-3xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                {{ ux_icon('lucide:check', { class: 'w-10 h-10 text-white' }) }}
+            </div>
+        </div>
+
+        {# MENSAGEM PRINCIPAL #}
+        <div class="text-center mb-10">
+            <h2 class="text-2xl font-black text-zinc-900 dark:text-zinc-100 tracking-tighter mb-2">
+                Sucesso! Seu pedido foi enviado.
+            </h2>
+            <p class="text-zinc-500 dark:text-zinc-400">
+                Olá <span class="font-bold text-zinc-900 dark:text-zinc-100">{{ order.customerName }}</span>, 
+                seu pedido <span class="font-mono text-indigo-500">#{{ order.id }}</span> já está com o vendedor.
+            </p>
+        </div>
+
+        {# CARD DE RESUMO (DADOS DOS TRAITS) #}
+        <div class="w-full bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-3xl overflow-hidden shadow-sm">
+            <div class="p-6 space-y-6">
+                
+                {# Status e Total #}
+                <div class="flex justify-between items-end pb-6 border-b border-zinc-50 dark:border-zinc-800/50">
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-zinc-400 block mb-1">Total do Pedido</span>
+                        <span class="text-3xl font-black text-zinc-900 dark:text-zinc-100 tracking-tighter">
+                            {{ (order.totalCents / 100)|brl }}
+                        </span>
+                    </div>
+                    <div class="text-right">
+                        <span class="px-3 py-1 bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 text-[10px] font-black uppercase tracking-widest rounded-full">
+                            {{ order.status.label }}
+                        </span>
+                    </div>
+                </div>
+
+                {# Info de Entrega/Retirada #}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 flex items-center gap-2">
+                            {{ ux_icon('lucide:map-pin', {class: 'size-3'}) }} Método
+                        </h4>
+                        <p class="text-sm font-bold text-zinc-700 dark:text-zinc-300">
+                            {{ order.deliveryType.isDelivery() ? 'Entrega em Domicílio' : 'Retirada no Local' }}
+                        </p>
+                        <p class="text-xs text-zinc-500 mt-1 leading-relaxed">
+                            {% if order.deliveryType.isDelivery() %}
+                                {{ order.deliveryAddressText ?: 'Endereço de entrega não informado' }}
+                            {% else %}
+                                {{ order.pickupAddressText ?: 'Local de retirada não informado' }}
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2 flex items-center gap-2">
+                            {% if order.deliveryType.isDelivery() %} 
+                               {{ ux_icon('lucide:truck', {class: 'size-3'}) }} Previsão de Entrega
+                            {% else %}
+                                {{ ux_icon('lucide:package-check', {class: 'size-3'}) }} Previsão de Retirada
+                            {% endif %}
+                        </h4>
+                        <p class="text-sm font-bold text-zinc-700 dark:text-zinc-300">
+                            {% if order.scheduledAt %}
+                                {{ order.scheduledAt|date('d/m/Y - H:i') }}
+                                {% if order.deliveryType.isPickup() and order.scheduledEndAt %}
+                                    - {{ order.scheduledEndAt|date('H:i') }}
+                                {% endif %}
+                            {% else %}
+                                A definir
+                            {% endif %}
+                        </p>
+                        <p class="text-[10px] text-zinc-400 uppercase font-medium mt-1">
+                            {{ order.scheduleType.label }}
+                        </p>
+                    </div>
+                </div>
+
+                {# Pagamento #}
+                <div class="pt-6 border-t border-zinc-50 dark:border-zinc-800/50">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-2">Forma de Pagamento</h4>
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 bg-zinc-50 dark:bg-zinc-800 rounded-lg text-zinc-400">
+                            {{ ux_icon(order.paymentMethod.icon, {class: 'size-4'}) }}
+                        </div>
+                        <span class="text-sm font-bold text-zinc-700 dark:text-zinc-300">
+                            {{ order.paymentMethod.label }} 
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# AÇÕES #}
+        <div class="mt-10 flex flex-col sm:flex-row gap-4 w-full">
+            <a href="{{ path(order.getClientDetailRoute(), {'id': order.id}) }}" 
+               class="{{ ui_button_primary_classes('justify-center') }}">
+                {{ ux_icon('lucide:package', {class: 'size-5 mr-2'}) }}
+                Detalhes do Pedido
+            </a>
+            
+            <a href="{{ path('booking_client.catalog.index', {'workspace_profile_slug': workspaceProfile.getSlug()}) }}" 
+               class="{{ ui_button_secondary_classes('justify-center') }}">
+                Voltar ao Início
+            </a>
+        </div>
+
+    </div>
+{% endblock %}

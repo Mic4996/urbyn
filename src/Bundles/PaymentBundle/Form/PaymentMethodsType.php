@@ -44,6 +44,7 @@ class PaymentMethodsType extends AbstractType
             ])
             ->add('pixOnlineGateway', EnumType::class, [
                 'label' => 'Gateway',
+                'required' => false,
                 'class' => Gateway::class,
                 'choices' => $pixGateways,
                 'choice_label' => fn (Gateway $choice) => $choice->getLabel(),
@@ -61,6 +62,7 @@ class PaymentMethodsType extends AbstractType
             ])
             ->add('cardOnlineGateway', EnumType::class, [
                 'label' => 'Gateway',
+                'required' => false,
                 'class' => Gateway::class,
                 'choices' => $cardGateways,
                 'choice_label' => fn (Gateway $choice) => $choice->getLabel(),
@@ -78,6 +80,7 @@ class PaymentMethodsType extends AbstractType
             ])
             ->add('ticketOnlineGateway', EnumType::class, [
                 'label' => 'Gateway',
+                'required' => false,
                 'class' => Gateway::class,
                 'choices' => $ticketGateways,
                 'choice_label' => fn (Gateway $choice) => $choice->getLabel(),

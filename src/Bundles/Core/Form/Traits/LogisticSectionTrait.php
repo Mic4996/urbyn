@@ -2,7 +2,6 @@
 
 namespace App\Bundles\Core\Form\Traits;
 
-use App\Bundles\Core\Contracts\Order\LogisticConfigurationInterface;
 use App\Bundles\Core\Dto\Order\DeliveryOption;
 use App\Bundles\Core\Entity\Workspace\Address;
 use App\Bundles\Core\Enum\Order\DeliveryType;
@@ -13,33 +12,35 @@ use Symfony\Component\Form\FormBuilderInterface;
 
 trait LogisticSectionTrait {
 
-    private function addLogisticSection(FormBuilderInterface $builder, LogisticConfigurationInterface $config, bool $disableForm = false): void {
+    private function addLogisticSection(
+        FormBuilderInterface $builder, 
+        array $deliveryTypes,
+        array $pickupAddresses,
+        array $userAddresses,
+        bool $disableForm = false
+    ): void {
     
-        $pickupAddresses = $config->getPickupAddresses();
-        $userDeliveryAddress = $config->getUserDeliveryAddress();
-
-        // Campo de Tipo de Logística
         $builder->add('deliveryType', ChoiceType::class, [
             'label' => 'Tipo de Logistica',
-            'choices' => $config->getEnabledDeliveryTypes(),
+            'choices' => $deliveryTypes,
+            'disabled' => $disableForm,
             'choice_value' => fn(?DeliveryOption $opt) => $opt?->getType()->value,
             'choice_label' => fn(DeliveryOption $opt) => $opt->getLabel(),
             'expanded' => true,
             'multiple' => false,
             'choice_attr' => fn(DeliveryOption $opt) => [
-                'disabled' => ($opt->getType() === DeliveryType::PICKUP && empty($pickupAddresses) || $opt->getType() === DeliveryType::DELIVERY && empty($userDeliveryAddress)) || $disableForm,
                 'data-cost' => $opt->getFeeCents(),
                 'data-description' => $opt->getDescription(),
                 'data-icon' => $opt->getIcon(),
-                'class' => 'js-delivery-type-option hidden',
+                'class' => 'hidden',
             ],
         ]);
 
         $builder->get('deliveryType')->addModelTransformer(new CallbackTransformer(
             // Transform: Do DTO para o Form (O DTO tem o Enum, precisamos achar o objeto Option correspondente)
-            function (?DeliveryType $enumFromDto) use ($config): ?DeliveryOption {
+            function (?DeliveryType $enumFromDto) use ($deliveryTypes): ?DeliveryOption {
                 if (!$enumFromDto) return null;
-                foreach ($config->getEnabledDeliveryTypes() as $option) {
+                foreach ($deliveryTypes as $option) {
                     if ($option->getType() === $enumFromDto) return $option;
                 }
                 return null;
@@ -50,15 +51,16 @@ trait LogisticSectionTrait {
             }
         ));
 
-        // Campo de Retirada
         $builder->add('pickupLocation', ChoiceType::class, [
             'label' => 'Onde você vai retirar?',
             'choices' => $pickupAddresses,
             'disabled' => empty($pickupAddresses) || $disableForm,
             'choice_label' => fn(Address $addr) => sprintf("%s (%s)", $addr->getName(), $addr->getFormattedAddress()),
             'choice_value' => fn(?Address $addr) => $addr ? (string) $addr->getId() : '',
-            'placeholder' => 'Selecione um local',
-            'required' => false
+            'expanded' => true,  // Renderiza como radios/checkboxes
+            'multiple' => false, // Garante que seja apenas uma escolha (Radio)
+            'required' => false,
+            'placeholder' => false, // Removido placeholder pois radios não usam
         ]);
 
         // Transformer para Local de Retirada
@@ -78,22 +80,23 @@ trait LogisticSectionTrait {
             }
         ));
 
-        // Campo de Entrega do Usuário
         $builder->add('userDeliveryAddress', ChoiceType::class, [
             'label' => 'Entregar em qual endereço?',
-            'choices' => $userDeliveryAddress,
-            'disabled' => empty($userDeliveryAddress) || $disableForm,
+            'choices' => $userAddresses,
+            'disabled' => empty($userAddresses) || $disableForm,
             'choice_label' => fn(UserAddress $addr) => $addr->getFormattedAddress(),
             'choice_value' => fn(?UserAddress $addr) => $addr ? (string) $addr->getId() : '',
-            'placeholder' => 'Selecione o endereço',
-            'required' => false
+            'expanded' => true,
+            'multiple' => false,
+            'required' => false,
+            'placeholder' => false,
         ]);
 
         // Transformer para Endereço de Entrega
         $builder->get('userDeliveryAddress')->addModelTransformer(new CallbackTransformer(
-            function ($addressText) use ($userDeliveryAddress) {
+            function ($addressText) use ($userAddresses) {
                 if (!$addressText) return null;
-                foreach ($userDeliveryAddress as $addr) {
+                foreach ($userAddresses as $addr) {
                     if ($addr->getFormattedAddress() === $addressText) return $addr;
                 }
                 return null;

@@ -10,6 +10,7 @@ use App\Bundles\Core\Service\Platform\Validation\PhoneValidator;
 use App\Entity\ExternalId;
 use App\Entity\User;
 use App\Exception\UserFacingException;
+use App\Helper\RedirectHelper;
 use App\Repository\ExternalIdRepository;
 use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,7 +29,8 @@ class UserPhoneValidationController extends AbstractController
 {
     public function __construct(
         private readonly ExternalIdRepository $externalIdRepo,
-        private readonly LoggerInterface $logger
+        private readonly RedirectHelper $redirectHelper,
+        private readonly LoggerInterface $logger,
     ) {}
 
     #[Route('/send-code', name: 'send_code', methods: ['POST'])]
@@ -40,6 +42,9 @@ class UserPhoneValidationController extends AbstractController
         RateLimiterFactoryInterface $rateLimiter,
         EntityManagerInterface $em
     ): Response {
+
+        // Salva a URL de redirecionamento, se houver
+        $this->redirectHelper->save($request);
 
         /** @var User $user */
         $user = $this->getUser();
@@ -141,6 +146,7 @@ class UserPhoneValidationController extends AbstractController
         
         $form->handleRequest($request);
 
+        $success = false;
         if ($form->isSubmitted() && $form->isValid()) {
             $externalId = $this->getWhatsAppCode($user);
             $inputCode = $dto->getVerificationCode();
@@ -169,12 +175,20 @@ class UserPhoneValidationController extends AbstractController
                 $em->flush();
 
                 $this->addFlash(Toast::SUCCESS, 'WhatsApp verificado com sucesso!');
+                $success = true;
             } else {
                 $this->addFlash(Toast::ERROR, 'Código de verificação inválido ou expirado.');
             }
         }else{
             $errorMessage = $form->getErrors(true)->current()->getMessage();
             $this->addFlash(Toast::ERROR, $errorMessage);
+        }
+
+        if ($success && $this->redirectHelper->hasRedirect()) {
+            $redirectUrl = $this->redirectHelper->consume();
+            if ($redirectUrl !== null) {
+                return $this->redirect($redirectUrl);
+            }
         }
 
         return $this->redirectToRoute('app_user.profile');

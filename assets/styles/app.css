@@ -191,45 +191,52 @@ img.fileUploadPreview[data-proportion="square"] {
 
 /* --- ESTADO SELECIONADO (CHECKED - ATIVO) --- */
 .card-selector:has(input:checked:not(:disabled)) > div {
-    /* Usando border sutil em vez de 2px pesado para manter o estilo clean */
-    border-color: #18181b !important;
+    /* Borda sutil e fundo leve para Light Mode */
+    border-color: #1e293b !important; /* slate-800 */
     border-width: 1.5px;
-    background-color: rgba(99, 102, 241, 0.04); /* Fundo quase imperceptível */
-    box-shadow: 0 1px 3px 0 rgba(99, 102, 241, 0.1), 0 1px 2px -1px rgba(99, 102, 241, 0.1);
+    background-color: rgba(99, 102, 241, 0.04); 
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
 /* Dark Mode para Selecionado */
 .dark .card-selector:has(input:checked:not(:disabled)) > div {
-    background-color: rgba(99, 102, 241, 0.08);
-    border-color: rgba(161, 161, 170, 0.4) !important;
+    background-color: rgba(30, 41, 59, 0.5); /* Fundo slate suave */
+    border-color: #94a3b8 !important; /* slate-400 - Dá destaque no escuro */
 }
 
 /* --- ESTADO SELECIONADO E DESABILITADO (GHOST) --- */
 .card-selector:has(input:checked:disabled) > div {
-    border-color: #d1d5db !important; /* border-gray-300 */
-    background-color: #f9fafb; /* bg-gray-50 */
+    border-color: #e2e8f0 !important; /* slate-200 */
+    background-color: #f8fafc; /* slate-50 */
     opacity: 0.6;
 }
 
 .dark .card-selector:has(input:checked:disabled) > div {
-    border-color: #374151 !important; /* border-gray-700 */
-    background-color: rgba(31, 41, 55, 0.5);
+    border-color: #334155 !important; /* slate-700 */
+    background-color: rgba(15, 23, 42, 0.3);
 }
 
-/* --- O CHECK ICON --- */
-/* Forçamos a exibição da bolinha de check no estado selecionado */
+/* --- O CHECK ICON (Bolinha de Seleção) --- */
 .card-selector:has(input:checked) .check-icon {
     opacity: 1 !important;
     transform: scale(1);
     visibility: visible;
 }
 
+/* Cor do Check no Light Mode */
 .card-selector:has(input:checked:not(:disabled)) .check-icon span {
-    background-color: #18181b;
+    background-color: #1e293b; /* slate-800 */
 }
 
+/* Cor do Check no Dark Mode (Aqui entra o Slate mais claro para visibilidade) */
+.dark .card-selector:has(input:checked:not(:disabled)) .check-icon span {
+    background-color: #526785;
+    color: #0f172a; /* Ícone interno (se houver) em slate-900 */
+}
+
+/* Check quando desabilitado */
 .card-selector:has(input:disabled) .check-icon span {
-    background-color: #9ca3af !important; /* gray-400 */
+    background-color: #94a3b8 !important; /* slate-400 */
     box-shadow: none;
 }
 
@@ -239,7 +246,7 @@ img.fileUploadPreview[data-proportion="square"] {
 }
 
 .card-selector:has(input:disabled) > div {
-    filter: grayscale(1);
+    filter: grayscale(0.8);
     opacity: 0.5;
     pointer-events: none;
 }
