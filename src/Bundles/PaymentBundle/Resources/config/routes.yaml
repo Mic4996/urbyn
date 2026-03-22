@@ -7,13 +7,13 @@ payment_bundle:
     prefix: /payment-hub       # Prefixo principal do bundle
     name_prefix: payment_bundle.
 
-payment_bundle_manager:
-    resource:
-        path: ../../Controller/Manager
-        namespace: App\Bundles\PaymentBundle\Controller\Manager
-    type: attribute
-    prefix: /payment-hub/manager
-    name_prefix: payment_bundle.manager.
+#payment_bundle_manager:
+#    resource:
+#        path: ../../Controller/Manager
+#        namespace: App\Bundles\PaymentBundle\Controller\Manager
+#    type: attribute
+#    prefix: /payment-hub/manager
+#    name_prefix: payment_bundle.manager.
 
 payment_bundle_webhook:
     resource:
