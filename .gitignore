@@ -1,7 +1,3 @@
-
-# Site teste hostgator
-/.vscode
-
 ###> symfony/framework-bundle ###
 /.env
 /.env.dev
@@ -9,16 +5,16 @@
 /.env.local.php
 /.env.*.local
 /.symfony.local.yaml
-/_env_backups/
 /config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/public/uploads/
+/public/uploads/*
+!/public/uploads/.gitkeep
 # Evita que executáveis da tailwind entrem no git
 /var/tailwind/**/*.exe
 /var/tailwind/**/*.bin
 /var/cache
 /var/log
-/var/files
+/var/files/*
+!/var/files/.gitkeep
 /vendor/
 ###< symfony/framework-bundle ###
 

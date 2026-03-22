@@ -115,6 +115,7 @@ class PaymentStarterService
             throw new UserFacingException('Este estabelecimento não configurou um Gateway para ' . $paymentMethod->getLabel());
         }
 
+
         $this->logger->info('[Checkout] Gerando nova tentativa de pagamento', [
             'order_id' => $order->getId(),
             'attempt' => $paymentsCount + 1,
