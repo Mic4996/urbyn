@@ -87,7 +87,7 @@ class PurchasesController extends AbstractController
     }
 
     #[Route(path: '/{id}', name: 'details', methods: ['GET', 'POST'])]
-    public function details(int $id, Request $request): Response
+    public function details(int $id, Request $request, LoggerInterface $checkoutLogger): Response
     {
         $order = $this->purchasesService->getOrderDetails($id);
         
@@ -134,11 +134,11 @@ class PurchasesController extends AbstractController
                     $this->addFlash(Toast::WARNING, $e->getMessage());
 
                 } catch (\Throwable $e) {
-                    $this->logger->error('[Checkout] Erro técnico inesperado', [
+                    $checkoutLogger->error('[Checkout] Erro técnico inesperado', [
                         'order_id' => $order->getId(),
-                        'exception' => $e,
+                        'exception' => $e->getMessage(),
+                        'trace' => $e->getTraceAsString()
                     ]);
-
                     $this->addFlash(
                         Toast::ERROR,
                         'Não foi possível processar o pagamento agora. Tente novamente.'
