@@ -31,7 +31,7 @@ class PaymentMethodsType extends AbstractType
         $ticketGateways = $this->getAvailableGateways($profile, 'ticket');
 
         // Desabilitar campos
-        $disabledPix = empty($pixGateways) || $this->guard->isMethodLocked($profile, PaymentMethod::PIX);
+        $disabledPix = false; //empty($pixGateways) || $this->guard->isMethodLocked($profile, PaymentMethod::PIX);
         $disabledCard = empty($cardGateways) || $this->guard->isMethodLocked($profile, PaymentMethod::CREDIT_CARD);
         $disabledTicket = empty($ticketGateways) || $this->guard->isMethodLocked($profile, PaymentMethod::TICKET);
 
