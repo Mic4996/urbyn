@@ -69,8 +69,8 @@ class MercadoPagoPixService
                 "description" => $payment->getDescription(),
                 "payment_method_id" => "pix",
                 "external_reference" => (string) $payment->getId(),
-                "marketplace" => strtoupper($this->globalConfig->getMarketplaceName()),
-                "marketplace_fee" => $platformFee,
+                /* "marketplace" => strtoupper($this->globalConfig->getMarketplaceName()),
+                "marketplace_fee" => $platformFee, */
                 "notification_url" => $this->mpConfig->getWebhookUrl(),
                 "date_of_expiration" => $dateDateExpiration->format('Y-m-d\TH:i:s.vP'),
                 "payer" => [
