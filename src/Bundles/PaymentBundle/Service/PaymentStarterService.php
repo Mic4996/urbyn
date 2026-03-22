@@ -460,8 +460,7 @@ class PaymentStarterService
         // Comissão da plataforma (convertida para float em Reais)
         $platformFee = (float) ($this->resolvePlatformFee($finalAmount) / 100);
 
-        return $this->mpPixService->createPixPayment($order, '688.278.220-20', $platformFee);
-
+        return $this->mpPixService->createPixPayment($order, '00996480404', $platformFee);
 
 
         $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());

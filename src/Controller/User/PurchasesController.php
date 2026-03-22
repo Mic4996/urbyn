@@ -133,11 +133,19 @@ class PurchasesController extends AbstractController
                 } catch (UserFacingException $e) {
                     $this->addFlash(Toast::WARNING, $e->getMessage());
 
-                } catch (\Throwable $e) {
-                    $checkoutLogger->error('[Checkout] Erro técnico inesperado', [
+                } catch (\Exception $e) {
+                    /* $checkoutLogger->error('[Checkout] Erro técnico inesperado', [
                         'order_id' => $order->getId(),
                         'exception' => $e->getMessage(),
                         'trace' => $e->getTraceAsString()
+                    ]); */
+                    // Se for um erro do SDK do Mercado Pago, ele costuma ter a resposta detalhada
+                    $details = method_exists($e, 'getApiResponse') ? $e->getApiResponse()->getContent() : 'Sem detalhes extras';
+
+                    $checkoutLogger->error('[Checkout] Erro detalhado do Mercado Pago', [
+                        'order_id' => $order->getId(),
+                        'error_message' => $e->getMessage(),
+                        'details' => $details, // AQUI VAI APARECER O MOTIVO REAL (ex: "invalid_cpf")
                     ]);
                     $this->addFlash(
                         Toast::ERROR,
