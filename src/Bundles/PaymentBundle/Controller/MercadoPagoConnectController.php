@@ -178,10 +178,10 @@ class MercadoPagoConnectController extends AbstractController
             'highlight' => 'payment_settings'
         ]);
 
-        if ($guard->isConfigurationLocked($profile)) {
+        /* if ($guard->isConfigurationLocked($profile)) {
             $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes usando esta conta.');
             return $this->redirect($returnUrl);
-        }
+        } */
 
         // Estado inicial (Silent significa que este Gateway não oferece mais nada ao checkout)
         $wasAlreadySilent = !$account->isAllowPix() && 
