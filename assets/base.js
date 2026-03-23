@@ -133,7 +133,7 @@ const Urbyn = {
         };
 
         // Lida com Inputs (Interativo) 
-        const inputs = document.querySelectorAll('[data-phone-mask]');
+        const inputs = document.querySelectorAll('input[data-phone-mask]');
         inputs.forEach(input => {
             input.addEventListener('input', (e) => {
                 e.target.value = applyMask(e.target.value);
@@ -146,6 +146,44 @@ const Urbyn = {
         const elements = document.querySelectorAll('[data-phone-format]');
         elements.forEach(el => {
             el.textContent = applyMask(el.textContent);
+        });
+    },
+    cpfMask: function() {
+        // Função de formatação para CPF (000.000.000-00)
+        const applyMask = (value) => {
+            let cleanValue = value.replace(/\D/g, ''); // Remove tudo que não é dígito
+            if (cleanValue.length > 11) cleanValue = cleanValue.slice(0, 11);
+
+            let formatted = '';
+            if (cleanValue.length > 0) {
+                formatted = cleanValue.slice(0, 3);
+                if (cleanValue.length > 3) {
+                    formatted += '.' + cleanValue.slice(3, 6);
+                }
+                if (cleanValue.length > 6) {
+                    formatted += '.' + cleanValue.slice(6, 9);
+                }
+                if (cleanValue.length > 9) {
+                    formatted += '-' + cleanValue.slice(9, 11);
+                }
+            }
+            return formatted;
+        };
+
+        // Lida com Inputs (Interativo - usamos a classe js-mask-cpf do form)
+        const inputs = document.querySelectorAll('input[data-cpf-mask]');
+        inputs.forEach(input => {
+            input.addEventListener('input', (e) => {
+                e.target.value = applyMask(e.target.value);
+            });
+            // Formata o valor inicial (importante para edição de dados salvos)
+            if (input.value) input.value = applyMask(input.value);
+        });
+
+        // Lida com Elementos de Texto (Estático como no seu resumo de perfil)
+        const elements = document.querySelectorAll('[data-cpf-format]');
+        elements.forEach(el => {
+            if (el.textContent) el.textContent = applyMask(el.textContent);
         });
     },
     /**
@@ -1011,6 +1049,7 @@ editLogistics: function() {
         this.initTimers();
         this.initImageUploads();
         this.phoneMask();
+        this.cpfMask();
         this.categorySelect();
         this.initAlerts();
     }

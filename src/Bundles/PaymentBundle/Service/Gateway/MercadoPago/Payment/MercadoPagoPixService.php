@@ -10,7 +10,6 @@ use App\Entity\Abstracts\AbstractOrder;
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
 use Doctrine\ORM\EntityManagerInterface;
-use Exception;
 use MercadoPago\Client\Payment\PaymentClient;
 use MercadoPago\Client\Common\RequestOptions;
 use Psr\Log\LoggerInterface;
@@ -21,7 +20,7 @@ class MercadoPagoPixService
         private readonly EntityManagerInterface $em,
         private readonly MercadoPagoGatewayConfig $mpConfig,
         private readonly PaymentBundleGlobalConfig $globalConfig,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $checkoutLogger
     ) {}
 
     public function createPixPayment(AbstractOrder $order, string $cpf, float $platformFee): Payment
@@ -60,8 +59,6 @@ class MercadoPagoPixService
                 "X-Idempotency-Key: pix_order_{$order->getId()}_{$payment->getId()}"
             ]);
 
-            throw new Exception($mpAccount->getAccessToken());
-
             $user = $order->getUser();
             $expiresInMin = $this->globalConfig->getSessionExpirationMinutes();
             $dateDateExpiration = (new \DateTimeImmutable())->modify("+{$expiresInMin} minutes");
@@ -72,8 +69,7 @@ class MercadoPagoPixService
                 "description" => $payment->getDescription(),
                 "payment_method_id" => "pix",
                 "external_reference" => (string) $payment->getId(),
-                /* "marketplace" => strtoupper($this->globalConfig->getMarketplaceName()),
-                "marketplace_fee" => $platformFee, */
+                "application_fee" => $platformFee,
                 "notification_url" => $this->mpConfig->getWebhookUrl(),
                 "date_of_expiration" => $dateDateExpiration->format('Y-m-d\TH:i:s.vP'),
                 "payer" => [
@@ -105,15 +101,19 @@ class MercadoPagoPixService
             return $payment;
 
         } catch (\Exception $e) {
-            $this->logger->error('[MP-PIX] Erro ao gerar Pix', [
+            
+            $details = method_exists($e, 'getApiResponse') ? $e->getApiResponse()->getContent() : $e->getMessage();
+            
+            $this->checkoutLogger->error('[MP-PIX] Falha na criação do pagamento', [
                 'order_id' => $order->getId(),
-                'message' => $e->getMessage()
+                'details' => $details
             ]);
             
+            // Remove o pagamento local se a API falhar para evitar lixo no banco
             $this->em->remove($payment);
             $this->em->flush();
             
-            throw $e;
+            throw new \Exception("Erro ao gerar Pix: " . $e->getMessage());
         }
     }
 }

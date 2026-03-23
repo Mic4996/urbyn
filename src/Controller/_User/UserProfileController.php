@@ -10,10 +10,13 @@ use App\Bundles\Core\Form\Platform\PhoneFormType;
 use App\Bundles\Core\Traits\Http\HttpResponderTrait;
 use App\DTO\User\UserProfileDTO;
 use App\Entity\User;
+use App\Entity\UserIdentification;
+use App\Enum\UserIdentificationStatus;
 use App\Exception\UserFacingException;
 use App\Form\Security\ConfirmActionFormType;
 use App\Form\User\UserAvatarFormType;
 use App\Form\User\UserDataFormType;
+use App\Form\User\UserIdentificationType;
 use App\Helper\RedirectHelper;
 use App\Service\User\UserProfileUpdater;
 use App\Support\UI\Toast;
@@ -70,14 +73,77 @@ class UserProfileController extends AbstractController
             'status' => $status,
             'action' => $action
         ]);
+
+        $identification = $user->getIdentification() ?? new UserIdentification();
+        $status = $identification->getStatus();
+
+        // O form só fica editável se for novo (null), ou se foi REJEITADO
+        $isEditable = ($status === null || $status->isRejected());
+
+        $identificationForm = $this->createForm(UserIdentificationType::class, $identification, [
+            'action' => $this->generateUrl('app_user.profile_identification_update'),
+            'disabled' => !$isEditable,
+        ]);
         
         return $this->render("user/profile.html.twig", [
             'form' => $form->createView(),
             'avatarForm' => $avatarForm->createView(),
             'passwordRequestForm' => $passwordRequestForm->createView(),
             'phoneForm' => $phoneForm->createView(),
+            'identification' => $identification,
+            'identificationForm' => $identificationForm->createView(),
         ]);
     }
+
+    #[Route('/profile/identification/update', name: "app_user.profile_identification_update", methods: ["POST"])]
+    public function identificationUpdate(Request $request, EntityManagerInterface $em): Response
+    {
+        $user = $this->getUserOrRedirect();
+        if ($user === null) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $identification = $user->getIdentification() ?? (new UserIdentification())->setUser($user);
+
+        // Se já existe um status e ele NÃO permite edição (ex: Pendente ou Verificado)
+        if ($identification->getStatus() !== null && !$identification->getStatus()->canEdit()) {
+            if ($identification->getStatus()->isVerified()) {
+                $this->addFlash(Toast::INFO, 'Seus dados já estão verificados.');
+            } else {
+                $this->addFlash(Toast::WARNING, 'Seus dados estão em análise e não podem ser alterados.');
+            }
+            return $this->redirectToRoute('app_user.profile');
+        }
+
+        $form = $this->createForm(UserIdentificationType::class, $identification);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+
+                $identification->setStatus(UserIdentificationStatus::PENDING);
+                $em->persist($identification);
+                $em->flush();
+
+                $this->addFlash(Toast::SUCCESS, 'Documentos de identificação atualizados.');
+                
+                if ($this->redirectHelper->hasRedirect()) {
+                    return $this->redirect($this->redirectHelper->consume());
+                }
+            } catch (\Exception $e) {
+                $this->logger->error('Erro ao atualizar identificação do usuário', [
+                    'user_id' => $user->getId(),
+                    'error' => $e->getMessage()
+                ]);
+                $this->addFlash(Toast::ERROR, 'Erro ao salvar os dados de identificação.');
+            }
+        } else {
+            $this->addFlash(Toast::ERROR, $this->getFirstFormError($form) ?? 'Verifique os dados do documento informados.');
+        }
+
+        return $this->redirectToRoute('app_user.profile');
+    }
+    
 
     /**
      * Processa a submissão do formulário de dados do usuário.

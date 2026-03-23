@@ -62,7 +62,7 @@ class PaymentStarterService
         $paymentsCount = count($payments);
         $currentPayment = !empty($payments) ? $payments[0] : null;
 
-        /* if ($currentPayment) {
+        if ($currentPayment) {
             // Se localmente já está pago, nem tenta sincronizar, apenas barra.
             if ($currentPayment->isPaid()) {
                 throw new UserFacingException('Este pedido já consta como pago.');
@@ -95,7 +95,7 @@ class PaymentStarterService
                 "Você atingiu o limite de {$maxAttempts} tentativas de pagamento. " .
                 "Para sua segurança, este pedido foi cancelado automaticamente."
             );
-        } */
+        }
 
         // Preparação de URLs de Retorno
         $successUrl = $this->urlGenerator->generate('user.purchases.details', ['id' => $order->getId()], UrlGeneratorInterface::ABSOLUTE_URL);
@@ -456,14 +456,16 @@ class PaymentStarterService
 
         // Pegamos o valor REAL final (já com descontos aplicados)
         $finalAmount = $order->getTotalWithAdjustments();
-        
+
         // Comissão da plataforma (convertida para float em Reais)
         $platformFee = (float) ($this->resolvePlatformFee($finalAmount) / 100);
+        
+        // Descrição para o extrato
+        $description = sprintf('Pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
 
         return $this->mpPixService->createPixPayment($order, '00996480404', $platformFee);
 
-
-        $description = sprintf('Pagamento do pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
+        
         
         // Obter total de descontos (SUBTRACT) para exibição
         $totalDiscountCents = $this->getTotalDiscountCents($order);

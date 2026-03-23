@@ -2,6 +2,7 @@
 {% extends 'base.html.twig' %}
 {% import 'macros/drawer.html.twig' as drawer %}
 {% import "components/dialog_macros.html.twig" as dialogs %}
+{% import "macros/alert.html.twig" as alert %}
 
 {% block title %}Perfil Pessoal |
 	{{ parent() }}
@@ -107,14 +108,152 @@
 
 					<!-- Sub-seção: Informações Pessoais e Senha -->
 					<dl class="divide-y divide-gray-200 dark:divide-gray-700">
-						<div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
-							<dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">Nome Completo</dt>
-							<dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ app.user.fullName }}</dd>
+
+<div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 border-b border-gray-100 dark:border-gray-800">
+    <dt class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Identificação Pessoal</dt>
+
+    <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
+        <div class="flex items-center justify-between">
+            
+            <div class="flex items-center gap-2">
+                {% set idStatus = identification.status %}
+                <span>
+                    {{ app.user.fullName|default('Não informado') }}
+                </span>
+
+                {# Badge de Status Dinâmico baseado na Enum #}
+                {% if idStatus and idStatus.isVerified() %}
+                    <span class="inline-flex items-center rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+                        {{ ux_icon('lucide:check-circle', { class: 'size-3 mr-1' }) }}
+                        Verificada
+                    </span>
+                {% elseif idStatus and idStatus.isPending() %}
+                    <span class="inline-flex items-center rounded-full bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+                        {{ ux_icon('lucide:clock', { class: 'size-3 mr-1' }) }}
+                        Pendente
+                    </span>
+                {% elseif idStatus and idStatus.isBlocked() %}
+                    <span class="inline-flex items-center rounded-full bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+                        {{ ux_icon('lucide:shield-alert', { class: 'size-3 mr-1' }) }}
+                        Bloqueada
+                    </span>
+                {% endif %}
+            </div>
+
+            <div>
+                <button type="button" 
+                        command="show-modal" 
+                        commandfor="modal-edit-id" 
+                        class="flex items-center gap-x-1.5 text-sm font-semibold text-zinc-900 hover:text-zinc-500 transition-colors w-fit">
+                    {{ ux_icon('lucide:id-card', { class: 'size-4' }) }}
+                    Editar ID
+                </button>
+
+				{% set idFormBody %}
+				<div class="space-y-4 pt-6">
+
+					{% if idStatus and idStatus.isPending() %}
+						{{ alert.render(
+							'success', 
+							'Identificação Enviada!', 
+							'Recebemos seus dados. <strong>Você já pode realizar pagamentos na Urbyn</strong> enquanto nossa equipe finaliza a validação oficial do seu documento.', 
+							dismissible: false
+						) }}
+					{% elseif idStatus and idStatus.isRejected() %}
+						{% set rejectionMessage = 'Seus dados foram rejeitados. ' %}
+						{% if identification.rejectionNote %}
+							{% set rejectionMessage = rejectionMessage ~ '<br><strong>Motivo:</strong> ' ~ identification.rejectionNote %}
+						{% endif %}
+
+						{{ alert.render('error', 'Divergência de Dados', rejectionMessage, dismissible: false) }}
+					{% else %}
+						{{ alert.render('info', 'Verificação Opcional', 'Estes dados só são necessários caso você deseje realizar pagamentos online ou vender produtos na Urbyn. Se você utiliza a plataforma apenas para consulta, não é necessário preenchê-los agora.', dismissible: false) }}
+
+						<p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+							Insira seus dados conforme constam no seu documento oficial para validar sua conta.
+						</p>
+					{% endif %}
+
+					{# Desabilitar o formulário se não puder editar #}
+					{% if idStatus and not idStatus.canEdit() %}
+						<style>
+							.js-id-verify-form button[type="submit"] { display: none; }
+						</style>
+					{% endif %}
+
+					{# Nome Completo (Ocupa a largura total) #}
+					<div class="w-full">
+						{{ form_row(identificationForm.fullName, {
+							'label_attr': {'class': ui_label_classes()},
+							'attr': {'class': ui_input_classes('uppercase'), 'placeholder': 'Nome completo'}
+						}) }}
+						<div id="{{ feedback_id(identificationForm.fullName) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+							{{ form_errors(identificationForm.fullName) }}
 						</div>
+					</div>
+
+					{# Grid para CPF e Data (Lado a lado em telas grandes) #}
+					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+						{# CPF #}
+						<div>
+							{{ form_row(identificationForm.documentCpf, {
+								'label_attr': {'class': ui_label_classes()},
+								'attr': {'class': ui_input_classes(), 'placeholder': '000.000.000-00'}
+							}) }}
+							<div id="{{ feedback_id(identificationForm.documentCpf) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+								{{ form_errors(identificationForm.documentCpf) }}
+							</div>
+						</div>
+
+						{# Data de Nascimento #}
+						<div>
+							{{ form_row(identificationForm.birthDate, {
+								'label_attr': {'class': ui_label_classes()},
+								'attr': {'class': ui_input_classes()}
+							}) }}
+							<div id="{{ feedback_id(identificationForm.birthDate) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+								{{ form_errors(identificationForm.birthDate) }}
+							</div>
+						</div>
+					</div>
+
+					<div class="rounded-md bg-blue-50 dark:bg-blue-900/10 p-4">
+						<div class="flex gap-3">
+							{{ ux_icon('lucide:lock', { class: 'size-5 text-blue-400' }) }}
+							<p class="text-xs text-blue-700 dark:text-blue-300">
+								Seus dados são criptografados e utilizados apenas para fins de conformidade financeira nas transações.
+							</p>
+						</div>
+					</div>
+				</div>
+				{% endset %}
+
+                {# Texto do botão de submit corrigido #}
+                {% set idSubmitText = identification.id ? 'Atualizar Dados' : 'Salvar Identificação' %}
+                
+                {{ dialogs.form_dialog(
+                    'modal-edit-id', 
+                    'Dados de Identificação', 
+                    identificationForm,
+                    idFormBody,
+                    idSubmitText,
+                    'Fechar',
+                    'lucide:shield-check',
+                    'zinc',
+                    'js-id-verify-form'
+                ) }}
+            </div>
+        </div>
+    </dd>
+</div>
+
 						<div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
 							<dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">E-mail</dt>
 							<dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ app.user.email }}</dd>
 						</div>
+
+
+
 						{# Seção de Telefone no Perfil #}
 						<div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 border-b border-gray-100 dark:border-gray-800">
 							<dt class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Telefone/WhatsApp</dt>

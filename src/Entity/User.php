@@ -77,6 +77,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserPreference::class, cascade: ['persist', 'remove'])]
     private ?UserPreference $preference = null;
 
+    #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserIdentification::class, cascade: ['persist', 'remove'])]
+    private ?UserIdentification $identification = null;
+
     #[ORM\OneToOne(mappedBy: 'user', targetEntity: UserAddress::class, cascade: ['persist', 'remove'])]
     private ?UserAddress $address = null;
 
@@ -369,6 +372,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    public function getIdentification(): ?UserIdentification
+    {
+        return $this->identification;
+    }
+
+    public function setIdentification(?UserIdentification $identification): self
+    {
+        if ($identification && $identification->getUser() !== $this) {
+            $identification->setUser($this);
+        }
+
+        $this->identification = $identification;
+        return $this;
+    }
+    
     public function getAddress(): ?UserAddress
     {
         return $this->address;

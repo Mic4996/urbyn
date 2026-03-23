@@ -3399,6 +3399,12 @@
   .ring-red-500 {
     --tw-ring-color: var(--color-red-500);
   }
+  .ring-red-600\/20 {
+    --tw-ring-color: color-mix(in srgb, oklch(57.7% 0.245 27.325) 20%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--color-red-600) 20%, transparent);
+    }
+  }
   .ring-white {
     --tw-ring-color: var(--color-white);
   }
