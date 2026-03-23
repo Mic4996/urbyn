@@ -13,6 +13,6 @@ class MainPageController extends AbstractController
     #[Route('', name: 'main')]
     public function __invoke(): Response
     {
-        return $this->render('@AppPanel/main_page/index.html.twig');
+        return $this->render('@AppPanel/index.html.twig');
     }
 }

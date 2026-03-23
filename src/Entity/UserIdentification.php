@@ -49,6 +49,9 @@ class UserIdentification implements EncryptedFieldInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: false)]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $verifiedAt = null;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -151,5 +154,40 @@ class UserIdentification implements EncryptedFieldInterface
     {
         return $this->createdAt;
     }
-    
+
+    public function getVerifiedAt(): ?\DateTimeImmutable
+    {
+        return $this->verifiedAt;
+    }
+
+    public function setVerifiedAt(?\DateTimeImmutable $verifiedAt): self
+    {
+        $this->verifiedAt = $verifiedAt;
+
+        return $this;
+    }
+        
+    public function canTransact(): bool
+    {
+        // Está verificado
+        if ($this->status->isVerified()) {
+            return true;
+        }
+
+        // Está pendente E nunca falhou (Primeira tentativa)
+        if ($this->status->isPending() && $this->failedAttempts === 0) {
+            return true;
+        }
+
+        // Qualquer outro caso (Rejeitado ou Pendente após falha anterior) está bloqueado
+        return false;
+    }
+
+    /**
+     * Helper para saber se é uma reanálise (Pendente mas já falhou antes)
+     */
+    public function isReanalysis(): bool
+    {
+        return $this->status === UserIdentificationStatus::PENDING && $this->failedAttempts > 0;
+    }
 }

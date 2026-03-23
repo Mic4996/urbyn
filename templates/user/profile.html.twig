@@ -34,7 +34,7 @@
 			<!-- Seção Unificada: Perfil e Segurança -->
 			<div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
 
-               {{ include('partials/_email_status_alert.html.twig') }}
+				{{ include('partials/_email_status_alert.html.twig') }}
 
 				<div class="singleCrop">
 					{% set widgetAvatar = avatarForm.avatarFile %}
@@ -68,33 +68,27 @@
 						<div class="relative w-24 h-24">
 							<img class="bg-white border border-gray-200 fileUploadPreview flex-none h-24 object-cover rounded-full w-24" src="{{ avatar_path(app.user) }}" alt="Foto de perfil" draggable="false" data-proportion="square">
 
-                            <el-dropdown class="inline-block">
-                                <button 
-                                    type="button"
-                                    class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4" id="camera-button">
-                                    {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
-                                </button>
+							<el-dropdown class="inline-block">
+								<button type="button" class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4" id="camera-button">
+									{{ ux_icon('lucide:camera', { class: 'size-4' }) }}
+								</button>
 
-                                <el-menu
-                                    anchor="top start"
-                                    popover
-                                    class="w-56 rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-100 dark:border-gray-700 p-1"
-                                >
-                                    <div class="flex flex-col gap-1">
-                                        <button command="show-modal" commandfor="crop-image-modal" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
-                                            {{ ux_icon('lucide:upload', { class: 'size-4' }) }}
-                                            <span class="mx-1">Nova foto</span>
-                                        </button>
-                                        {% if app.user.getLocalAvatarPath() != null and asset(app.user.getLocalAvatarPath()) != asset(attrs['data-default-avatar-path']) %}
-                                            <div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
-                                            <button type="button" class="js-delete-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
-                                                {{ ux_icon('lucide:trash', { class: 'size-4' }) }}
-                                                <span class="mx-1">Remover foto</span>
-                                            </button>
-                                        {% endif %}
-                                    </div>
-                                </el-menu>
-                            </el-dropdown>
+								<el-menu anchor="top start" popover class="w-56 rounded-xl bg-white dark:bg-gray-800 shadow-xl border border-gray-100 dark:border-gray-700 p-1">
+									<div class="flex flex-col gap-1">
+										<button command="show-modal" commandfor="crop-image-modal" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+											{{ ux_icon('lucide:upload', { class: 'size-4' }) }}
+											<span class="mx-1">Nova foto</span>
+										</button>
+										{% if app.user.getLocalAvatarPath() != null and asset(app.user.getLocalAvatarPath()) != asset(attrs['data-default-avatar-path']) %}
+											<div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
+											<button type="button" class="js-delete-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
+												{{ ux_icon('lucide:trash', { class: 'size-4' }) }}
+												<span class="mx-1">Remover foto</span>
+											</button>
+										{% endif %}
+									</div>
+								</el-menu>
+							</el-dropdown>
 
 						</div>
 						<div>
@@ -109,149 +103,159 @@
 					<!-- Sub-seção: Informações Pessoais e Senha -->
 					<dl class="divide-y divide-gray-200 dark:divide-gray-700">
 
-<div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 border-b border-gray-100 dark:border-gray-800">
-    <dt class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Identificação Pessoal</dt>
+						<div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4 border-b border-gray-100 dark:border-gray-800">
+							<dt class="text-sm font-semibold leading-6 text-gray-900 dark:text-white">Identificação Pessoal</dt>
 
-    <dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
-        <div class="flex items-center justify-between">
-            
-            <div class="flex items-center gap-2">
-                {% set idStatus = identification.status %}
-                <span>
-                    {{ app.user.fullName|default('Não informado') }}
-                </span>
+							<dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">
+								<div class="flex items-center justify-between">
 
-                {# Badge de Status Dinâmico baseado na Enum #}
-                {% if idStatus and idStatus.isVerified() %}
-                    <span class="inline-flex items-center rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
-                        {{ ux_icon('lucide:check-circle', { class: 'size-3 mr-1' }) }}
-                        Verificada
-                    </span>
-                {% elseif idStatus and idStatus.isPending() %}
-                    <span class="inline-flex items-center rounded-full bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
-                        {{ ux_icon('lucide:clock', { class: 'size-3 mr-1' }) }}
-                        Pendente
-                    </span>
-                {% elseif idStatus and idStatus.isBlocked() %}
-                    <span class="inline-flex items-center rounded-full bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
-                        {{ ux_icon('lucide:shield-alert', { class: 'size-3 mr-1' }) }}
-                        Bloqueada
-                    </span>
-                {% endif %}
-            </div>
+									<div class="flex items-center gap-2">
+										{% set idStatus = identification.status %}
+										<span>
+											{{ app.user.fullName|default('Não informado') }}
+										</span>
 
-            <div>
-                <button type="button" 
-                        command="show-modal" 
-                        commandfor="modal-edit-id" 
-                        class="flex items-center gap-x-1.5 text-sm font-semibold text-zinc-900 hover:text-zinc-500 transition-colors w-fit">
-                    {{ ux_icon('lucide:id-card', { class: 'size-4' }) }}
-                    Editar ID
-                </button>
+										{# Badge de Status Dinâmico baseado na Enum #}
+										{% if idStatus and idStatus.isVerified() %}
+											<span class="inline-flex items-center rounded-full bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
+												{{ ux_icon('lucide:check-circle', { class: 'size-3 mr-1' }) }}
+												Verificada
+											</span>
+										{% elseif idStatus and idStatus.isPending() %}
+											<span class="inline-flex items-center rounded-full bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800 ring-1 ring-inset ring-yellow-600/20">
+												{{ ux_icon('lucide:clock', { class: 'size-3 mr-1' }) }}
+												Pendente
+											</span>
+										{% elseif idStatus and idStatus.isBlocked() %}
+											<span class="inline-flex items-center rounded-full bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+												{{ ux_icon('lucide:shield-alert', { class: 'size-3 mr-1' }) }}
+												Bloqueada
+											</span>
+										{% endif %}
+									</div>
 
-				{% set idFormBody %}
-				<div class="space-y-4 pt-6">
+									<div>
+										<button type="button" command="show-modal" commandfor="modal-edit-id" class="flex items-center gap-x-1.5 text-sm font-semibold text-zinc-900 hover:text-zinc-500 transition-colors w-fit">
+											{{ ux_icon('lucide:id-card', { class: 'size-4' }) }}
+											Editar ID
+										</button>
 
-					{% if idStatus and idStatus.isPending() %}
-						{{ alert.render(
-							'success', 
-							'Identificação Enviada!', 
-							'Recebemos seus dados. <strong>Você já pode realizar pagamentos na Urbyn</strong> enquanto nossa equipe finaliza a validação oficial do seu documento.', 
-							dismissible: false
-						) }}
-					{% elseif idStatus and idStatus.isRejected() %}
-						{% set rejectionMessage = 'Seus dados foram rejeitados. ' %}
-						{% if identification.rejectionNote %}
-							{% set rejectionMessage = rejectionMessage ~ '<br><strong>Motivo:</strong> ' ~ identification.rejectionNote %}
-						{% endif %}
+										{% set idFormBody %}
+										<div class="space-y-4 pt-6">
 
-						{{ alert.render('error', 'Divergência de Dados', rejectionMessage, dismissible: false) }}
-					{% else %}
-						{{ alert.render('info', 'Verificação Opcional', 'Estes dados só são necessários caso você deseje realizar pagamentos online ou vender produtos na Urbyn. Se você utiliza a plataforma apenas para consulta, não é necessário preenchê-los agora.', dismissible: false) }}
+											{% if idStatus and idStatus.isPending() %}
+												{% if identification.canTransact() %}
+													{# Pendente - Primeira Vez (Liberado) #}
+													{{ alert.render(
+														'success', 
+														'Identificação Enviada!', 
+														'Recebemos seus dados. <strong>Você já pode realizar pagamentos</strong> enquanto nossa equipe finaliza a validação oficial.', 
+														dismissible: false
+													) }}
+												{% else %}
+													{# Pendente - Reanálise (Bloqueado) #}
+													{{ alert.render(
+														'warning', 
+														'Aguardando Verificação', 
+														'Sua conta está em <strong>análise prioritária</strong>. Devido a divergências anteriores, os pagamentos ficarão suspensos até que um administrador aprove seus dados.', 
+														dismissible: false
+													) }}
+												{% endif %}
+											{% elseif idStatus and idStatus.isRejected() %}
+												{% set rejectionMessage = 'Seus dados foram rejeitados. ' %}
+												{% if identification.rejectionNote %}
+													{% set rejectionMessage = rejectionMessage ~ '<br><strong>Motivo:</strong> ' ~ identification.rejectionNote %}
+												{% endif %}
 
-						<p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-							Insira seus dados conforme constam no seu documento oficial para validar sua conta.
-						</p>
-					{% endif %}
+												{{ alert.render('error', 'Divergência de Dados', rejectionMessage, dismissible: false) }}
+											{% else %}
+												{{ alert.render('info', 'Verificação Opcional', 'Estes dados só são necessários caso você deseje realizar pagamentos online ou vender produtos na Urbyn. Se você utiliza a plataforma apenas para consulta, não é necessário preenchê-los agora.', dismissible: false) }}
 
-					{# Desabilitar o formulário se não puder editar #}
-					{% if idStatus and not idStatus.canEdit() %}
-						<style>
-							.js-id-verify-form button[type="submit"] { display: none; }
-						</style>
-					{% endif %}
+												<p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
+													Insira seus dados conforme constam no seu documento oficial para validar sua conta.
+												</p>
+											{% endif %}
 
-					{# Nome Completo (Ocupa a largura total) #}
-					<div class="w-full">
-						{{ form_row(identificationForm.fullName, {
+											{# Desabilitar o formulário se não puder editar #}
+											{% if idStatus and not idStatus.canEdit() %}
+												<style>
+													.js-id-verify-form button[type="submit"] {
+														display: none;
+													}
+												</style>
+											{% endif %}
+
+											{# Nome Completo (Ocupa a largura total) #}
+											<div class="w-full">
+												{{ form_row(identificationForm.fullName, {
 							'label_attr': {'class': ui_label_classes()},
 							'attr': {'class': ui_input_classes('uppercase'), 'placeholder': 'Nome completo'}
 						}) }}
-						<div id="{{ feedback_id(identificationForm.fullName) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-							{{ form_errors(identificationForm.fullName) }}
-						</div>
-					</div>
+												<div id="{{ feedback_id(identificationForm.fullName) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+													{{ form_errors(identificationForm.fullName) }}
+												</div>
+											</div>
 
-					{# Grid para CPF e Data (Lado a lado em telas grandes) #}
-					<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-						{# CPF #}
-						<div>
-							{{ form_row(identificationForm.documentCpf, {
+											{# Grid para CPF e Data (Lado a lado em telas grandes) #}
+											<div
+												class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+												{# CPF #}
+												<div>
+													{{ form_row(identificationForm.documentCpf, {
 								'label_attr': {'class': ui_label_classes()},
 								'attr': {'class': ui_input_classes(), 'placeholder': '000.000.000-00'}
 							}) }}
-							<div id="{{ feedback_id(identificationForm.documentCpf) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-								{{ form_errors(identificationForm.documentCpf) }}
-							</div>
-						</div>
+													<div id="{{ feedback_id(identificationForm.documentCpf) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+														{{ form_errors(identificationForm.documentCpf) }}
+													</div>
+												</div>
 
-						{# Data de Nascimento #}
-						<div>
-							{{ form_row(identificationForm.birthDate, {
+												{# Data de Nascimento #}
+												<div>
+													{{ form_row(identificationForm.birthDate, {
 								'label_attr': {'class': ui_label_classes()},
 								'attr': {'class': ui_input_classes()}
 							}) }}
-							<div id="{{ feedback_id(identificationForm.birthDate) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-								{{ form_errors(identificationForm.birthDate) }}
-							</div>
-						</div>
-					</div>
+													<div id="{{ feedback_id(identificationForm.birthDate) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+														{{ form_errors(identificationForm.birthDate) }}
+													</div>
+												</div>
+											</div>
 
-					<div class="rounded-md bg-blue-50 dark:bg-blue-900/10 p-4">
-						<div class="flex gap-3">
-							{{ ux_icon('lucide:lock', { class: 'size-5 text-blue-400' }) }}
-							<p class="text-xs text-blue-700 dark:text-blue-300">
-								Seus dados são criptografados e utilizados apenas para fins de conformidade financeira nas transações.
-							</p>
-						</div>
-					</div>
-				</div>
-				{% endset %}
+											<div class="rounded-md bg-blue-50 dark:bg-blue-900/10 p-4">
+												<div class="flex gap-3">
+													{{ ux_icon('lucide:lock', { class: 'size-5 text-blue-400' }) }}
+													<p class="text-xs text-blue-700 dark:text-blue-300">
+														Seus dados são criptografados e utilizados apenas para fins de conformidade financeira nas transações.
+													</p>
+												</div>
+											</div>
+										</div>
+										{% endset %}
 
-                {# Texto do botão de submit corrigido #}
-                {% set idSubmitText = identification.id ? 'Atualizar Dados' : 'Salvar Identificação' %}
-                
-                {{ dialogs.form_dialog(
-                    'modal-edit-id', 
-                    'Dados de Identificação', 
-                    identificationForm,
-                    idFormBody,
-                    idSubmitText,
-                    'Fechar',
-                    'lucide:shield-check',
-                    'zinc',
-                    'js-id-verify-form'
-                ) }}
-            </div>
-        </div>
-    </dd>
-</div>
+										{# Texto do botão de submit corrigido #}
+										{% set idSubmitText = identification.id ? 'Atualizar Dados' : 'Salvar Identificação' %}
+
+										{{ dialogs.form_dialog(
+											'modal-edit-id', 
+											'Dados de Identificação', 
+											identificationForm,
+											idFormBody,
+											idSubmitText,
+											'Fechar',
+											'lucide:shield-check',
+											'zinc',
+											'js-id-verify-form'
+										) }}
+									</div>
+								</div>
+							</dd>
+						</div>
 
 						<div class="py-4 sm:grid sm:grid-cols-3 sm:gap-4">
 							<dt class="text-sm font-medium leading-6 text-gray-900 dark:text-white">E-mail</dt>
 							<dd class="mt-1 text-sm leading-6 text-gray-700 dark:text-gray-300 sm:col-span-2 sm:mt-0">{{ app.user.email }}</dd>
 						</div>
-
 
 
 						{# Seção de Telefone no Perfil #}
@@ -281,28 +285,25 @@
 									</div>
 									<div>
 										{# Botão de Ação #}
-                                        {% set status = app.user.phoneStatus %}
-                                        {% set actionLabel = 'Cadastrar' %}
-                                        {% set actionIcon = 'lucide:plus-circle' %}
-                                        
-                                        {% if status.isPending() and app.user.phone is not empty %}
-                                            {% set actionLabel = 'Enviar Código' %}
-                                            {% set actionIcon = 'lucide:key-round' %}
-                                        {% elseif status.isCodeSent %}
-                                            {% set actionLabel = 'Digitar Código' %}
-                                            {% set actionIcon = 'lucide:key-round' %}
-                                        {% elseif status.isVerified %}
-                                            {% set actionLabel = 'Alterar' %}
-                                            {% set actionIcon = 'lucide:refresh-cw' %}
-                                        {% endif %}
+										{% set status = app.user.phoneStatus %}
+										{% set actionLabel = 'Cadastrar' %}
+										{% set actionIcon = 'lucide:plus-circle' %}
 
-                                        <button type="button" 
-                                                command="show-modal" 
-                                                commandfor="modal-edit-phone" 
-                                                class="flex items-center gap-x-1.5 text-sm font-semibold text-zinc-900 hover:text-zinc-500 transition-colors w-fit">
-                                            {{ ux_icon(actionIcon, { class: 'size-4' }) }}
-                                            {{ actionLabel }}
-                                        </button>
+										{% if status.isPending() and app.user.phone is not empty %}
+											{% set actionLabel = 'Enviar Código' %}
+											{% set actionIcon = 'lucide:key-round' %}
+										{% elseif status.isCodeSent %}
+											{% set actionLabel = 'Digitar Código' %}
+											{% set actionIcon = 'lucide:key-round' %}
+										{% elseif status.isVerified %}
+											{% set actionLabel = 'Alterar' %}
+											{% set actionIcon = 'lucide:refresh-cw' %}
+										{% endif %}
+
+										<button type="button" command="show-modal" commandfor="modal-edit-phone" class="flex items-center gap-x-1.5 text-sm font-semibold text-zinc-900 hover:text-zinc-500 transition-colors w-fit">
+											{{ ux_icon(actionIcon, { class: 'size-4' }) }}
+											{{ actionLabel }}
+										</button>
 
 										{% set phoneFormBody %}
 										<div class="space-y-4">
@@ -312,17 +313,17 @@
 														Enviamos um código para o número
 														<strong data-phone-format>{{ app.user.phone }}</strong>
 													</p>
-                                                    {{ form_row(phoneForm.verificationCode, { 
+													{{ form_row(phoneForm.verificationCode, { 
                                                         'label_attr': {
                                                             'class': ui_label_classes()
                                                         },
                                                         'attr': {
                                                             'class': ui_input_classes('text-center letter-spacing-lg font-bold text-2xl !mx-auto !w-48')
                                                         }}) 
-                                                    }}
-                                                    <div id="{{ feedback_id(phoneForm.verificationCode) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                                                        {{ form_errors(phoneForm.verificationCode) }}
-                                                    </div>
+													                                                    }}
+													<div id="{{ feedback_id(phoneForm.verificationCode) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+														{{ form_errors(phoneForm.verificationCode) }}
+													</div>
 
 													<p class="text-xs text-gray-400 mt-2">
 														Número incorreto ou não recebeu?<br>
@@ -341,24 +342,24 @@
                                                     'attr': {
                                                         'class': ui_input_classes()
                                                     }}) 
-                                                }}
-                                                <div id="{{ feedback_id(phoneForm.phone) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                                                    {{ form_errors(phoneForm.phone) }}
-                                                </div>
+												                                                }}
+												<div id="{{ feedback_id(phoneForm.phone) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+													{{ form_errors(phoneForm.phone) }}
+												</div>
 
-                                                <div class="rounded-md bg-blue-50 dark:bg-blue-900/10 p-4">
-                                                    <div class="flex gap-3">
-                                                        {{ ux_icon('lucide:info', { class: 'size-5 text-blue-400' }) }}
-                                                        <p class="text-xs text-blue-700 dark:text-blue-300">
-                                                            Você receberá um código de 6 dígitos via mensagem. 
-                                                            <strong>O código será válido por 10 minutos.</strong>
-                                                        </p>
-                                                    </div>
-                                                </div>
+												<div class="rounded-md bg-blue-50 dark:bg-blue-900/10 p-4">
+													<div class="flex gap-3">
+														{{ ux_icon('lucide:info', { class: 'size-5 text-blue-400' }) }}
+														<p class="text-xs text-blue-700 dark:text-blue-300">
+															Você receberá um código de 6 dígitos via mensagem.
+															<strong>O código será válido por 10 minutos.</strong>
+														</p>
+													</div>
+												</div>
 											{% endif %}
 										</div>
 										{% endset %}
-                                        {% set submitText = app.user.phoneStatus.isCodeSent() ? 'Verificar' : 'Enviar Código' %}
+										{% set submitText = app.user.phoneStatus.isCodeSent() ? 'Verificar' : 'Enviar Código' %}
 										{{ dialogs.form_dialog(
                                             'modal-edit-phone', 
                                             'Validar WhatsApp', 
@@ -383,16 +384,16 @@
 									<button {{ app.user.isEmailConfirmed() ?: 'disabled' }} command="show-modal" commandfor="confirm-password-modal" class="flex items-center gap-x-1.5 text-sm font-semibold text-zinc-900 hover:text-zinc-500 transition-colors w-fit">
 										{{ ux_icon('lucide:key-round', { class: 'size-4' }) }}{{ app.user.hasNativeAuth ? 'Alterar' : 'Definir Senha' }}
 									</button>
- 
-                                        {% set passwordFormBody %}
-										<div class="space-y-4">
-											<p class="text-sm text-gray-500 dark:text-gray-400 mt-4">
-												Para proteger sua conta, a solicitação de alteração de senha precisa ser confirmada através do seu e-mail. Deseja continuar e receber as instruções por e-mail?
-											</p>
-										</div>
-										{% endset %}
 
-										{{ dialogs.form_dialog(
+									{% set passwordFormBody %}
+									<div class="space-y-4">
+										<p class="text-sm text-gray-500 dark:text-gray-400 mt-4">
+											Para proteger sua conta, a solicitação de alteração de senha precisa ser confirmada através do seu e-mail. Deseja continuar e receber as instruções por e-mail?
+										</p>
+									</div>
+									{% endset %}
+
+									{{ dialogs.form_dialog(
                                             'confirm-password-modal', 
                                             'Confirmação de Segurança', 
                                             passwordRequestForm,

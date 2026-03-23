@@ -1,0 +1,159 @@
+{# @AppPanel/verification/index.html.twig #}
+{% extends '@AppPanel/base.html.twig' %}
+{% import "components/dialog_macros.html.twig" as dialogs %}
+{% import "macros/alert.html.twig" as alert %}
+
+{% block title %}Verificações - {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="w-full lg:w-9/12 pt-4 pb-12">
+    
+    {# Header com Breadcrumbs e Botão Voltar #}
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'app_panel.main',
+        title: 'Verificações de Identidade',
+        breadcrumbs: [
+            { title: 'Painel Admin', route: 'app_panel.main' },
+            { title: 'Pendentes', route: null }
+        ]
+    }) }}
+
+    <div class="mt-8">
+        <div class="flex items-center justify-between mb-6 px-1">
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+                Compare os dados abaixo com a base da Receita Federal/Governo.
+            </p>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+                {{ identifications|length }} PENDENTES
+            </span>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-zinc-800/50 border-b border-slate-200 dark:border-zinc-800">
+                        <th class="px-6 py-4 text-xs font-black text-slate-400 uppercase tracking-wider">Usuário</th>
+                        <th class="px-6 py-4 text-xs font-black text-slate-400 uppercase tracking-wider">Documento</th>
+                        <th class="px-6 py-4 text-xs font-black text-slate-400 uppercase tracking-wider text-right">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+                    {% for iden in identifications %}
+                        <tr class="hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-bold text-slate-900 dark:text-white">{{ iden.fullName }}</span>
+                                    <span class="text-xs text-slate-500">{{ iden.user.email }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col gap-0.5">
+                                    <span class="text-sm font-mono text-slate-600 dark:text-slate-400" data-cpf-format>{{ iden.documentCpf }}</span>
+                                    <span class="text-[11px] text-slate-400">{{ iden.birthDate|date('d/m/Y') }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-right space-x-2">
+                                {# Aprovar: Ação Direta #}
+                                <form action="{{ path('app_panel.verification.approve', {id: iden.id}) }}" method="POST" class="inline">
+                                    <button type="submit" class="p-2 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors" title="Aprovar">
+                                        {{ ux_icon('lucide:check-circle', { class: 'size-5' }) }}
+                                    </button>
+                                </form>
+
+                                {# Rejeitar: Abre Modal com Command #}
+                                <button type="button" 
+                                        command="show-modal" 
+                                        commandfor="modal-reject-{{ iden.id }}"
+                                        class="p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-xl transition-colors" title="Rejeitar">
+                                    {{ ux_icon('lucide:x-circle', { class: 'size-5' }) }}
+                                </button>
+
+                                {# Modal de Rejeição para este Item específico #}
+                                {% set rejectFormBody %}
+                                    <div class="pt-4 space-y-4">
+                                        {{ alert.render('warning', 'Atenção', 'Ao rejeitar, o usuário receberá uma notificação com o motivo abaixo para que ele possa corrigir os dados.', dismissible: false) }}
+                                        
+{# Container Principal #}
+<div class="bg-slate-50 dark:bg-zinc-800/60 rounded-2xl border border-slate-200 dark:border-zinc-700/50 overflow-hidden">
+    {# Badge de Identificação do Grupo #}
+    <div class="px-4 py-2 bg-slate-100 dark:bg-zinc-800 border-b border-slate-200 dark:border-zinc-700/50 flex items-center gap-2">
+        {{ ux_icon('lucide:fingerprint', { class: 'size-3.5 text-slate-400' }) }}
+        <span class="text-[10px] font-black text-slate-500 dark:text-zinc-400 uppercase tracking-widest">Dados para Conferência</span>
+    </div>
+
+    <div class="p-4 space-y-3">
+        {# Nome Completo #}
+        <div>
+            <p class="text-[10px] text-slate-400 dark:text-zinc-500 uppercase font-bold tracking-tight">Nome Completo</p>
+            <p class="text-sm font-bold text-slate-900 dark:text-zinc-100 mt-0.5 break-words uppercase">
+                {{ iden.fullName }}
+            </p>
+        </div>
+
+        {# Grid para CPF e Nascimento #}
+        <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-200/60 dark:border-zinc-700/40">
+            <div>
+                <p class="text-[10px] text-slate-400 dark:text-zinc-500 uppercase font-bold tracking-tight">CPF</p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    {{ ux_icon('lucide:id-card', { class: 'size-3.5 text-zinc-400' }) }}
+                    <span class="text-sm font-mono font-medium text-slate-700 dark:text-zinc-300" data-cpf-format>
+                        {{ iden.documentCpf }}
+                    </span>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-[10px] text-slate-400 dark:text-zinc-500 uppercase font-bold tracking-tight">Nascimento</p>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    {{ ux_icon('lucide:calendar', { class: 'size-3.5 text-zinc-400' }) }}
+                    <span class="text-sm font-mono font-medium text-slate-700 dark:text-zinc-300">
+                        {{ iden.birthDate|date('d/m/Y') }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+                                        <div class="w-full">
+                                            {{ form_row(rejectionForms[iden.id].rejectionNote, {
+                                                'label_attr': {'class': ui_label_classes()},
+                                                'attr': {'class': ui_input_classes(), 'placeholder': 'Explique o motivo da divergência...', 'rows': 4}
+                                            }) }}
+                                            <div id="{{ feedback_id(rejectionForms[iden.id].rejectionNote) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+                                                {{ form_errors(rejectionForms[iden.id].rejectionNote) }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endset %}
+
+                                {{ dialogs.form_dialog(
+                                    'modal-reject-' ~ iden.id, 
+                                    'Rejeitar Identificação', 
+                                    rejectionForms[iden.id],
+                                    rejectFormBody,
+                                    'Confirmar Rejeição',
+                                    'Cancelar',
+                                    'lucide:alert-triangle',
+                                    'rose',
+                                    'js-reject-form-' ~ iden.id,
+                                    false
+                                ) }}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="px-6 py-16 text-center">
+                                <div class="flex flex-col items-center opacity-30">
+                                    {{ ux_icon('lucide:inbox', { class: 'size-12 mb-3' }) }}
+                                    <p class="text-sm font-medium">Nenhuma verificação pendente.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
