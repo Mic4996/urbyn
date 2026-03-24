@@ -72,7 +72,7 @@ class CheckoutController extends AbstractController
         $scheduleOptions =$this->checkoutPolicy->getAvailableScheduleOptions($profile, $booking);
         $availableSlots = $this->schedulerService->getAvailableSlots($profile, $booking);
         $paymentOptions = $this->checkoutPolicy->getPaymentOptions($profile);
-    
+
         // Setup do Formulário
         $checkoutDto = new OrderCheckoutDto();
         $configDto = new OrderCheckoutDataConfigDto(

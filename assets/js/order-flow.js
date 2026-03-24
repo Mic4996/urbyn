@@ -24,6 +24,8 @@ const OrderFlow = (function () {
                 dayLabel: '[data-schedule-day-label]', 
                 dayHour: '[data-schedule-day-hour]', 
                 hourTemplate: '[data-hour-item-template]',
+                deliveryDesc: '[data-schedule-delivery-desc]',
+                pickupDesc: '[data-schedule-pickup-desc]',
             },
 
             // --- PAGAMENTO ---
@@ -113,6 +115,8 @@ const OrderFlow = (function () {
         dayRadios: document.querySelectorAll(config.selectors.schedule.dayRadio),
         hourTemplate: document.querySelector(config.selectors.schedule.hourTemplate),
         scheduleDaysContainer: document.querySelector(config.selectors.containers.scheduleDaysContainer),
+        deliveryDesc: document.querySelector(config.selectors.schedule.deliveryDesc),
+        pickupDesc: document.querySelector(config.selectors.schedule.pickupDesc),
 
         init() {
             if (!this.typeOptions.length) return;
@@ -317,6 +321,16 @@ const OrderFlow = (function () {
                     if (changeSummary) {
                         if (schedule.title) {
                             schedule.title.textContent = type === 'pickup' ? 'Quando deseja retirar?' : 'Quando deseja receber?';
+                        }
+
+                        if (schedule.deliveryDesc && schedule.pickupDesc) {
+                            if (type === 'pickup') {
+                                hideSmooth(schedule.deliveryDesc);
+                                showSmooth(schedule.pickupDesc);
+                            } else {
+                                hideSmooth(schedule.pickupDesc);
+                                showSmooth(schedule.deliveryDesc);
+                            }
                         }
                     }
                     

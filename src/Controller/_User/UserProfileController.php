@@ -7,6 +7,7 @@ use App\Bundles\Core\Dto\Platform\Messaging\WhatsAppVerificationDto;
 use App\Bundles\Core\Enum\Platform\Messaging\WhatsAppStatus;
 use App\Bundles\Core\File\UserAvatarManager;
 use App\Bundles\Core\Form\Platform\PhoneFormType;
+use App\Bundles\Core\Service\NotificationService;
 use App\Bundles\Core\Traits\Http\HttpResponderTrait;
 use App\DTO\User\UserProfileDTO;
 use App\Entity\User;
@@ -38,6 +39,7 @@ class UserProfileController extends AbstractController
     public function __construct(
         private readonly UserProfileUpdater $userProfileUpdater,
         private readonly RedirectHelper $redirectHelper,
+        private readonly NotificationService $notificationService,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -120,6 +122,72 @@ class UserProfileController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
+                // Capturamos se é o primeiro envio antes de persistir
+                $isFirstAttempt = $identification->getFailedAttempts() === 0;
+
+                $identification->setStatus(UserIdentificationStatus::PENDING);
+                $em->persist($identification);
+                $em->flush();
+
+                // --- LÓGICA DE NOTIFICAÇÃO ---
+                if ($isFirstAttempt) {
+                    $this->notificationService->notifyUser(
+                        $user->getId(),
+                        'Identificação em Análise',
+                        'Recebemos seus documentos. Nossa equipe revisará os dados em breve. <strong>Pagamentos online já estão liberados para você!</strong>',
+                    );
+                } else {
+                    $this->notificationService->notifyUser(
+                        $user->getId(),
+                        'Reanálise de Identidade',
+                        'Seus novos dados foram enviados. Por segurança, <strong>as transações online estão suspensas</strong> até que a validação seja concluída.',
+                    );
+                }
+
+                $this->addFlash(Toast::SUCCESS, 'Documentos de identificação atualizados.');
+                
+                if ($this->redirectHelper->hasRedirect()) {
+                    return $this->redirect($this->redirectHelper->consume());
+                }
+            } catch (\Exception $e) {
+                $this->logger->error('Erro ao atualizar identificação do usuário', [
+                    'user_id' => $user->getId(),
+                    'error' => $e->getMessage()
+                ]);
+                $this->addFlash(Toast::ERROR, 'Erro ao salvar os dados de identificação.');
+            }
+        } else {
+            $this->addFlash(Toast::ERROR, $this->getFirstFormError($form) ?? 'Verifique os dados do documento informados.');
+        }
+
+        return $this->redirectToRoute('app_user.profile');
+    }
+
+/*     #[Route('/profile/identification/update', name: "app_user.profile_identification_update", methods: ["POST"])]
+    public function identificationUpdate(Request $request, EntityManagerInterface $em): Response
+    {
+        $user = $this->getUserOrRedirect();
+        if ($user === null) {
+            return $this->redirectToRoute('app_login');
+        }
+
+        $identification = $user->getIdentification() ?? (new UserIdentification())->setUser($user);
+
+        // Se já existe um status e ele NÃO permite edição (ex: Pendente ou Verificado)
+        if ($identification->getStatus() !== null && !$identification->getStatus()->canEdit()) {
+            if ($identification->getStatus()->isVerified()) {
+                $this->addFlash(Toast::INFO, 'Seus dados já estão verificados.');
+            } else {
+                $this->addFlash(Toast::WARNING, 'Seus dados estão em análise e não podem ser alterados.');
+            }
+            return $this->redirectToRoute('app_user.profile');
+        }
+
+        $form = $this->createForm(UserIdentificationType::class, $identification);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
 
                 $identification->setStatus(UserIdentificationStatus::PENDING);
                 $em->persist($identification);
@@ -143,7 +211,7 @@ class UserProfileController extends AbstractController
 
         return $this->redirectToRoute('app_user.profile');
     }
-    
+     */
 
     /**
      * Processa a submissão do formulário de dados do usuário.
