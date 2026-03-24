@@ -183,11 +183,8 @@ class SchedulerService
 
         return null;
     }
-
-    /**
-     * @return DayOption[]
-     */
-    public function getAvailableSlots(WorkspaceProfile $account, Booking $booking): array 
+    
+  /*   public function getAvailableSlots(WorkspaceProfile $account, Booking $booking): array 
     {
         $slots = [];
         $now = new \DateTimeImmutable();
@@ -242,12 +239,150 @@ class SchedulerService
             }
         }
         return $slots;
+    } */
+
+    /**
+     * @return DayOption[]
+     */
+    public function getAvailableSlots(WorkspaceProfile $account, Booking $booking): array 
+    {
+        $slots = [];
+        $now = new \DateTimeImmutable();
+        $weekdayHour = $account->getWeekdayHour();
+
+        if (!$weekdayHour) return [];
+
+        // Cálculo dos Offsets Base (Configuração do Booking)
+        $prepTime = $booking->getDeliveryPreparationTime();
+        $travelTime = $booking->getDeliveryTravelTime() ?? 0;
+        
+        // INTEGRAÇÃO DA CARGA DINÂMICA 
+        // Calculamos o atraso real baseado nos pedidos ativos no AbstractOrderRepository
+        $dynamicOffset = $this->getDynamicOffset($account, DeliveryType::DELIVERY, $booking);
+
+        // Tempos mínimos para HOJE considerando a fila real
+        $minPickup = $now->add(new \DateInterval('PT' . ($prepTime + $dynamicOffset) . 'M'));
+        
+        // Para delivery, somamos o deslocamento também
+        $minDelivery = $now->add(new \DateInterval('PT' . ($prepTime + $travelTime + $dynamicOffset) . 'M'));
+
+        $daysAhead = $booking->getSchedulingMaxDays();
+
+        for ($i = 0; $i < $daysAhead; $i++) {
+            $date = $now->modify("+$i day");
+            $isToday = $i === 0;
+            
+            $dailyHour = $this->findDailyHourByDay($weekdayHour, strtolower($date->format('D')));
+            
+            if ($dailyHour && $dailyHour->isBusinessOpen()) {
+                $baseHours = $this->generateHourIntervals($dailyHour->getOpeningTime(), $dailyHour->getClosingTime());
+                
+                if ($dailyHour->isAdditionalTimeSaved()) {
+                    $addHours = $this->generateHourIntervals($dailyHour->getAdditionalOpeningTime(), $dailyHour->getAdditionalClosingTime());
+                    $baseHours = array_unique(array_merge($baseHours, $addHours));
+                    sort($baseHours);
+                }
+
+                $deliveryHours = $baseHours;
+                $pickupHours = $baseHours;
+
+                if ($isToday) {
+                   /*  $unavailableSlots = [
+                        '2026-03-24|09:00 - 11:00',
+                        '2026-03-30|17:00 - 19:00', // Exemplo de outro dia
+                    ]; 
+                     $deliveryHours = $this->filterPastSlots($baseHours, $minDelivery, '2026-03-24', $unavailableSlots);
+                    */
+                     
+                    // O filterPastSlots agora usará o tempo com o atraso da fila imbutido
+                    $deliveryHours = $this->filterPastSlots($baseHours, $minDelivery, $date->format('Y-m-d'), []);
+                    $pickupHours = $this->filterPastSlots($baseHours, $minPickup, $date->format('Y-m-d'), []);
+                }
+
+                if (!empty($deliveryHours) || !empty($pickupHours)) {
+                    $slots[] = new DayOption(
+                        date: $date->format('Y-m-d'),
+                        dayName: $this->getTranslatedDayName($date),
+                        dayNumber: $date->format('d'),
+                        fullDate: $this->getTranslatedMonth($date),
+                        deliveryHours: array_values($deliveryHours),
+                        pickupHours: array_values($pickupHours)
+                    );
+                }
+            }
+        }
+        return $slots;
+    }
+
+    /**
+     * @param array $hours
+     * @param \DateTimeImmutable $minTime
+     * @param ?string $dateStr Formato 'Y-m-d' para bater com a lista de indisponíveis
+     * @param array $unavailableSlots Lista de slots que atingiram o limite (ex: ['2026-03-24|11:00 - 13:00'])
+     */
+    private function filterPastSlots(
+        array $hours, 
+        \DateTimeImmutable $minTime, 
+        ?string $dateStr = null, 
+        array $unavailableSlots = []
+    ): array {
+        return array_filter($hours, function($slot) use ($minTime, $dateStr, $unavailableSlots) {
+            // CHECAGEM DE DISPONIBILIDADE
+            // Se o slot específico para este dia estiver na "lista negra", removemos direto.
+            if ($dateStr) {
+                $slotKey = "{$dateStr}|{$slot}";
+                if (in_array($slotKey, $unavailableSlots)) {
+                    return false;
+                }
+            }
+
+            // LÓGICA DE TEMPO REAL
+            $parts = explode(' - ', $slot);
+            $slotEndStr = $parts[1] ?? $parts[0];
+
+            $slotEndTime = (new \DateTimeImmutable())->setTime(
+                (int) substr($slotEndStr, 0, 2),
+                (int) substr($slotEndStr, 3, 2)
+            );
+
+            $bufferMinutes = 15;
+            $deadline = $slotEndTime->modify("-{$bufferMinutes} minutes");
+
+            // O slot é válido se o tempo mínimo (preparo+fila) for antes do deadline do fim da janela
+            return (int)$minTime->format('Hi') <= (int)$deadline->format('Hi');
+        });
     }
 
     /**
      * Helper para limpar o código do loop principal
      */
-    private function filterPastSlots(array $hours, \DateTimeImmutable $minTime): array
+/*     private function filterPastSlots(array $hours, \DateTimeImmutable $minTime): array
+    {
+        return array_filter($hours, function($slot) use ($minTime) {
+            // Extraímos início e fim: "11:00 - 13:00" -> ["11:00", "13:00"]
+            $parts = explode(' - ', $slot);
+            $slotStartStr = $parts[0];
+            $slotEndStr = $parts[1] ?? $parts[0];
+
+            $slotEndTime = (new \DateTimeImmutable())->setTime(
+                (int) substr($slotEndStr, 0, 2),
+                (int) substr($slotEndStr, 3, 2)
+            );
+
+            
+             // O slot é válido se o tempo mínimo de entrega ($minTime) for 
+             // anterior ao FIM da janela, com uma margem de segurança (ex: 15 min).
+             // Assim, se o pedido fica pronto 11:05, ele ainda entra na janela das 11:00-13:00.
+             
+            $bufferMinutes = 15;
+            $deadline = $slotEndTime->modify("-{$bufferMinutes} minutes");
+
+            return (int)$minTime->format('Hi') <= (int)$deadline->format('Hi');
+        });
+    } */
+
+
+/*     private function filterPastSlots(array $hours, \DateTimeImmutable $minTime): array
     {
         return array_filter($hours, function($slot) use ($minTime) {
             $slotStartStr = explode(' - ', $slot)[0];
@@ -257,7 +392,7 @@ class SchedulerService
             );
             return (int)$slotStartTime->format('Hi') >= (int)$minTime->format('Hi');
         });
-    }
+    } */
 
     private function getTranslatedMonth(\DateTimeInterface $date): string
     {
