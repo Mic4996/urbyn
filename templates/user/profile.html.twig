@@ -168,6 +168,15 @@
 												{% endif %}
 
 												{{ alert.render('error', 'Divergência de Dados', rejectionMessage, dismissible: false) }}
+											{% elseif idStatus and idStatus.isVerified() %}
+											    
+												{{ alert.render(
+													'success', 
+													'Identificação Verificada', 
+													'Seus dados foram validados com sucesso. Sua conta está totalmente habilitada para transações.', 
+													dismissible: false
+												) }}
+												
 											{% else %}
 												{{ alert.render('info', 'Verificação Opcional', 'Estes dados só são necessários caso você deseje realizar pagamentos online ou vender produtos na Urbyn. Se você utiliza a plataforma apenas para consulta, não é necessário preenchê-los agora.', dismissible: false) }}
 

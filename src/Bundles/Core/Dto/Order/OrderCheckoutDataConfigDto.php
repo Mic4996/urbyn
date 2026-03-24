@@ -18,6 +18,7 @@ class OrderCheckoutDataConfigDto
      * @param array<UserAddress> $userAddresses
      * @param array<ScheduleOption> $scheduleOptions
      * @param array<DayOption> $scheduleDays
+     * @param bool $canTransactOnline
      */
     public function __construct(
         public readonly array $deliveryTypes = [],
@@ -26,5 +27,6 @@ class OrderCheckoutDataConfigDto
         public readonly array $userAddresses = [],
         public readonly array $scheduleOptions = [],
         public readonly array $scheduleDays = [],
+        public readonly bool $canTransactOnline = false
     ) {}
 }

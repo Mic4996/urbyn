@@ -9,8 +9,13 @@ use Symfony\Component\Form\FormBuilderInterface;
 
 trait PaymentSectionTrait {
 
-    private function addPaymentSection(FormBuilderInterface $builder, array $paymentOptions, bool $disableForm = false): void {
-        
+    private function addPaymentSection(
+        FormBuilderInterface $builder, 
+        array $paymentOptions, 
+        bool $disableForm = false,
+        bool $canTransactOnline = true 
+    ): void {
+
         $builder->add('paymentMethod', ChoiceType::class, [
             'label' => 'Forma de Pagamento',
             'expanded' => true,
@@ -25,6 +30,20 @@ trait PaymentSectionTrait {
                 'data-flow' => $opt->getFlow()->isOnline() ? 'online' : 'local',
                 'class' => 'hidden',
             ],
+            'choice_attr' => function(PaymentOption $opt) use ($canTransactOnline) {
+                $isOnline = $opt->getMethod()->isOnline();
+                
+                // Se for online e o usuário não puder transacionar, desabilitamos a opção
+                $disabled = $isOnline && !$canTransactOnline;
+
+                return array_filter([
+                    'data-icon' => $opt->getIcon(),
+                    'data-description' => $opt->getDescription(),
+                    'data-flow' => $isOnline ? 'online' : 'local',
+                    'class' => 'hidden',
+                    'disabled' => $disabled ? 'disabled' : null,
+                ]);
+            },
         ]);
         $builder->get('paymentMethod')->addModelTransformer(new CallbackTransformer(
             // Transform: Do DTO para o Form

@@ -54,7 +54,7 @@
                             </td>
                             <td class="px-6 py-4 text-right space-x-2">
                                 {# Aprovar: Ação Direta #}
-                                <form action="{{ path('app_panel.verification.approve', {id: iden.id}) }}" method="POST" class="inline">
+                                <form action="{{ path('app_panel.verification.approve', {id: iden.id}) }}" method="POST" class="inline" onsubmit="confirm('Tem certeza que deseja aprovar esta identificação?')">
                                     <button type="submit" class="p-2 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10 rounded-xl transition-colors" title="Aprovar">
                                         {{ ux_icon('lucide:check-circle', { class: 'size-5' }) }}
                                     </button>

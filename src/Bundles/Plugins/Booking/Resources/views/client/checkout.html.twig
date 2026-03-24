@@ -104,8 +104,9 @@
 					</div>
 					<div class="mt-10">
 						{% include '@Core/components/checkout/_payment_section_v2.html.twig' with {
-                        paymentMethods: paymentMethods,
-                        form: form
+                            userIden: userIden,
+                            paymentMethods: paymentMethods,
+                            form: form
                     } only %}
 					</div>
 					{# Seção de Notas #}

@@ -64,14 +64,14 @@ class VerificationController extends AbstractController
         $this->notificationService->notifyUser(
             $user->getId(),
             "Identidade Verificada! ✅",
-            "Sua conta na Urbyn foi validada. Agora você tem acesso total a pagamentos e vendas na plataforma.",
+            "Sua documentação de identificação foi validada. Agora você ja pode usar sua conta normalmente em toda a plataforma.",
             Notification::TYPE_SUCCESS,
-            $this->generateUrl('app_user.profile') // Link para ele ver o status no perfil
+            $this->generateUrl('app_user.profile')
         );
 
         $this->em->flush();
 
-        $this->addFlash(Toast::SUCCESS, "Identificação de {$iden->getFullName()} aprovada!");
+        $this->addFlash(Toast::SUCCESS, "Identificação aprovada!");
         return $this->redirectToRoute('app_panel.verification.index');
     }
 
@@ -88,12 +88,12 @@ class VerificationController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $user = $iden->getUser();
             $note = $form->get('rejectionNote')->getData();
-            
+
             $iden->setStatus(UserIdentificationStatus::REJECTED);
             $iden->setRejectionNote($note);
             $iden->setFailedAttempts($iden->getFailedAttempts() + 1);
             $iden->setVerifiedAt(null);
-            
+
             // Disparar Notificação de Erro/Alerta
             $this->notificationService->notifyUser(
                 $user->getId(),

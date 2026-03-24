@@ -30,6 +30,17 @@ class CheckoutProcessor
             try {
                 $order = new BookingOrder();
                 $user = $cart->getCustomer();
+                $iden = $user->getIdentification();
+
+                // VALIDAÇÃO DE IDENTIDADE (Security Guard)
+                // Se o método de pagamento escolhido for ONLINE e o usuário não puder transacionar
+                if ($dto->getPaymentMethod()->isOnline() && (!$iden || !$iden->canTransact())) {
+                    throw new UserFacingException(
+                        "Acesso negado: Para utilizar pagamentos online, sua conta precisa estar verificada. " .
+                        "Por favor, complete sua identificação no perfil."
+                    );
+                }
+                
                 $catalog = $cart->getBooking()->getCatalog();
 
                 $deliveryType = $dto->getDeliveryType();

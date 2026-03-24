@@ -1,7 +1,7 @@
 monolog:
     channels:
         - deprecation
-        - checkout # Canal exclusivo para sua integração
+        - checkout
 
 when@dev:
     monolog:

@@ -23,15 +23,7 @@
 
         <a class="{{ link_classes }}" href="{# {{ path('app_panel.users.index') }} #}">
             {{ ux_icon('lucide:users', { class: icon_classes }) }}
-            <span>Usuários</span>
-            
-            {% set countNewUsersToday = getNewUsersTodayCount() %}
-            {% if countNewUsersToday > 0 %}
-                <span class="ml-auto inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-bold text-white bg-amber-500 rounded-full animate-pulse">
-                    {{ countNewUsersToday }}
-                </span>
-            {% endif %}
-                
+            Usuários
         </a>
 
         <a class="{{ link_classes }}" href="{# {{ path('app_panel.transactions.index') }} #}">
@@ -42,10 +34,6 @@
         <a class="{{ link_classes }}" href="{{ path('app_panel.support.index') }}">
             {{ ux_icon('lucide:headset', { class: icon_classes }) }}
             Suporte
-            {# Badge de Tickets Abertos #}
-            {# <span class="ml-auto inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-bold text-slate-500 bg-slate-200 dark:bg-slate-700 dark:text-slate-300 rounded-full">
-                12
-            </span> #}
         </a>
     </nav>
 

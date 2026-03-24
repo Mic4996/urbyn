@@ -1,4 +1,6 @@
 {# --- SEÇÃO DE PAGAMENTO V2 --- #}
+{% import 'macros/alert.html.twig' as alert %}
+
 {% if paymentMethods|length > 0 %}
 
     {# Centralização de Alvos para o order-flow.js #}
@@ -7,10 +9,51 @@
         methodTypeOption: 'data-payment-method'
     } %}
 
+    {% set iden = userIden|default(null) %}
+    {% set canTransact = iden ? iden.canTransact : false %}
+
     <div {{ target.container }} class="space-y-4">
         <h3 class="text-xl font-semibold text-gray-700 dark:text-gray-300 flex items-center gap-2">
             {{ label ?? 'Forma de Pagamento' }}
         </h3>
+
+        {# Alerta Dinâmico de Identidade #} 
+        {% if not canTransact and paymentMethods.hasOnlineOptions() %}
+            
+            {% set alertTitle = 'Pagamento Online Indisponível' %}
+            {% set alertType = 'warning' %}
+            
+            {# Define a mensagem com base no estado da identificação #}
+            {% if not iden %}
+                {% set alertMsg = 'Para sua segurança e conformidade com as normas de pagamento, precisamos validar sua identidade antes de liberar transações online.' %}
+            {% elseif iden.status.isRejected() %}
+                {% set alertMsg = 'Sua identificação anterior possui divergências. Corrija seus dados para restabelecer os pagamentos online.' %}
+                {% set alertType = 'error' %}
+            {% else %}
+                {% set alertMsg = 'Sua conta está em análise prioritária. Por enquanto, utilize as opções de pagamento na entrega.' %}
+            {% endif %}
+
+            {# Botão de Ação para o Macro #}
+            {% set alertActions %}
+                {# Captura a URL atual para redirecionamento pós-validação #}
+                {% set currentUrl = app.request.uri %}
+                {% set validationLink = path('app_user.profile', { redirect: currentUrl }) %}
+                <a href="{{ validationLink }}" class="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-zinc-900 dark:text-white hover:underline transition-all">
+                    {{ ux_icon('lucide:shield-check', { class: 'size-3.5' }) }}
+                    Validar Identidade Agora
+                </a>
+            {% endset %}
+
+            {{ alert.render(
+                type: alertType,
+                title: alertTitle,
+                message: alertMsg,
+                actions: alertActions,
+                dismissible: false,
+                margin_bottom: 'mb-4',
+                icon: 'lucide:lock-keyhole'
+            ) }}
+        {% endif %}
 
         <div class="space-y-2">
             {% if paymentMethods is not defined or (paymentMethods.hasOnlineOptions() == false and paymentMethods.hasOnDeliveryOptions() == false) %}

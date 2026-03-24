@@ -66,6 +66,7 @@ class CheckoutController extends AbstractController
 
         /** @var User $user */
         $user = $this->getUser();
+        $userIden = $user->getIdentification();
 
         $deliveryTypes = $this->checkoutPolicy->getAvailableDeliveryTypes($booking);
         $scheduleOptions =$this->checkoutPolicy->getAvailableScheduleOptions($profile, $booking);
@@ -80,7 +81,8 @@ class CheckoutController extends AbstractController
             pickupAddresses: $this->checkoutPolicy->getAvailablePickupAddresses($profile),
             userAddresses: $this->checkoutPolicy->getAvailableUserDeliveryAddresses($user),
             scheduleOptions: $scheduleOptions,
-            scheduleDays: $availableSlots
+            scheduleDays: $availableSlots,
+            canTransactOnline: $userIden && $userIden->canTransact()
         );
         $form = $this->createForm(CheckoutType::class, $checkoutDto, [
             'config' => $configDto
@@ -118,6 +120,7 @@ class CheckoutController extends AbstractController
             "paymentMethods" => $profile->getPaymentMethods(),
             "scheduleOptions" => $scheduleOptions,
             "deliveryTypes" => $deliveryTypes,
+            "userIden" => $userIden,
             "validation" => $validation
         ]);
     }

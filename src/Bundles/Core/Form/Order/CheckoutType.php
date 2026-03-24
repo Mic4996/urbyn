@@ -30,7 +30,7 @@ class CheckoutType extends AbstractType
 
         $this->addLogisticSection($builder, $config->deliveryTypes, $config->pickupAddresses, $config->userAddresses);
         $this->addScheduleSection($builder, $config->scheduleOptions, $config->scheduleDays);
-        $this->addPaymentSection($builder, $config->paymentOptions);
+        $this->addPaymentSection($builder, $config->paymentOptions, false, $config->canTransactOnline);
 
         $builder
         ->add('notes', TextareaType::class, [

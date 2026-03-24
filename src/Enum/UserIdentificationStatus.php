@@ -7,15 +7,13 @@ enum UserIdentificationStatus: string
     case PENDING = 'pending';   // Em análise pelo Admin
     case VERIFIED = 'verified'; // Aprovado e validado
     case REJECTED = 'rejected'; // Recusado (permite nova tentativa do usuário)
-    case BLOCKED = 'blocked';   // Bloqueio por fraude ou segurança
 
     public function getLabel(): string
     {
         return match($this) {
             self::PENDING => 'Pendente de Validação',
             self::VERIFIED => 'Documento Verificado',
-            self::REJECTED => 'Dados Rejeitados',
-            self::BLOCKED => 'Acesso Bloqueado',
+            self::REJECTED => 'Dados Rejeitados'
         };
     }
 
@@ -41,10 +39,5 @@ enum UserIdentificationStatus: string
     public function isRejected(): bool
     {
         return $this === self::REJECTED;
-    }
-
-    public function isBlocked(): bool
-    {
-        return $this === self::BLOCKED;
     }
 }
