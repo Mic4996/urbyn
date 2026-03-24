@@ -58,7 +58,7 @@
                     </div>
                 {% endif %}
 
-                {# Historico de transaçoes #}
+                {# transaçoes #}
                 {% if order.paymentFlow.isOnline() %}
 
                     <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -81,15 +81,43 @@
                         {% endif %}
                     </div>
 
+                    {# Seção de Ação do Pagamento Atual #}
+                    {% if paymentIntent.needsAction and paymentIntent.type == 'pix' %}
+                        <div class="p-6 bg-zinc-50 dark:bg-zinc-900/50 rounded-xl border border-zinc-200 dark:border-zinc-800 text-center">
+                            <h4 class="text-sm font-bold text-zinc-900 dark:text-zinc-100 mb-4">Escaneie o QR Code para pagar</h4>
+                            
+                            <div class="inline-block p-2 bg-white rounded-lg mb-4">
+                                <img src="data:image/png;base64,{{ paymentIntent.qrCodeBase64 }}" alt="QR Code PIX" class="w-48 h-48">
+                            </div>
+
+                            <div class="max-w-xs mx-auto">
+                                <label class="block text-[10px] uppercase tracking-widest text-zinc-500 mb-2">Código Copia e Cola</label>
+                                <div class="flex gap-2">
+                                    <input type="text" readonly value="{{ paymentIntent.data }}" id="pixCode" 
+                                        class="text-xs w-full bg-white dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 rounded px-2 py-1.5 focus:ring-0">
+                                    <button onclick="copyPixCode()" class="p-2 bg-zinc-900 text-white rounded hover:bg-zinc-800 transition-colors">
+                                        {{ ux_icon('lucide:copy', { class: 'w-4 h-4' }) }}
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            {% if paymentIntent.expiresAt %}
+                                <p class="mt-4 text-[11px] text-amber-600 dark:text-amber-400">
+                                    Aguardando pagamento. Expira às {{ paymentIntent.expiresAt|date('H:i') }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
                     {# Historico de transaçoes #}
-                    {% if payments|length > 0 %}
+                    {% if paymentIntent.history|length > 0 %}
                         <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100">
                             {{ ux_icon('lucide:history', { class: 'w-5 h-5 text-zinc-500 inline mr-2' }) }}
                             Histórico de Transações
                         </h3>
                         <div class="mt-4 space-y-1 border-b border-gray-100 dark:border-gray-800">
                             <div class="relative before:absolute before:inset-0 before:ml-[11px] before:h-full before:w-0.5 before:bg-gray-100 dark:before:bg-gray-700">
-                                {% for entry in payments %}
+                                {% for entry in paymentIntent.history %}
                                     <div class="relative flex items-start gap-4 py-4 px-0 bg-white dark:bg-transparent">
                                         <div class="z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-4 ring-white dark:ring-gray-900 
                                             {% if entry.isPaid() %} bg-green-100 text-green-600 

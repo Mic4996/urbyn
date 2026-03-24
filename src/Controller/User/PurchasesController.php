@@ -2,6 +2,7 @@
 
 namespace App\Controller\User;
 
+use App\Bundles\Core\Enum\Payment\PaymentMethod;
 use App\Bundles\Core\Form\Order\OrderCancelType;
 use App\Bundles\PaymentBundle\Exception\InvalidPaymentConfigurationException;
 use App\Bundles\PaymentBundle\Form\PaymentInitFormType;
@@ -10,6 +11,7 @@ use App\Enum\ActionSource;
 use App\Enum\OrderStatus;
 use App\Exception\UserFacingException;
 use App\Bundles\OrderBundle\Service\AbstractOrderService;
+use App\Bundles\OrderBundle\Service\OrderPaymentManager;
 use App\Service\PurchasesService;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
@@ -25,6 +27,7 @@ class PurchasesController extends AbstractController
         private readonly PurchasesService $purchasesService,
         private readonly PaymentStarterService $paymentStarterService,
         private readonly AbstractOrderService $orderService,
+        private readonly OrderPaymentManager $paymentManager,
         private readonly LoggerInterface $logger
     ) {}
 
@@ -95,15 +98,17 @@ class PurchasesController extends AbstractController
             throw $this->createNotFoundException('Pedido não encontrado.');
         }
 
-        $activePayment = $this->orderService->getLatestPayment($order);
-        if ($activePayment && $activePayment->isPending()) {
+        $activePayment = null; //$this->orderService->getLatestPayment($order);
+        /* if ($activePayment && $activePayment->isPending()) {
             // Se o usuário já iniciou um pagamento e ele ainda é válido
             $checkoutUrl = $activePayment->getCheckoutUrl(); 
             if ($request->query->get('checkoutUrl') || $request->isMethod('POST')) {
                 return $this->redirect($checkoutUrl);
             }
-        }
+        } */
 
+        // Obtém a "Intenção de Pagamento" atual e o histórico
+        $paymentIntent = $this->paymentManager->getViewData($order);
         $form = null;
 
         // Verificamos se o pagamento online é pertinente
@@ -114,11 +119,31 @@ class PurchasesController extends AbstractController
 
             if ($form->isSubmitted() && $form->isValid()) {
                 try {
-                    $url = $this->paymentStarterService->getCheckoutUrlForOrder($order);
+
+                    $successUrl = $this->generateUrl('purchases.details', ['id' => $order->getId()], 0);
+                    $cancelUrl = $successUrl;
+
+                    $this->paymentManager->initPayment($order, $successUrl, $cancelUrl);
+                    switch($order->getPaymentMethod()){
+                        case PaymentMethod::PIX:
+                            $this->addFlash(Toast::SUCCESS, 'Escanei o QR Code para concluir o pagamento.');
+                            return $this->redirectToRoute('user.purchases.details', ['id' => $order->getId()]);
+                            break;
+                        default:
+                            throw new UserFacingException('Método de pagamento online não suportado.');
+                    }
+
+                   /*  if ($payment->getCheckoutUrl()) {
+                        return $this->redirect($payment->getCheckoutUrl());
+                    }
+
+                    $this->addFlash(Toast::SUCCESS, 'Pagamento iniciado com sucesso. Siga as instruções abaixo.');
+                     */
+                    /* $url = $this->paymentStarterService->getCheckoutUrlForOrder($order);
                     return $this->redirectToRoute('user.purchases.details', [
                         'id' => $order->getId(),
                         'checkoutUrl' => $url
-                    ]);
+                    ]); */
                 } catch (InvalidPaymentConfigurationException $e) {
                     $this->logger->critical('[Checkout] Configuração inválida', [
                         'order_id' => $order->getId(),
@@ -134,18 +159,13 @@ class PurchasesController extends AbstractController
                     $this->addFlash(Toast::WARNING, $e->getMessage());
 
                 } catch (\Exception $e) {
-                    /* $checkoutLogger->error('[Checkout] Erro técnico inesperado', [
-                        'order_id' => $order->getId(),
-                        'exception' => $e->getMessage(),
-                        'trace' => $e->getTraceAsString()
-                    ]); */
                     // Se for um erro do SDK do Mercado Pago, ele costuma ter a resposta detalhada
                     $details = method_exists($e, 'getApiResponse') ? $e->getApiResponse()->getContent() : 'Sem detalhes extras';
 
                     $checkoutLogger->error('[Checkout] Erro detalhado do Mercado Pago', [
                         'order_id' => $order->getId(),
                         'error_message' => $e->getMessage(),
-                        'details' => $details, // AQUI VAI APARECER O MOTIVO REAL (ex: "invalid_cpf")
+                        'details' => $details,
                     ]);
                     $this->addFlash(
                         Toast::ERROR,
@@ -164,14 +184,15 @@ class PurchasesController extends AbstractController
 
         $canCustomerCancel = OrderStatus::isCancelable(ActionSource::CUSTOMER, $order->getStatus());
         // Obter Todos os pagamentos relacionados ao pedido para exibir o histórico
-        $payments = $this->orderService->getAllPayments($order);
+        //$payments = $this->orderService->getAllPayments($order);
         return $this->render("user/purchases_details.html.twig", [
             'order' => $order,
             'currentPayment' => $activePayment,
             'paymentForm' => $form == null ? null : $form->createView(),
             'cancelOrderForm' => $canCustomerCancel ? $cancelOrderForm->createView() : null,
             'canCustomerCancel' => $canCustomerCancel,
-            'payments' => $payments,
+            'paymentIntent' => $paymentIntent
+            //'payments' => $payments,
         ]);
     }
 }

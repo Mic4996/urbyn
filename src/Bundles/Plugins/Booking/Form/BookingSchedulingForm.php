@@ -32,7 +32,7 @@ class BookingSchedulingForm extends AbstractType
                 'help' => 'Define até quantos dias à frente o cliente pode visualizar no calendário.',
             ])
             ->add('maxOrdersPerSlot', ChoiceType::class, [
-                'label' => 'Limite de pedidos por janela',
+                'label' => 'Limite de pedidos por janela de 2 horas',
                 'choices' => [
                     'Sem limite' => 0,
                     '1 pedido' => 1,

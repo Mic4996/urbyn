@@ -39,7 +39,7 @@ class PaymentStarterService
         private readonly AbstractOrderService $orderService,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EntityManagerInterface $em,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $checkoutLogger
     ) {
     }
 
@@ -90,7 +90,7 @@ class PaymentStarterService
         $maxAttempts = $this->globalConfig->getMaxAttemptsPerOrder();
 
         if ($paymentsCount >= $maxAttempts) {
-            $this->logger->warning('[Checkout] Limite de tentativas atingido', ['order_id' => $order->getId()]);
+            $this->checkoutLogger->warning('[Checkout] Limite de tentativas atingido', ['order_id' => $order->getId()]);
             throw new UserFacingException(
                 "Você atingiu o limite de {$maxAttempts} tentativas de pagamento. " .
                 "Para sua segurança, este pedido foi cancelado automaticamente."
@@ -115,8 +115,7 @@ class PaymentStarterService
             throw new UserFacingException('Este estabelecimento não configurou um Gateway para ' . $paymentMethod->getLabel());
         }
 
-
-        $this->logger->info('[Checkout] Gerando nova tentativa de pagamento', [
+        $this->checkoutLogger->info('[Checkout] Gerando nova tentativa de pagamento', [
             'order_id' => $order->getId(),
             'attempt' => $paymentsCount + 1,
             'gateway' => $gateway->value
@@ -335,7 +334,7 @@ class PaymentStarterService
                 ]);
                 $stripeCouponId = $coupon->id;
             } catch (\Exception $e) {
-                $this->logger->error('[Stripe] Falha ao criar cupom', ['error' => $e->getMessage()]);
+                $this->checkoutLogger->error('[Stripe] Falha ao criar cupom', ['error' => $e->getMessage()]);
                 throw new \Exception("Erro ao processar desconto no gateway.");
             }
         }
@@ -416,7 +415,7 @@ class PaymentStarterService
         } catch (\Exception $e) {
 
             // Erro: Remove o registro local para não deixar pagamentos "fantasmas"
-            $this->logger->error('[Stripe] Falha ao criar sessão. Removendo pagamento local.', [
+            $this->checkoutLogger->error('[Stripe] Falha ao criar sessão. Removendo pagamento local.', [
                 'payment_id' => $payment->getId(),
                 'error' => $e->getMessage()
             ]);
@@ -459,7 +458,7 @@ class PaymentStarterService
 
         // Comissão da plataforma (convertida para float em Reais)
         $platformFee = (float) ($this->resolvePlatformFee($finalAmount) / 100);
-        
+
         // Descrição para o extrato
         $description = sprintf('Pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
 

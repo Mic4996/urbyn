@@ -4,11 +4,10 @@ namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment;
 
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
-use App\Bundles\PaymentBundle\Enum\PaymentContextType;
-use App\Bundles\PaymentBundle\Enum\Gateway;
-use App\Entity\Abstracts\AbstractOrder;
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
+use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
+use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use MercadoPago\Client\Payment\PaymentClient;
 use MercadoPago\Client\Common\RequestOptions;
@@ -23,69 +22,54 @@ class MercadoPagoPixService
         private readonly LoggerInterface $checkoutLogger
     ) {}
 
-    public function createPixPayment(AbstractOrder $order, string $cpf, float $platformFee): Payment
-    {
-        $seller = $order->getSeller();
-        $mpAccount = $seller->getConnectedAccountByGateway(Gateway::MERCADOPAGO);
-
-        if (!$mpAccount || !$mpAccount->getAccessToken()) {
-            throw new \Exception('Vendedor não possui credenciais do Mercado Pago configuradas.');
-        }
-
-        // Criar Registro Local
-        $payment = (new Payment())
-            ->setGateway(Gateway::MERCADOPAGO)
-            ->setAmount($order->getTotalWithAdjustments())
-            ->setCurrency('brl')
-            ->setStatus(PaymentStatus::CREATED)
-            ->setContextType(PaymentContextType::ORDER)
-            ->setContextId($order->getId())
-            ->setPlatformFee($platformFee)
-            ->setRequiresFeeCollection(false)
-            ->setConnectedAccount($mpAccount)
-            ->setUser($order->getUser())
-            ->setDescription(sprintf('Pedido #%d - %s', $order->getId(), $this->globalConfig->getMarketplaceName()));
-
-        $this->em->persist($payment);
-        $this->em->flush();
-
+    public function createPixPayment(
+        MercadoPagoConnectAccount $mpAccount, 
+        Payment $payment, 
+        Payer $payer, 
+        string $idempotencyKey
+    ): Payment {
         try {
             $client = new PaymentClient();
 
-            // Configurações da requisição com o Access Token do Vendedor (Produção)
             $requestOptions = new RequestOptions();
             $requestOptions->setAccessToken($mpAccount->getAccessToken());
             $requestOptions->setCustomHeaders([
-                "X-Idempotency-Key: pix_order_{$order->getId()}_{$payment->getId()}"
+                "X-Idempotency-Key: {$idempotencyKey}"
             ]);
 
-            $user = $order->getUser();
             $expiresInMin = $this->globalConfig->getSessionExpirationMinutes();
-            $dateDateExpiration = (new \DateTimeImmutable())->modify("+{$expiresInMin} minutes");
+            // Criamos a data de expiração com fuso horário correto
+            $dateExpiration = (new \DateTimeImmutable())->modify("+{$expiresInMin} minutes");
 
-            // Payload para o MP (Checkout Transparente)
+            // No Urbyn, valores são centavos. MP espera float (ex: 150.00)
+            $amount = (float) ($payment->getAmount() / 100);
+            
+            // application_fee (Taxa do Urbyn)
+            $platformFee = $payment->getPlatformFee() > 0 ? (float) ($payment->getPlatformFee() / 100) : null;
+
             $paymentRequest = [
-                "transaction_amount" => (float) ($payment->getAmount() / 100),
-                "description" => $payment->getDescription(),
+                "transaction_amount" => $amount,
+                "description" => $payment->getDescription() ?: "Pagamento Urbyn #{$payment->getId()}",
                 "payment_method_id" => "pix",
                 "external_reference" => (string) $payment->getId(),
                 "application_fee" => $platformFee,
                 "notification_url" => $this->mpConfig->getWebhookUrl(),
-                "date_of_expiration" => $dateDateExpiration->format('Y-m-d\TH:i:s.vP'),
-                "payer" => [
-                    "email" => $user->getEmail(),
-                    "first_name" => $user->getFirstName(),
-                    "last_name" => $user->getLastName(),
-                    "identification" => [
-                        "type" => "CPF", 
-                        "number" => $cpf
-                    ]
-                ]
+                // Formato ISO 8601 compatível com Mercado Pago
+                "date_of_expiration" => $dateExpiration->format('Y-m-d\TH:i:s.vP'),
+                "payer" => $payer->toArray(),
+                "installments" => 1,
             ];
+
+            // Remove nulos para evitar erro de validação na SDK
+            $paymentRequest = array_filter($paymentRequest, fn($v) => !is_null($v));
 
             $mpPayment = $client->create($paymentRequest, $requestOptions);
 
-            // Extrair dados do QR Code
+            // Validação de segurança dos dados de retorno
+            if (!isset($mpPayment->point_of_interaction->transaction_data)) {
+                throw new \Exception("A resposta do Mercado Pago não contém dados de transação PIX.");
+            }
+
             $transactionData = $mpPayment->point_of_interaction->transaction_data;
 
             $payment
@@ -93,7 +77,7 @@ class MercadoPagoPixService
                 ->setPixQrCode($transactionData->qr_code)
                 ->setPixQrCodeBase64($transactionData->qr_code_base64)
                 ->setCheckoutUrl($transactionData->ticket_url)
-                ->setExpiresAt($dateDateExpiration)
+                ->setExpiresAt($dateExpiration)
                 ->setStatus(PaymentStatus::PENDING);
 
             $this->em->flush();
@@ -101,19 +85,21 @@ class MercadoPagoPixService
             return $payment;
 
         } catch (\Exception $e) {
+            $apiResponse = method_exists($e, 'getApiResponse') ? $e->getApiResponse()->getContent() : null;
             
-            $details = method_exists($e, 'getApiResponse') ? $e->getApiResponse()->getContent() : $e->getMessage();
-            
-            $this->checkoutLogger->error('[MP-PIX] Falha na criação do pagamento', [
-                'order_id' => $order->getId(),
-                'details' => $details
+            $this->checkoutLogger->error('[MP-PIX] Erro na criação', [
+                'payment_id' => $payment->getId(),
+                'error' => $e->getMessage(),
+                'api_details' => $apiResponse,
+                // Logar o payload enviado ajuda MUITO a achar erros de CPF/Data
+                'payload_sent' => $paymentRequest ?? 'N/A' 
             ]);
-            
-            // Remove o pagamento local se a API falhar para evitar lixo no banco
+
+            // Soft delete ou remoção para não travar o fluxo do cliente
             $this->em->remove($payment);
             $this->em->flush();
             
-            throw new \Exception("Erro ao gerar Pix: " . $e->getMessage());
+            throw new UserFacingException("Não foi possível gerar o PIX no momento. Tente novamente.");
         }
     }
 }
