@@ -130,6 +130,14 @@
 					</div>
 					{{ form_help(schedulingForm.schedulingMaxDays, { help_attr: { class: ui_help_text_classes() }}) }}
 				</div>
+
+				<div class="space-y-1">
+					{{ form_label(schedulingForm.maxOrdersPerSlot, null, {'label_attr': {'class': ui_label_classes() }}) }}
+					<div class="w-42">
+						{{ form_widget(schedulingForm.maxOrdersPerSlot, { attr: { class: ui_select_classes() } }) }}
+					</div>
+					{{ form_help(schedulingForm.maxOrdersPerSlot, { help_attr: { class: ui_help_text_classes() }}) }}
+				</div>
 			</div>
 		</div>
 

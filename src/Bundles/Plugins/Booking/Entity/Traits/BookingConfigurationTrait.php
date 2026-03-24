@@ -37,6 +37,9 @@ trait BookingConfigurationTrait
     #[ORM\Column(type: Types::BOOLEAN, options: ["default" => false])]
     private bool $isPickupEnabled = true;
 
+    #[ORM\Column(type: Types::INTEGER, options: ["default" => 10])]
+    private int $maxOrdersPerSlot = 10;
+
     public function getDeliveryFeeCents(): int { return $this->deliveryFeeCents; }
     public function setDeliveryFeeCents(int $fee): self { $this->deliveryFeeCents = $fee; return $this; }
     
@@ -116,4 +119,7 @@ trait BookingConfigurationTrait
         $this->isPickupEnabled = $isPickupEnabled;
         return $this;
     }
+
+    public function getMaxOrdersPerSlot(): int { return $this->maxOrdersPerSlot; }
+    public function setMaxOrdersPerSlot(int $max): self { $this->maxOrdersPerSlot = $max; return $this; }
 }

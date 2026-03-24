@@ -84,6 +84,28 @@ class CheckoutProcessor
                 }
 
                 if ($dto->getSchedule()->isScheduled()) {
+
+                    $maxPerSlot = $booking->getMaxOrdersPerSlot();
+                    
+                    // Converte a string do dia vinda do DTO em objeto DateTime
+                    $targetDate = new \DateTimeImmutable($dto->getScheduledDay());
+
+                    // BUSCA REAL-TIME: Alguém ocupou a última vaga enquanto eu preenchia o form
+                    $overloadedSlots = $this->schedulerService->getOverloadedSlotsForDay(
+                        $cart->getBooking()->getWorkspace(),
+                        $maxPerSlot,
+                        $targetDate
+                    );
+
+                    $attemptedSlot = "{$dto->getScheduledDay()}|{$dto->getScheduledHour()}";
+
+                    if (in_array($attemptedSlot, $overloadedSlots)) {
+                        throw new UserFacingException(
+                            "Puxa, este horário ({$dto->getScheduledHour()}) acabou de esgotar. " .
+                            "Por favor, selecione outro horário disponível."
+                        );
+                    }
+
                     // Localizar o DayOption correspondente ao dia enviado
                     $selectedDay = null;
                     foreach ($dayOptions as $dayOption) {
@@ -123,11 +145,8 @@ class CheckoutProcessor
                         $cart->getBooking(),                 // A entidade Booking
                         true                                 // flag para cálculo imediato (ASAP)
                     );
-                    // Adicionamos 30 min para criar uma janela visual no painel.
-                    $endAt = clone $estimatedTime;
-                    $endAt->modify('+30 minutes');
                     $order->setScheduledAt($estimatedTime)
-                          ->setScheduledEndAt($endAt)
+                          ->setScheduledEndAt(null)
                           ->setScheduleType(ScheduleType::IMMEDIATE);
                 }
 

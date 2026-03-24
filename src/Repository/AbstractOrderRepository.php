@@ -29,6 +29,52 @@ class AbstractOrderRepository extends ServiceEntityRepository
         parent::__construct($registry, AbstractOrder::class);
     }
 
+    public function findOverloadedSlots(
+        WorkspaceProfile $seller, 
+        int $maxPerSlot, 
+        \DateTimeImmutable $startDate, 
+        int $daysAhead
+    ): array {
+        if ($maxPerSlot <= 0) return [];
+
+        $endDate = $startDate->modify("+$daysAhead days")->setTime(23, 59, 59);
+
+        $qb = $this->createQueryBuilder('o')
+            ->select("o.scheduledAt, o.scheduledEndAt, COUNT(o.id) as total")
+            ->where('o.seller = :seller')
+            ->andWhere('o.scheduleType = :type')
+            ->andWhere('o.scheduledAt BETWEEN :start AND :end') // Filtro de período
+            ->andWhere('o.status NOT IN (:excludedStatuses)')
+            ->groupBy('o.scheduledAt, o.scheduledEndAt')
+            ->having('COUNT(o.id) >= :maxLimit')
+            ->setParameter('seller', $seller)
+            ->setParameter('type', ScheduleType::SCHEDULED)
+            ->setParameter('start', $startDate->setTime(0, 0, 0))
+            ->setParameter('end', $endDate)
+            ->setParameter('maxLimit', $maxPerSlot)
+            ->setParameter('excludedStatuses', [
+                OrderStatus::CANCELED, 
+                OrderStatus::DRAFT,
+                OrderStatus::REJECTED_END_ESPEDIENT,
+                OrderStatus::REJECTED_NO_STOCK,
+                OrderStatus::COMPLETED
+            ]);
+
+        $results = $qb->getQuery()->getResult();
+
+        $unavailable = [];
+        foreach ($results as $row) {
+            $start = $row['scheduledAt'];
+            $end = $row['scheduledEndAt'];
+
+            if ($start instanceof \DateTimeInterface && $end instanceof \DateTimeInterface) {
+                $unavailable[] = $start->format('Y-m-d') . '|' . $start->format('H:i') . ' - ' . $end->format('H:i');
+            }
+        }
+
+        return $unavailable;
+    }
+
     public function countActiveOrdersByLogistics(WorkspaceProfile $seller): array
     {
         $activeStatuses = [
