@@ -44,6 +44,11 @@ class CheckoutPolicy
                 // Só mostramos "Hoje" se a entrega ainda for tecnicamente hoje (mesmo que após o fechamento)
                 if ($timeDelivery->format('Y-m-d') === $now->format('Y-m-d')) {
                     $canShowToday = true;
+                    $descriptionParts[] = sprintf(
+                        '<span data-schedule-delivery-desc>Receba hoje por volta das <b class="js-hour-up" data-time="%s">%s</b> finalizando agora!</span>',
+                        $timeDelivery->format('H:i'),
+                        $timeDelivery->format('H:i')
+                    );
                 }
             }
 
@@ -53,6 +58,15 @@ class CheckoutPolicy
                 
                 if ($timePickup->format('Y-m-d') === $now->format('Y-m-d')) {
                     $canShowToday = true;
+                    // Se entrega também estiver ativa, este span começa 'hidden' por padrão
+                    $hiddenClass = $booking->isDeliveryEnabled() ? 'hidden' : '';
+                    
+                    $descriptionParts[] = sprintf(
+                        '<span data-schedule-pickup-desc class="%s">Pronto para retirada a partir das <b class="js-hour-up" data-time="%s">%s</b> finalizando agora!</span>',
+                        $hiddenClass,
+                        $timePickup->format('H:i'),
+                        $timePickup->format('H:i')
+                    );
                 }
             }
 

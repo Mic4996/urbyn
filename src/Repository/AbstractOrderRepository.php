@@ -2,8 +2,8 @@
 
 namespace App\Repository;
 
-use App\Bundles\Core\Contracts\Workspace\WorkspaceProfileInterface;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Bundles\Core\Enum\Payment\PaymentMethod;
@@ -27,6 +27,38 @@ class AbstractOrderRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, AbstractOrder::class);
+    }
+
+    public function countActiveOrdersByLogistics(WorkspaceProfile $seller): array
+    {
+        $activeStatuses = [
+            OrderStatus::AWAITING_CONFIRMATION,
+            OrderStatus::CONFIRMED,
+            OrderStatus::PAID,
+            OrderStatus::PROCESSING,
+            OrderStatus::READY,
+            OrderStatus::DELIVERING
+        ];
+
+        $results = $this->createQueryBuilder('o')
+            ->select('o.deliveryType, COUNT(o.id) as total')
+            ->where('o.seller = :seller')
+            ->andWhere('o.status IN (:statuses)')
+            ->groupBy('o.deliveryType')
+            ->setParameter('seller', $seller)
+            ->setParameter('statuses', $activeStatuses)
+            ->getQuery()
+            ->getResult();
+
+        $stats = [DeliveryType::DELIVERY->value => 0, DeliveryType::PICKUP->value => 0];
+        foreach ($results as $row) {
+            $type = $row['deliveryType'] instanceof DeliveryType ? $row['deliveryType']->value : $row['deliveryType'];
+            if (isset($stats[$type])) {
+                $stats[$type] = (int) $row['total'];
+            }
+        }
+
+        return $stats;
     }
 
     /**

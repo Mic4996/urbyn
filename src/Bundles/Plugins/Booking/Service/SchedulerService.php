@@ -8,13 +8,46 @@ use App\Bundles\Core\Entity\Workspace\WeekdayHour;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Plugins\Booking\Entity\Booking;
+use App\Repository\AbstractOrderRepository;
 use DateInterval;
 use DateTimeImmutable;
 use Psr\Log\LoggerInterface;
 
 class SchedulerService
 {
-    public function __construct(private readonly LoggerInterface $logger) {}
+    public function __construct(
+        private readonly AbstractOrderRepository $orderRepository,
+        private readonly LoggerInterface $logger
+    ) {}
+
+    private function getDynamicOffset(WorkspaceProfile $account, DeliveryType $requestedType, Booking $booking): int
+    {
+        $orderStats = $this->orderRepository->countActiveOrdersByLogistics($account);
+        
+        $totalDelivery = $orderStats[DeliveryType::DELIVERY->value] ?? 0;
+        $totalPickup = $orderStats[DeliveryType::PICKUP->value] ?? 0;
+
+        // Obtemos o tempo base definido pelo lojista no Trait
+        $basePrepTime = $booking->getDeliveryPreparationTime(); // Ex: 30
+
+        /**
+         * REGRA DE CARGA:
+         * Para não simplesmente somar 30 min por pedido (o que seria irrealista, pois pedidos 
+         * costumam ser feitos em paralelo), aplicamos um fator de impacto.
+         * * Exemplo: Cada pedido na fila consome 20% do tempo de preparo base como atraso.
+         * Se o preparo é 30min, cada pedido soma 6min extras.
+         */
+        $impactFactor = 0.2; 
+        $extraMinutes = (int) (($totalDelivery + $totalPickup) * ($basePrepTime * $impactFactor));
+
+        // Bônus logístico: Se for entrega e houver muitos pedidos de entrega, adicionamos o tempo de viagem 
+        // uma segunda vez para simular a espera pelo entregador voltar.
+        if ($requestedType->isDelivery() && $totalDelivery > 3) {
+            $extraMinutes += (int) ($booking->getDeliveryTravelTime() * 0.5);
+        }
+
+        return $extraMinutes;
+    }
 
     public function calculateScheduledTime(
         WorkspaceProfile $account,
@@ -24,11 +57,16 @@ class SchedulerService
     ): \DateTimeInterface {
         $now = new \DateTimeImmutable();
         
-        // Calculamos o deslocamento necessário (Preparo + Entrega)
+        // Base do Pedido
         $offsetMinutes = $booking->getDeliveryPreparationTime();
-        if ($deliveryType->isDelivery() && $booking->getDeliveryTravelTime() > 0) {
+        
+        // Setup Base da Logística
+        if ($deliveryType->isDelivery()) {
             $offsetMinutes += $booking->getDeliveryTravelTime();
         }
+
+        // Offset de Carga Dinâmica (Passando o $booking agora)
+        $offsetMinutes += $this->getDynamicOffset($account, $deliveryType, $booking);
 
         $estimated = $now->add(new \DateInterval('PT' . $offsetMinutes . 'M'));
         
