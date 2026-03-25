@@ -53,29 +53,51 @@ class OrderPaymentManager {
 
         // Se for pagamento offline (Dinheiro/Maquininha na entrega)
         if ($order->getPaymentMethod()->isPhysical()) {
-            $dto->type = null;
-            return $dto;
+            $dto->paymentMethod = null;
+            return $dto;        
         }
 
         // Busca o pagamento mais recente no banco
         /** @var Payment|null $activePayment */
         $activePayment = $this->orderService->getLatestPayment($order);
-        $dto->lastPayment = $activePayment;
+        $dto->activePayment = $activePayment;
         
-        if ($activePayment /* && !$activePayment->isExpired() */) {
+        if ($activePayment && !$activePayment->getStatus()->isFinal() && !$activePayment->getStatus()->isRefundPending()) {
 
             $dto->needsAction = true;
             $gateway = $order->getSeller()?->getPaymentMethods()?->getPixOnlineGateway();
 
-            if ($order?->getPaymentMethod() === PaymentMethod::PIX && $gateway?->isMercadoPago()) {
-                $dto->type = 'pix';
-                $dto->data = $activePayment->getPixQrCode(); // Código Copia e Cola
-                $dto->qrCodeBase64 = $activePayment->getPixQrCodeBase64();
-                $dto->expiresAt = $activePayment->getExpiresAt();
-            }else {
-                // Caso seja Stripe ou outro metodo
-                $dto->type = 'url';
-                $dto->data = $activePayment->getCheckoutUrl();
+            if ($gateway?->isMercadoPago()) {
+
+                switch ($order->getPaymentMethod()) {
+
+                    case PaymentMethod::PIX:
+                        $dto->paymentMethod = PaymentMethod::PIX;
+                        $dto->pixCopyPaste = $activePayment->getPixQrCode(); // Código Copia e Cola
+                        $dto->pixQrCodeBase64 = $activePayment->getPixQrCodeBase64();
+                        $dto->expiresAt = $activePayment->getExpiresAt();
+                        return $dto;
+
+                    case PaymentMethod::TICKET:
+                        $dto->paymentMethod = PaymentMethod::TICKET;
+                        $dto->ticketBarcode = $activePayment->getTicketBarcode();
+                        $dto->ticketPdfUrl = $activePayment->getTicketPdfUrl();
+                        $dto->expiresAt = $activePayment->getExpiresAt();
+                        return $dto;
+
+                    case PaymentMethod::CREDIT_CARD:
+                        $dto->paymentMethod = PaymentMethod::CREDIT_CARD;
+                        $dto->checkoutUrl = $activePayment->getCheckoutUrl();
+                        $dto->expiresAt = $activePayment->getExpiresAt();
+                        return $dto;
+                        
+                    default:
+                        return $dto;
+                }
+                    
+
+            } else if ($gateway?->isStripe()) {
+
             }
             
         }

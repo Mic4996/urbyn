@@ -97,5 +97,29 @@ enum PaymentMethod: string
         };
     }
 
-    
+    // is online pix
+    public function isPixOnline(): bool
+    {
+        return match($this) {
+            self::PIX => true,
+            default => false,
+        };
+    }
+
+    public function isTicket(): bool
+    {
+        return match($this) {
+            self::TICKET => true,
+            default => false,
+        };
+    }
+
+    public function isCreditCard(): bool
+    {
+        return match($this) {
+            self::CREDIT_CARD => true,
+            default => false,
+        };
+    }
+
 }

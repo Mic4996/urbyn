@@ -110,8 +110,6 @@ class PurchasesController extends AbstractController
 
         // Obtém a "Intenção de Pagamento" atual e o histórico
         $paymentIntent = $this->paymentManager->getViewData($order);
-        
-        //
         $form = null;
 
         // Verificamos se o pagamento online é pertinente
@@ -126,10 +124,7 @@ class PurchasesController extends AbstractController
                     $successUrl = $this->generateUrl('purchases.details', ['id' => $order->getId()], 0);
                     $cancelUrl = $successUrl;
 
-                    $payment = $this->paymentManager->initPayment($order, $successUrl, $cancelUrl);
-                    echo $payment->getId() . PHP_EOL;
-                    echo $payment->getCheckoutUrl() . PHP_EOL;
-
+                    $this->paymentManager->initPayment($order, $successUrl, $cancelUrl);
                     switch($order->getPaymentMethod()){
                         case PaymentMethod::PIX:
                             $this->addFlash(Toast::SUCCESS, 'Escanei o QR Code para concluir o pagamento.');

@@ -56,6 +56,18 @@ class Payment
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $pixQrCodeBase64 = null;
 
+   /**
+     * Linha digitável do boleto (barcode).
+     */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $ticketBarcode = null;
+
+    /**
+     * URL direta para o PDF do boleto gerado pelo gateway.
+     */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $ticketPdfUrl = null;
+
     // Criar coluna gateway_coupon_id (string, nullable) para armazenar o ID do cupom usado no gateway (ex: Stripe Coupon ID, MP Campaign ID)
     #[ORM\Column(type: Types::STRING, length: 180, nullable: true)]
     private ?string $gatewayCouponId = null;
@@ -211,6 +223,28 @@ class Payment
     public function setPixQrCodeBase64(?string $pixQrCodeBase64): self
     {
         $this->pixQrCodeBase64 = $pixQrCodeBase64;
+        return $this;
+    }
+
+    public function getTicketBarcode(): ?string
+    {
+        return $this->ticketBarcode;
+    }
+
+    public function setTicketBarcode(?string $ticketBarcode): self
+    {
+        $this->ticketBarcode = $ticketBarcode;
+        return $this;
+    }
+
+    public function getTicketPdfUrl(): ?string
+    {
+        return $this->ticketPdfUrl;
+    }
+
+    public function setTicketPdfUrl(?string $ticketPdfUrl): self
+    {
+        $this->ticketPdfUrl = $ticketPdfUrl;
         return $this;
     }
 
