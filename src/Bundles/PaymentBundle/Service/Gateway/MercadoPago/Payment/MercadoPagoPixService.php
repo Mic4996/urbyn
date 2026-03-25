@@ -80,6 +80,7 @@ class MercadoPagoPixService
                 ->setExpiresAt($dateExpiration)
                 ->setStatus(PaymentStatus::PENDING);
 
+            $this->em->persist($payment);
             $this->em->flush();
 
             return $payment;

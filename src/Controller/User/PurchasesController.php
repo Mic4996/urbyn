@@ -109,7 +109,7 @@ class PurchasesController extends AbstractController
 
         // Obtém a "Intenção de Pagamento" atual e o histórico
         $paymentIntent = $this->paymentManager->getViewData($order);
-        var_dump($paymentIntent);exit;
+        
         //
         $form = null;
 

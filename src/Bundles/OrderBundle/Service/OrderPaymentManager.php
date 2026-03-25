@@ -220,6 +220,9 @@ class OrderPaymentManager {
             ->setUser($user)
             ->setDescription($description);
 
+        $this->em->persist($payment);
+        $this->em->flush();
+
         $payer = new Payer(
             $userIden->getFullName(),
             $user->getEmail(),
