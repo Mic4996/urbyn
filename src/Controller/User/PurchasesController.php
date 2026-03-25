@@ -15,6 +15,7 @@ use App\Bundles\OrderBundle\Service\OrderPaymentManager;
 use App\Service\PurchasesService;
 use App\Support\UI\Toast;
 use Psr\Log\LoggerInterface;
+use SebastianBergmann\CodeCoverage\Report\PHP;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -125,7 +126,10 @@ class PurchasesController extends AbstractController
                     $successUrl = $this->generateUrl('purchases.details', ['id' => $order->getId()], 0);
                     $cancelUrl = $successUrl;
 
-                    $this->paymentManager->initPayment($order, $successUrl, $cancelUrl);
+                    $payment = $this->paymentManager->initPayment($order, $successUrl, $cancelUrl);
+                    echo $payment->getId() . PHP_EOL;
+                    echo $payment->getCheckoutUrl() . PHP_EOL;
+
                     switch($order->getPaymentMethod()){
                         case PaymentMethod::PIX:
                             $this->addFlash(Toast::SUCCESS, 'Escanei o QR Code para concluir o pagamento.');
