@@ -3159,6 +3159,9 @@
   .text-yellow-800 {
     color: var(--color-yellow-800);
   }
+  .text-zinc-100 {
+    color: var(--color-zinc-100);
+  }
   .text-zinc-300 {
     color: var(--color-zinc-300);
   }
@@ -4442,6 +4445,13 @@
       }
     }
   }
+  .hover\:bg-zinc-200 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: var(--color-zinc-200);
+      }
+    }
+  }
   .hover\:bg-zinc-700 {
     &:hover {
       @media (hover: hover) {
@@ -4607,6 +4617,13 @@
     &:hover {
       @media (hover: hover) {
         text-decoration-line: underline;
+      }
+    }
+  }
+  .hover\:opacity-90 {
+    &:hover {
+      @media (hover: hover) {
+        opacity: 90%;
       }
     }
   }
@@ -6729,6 +6746,11 @@
   .dark\:bg-yellow-800 {
     &:where(.dark, .dark *) {
       background-color: var(--color-yellow-800);
+    }
+  }
+  .dark\:bg-zinc-100 {
+    &:where(.dark, .dark *) {
+      background-color: var(--color-zinc-100);
     }
   }
   .dark\:bg-zinc-700 {
