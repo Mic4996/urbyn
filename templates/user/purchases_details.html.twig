@@ -81,7 +81,10 @@
                         {% endif %}
                     </div>
 <pre>
-    {{ dump() }}
+    {{ paymentIntent.needsAction ? 'requer ação' : 'não requer ação' }}
+</pre>
+<pre>
+    {{ paymentIntent.type }}
 </pre>
                     {# Seção de Ação do Pagamento Atual #}
                     {% if paymentIntent.needsAction and paymentIntent.type == 'pix' %}
