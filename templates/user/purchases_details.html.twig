@@ -85,7 +85,7 @@
                     </div>
 
                     {# Seção de Ação do Pagamento Atual #}
-                    {% if paymentIntent.needsAction and paymentIntent.type == 'pix' %}
+                    {# {% if paymentIntent.needsAction and paymentIntent.type == 'pix' %}
                         <div class="p-6 bg-zinc-50 dark:bg-zinc-900/50 rounded-xl border border-zinc-200 dark:border-zinc-800 text-center">
                             <h4 class="text-sm font-bold text-zinc-900 dark:text-zinc-100 mb-4">Escaneie o QR Code para pagar</h4>
                             
@@ -110,7 +110,7 @@
                                 </p>
                             {% endif %}
                         </div>
-                    {% endif %}
+                    {% endif %} #}
 
                     {# Historico de transaçoes #}
                     {% if paymentIntent.history|length > 0 %}
