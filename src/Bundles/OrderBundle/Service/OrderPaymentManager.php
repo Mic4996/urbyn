@@ -62,7 +62,7 @@ class OrderPaymentManager {
         $activePayment = $this->orderService->getLatestPayment($order);
         $dto->lastPayment = $activePayment;
         
-        if ($activePayment && !$activePayment->isExpired()) {
+        if ($activePayment /* && !$activePayment->isExpired() */) {
 
             $dto->needsAction = true;
             $gateway = $order->getSeller()?->getPaymentMethods()?->getPixOnlineGateway();
