@@ -46,16 +46,16 @@ class OrderPaymentManager {
         $dto->history = $this->orderService->getAllPayments($order);
         
         // Se o pedido já está pago no banco
-        if ($order->getStatus()->isPaid()) {
+        /* if ($order->getStatus()->isPaid()) {
             $dto->isPaid = true;
             return $dto;
-        }
+        } */
 
         // Se for pagamento offline (Dinheiro/Maquininha na entrega)
-        if ($order->getPaymentMethod()->isPhysical()) {
+       /*  if ($order->getPaymentMethod()->isPhysical()) {
             $dto->type = null;
             return $dto;
-        }
+        } */
 
         // Busca o pagamento mais recente no banco
         /** @var Payment|null $activePayment */
