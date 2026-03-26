@@ -5,6 +5,7 @@ namespace App\Bundles\OrderBundle\Service;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Order\AdjustmentType;
 use App\Bundles\Core\Enum\Payment\PaymentMethod;
+use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\DTO\PaymentViewDto;
@@ -18,10 +19,10 @@ use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPre
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoTicketService;
 use App\Bundles\PaymentBundle\DTO\Payer;
 use App\Bundles\PaymentBundle\DTO\PaymentItem;
+use App\Bundles\PaymentBundle\Service\Gateway\Stripe\StripeCheckoutService;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
-use App\Repository\AbstractOrderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -33,7 +34,8 @@ class OrderPaymentManager {
         private readonly AbstractOrderService $orderService,
         private readonly PaymentService $paymentService,
         private readonly PaymentBundleGlobalConfig $globalConfig,
-        private readonly StripeGatewayConfig $stripeGatewayConfig,
+        private readonly StripeGatewayConfig $stripeConfig,
+        private readonly MercadoPagoGatewayConfig $mpConfig,
         private readonly MercadoPagoPixService $mpPixService,
         private readonly MercadoPagoTicketService $mpTicketService,
         private readonly MercadoPagoPreferenceService $mpPreferenceService,
@@ -189,6 +191,9 @@ class OrderPaymentManager {
             throw new UserFacingException('Este estabelecimento não configurou um Gateway para ' . $paymentMethod->getLabel());
         }
 
+        // --- VALIDAÇÃO DE SEGURANÇA (PLATAFORMA) ---
+        $this->validateGatewayAvailability($gateway, $paymentMethod);
+
         $this->checkoutLogger->info('[Checkout] Gerando nova tentativa de pagamento', [
             'order_id' => $order->getId(),
             'attempt' => $paymentsCount + 1,
@@ -203,6 +208,36 @@ class OrderPaymentManager {
                 default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
             };
         });
+    }
+
+    private function validateGatewayAvailability(Gateway $gateway, PaymentMethod $method): void
+    {
+        $config = match ($gateway) {
+            Gateway::STRIPE => $this->stripeConfig,
+            Gateway::MERCADOPAGO => $this->mpConfig,
+            default => throw new \Exception("Configuração não encontrada para o gateway {$gateway->value}"),
+        };
+
+        // Verifica se o Gateway está ativo globalmente na plataforma
+        if (!$config->isEnabled()) {
+            throw new UserFacingException(
+                sprintf("O pagamento via %s está temporariamente indisponível. Por favor, escolha outro método.", $config->getDisplayName())
+            );
+        }
+
+        // Verifica se o método específico está ativo na plataforma
+        $isMethodEnabled = match (true) {
+            $method->isPix() => $config->isPixEnabled(),
+            $method->isTicket() => $config->isTicketEnabled(),
+            $method->isCreditCard() => $config->isCreditCardEnabled(),
+            default => false,
+        };
+
+        if (!$isMethodEnabled) {
+            throw new UserFacingException(
+                sprintf("Pagamentos via %s não estão disponíveis no momento. Por favor, selecione outra opção.", $method->getLabel())
+            );
+        }
     }
 
     private function initStripePayment(
