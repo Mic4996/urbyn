@@ -59,6 +59,7 @@ class PaymentService
      */
     public function syncWithGateway(Payment $payment): PaymentStatus
     {
+
         if ($payment->getStatus()->isFinal()) {
             return $payment->getStatus();
         }
@@ -66,7 +67,7 @@ class PaymentService
         foreach ($this->syncers as $syncer) {
             if ($syncer->supports($payment->getGateway())) {
                 $newStatus = $syncer->getRemoteStatus($payment);
-                
+               
                 if ($newStatus && $newStatus !== $payment->getStatus()) {
                     try {
                         $this->paymentSyncService->sync($payment);

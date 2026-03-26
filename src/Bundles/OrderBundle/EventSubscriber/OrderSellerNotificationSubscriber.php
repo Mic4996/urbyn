@@ -67,6 +67,17 @@ class OrderSellerNotificationSubscriber implements EventSubscriberInterface
             );
             return;
         }
+
+        // Se o sistema cancelou (ex: Pix expirou)
+        if ($source === ActionSource::PAYMENT_GATEWAY) {
+            $this->notificationService->notifyWorkspace(
+                $workspace->getId(),
+                "Pagamento não identificado 💸",
+                "O pedido **#{$order->getId()}** foi cancelado automaticamente porque o prazo de pagamento expirou sem confirmação do gateway.",
+                Notification::TYPE_WARNING,
+                $this->linkRegistry->getAdminLink($order)
+            );
+        }
     }
 
     public function onOrderCreated(OrderCreatedEvent $event): void

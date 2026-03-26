@@ -156,7 +156,7 @@ class PurchasesController extends AbstractController
                     // Se for um erro do SDK do Mercado Pago, ele costuma ter a resposta detalhada
                     $details = method_exists($e, 'getApiResponse') ? $e->getApiResponse()->getContent() : 'Sem detalhes extras';
 
-                    $checkoutLogger->error('[Checkout] Erro detalhado do Mercado Pago', [
+                    $checkoutLogger->error('[Checkout] Erro detalhado da integração', [
                         'order_id' => $order->getId(),
                         'error_message' => $e->getMessage(),
                         'details' => $details,

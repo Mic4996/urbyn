@@ -2,6 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\Service\Gateway\Stripe;
 
+use App\Bundles\Core\Enum\Payment\PaymentMethod;
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\DTO\Payer;
 use App\Bundles\PaymentBundle\Entity\Payment;
@@ -25,6 +26,7 @@ class StripeCheckoutService
         StripeConnectAccount $connectAccount,
         Payment $payment,
         Payer $payer,
+        PaymentMethod $paymentMethod,
         array $lineItems,
         int $totalDiscount,
         \DateTimeInterface $expiresAt,
@@ -54,15 +56,22 @@ class StripeCheckoutService
         }
 
         try {
-            // Mapeamento do Pagador
-            //$payerData = $this->payerMapper->map($payer);
-
             // Parâmetros da Sessão
             $sessionParams = [
                 'mode' => 'payment',
                 'client_reference_id' => (string) $payment->getId(),
                 'line_items' => $lineItems,
                 'customer_email' => $payer->getEmail(),
+                'payment_method_types' => $this->mapPaymentMethod($paymentMethod),
+                // Se for Boleto, o Stripe exige configurações adicionais de expiração:
+                'payment_method_options' => [
+                    'boleto' => [
+                        'expires_after_days' => 3,
+                    ],
+                    'pix' => [
+                        'expires_after_seconds' => 1800, // 30 minutos
+                    ],
+                ],
                 'payment_intent_data' => array_filter([
                     'application_fee_amount' => $payment->getPlatformFee(),
                     'description' => $payment->getDescription(),
@@ -112,5 +121,15 @@ class StripeCheckoutService
 
             throw new \Exception("Não foi possível gerar a sessão de pagamento no Stripe.");
         }
+    }
+
+    private function mapPaymentMethod(PaymentMethod $method): array
+    {
+        return match (true) {
+            $method->isCreditCard() => ['card'],
+            $method->isPix()        => ['pix'],
+            $method->isTicket()     => ['boleto'],
+            default                 => ['card'], // Fallback seguro
+        };
     }
 }

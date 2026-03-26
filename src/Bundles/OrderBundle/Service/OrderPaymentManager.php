@@ -202,7 +202,7 @@ class OrderPaymentManager {
         return $this->em->wrapInTransaction(function() use ($order, $seller, $payer, $paymentMethod, $successUrl, $cancelUrl, $gateway) {
 
             return match ($gateway) {
-                Gateway::STRIPE => $this->initStripePayment($order, $seller, $payer, $successUrl, $cancelUrl),
+                Gateway::STRIPE => $this->initStripePayment($order, $seller, $payer, $paymentMethod, $successUrl, $cancelUrl),
                 Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $payer, $paymentMethod, $successUrl, $cancelUrl),
                 default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
             };
@@ -243,6 +243,7 @@ class OrderPaymentManager {
         AbstractOrder $order,
         WorkspaceProfile $seller,
         Payer $payer,
+        PaymentMethod $paymentMethod,
         string $successUrl,
         string $cancelUrl
     ): Payment {
@@ -282,6 +283,7 @@ class OrderPaymentManager {
             $stripeAccount,
             $payment,
             $payer,
+            $paymentMethod,
             $items,
             $discount,
             $expires,
@@ -401,8 +403,8 @@ class OrderPaymentManager {
      */
     private function resolvePlatformFee(int $amount): int
     {
-        $percent = $this->stripeGatewayConfig->getPlatformFeePercent(); // 1.80
-        $fixed = $this->stripeGatewayConfig->getPlatformFeeFixed();     // 95
+        $percent = $this->globalConfig->getPlatformFeePercent(); // 1.80
+        $fixed = $this->globalConfig->getPlatformFeeFixed();     // 95
 
         $variablePart = $amount * ($percent / 100);
 
@@ -414,15 +416,14 @@ class OrderPaymentManager {
         $now = new \DateTime();
         $configMinutes = $this->globalConfig->getSessionExpirationMinutes();
         
-        // Definimos a expiração teórica baseada no YAML
+        // Definição da expiração teórica baseada no YAML
         $expiration = (clone $now)->modify("+{$configMinutes} minutes");
 
-        // Verificamos o agendamento
+        // Verificação do agendamento (scheduledAt)
         $scheduledAt = $order->getScheduledAt();
         
         if ($scheduledAt instanceof \DateTimeInterface) {
-            // Criamos um limite de "tolerância" para o pagamento. 
-            // Se o agendamento for em menos de 10 minutos, o pedido já é considerado "vencido" para novos pagamentos.
+            // Limite de segurança: 10 minutos antes do agendamento
             $limitToPay = (clone $scheduledAt)->modify('-10 minutes');
 
             // Se o horário atual já passou do limite de segurança do agendamento
@@ -432,10 +433,19 @@ class OrderPaymentManager {
                 );
             }
 
-            // Se a expiração padrão do YAML for além do horário do agendamento, encurtamos ela.
-            if ($scheduledAt < $expiration) {
+            // Se a expiração padrão for além do limite do agendamento, encurtamos ela.
+            if ($expiration > $limitToPay) {
                 $expiration = $limitToPay;
             }
+        }
+
+        // --- GARANTIA DE MÍNIMO DE 30 MINUTOS ---
+        // Calculamos a diferença em minutos entre agora e a expiração definida
+        $diffInMinutes = ($expiration->getTimestamp() - $now->getTimestamp()) / 60;
+
+        if ($diffInMinutes < 30) {
+            // Forçamos o mínimo de 30 minutos a partir de agora
+            $expiration = (clone $now)->modify('+30 minutes');
         }
 
         // Garantia final: Se por algum erro de cálculo a expiração for menor ou igual a agora

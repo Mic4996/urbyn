@@ -94,7 +94,7 @@ final class SyncStripePaymentHandler
                 return;
             }
 
-            $stripeStatus = 'canceled'; // $syncData['status'];
+            $stripeStatus = $syncData['status'];
 
             $this->logger->info('[Stripe Sync Worker] Sincronizando pagamento.', [
                 'payment_id' => $payment->getId(),

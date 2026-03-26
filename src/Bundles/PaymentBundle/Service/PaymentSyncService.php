@@ -20,6 +20,13 @@ class PaymentSyncService
             return;
         }
 
+        // Usamos trim() para garantir que espaços em branco não passem como ID válido
+        $transactionId = trim((string) $payment->getGatewayTransactionId());
+        $sessionId = trim((string) $payment->getGatewaySessionId());
+
+        // Atribui o TransactionId se não for vazio, caso contrário tenta a Session
+        $gatwayId = !empty($transactionId) ? $transactionId : (!empty($sessionId) ? $sessionId : null);
+
         match ($payment->getGateway()) {
             Gateway::MERCADOPAGO => $this->bus->dispatch(
                 new SyncMercadoPagoPaymentMessage(
@@ -27,7 +34,7 @@ class PaymentSyncService
                 )
             ),
             Gateway::STRIPE => $this->bus->dispatch(
-                new SyncStripePaymentMessage($payment->getGatewayTransactionId() ?? $payment->getGatewaySessionId())
+                new SyncStripePaymentMessage($gatwayId)
             ),
             default => null
         };
