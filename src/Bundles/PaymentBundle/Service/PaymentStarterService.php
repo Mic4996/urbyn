@@ -26,6 +26,9 @@ use MercadoPago\Exceptions\MPApiException;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/**
+ * @deprecated
+ */
 class PaymentStarterService
 {
     public function __construct(

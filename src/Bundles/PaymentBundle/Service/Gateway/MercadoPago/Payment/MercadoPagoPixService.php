@@ -5,7 +5,6 @@ namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment;
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
-use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,7 +17,6 @@ class MercadoPagoPixService
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly MercadoPagoGatewayConfig $mpConfig,
-        private readonly PaymentBundleGlobalConfig $globalConfig,
         private readonly LoggerInterface $checkoutLogger
     ) {}
 
@@ -26,6 +24,7 @@ class MercadoPagoPixService
         MercadoPagoConnectAccount $mpAccount, 
         Payment $payment, 
         Payer $payer, 
+        \DateTime $expiresAt, 
         string $idempotencyKey
     ): Payment {
         try {
@@ -36,10 +35,6 @@ class MercadoPagoPixService
             $requestOptions->setCustomHeaders([
                 "X-Idempotency-Key: {$idempotencyKey}"
             ]);
-
-            $expiresInMin = $this->globalConfig->getSessionExpirationMinutes();
-            // Criamos a data de expiração com fuso horário correto
-            $dateExpiration = (new \DateTimeImmutable())->modify("+{$expiresInMin} minutes");
 
             // No Urbyn, valores são centavos. MP espera float (ex: 150.00)
             $amount = (float) ($payment->getAmount() / 100);
@@ -55,9 +50,8 @@ class MercadoPagoPixService
                 "application_fee" => $platformFee,
                 "notification_url" => $this->mpConfig->getWebhookUrl(),
                 // Formato ISO 8601 compatível com Mercado Pago
-                "date_of_expiration" => $dateExpiration->format('Y-m-d\TH:i:s.vP'),
-                "payer" => $payer->toArray(),
-                "installments" => 1,
+                "date_of_expiration" => $expiresAt->format('Y-m-d\TH:i:s.vP'),
+                "payer" => $payer->toArray()
             ];
 
             // Remove nulos para evitar erro de validação na SDK
@@ -77,7 +71,7 @@ class MercadoPagoPixService
                 ->setPixQrCode($transactionData->qr_code)
                 ->setPixQrCodeBase64($transactionData->qr_code_base64)
                 ->setCheckoutUrl($transactionData->ticket_url)
-                ->setExpiresAt($dateExpiration)
+                ->setExpiresAt($expiresAt)
                 ->setStatus(PaymentStatus::PENDING);
 
             $this->em->persist($payment);

@@ -186,6 +186,53 @@ const Urbyn = {
             if (el.textContent) el.textContent = applyMask(el.textContent);
         });
     },
+
+    boletoMask: function() {
+        const applyMask = (value) => {
+            let cleanValue = value.replace(/\D/g, '');
+            
+            // Limita ao tamanho padrão de linha digitável (47 ou 48 caracteres)
+            if (cleanValue.length > 48) cleanValue = cleanValue.slice(0, 48);
+
+            let formatted = '';
+            if (cleanValue.length > 0) {
+                // Bloco 1: 00000.00000
+                formatted = cleanValue.slice(0, 5);
+                if (cleanValue.length > 5) formatted += '.' + cleanValue.slice(5, 10);
+                
+                // Bloco 2: 00000.000000
+                if (cleanValue.length > 10) formatted += ' ' + cleanValue.slice(10, 15);
+                if (cleanValue.length > 15) formatted += '.' + cleanValue.slice(15, 21);
+                
+                // Bloco 3: 00000.000000
+                if (cleanValue.length > 21) formatted += ' ' + cleanValue.slice(21, 26);
+                if (cleanValue.length > 26) formatted += '.' + cleanValue.slice(26, 32);
+                
+                // Bloco 4: Digito Verificador (1 digito)
+                if (cleanValue.length > 32) formatted += ' ' + cleanValue.slice(32, 33);
+                
+                // Bloco 5: Vencimento + Valor
+                if (cleanValue.length > 33) formatted += ' ' + cleanValue.slice(33);
+            }
+            return formatted;
+        };
+
+        // Lida com Elementos de Texto (Estáticos)
+        const elements = document.querySelectorAll('[data-boleto-format]');
+        elements.forEach(el => {
+            if (el.textContent) el.textContent = applyMask(el.textContent.trim());
+        });
+        
+        // Se precisar de inputs no futuro:
+        const inputs = document.querySelectorAll('input[data-boleto-mask]');
+        inputs.forEach(input => {
+            input.addEventListener('input', (e) => {
+                e.target.value = applyMask(e.target.value);
+            });
+            if (input.value) input.value = applyMask(input.value);
+        });
+    },
+
     /**
      * Inicializa o gerenciamento de upload de imagens (Capa/Logo e etc)
      * Melhora: Só desabilita o submit se o campo for obrigatório
@@ -458,6 +505,7 @@ const Urbyn = {
         this.initImageUploads();
         this.phoneMask();
         this.cpfMask();
+        this.boletoMask();
         this.categorySelect();
         this.initAlerts();
     }

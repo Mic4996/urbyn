@@ -2,53 +2,27 @@
 
 namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago;
 
-use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
-use App\Bundles\PaymentBundle\Exception\InvalidPaymentConfigurationException;
-
 class MercadoPagoPaymentMethodsResolver
 {
-    public function __construct(
-        private readonly MercadoPagoGatewayConfig $config
-    ) {}
-
     /**
-     * Resolve as configurações de pagamento, permitindo definir um método preferencial.
-     * * @param string|null $preferredOption Ex: 'pix'
+     * Retorna a configuração fixa para permitir apenas Cartão de Crédito no Checkout Pro.
      */
-    public function resolve(?string $preferredOption = null): array
+    public function resolve(): array
     {
-        $excludedMethods = [];
-        $excludedTypes   = [];
-
-        $methods = [
-            'pix'         => $this->config->isPixEnabled(),
-            'credit_card' => $this->config->isCreditCardEnabled(),
-            'ticket'      => $this->config->isTicketEnabled(),
+        return [
+            // Excluímos métodos específicos (como o PIX)
+            'excluded_payment_methods' => [
+                ['id' => 'pix']
+            ],
+            // Excluímos tipos de pagamento (como Boleto/Ticket)
+            'excluded_payment_types' => [
+                ['id' => 'ticket'],
+                ['id' => 'bank_transfer']
+            ],
+            // Definimos o limite de parcelas
+            'installments' => 12,
+            // Opcional: define o cartão como aba padrão
+            'default_payment_method_id' => null 
         ];
-
-        // Validação crítica
-        if (!array_filter($methods)) {
-            throw new InvalidPaymentConfigurationException(
-                'Nenhum método de pagamento habilitado no Mercado Pago.'
-            );
-        }
-
-        // Monta exclusões
-        if (!$methods['pix']) $excludedMethods[] = ['id' => 'pix'];
-        if (!$methods['credit_card']) $excludedTypes[] = ['id' => 'credit_card'];
-        if (!$methods['ticket']) $excludedTypes[] = ['id' => 'ticket'];
-
-        $response = [
-            'excluded_payment_methods' => $excludedMethods,
-            'excluded_payment_types'   => $excludedTypes,
-            'installments'             => 1,
-        ];
-
-        // Define a preferência apenas se ela estiver habilitada no sistema
-        if ($preferredOption && ($methods[$preferredOption] ?? false) && $preferredOption === 'pix') {
-            $response['default_payment_method_id'] = $preferredOption;
-        }
-
-        return $response;
     }
 }

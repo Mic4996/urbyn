@@ -33,7 +33,6 @@ payment_bundle:
             enabled: true
             client_id: '%env(MERCADOPAGO_CLIENT_ID)%'
             client_secret: '%env(MERCADOPAGO_CLIENT_SECRET)%'
-            access_token: '%env(MERCADOPAGO_ACCESS_TOKEN)%'
             gateway_fees:
                 credit_card: { percentage: 4.98, fixed_fee: 0, international_extra: 0.0 }
                 pix: { percentage: 0.99, fixed_fee: 0 }

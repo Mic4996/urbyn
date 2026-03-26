@@ -12,6 +12,7 @@ payment_bundle:
                 ticket: { enabled: false }
         mercadopago:
             test_mode: false
+            access_token: '%env(MERCADOPAGO_ACCESS_TOKEN)%'
             payment_methods:
                 credit_card: { enabled: false }
                 pix: { enabled: true }

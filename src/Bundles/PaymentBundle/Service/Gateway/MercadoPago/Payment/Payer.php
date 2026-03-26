@@ -2,6 +2,8 @@
 
 namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment;
 
+use App\Entity\UserAddress;
+
 class Payer
 {
     private string $firstName;
@@ -9,6 +11,7 @@ class Payer
     private string $email;
     private string $documentType;
     private string $documentNumber;
+    private array $address = [];
 
     public function __construct(
         string $fullName,
@@ -63,11 +66,30 @@ class Payer
     }
 
     /**
-     * Retorna o array formatado para a requisição do Mercado Pago.
+     * Mapeia a entidade UserAddress do Urbyn para o formato do Mercado Pago
      */
+    public function setAddress(?UserAddress $userAddress = null): self
+    {
+        if (!$userAddress) {
+            $this->address = [];
+            return $this;
+        }
+
+        $this->address = [
+            "zip_code"      => preg_replace('/\D/', '', $userAddress->getPostalCode()),
+            "street_name"   => $userAddress->getStreet(),
+            "street_number" => $userAddress->getNumber() ?? "SN", // MP exige número
+            "neighborhood"  => $userAddress->getNeighborhood(),
+            "city"          => $userAddress->getCity(),
+            "federal_unit"  => strtoupper($userAddress->getState()) // UF (ex: SP, RJ)
+        ];
+
+        return $this;
+    }
+
     public function toArray(): array
     {
-        return [
+        $data = [
             "email" => $this->email,
             "first_name" => $this->firstName,
             "last_name" => $this->lastName,
@@ -76,5 +98,11 @@ class Payer
                 "number" => $this->documentNumber
             ]
         ];
+
+        if (!empty($this->address)) {
+            $data["address"] = $this->address;
+        }
+
+        return $data;
     }
 }

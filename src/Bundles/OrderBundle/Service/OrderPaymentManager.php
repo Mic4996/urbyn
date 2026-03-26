@@ -3,6 +3,7 @@
 namespace App\Bundles\OrderBundle\Service;
 
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Order\AdjustmentType;
 use App\Bundles\Core\Enum\Payment\PaymentMethod;
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
@@ -13,6 +14,8 @@ use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPixService;
+use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPreferenceService;
+use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoTicketService;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\Payer;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Entity\Abstracts\AbstractOrder;
@@ -20,6 +23,8 @@ use App\Exception\UserFacingException;
 use App\Repository\AbstractOrderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+
+use function Symfony\Component\String\u;
 
 class OrderPaymentManager {
 
@@ -29,6 +34,8 @@ class OrderPaymentManager {
         private readonly PaymentBundleGlobalConfig $globalConfig,
         private readonly StripeGatewayConfig $stripeGatewayConfig,
         private readonly MercadoPagoPixService $mpPixService,
+        private readonly MercadoPagoTicketService $mpTicketService,
+        private readonly MercadoPagoPreferenceService $mpPreferenceService,
         private AbstractOrderRepository $orderRepo,
         private PaymentRepository $paymentRepo,
         private EntityManagerInterface $em,
@@ -109,7 +116,7 @@ class OrderPaymentManager {
     /**
      * Inicia ou Reinicia um pagamento
      */
-    public function initPayment(AbstractOrder $order, string $successUrl, string $cancelUrl): Payment {
+    public function initPayment(AbstractOrder $order, Payer $payer, string $successUrl, string $cancelUrl): Payment {
 
         // Gestão de Pagamentos Existentes
         /** @var array<Payment>|null $payments */
@@ -166,6 +173,12 @@ class OrderPaymentManager {
             case $paymentMethod->isPix():
                 $gateway = $sellerPaymentMethods->getPixOnlineGateway();
                 break;
+            case $paymentMethod->isTicket():
+                $gateway = $sellerPaymentMethods->getTicketOnlineGateway();
+                break;
+            case $paymentMethod->isCreditCard():
+                $gateway = $sellerPaymentMethods->getCardOnlineGateway();
+                break;
             default:
                 throw new UserFacingException('Método de pagamento online não suportado.');
         }
@@ -180,11 +193,11 @@ class OrderPaymentManager {
             'gateway' => $gateway->value
         ]);
 
-        return $this->em->wrapInTransaction(function() use ($order, $seller, $paymentMethod, $successUrl, $cancelUrl, $gateway) {
+        return $this->em->wrapInTransaction(function() use ($order, $seller, $payer, $paymentMethod, $successUrl, $cancelUrl, $gateway) {
 
             return match ($gateway) {
                 //Gateway::STRIPE => $this->initStripePayment($order, $seller, $successUrl, $cancelUrl),
-                Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $paymentMethod, $successUrl, $cancelUrl),
+                Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $payer, $paymentMethod, $successUrl, $cancelUrl),
                 default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
             };
         });
@@ -195,7 +208,8 @@ class OrderPaymentManager {
 
     private function initMercadoPagoPayment(
         AbstractOrder $order, 
-        WorkspaceProfile $seller, 
+        WorkspaceProfile $seller,
+        Payer $payer,
         PaymentMethod $paymentMethod,
         string $successUrl, 
         string $cancelUrl
@@ -206,8 +220,7 @@ class OrderPaymentManager {
             throw new UserFacingException('Seu usuário não foi encontrado para iniciar o pagamento.');
         }
 
-        $userIden = $user->getIdentification();
-        if ($userIden == null || !$userIden->canTransact()) {
+        if (!$user->getIdentification()?->canTransact()) {
             throw new UserFacingException("Encontramos um problema com sua identificação. Por favor, verifique o status da mesma em seu perfil.");
         }
 
@@ -226,7 +239,11 @@ class OrderPaymentManager {
         $platformFee = $this->resolvePlatformFee($finalAmount);
 
         // Descrição para o extrato
-        $description = sprintf('Pedido #%d no %s', $order->getId(), $this->globalConfig->getMarketplaceName());
+        $description = sprintf('Pedido #%d %s | %s', 
+            $order->getId(), 
+            u($seller->getName())->truncate(30, '...'),
+            $this->globalConfig->getMarketplaceName()
+        );
 
         // Registro do pagamento local
         $payment = (new Payment())
@@ -245,12 +262,7 @@ class OrderPaymentManager {
         $this->em->persist($payment);
         $this->em->flush();
 
-        $payer = new Payer(
-            $userIden->getFullName(),
-            $user->getEmail(),
-            $userIden->getDocumentCpf(),
-            'CPF'
-        );
+        $expires = $this->resolveExpirationDateTime($order);
 
         switch ($paymentMethod) {
             case PaymentMethod::PIX:
@@ -259,13 +271,43 @@ class OrderPaymentManager {
                     $mpAccount,
                     $payment,
                     $payer,
+                    $expires,
                     "pix_order_id_{$order->getId()}"
                 );
-                break;
+
+            case PaymentMethod::TICKET:
+
+                return $this->mpTicketService->createTicketPayment(
+                    $mpAccount,
+                    $payment,
+                    $payer,
+                    $expires,
+                    "ticket_order_id_{$order->getId()}"
+                );
+
+            case PaymentMethod::CREDIT_CARD:
+
+                // Preparamos os itens para a tela do Mercado Pago
+                $items = $this->mapOrderItemsToMp($order);
+
+                // Remover Endereço do pagador para nao gerar erro de cidade
+                $payer->setAddress(null);
+
+                return $this->mpPreferenceService->createCardPreference(
+                    $mpAccount,
+                    $payment,
+                    $payer,
+                    $expires,
+                    $items,
+                    $successUrl,
+                    $cancelUrl,
+                    $successUrl, // Pending URL redireciona para sucesso no Urbyn
+                    "card_order_{$order->getId()}"
+                );
+
             default:
                 throw new UserFacingException('Método de pagamento não suportado.');
         }
-
     }
 
     /**
@@ -280,6 +322,88 @@ class OrderPaymentManager {
         $variablePart = $amount * ($percent / 100);
 
         return (int) round($variablePart + $fixed);
+    }
+
+    private function resolveExpirationDateTime(AbstractOrder $order): \DateTime
+    {
+        $now = new \DateTime();
+        $configMinutes = $this->globalConfig->getSessionExpirationMinutes();
+        
+        // Definimos a expiração teórica baseada no YAML
+        $expiration = (clone $now)->modify("+{$configMinutes} minutes");
+
+        // Verificamos o agendamento
+        $scheduledAt = $order->getScheduledAt();
+        
+        if ($scheduledAt instanceof \DateTimeInterface) {
+            // Criamos um limite de "tolerância" para o pagamento. 
+            // Se o agendamento for em menos de 10 minutos, o pedido já é considerado "vencido" para novos pagamentos.
+            $limitToPay = (clone $scheduledAt)->modify('-10 minutes');
+
+            // Se o horário atual já passou do limite de segurança do agendamento
+            if ($now > $limitToPay) {
+                throw new UserFacingException(
+                    "Não é mais possível realizar o pagamento online pois o horário do agendamento está muito próximo ou já passou."
+                );
+            }
+
+            // Se a expiração padrão do YAML for além do horário do agendamento, encurtamos ela.
+            if ($scheduledAt < $expiration) {
+                $expiration = $limitToPay;
+            }
+        }
+
+        // Garantia final: Se por algum erro de cálculo a expiração for menor ou igual a agora
+        if ($expiration <= $now) {
+            throw new UserFacingException("O tempo para pagamento deste pedido expirou.");
+        }
+
+        return $expiration;
+    }
+
+    /**
+     * Converte os itens do pedido para o formato que o Mercado Pago espera na tela de Checkout.
+     * Importante: O MP espera valores em FLOAT (reais), então dividimos por 100.
+     */
+    private function mapOrderItemsToMp(AbstractOrder $order): array
+    {
+        $items = [];
+        foreach ($order->getItems() as $item) {
+            $items[] = [
+                "title" => u($item->getItemName())->truncate(255)->toString(),
+                "quantity" => $item->getQuantity(),
+                "unit_price" => (float) ($item->getUnitPriceCents() / 100), // Converte centavos para reais
+                "currency_id" => "BRL"
+            ];
+        }
+
+        $adjustments = $this->getTotalDiscount($order);
+        if ($adjustments < 0) {
+            $items[] = [
+                "title" => "Descontos e Promoções",
+                "quantity" => 1,
+                "unit_price" => (float) (($adjustments * -1) / 100), // Valor Negativo
+                "currency_id" => "BRL"
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * Soma todos os ajustes do tipo SUBTRACT (descontos) em centavos.
+     */
+    private function getTotalDiscount(AbstractOrder $order): int
+    {
+        $totalDiscount = 0;
+
+        foreach ($order->getAdjustments() as $adjustment) {
+            if ($adjustment->getType() === AdjustmentType::SUBTRACT) {
+                $totalDiscount += $adjustment->getAmount();
+            }
+        }
+
+        return $totalDiscount;
     }
 
 }
