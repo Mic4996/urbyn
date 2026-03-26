@@ -17,6 +17,7 @@ use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPix
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPreferenceService;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoTicketService;
 use App\Bundles\PaymentBundle\DTO\Payer;
+use App\Bundles\PaymentBundle\DTO\PaymentItem;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
@@ -36,8 +37,7 @@ class OrderPaymentManager {
         private readonly MercadoPagoPixService $mpPixService,
         private readonly MercadoPagoTicketService $mpTicketService,
         private readonly MercadoPagoPreferenceService $mpPreferenceService,
-        private AbstractOrderRepository $orderRepo,
-        private PaymentRepository $paymentRepo,
+        private readonly StripeCheckoutService $stripeCheckoutService,
         private EntityManagerInterface $em,
         private LoggerInterface $checkoutLogger
     ) {}
@@ -101,12 +101,14 @@ class OrderPaymentManager {
                     default:
                         return $dto;
                 }
-                    
 
             } else if ($gateway?->isStripe()) {
-
+                // Stripe Checkout é sempre via URL de redirecionamento
+                $dto->paymentMethod = $order->getPaymentMethod();
+                $dto->checkoutUrl = $activePayment->getCheckoutUrl();
+                $dto->expiresAt = $activePayment->getExpiresAt();
+                return $dto;
             }
-            
         }
 
         return $dto;
@@ -196,15 +198,64 @@ class OrderPaymentManager {
         return $this->em->wrapInTransaction(function() use ($order, $seller, $payer, $paymentMethod, $successUrl, $cancelUrl, $gateway) {
 
             return match ($gateway) {
-                //Gateway::STRIPE => $this->initStripePayment($order, $seller, $successUrl, $cancelUrl),
+                Gateway::STRIPE => $this->initStripePayment($order, $seller, $payer, $successUrl, $cancelUrl),
                 Gateway::MERCADOPAGO => $this->initMercadoPagoPayment($order, $seller, $payer, $paymentMethod, $successUrl, $cancelUrl),
                 default => throw new \Exception("Gateway [{$gateway->value}] não suportado."),
             };
         });
     }
 
-    /* private function initStripePayment() : Payment {
-    } */
+    private function initStripePayment(
+        AbstractOrder $order,
+        WorkspaceProfile $seller,
+        Payer $payer,
+        string $successUrl,
+        string $cancelUrl
+    ): Payment {
+        $user = $order->getUser();
+        
+        // Obter conta conectada do vendedor (Stripe Connect)
+        $stripeAccount = $seller->getConnectedAccountByGateway(Gateway::STRIPE);
+        if (!$stripeAccount || !$stripeAccount->isFullyEnabled()) {
+            throw new UserFacingException('Este vendedor ainda não concluiu a configuração do Stripe.');
+        }
+
+        $finalAmount = $order->getTotalWithAdjustments();
+        $platformFee = $this->resolvePlatformFee($finalAmount);
+
+        // Registro local do pagamento
+        $payment = (new Payment())
+            ->setGateway(Gateway::STRIPE)
+            ->setAmount($finalAmount)
+            ->setCurrency('brl')
+            ->setStatus(PaymentStatus::CREATED)
+            ->setContextType(PaymentContextType::ORDER)
+            ->setContextId($order->getId())
+            ->setPlatformFee($platformFee)
+            ->setConnectedAccount($stripeAccount)
+            ->setUser($user)
+            ->setDescription(sprintf('Pedido #%d | %s', $order->getId(), $seller->getName()));
+
+        $this->em->persist($payment);
+        $this->em->flush();
+
+        $expires = $this->resolveExpirationDateTime($order);
+        $items = $this->mapOrderItemsToStripe($order);
+        $discount = $this->getTotalDiscount($order);
+
+        // Chamada ao Gateway
+        return $this->stripeCheckoutService->createCheckoutSession(
+            $stripeAccount,
+            $payment,
+            $payer,
+            $items,
+            $discount,
+            $expires,
+            $successUrl,
+            $cancelUrl,
+            "order_{$order->getId()}"
+        );
+    }
 
     private function initMercadoPagoPayment(
         AbstractOrder $order, 
@@ -361,6 +412,68 @@ class OrderPaymentManager {
         return $expiration;
     }
 
+    private function mapOrderItemsToStripe(AbstractOrder $order): array {
+
+        $items = [];
+        
+        // Consolidamos todos os PRODUTOS em um único item para evitar erros de soma
+        $productsTotal = 0;
+        foreach ($order->getItems() as $item) {
+            $productsTotal += $item->getSubtotalCents();
+        }
+
+        $items[] = new PaymentItem(
+            "Produtos do Pedido #{$order->getId()}",
+            "Resumo de itens adquiridos",
+            $productsTotal,
+            1
+        );
+
+        // Adiciona o frete como um item normalizado
+        if ($order->getShippingFeeCents() > 0) {
+            $isDelivery = $order->getDeliveryType()->isDelivery();
+            $label = $isDelivery ? 'Entrega' : 'Retirada';
+
+            $items[] = new PaymentItem(
+                $label,
+                "Custo de movimentação do pedido",
+                $order->getShippingFeeCents(),
+                1
+            );
+        }
+
+        // Agrupar TODOS os acréscimos em um único item
+        $totalAdditions = 0;
+        foreach ($order->getAdjustments() as $adjustment) {
+            if ($adjustment->getType() === AdjustmentType::ADD) {
+                $totalAdditions += $adjustment->getAmount();
+            }
+        }
+
+        if ($totalAdditions > 0) {
+            $items[] = new PaymentItem(
+                "Ajustes e Acréscimos",
+                "Taxas ou serviços adicionais aplicados ao pedido",
+                $totalAdditions,
+                1
+            );
+        }
+        // --- Conversão para o formato do Stripe ---
+        $lineItems = array_map(fn(PaymentItem $item) => [
+            'price_data' => [
+                'currency' => 'brl',
+                'unit_amount' => $item->getUnitAmount(),
+                'product_data' => array_filter([
+                    'name' => $item->getName(),
+                    'description' => $item->getDescription(),
+                ]),
+            ],
+            'quantity' => $item->getQuantity(),
+        ], $items);
+
+        return $lineItems;
+    }
+
     /**
      * Converte os itens do pedido para o formato que o Mercado Pago espera na tela de Checkout.
      * Importante: O MP espera valores em FLOAT (reais), então dividimos por 100.
@@ -387,6 +500,32 @@ class OrderPaymentManager {
             ];
         }
 
+        // Acrecimos
+        $totalAdditions = 0;
+        foreach ($order->getAdjustments() as $adjustment) {
+            if ($adjustment->getType() === AdjustmentType::ADD) {
+                $totalAdditions += $adjustment->getAmount();
+            }
+        }
+
+        if ($totalAdditions > 0) {
+            $items[] = [
+                "title" => "Taxas e Acréscimos",
+                "quantity" => 1,
+                "unit_price" => (float) ($totalAdditions / 100),
+                "currency_id" => "BRL"
+            ];
+        }
+
+        if ($order->getShippingFeeCents() > 0) {
+            $items[] = [
+                "title" => $order->getDeliveryType()->isDelivery() ? 'Taxa de Entrega' : 'Taxa de Retirada',
+                "quantity" => 1,
+                "unit_price" => (float) ($order->getShippingFeeCents() / 100),
+                "currency_id" => "BRL"
+            ];
+        }
+        
         return $items;
     }
 
