@@ -26,7 +26,7 @@ payment_bundle:
                 credit_card: 
                     min_amount: 50
                     max_amount: 99999999
-                    expires_in_min: null
+                    expires_in_min: 0
                 pix: 
                     min_amount: 100
                     max_amount: 100000000
@@ -54,7 +54,7 @@ payment_bundle:
                 credit_card: 
                     min_amount: 100
                     max_amount: 5000000
-                    expires_in_min: null
+                    expires_in_min: 0
                 pix: 
                     min_amount: 100
                     max_amount: 100000000
