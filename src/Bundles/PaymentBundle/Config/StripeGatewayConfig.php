@@ -158,4 +158,47 @@ class StripeGatewayConfig implements GatewayConfigInterface
     {
         return (bool) $this->params->get('payment_bundle.gateways.stripe.send_receipts');
     }
+
+
+// --- Regras de Métodos (Limites e Expiração) ---
+
+    public function getCreditCardMinAmount(): int
+    {
+        return (int) $this->params->get('payment_bundle.gateways.stripe.method_rules.credit_card.min_amount');
+    }
+
+    public function getCreditCardMaxAmount(): int
+    {
+        return (int) $this->params->get('payment_bundle.gateways.stripe.method_rules.credit_card.max_amount');
+    }
+
+    public function getPixMinAmount(): int
+    {
+        return (int) $this->params->get('payment_bundle.gateways.stripe.method_rules.pix.min_amount');
+    }
+
+    public function getPixMaxAmount(): int
+    {
+        return (int) $this->params->get('payment_bundle.gateways.stripe.method_rules.pix.max_amount');
+    }
+
+    public function getPixExpiresInMinutes(): int
+    {
+        return (int) $this->params->get('payment_bundle.gateways.stripe.method_rules.pix.expires_in_min');
+    }
+
+    public function getTicketMinAmount(): int
+    {
+        return (int) $this->params->get('payment_bundle.gateways.stripe.method_rules.ticket.min_amount');
+    }
+
+    public function getTicketMaxAmount(): int
+    {
+        return (int) $this->params->get('payment_bundle.gateways.stripe.method_rules.ticket.max_amount');
+    }
+
+    public function getTicketExpiresInMinutes(): int
+    {
+        return (int) $this->params->get('payment_bundle.gateways.stripe.method_rules.ticket.expires_in_min');
+    }
 }

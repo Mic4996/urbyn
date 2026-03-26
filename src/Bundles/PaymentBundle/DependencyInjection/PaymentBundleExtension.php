@@ -90,6 +90,18 @@ class PaymentBundleExtension extends Extension
                 }
             }
 
+            // Regras de Negócio e Limites (Stripe)
+            if (isset($stripe['method_rules'])) {
+                foreach (['credit_card', 'pix', 'ticket'] as $method) {
+                    if (isset($stripe['method_rules'][$method])) {
+                        $rules = $stripe['method_rules'][$method];
+                        $container->setParameter("payment_bundle.gateways.stripe.method_rules.$method.min_amount", $rules['min_amount']);
+                        $container->setParameter("payment_bundle.gateways.stripe.method_rules.$method.max_amount", $rules['max_amount']);
+                        $container->setParameter("payment_bundle.gateways.stripe.method_rules.$method.expires_in_min", $rules['expires_in_min']);
+                    }
+                }
+            }
+
             // Configurações adicionais
             $container->setParameter('payment_bundle.gateways.stripe.send_receipts', $stripe['send_receipts']);
             $container->setParameter('payment_bundle.gateways.stripe.webhook_secret', $stripe['webhook_secret']);
@@ -141,6 +153,18 @@ class PaymentBundleExtension extends Extension
                 if (isset($mp['gateway_fees']['ticket'])) {
                     $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.ticket.percentage', $mp['gateway_fees']['ticket']['percentage']);
                     $container->setParameter('payment_bundle.gateways.mercadopago.gateway_fees.ticket.fixed_fee', $mp['gateway_fees']['ticket']['fixed_fee']);
+                }
+            }
+
+            // Regras de Negócio e Limites (Mercado Pago)
+            if (isset($mp['method_rules'])) {
+                foreach (['credit_card', 'pix', 'ticket'] as $method) {
+                    if (isset($mp['method_rules'][$method])) {
+                        $rules = $mp['method_rules'][$method];
+                        $container->setParameter("payment_bundle.gateways.mercadopago.method_rules.$method.min_amount", $rules['min_amount']);
+                        $container->setParameter("payment_bundle.gateways.mercadopago.method_rules.$method.max_amount", $rules['max_amount']);
+                        $container->setParameter("payment_bundle.gateways.mercadopago.method_rules.$method.expires_in_min", $rules['expires_in_min']);
+                    }
                 }
             }
 

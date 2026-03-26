@@ -22,6 +22,19 @@ payment_bundle:
                 credit_card: { percentage: 3.99, fixed_fee: 0, international_extra: 2.0 }
                 pix: { percentage: 1.19, fixed_fee: 0 }
                 ticket: { percentage: 0.0, fixed_fee: 345 }
+            method_rules:
+                credit_card: 
+                    min_amount: 50
+                    max_amount: 99999999
+                    expires_in_min: null
+                pix: 
+                    min_amount: 100
+                    max_amount: 100000000
+                    expires_in_min: 30
+                ticket: 
+                    min_amount: 500
+                    max_amount: 4999999
+                    expires_in_min: 4320 # 3 dias
             connect:
                 enabled: true
                 pin_secret: '%env(STRIPE_PIN_SECRET)%'
@@ -37,6 +50,19 @@ payment_bundle:
                 credit_card: { percentage: 4.98, fixed_fee: 0, international_extra: 0.0 }
                 pix: { percentage: 0.99, fixed_fee: 0 }
                 ticket: { percentage: 0.0, fixed_fee: 349 }
+            method_rules:
+                credit_card: 
+                    min_amount: 100
+                    max_amount: 5000000
+                    expires_in_min: null
+                pix: 
+                    min_amount: 100
+                    max_amount: 100000000
+                    expires_in_min: 30
+                ticket: 
+                    min_amount: 400
+                    max_amount: 1000000
+                    expires_in_min: 4320
             connect:
                 enabled: true
                 authorization_url: 'https://auth.mercadopago.com/authorization'
