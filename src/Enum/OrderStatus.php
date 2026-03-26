@@ -83,7 +83,7 @@ enum OrderStatus: string
     public function canBeCanceledBy(ActionSource $source): array
     {
         return match ($source) {
-            ActionSource::SYSTEM   => [self::AWAITING_CONFIRMATION],
+            ActionSource::SYSTEM   => [self::AWAITING_CONFIRMATION, self::AWAITING_PAYMENT],
             
             ActionSource::PAYMENT_GATEWAY => [self::AWAITING_PAYMENT, self::PAID],
             

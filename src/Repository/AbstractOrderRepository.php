@@ -127,6 +127,30 @@ class AbstractOrderRepository extends ServiceEntityRepository
         return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 
+    public function findExpiredOrdersForMaintenance(): array
+    {
+        $now = new \DateTime();
+
+        return $this->createQueryBuilder('o')
+            ->where('(
+                o.status = :awaitingConfirmation AND (
+                    (o.scheduleType = :immediate AND o.scheduledAt <= :now) OR 
+                    (o.scheduleType = :scheduled AND o.scheduledAt <= :now)
+                )
+            )')
+            ->orWhere('(
+                o.status = :awaitingPayment AND 
+                o.scheduledAt <= :now
+            )')
+            ->setParameter('awaitingConfirmation', OrderStatus::AWAITING_CONFIRMATION)
+            ->setParameter('awaitingPayment', OrderStatus::AWAITING_PAYMENT)
+            ->setParameter('immediate', ScheduleType::IMMEDIATE)
+            ->setParameter('scheduled', ScheduleType::SCHEDULED)
+            ->setParameter('now', $now)
+            ->getQuery()
+            ->getResult();
+    }
+
     public function findExpiredUnconfirmedOrders(): array
     {
         $now = new \DateTime();

@@ -7,6 +7,7 @@ use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Command\Cron\CronCommandInterface;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Enum\ActionSource;
+use App\Enum\OrderStatus;
 use App\Repository\AbstractOrderRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -56,7 +57,8 @@ class CheckExpiredOrdersCommand extends Command implements CronCommandInterface
 
     protected function configure(): void
     {
-        $this->setHelp(<<<HELP
+        $this->setHelp(
+            <<<HELP
 Este comando varre a tabela de pedidos em busca de solicitações que não foram confirmadas 
 pelo estabelecimento dentro do prazo (scheduledAt).
 
@@ -76,41 +78,46 @@ HELP
     {
         $io = new SymfonyStyle($input, $output);
 
-        // Busca os pedidos expirados
-        $expiredOrders = $this->orderRepository->findExpiredUnconfirmedOrders();
+        // Busca os pedidos expirados (tanto confirmação quanto pagamento)
+        $expiredOrders = $this->orderRepository->findExpiredOrdersForMaintenance();
+
         if (empty($expiredOrders)) {
             return Command::SUCCESS;
         }
 
-        $io->title('Cancelamento Automático de Pedidos Expirados');
-        $io->note(sprintf('Encontrados %d pedidos expirados para processamento.', count($expiredOrders)));
+        $io->title('Manutenção Automática: Pedidos Expirados');
+        $io->note(sprintf('Processando %d pedidos.', count($expiredOrders)));
 
         foreach ($expiredOrders as $order) {
-            /** @var AbstractOrder $order */
-
             try {
-                // Definimos uma razão clara para o log/cliente
-                $reason = ($order->getScheduleType() === ScheduleType::IMMEDIATE)
-                    ? 'Tempo limite de espera esgotado (Pedido Imediato).'
-                    : 'O estabelecimento não confirmou o agendamento a tempo.';
+                $reason = $this->resolveCancellationReason($order);
+
                 $this->orderService->cancel($order, $reason, ActionSource::SYSTEM);
+
                 $io->writeln(sprintf(
-                    ' <info>[CANCELADO]</info> Pedido ID: %d | Tipo: %s | Horário: %s',
+                    ' <info>[%s]</info> #%d | Motivo: %s',
+                    strtoupper($order->getStatus()->value),
                     $order->getId(),
-                    $order->getScheduleType()->value,
-                    $order->getScheduledAt()->format('H:i')
+                    $reason
                 ));
             } catch (\Exception $e) {
-                $this->logger->error(sprintf('Erro ao cancelar pedido expirado #%d: %s', $order->getId(), $e->getMessage()), [
-                    'exception' => $e
-                ]);
-                $io->error(sprintf('Falha no pedido #%d', $order->getId()));
+                $this->logger->error(sprintf('Erro ao processar expiração do pedido #%d: %s', $order->getId(), $e->getMessage()));
                 continue;
             }
         }
 
         $io->success('Processamento concluído.');
-
         return Command::SUCCESS;
+    }
+
+    private function resolveCancellationReason(AbstractOrder $order): string
+    {
+        if ($order->getStatus() === OrderStatus::AWAITING_PAYMENT) {
+            return 'Prazo para pagamento expirado.';
+        }
+
+        return ($order->getScheduleType() === ScheduleType::IMMEDIATE)
+            ? 'Tempo limite de espera esgotado (Pedido Imediato).'
+            : 'O estabelecimento não confirmou o agendamento a tempo.';
     }
 }

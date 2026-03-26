@@ -13,7 +13,6 @@ use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
-use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPixService;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPreferenceService;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoTicketService;

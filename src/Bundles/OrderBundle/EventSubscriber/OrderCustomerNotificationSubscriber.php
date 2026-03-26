@@ -144,10 +144,18 @@ class OrderCustomerNotificationSubscriber implements EventSubscriberInterface
 
         // SYSTEM: O comando 'urbyn:orders:check-expired'
         if ($source === ActionSource::SYSTEM) {
+            $orderId = $order->getId();
+            $reason = $event->getReason(); // "Prazo para pagamento expirado" ou "O estabelecimento não confirmou..."
+
+            // Definimos um título amigável baseado no contexto
+            $title = $event->getPreviousStatus() === OrderStatus::AWAITING_PAYMENT 
+                ? "Pagamento expirado ⏳" 
+                : "Pedido expirado ⏰";
+
             $this->notificationService->notifyUser(
                 $customer->getId(),
-                "Pedido expirado ⏰",
-                "O **" . $seller . "** não conseguiu confirmar seu pedido **#{$order->getId()}** a tempo e, por segurança, ele foi cancelado.",
+                $title,
+                "O pedido **#{$orderId}** no **{$seller}** foi cancelado automaticamente. Motivo: *{$reason}*",
                 Notification::TYPE_WARNING,
                 $this->linkRegistry->getClientLink($order)
             );

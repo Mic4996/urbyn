@@ -33,18 +33,40 @@ class OrderSellerNotificationSubscriber implements EventSubscriberInterface
     public function onCanceled(OrderCanceledEvent $event): void
     {
         $order = $event->getOrder();
-        if (!$order instanceof AbstractOrder || $event->getSource() !== ActionSource::SYSTEM) return;
+        // Somente interessam ao lojista cancelamentos que NÃO foram feitos por ele mesmo
+        if (!$order instanceof AbstractOrder || $event->getSource() === ActionSource::SELLER) return;
 
         $workspace = $order->getSeller();
         if (!$workspace) return;
 
-        $this->notificationService->notifyWorkspace(
-            $workspace->getId(),
-            "Pedido Perdido ❌",
-            "O pedido #{$order->getId()} foi cancelado por falta de confirmação.",
-            Notification::TYPE_ERROR,
-            $this->linkRegistry->getAdminLink($order)
-        );
+        $source = $event->getSource();
+        $orderId = $order->getId();
+
+        // Cancelamento pelo Cron (SYSTEM)
+        if ($source === ActionSource::SYSTEM) {
+            $previousStatus = $event->getPreviousStatus();
+            
+            if ($previousStatus === OrderStatus::AWAITING_PAYMENT) {
+                // O lojista não tem culpa, o cliente que não pagou
+                $title = "Pagamento não realizado 💸";
+                $message = "O pedido #{$orderId} foi cancelado automaticamente porque o prazo de pagamento do cliente expirou.";
+                $type = Notification::TYPE_WARNING;
+            } else {
+                // O lojista esqueceu de confirmar (Pedido Perdido)
+                $title = "Pedido Expirado ⏰";
+                $message = "O pedido #{$orderId} foi cancelado por falta de confirmação dentro do horário agendado/estimado.";
+                $type = Notification::TYPE_ERROR;
+            }
+
+            $this->notificationService->notifyWorkspace(
+                $workspace->getId(),
+                $title,
+                $message,
+                $type,
+                $this->linkRegistry->getAdminLink($order)
+            );
+            return;
+        }
     }
 
     public function onOrderCreated(OrderCreatedEvent $event): void
