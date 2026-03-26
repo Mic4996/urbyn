@@ -16,7 +16,7 @@ use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPixService;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoPreferenceService;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\MercadoPagoTicketService;
-use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\Payer;
+use App\Bundles\PaymentBundle\DTO\Payer;
 use App\Bundles\PaymentBundle\Service\PaymentService;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;

@@ -5,7 +5,9 @@ namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment;
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
+use App\Bundles\PaymentBundle\DTO\Payer;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
+use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPayerMapper;
 use App\Exception\UserFacingException;
 use Doctrine\ORM\EntityManagerInterface;
 use MercadoPago\Client\Payment\PaymentClient;
@@ -17,6 +19,7 @@ class MercadoPagoPixService
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly MercadoPagoGatewayConfig $mpConfig,
+        private readonly MercadoPagoPayerMapper $payerMapper,
         private readonly LoggerInterface $checkoutLogger
     ) {}
 
@@ -41,6 +44,7 @@ class MercadoPagoPixService
             
             // application_fee (Taxa do Urbyn)
             $platformFee = $payment->getPlatformFee() > 0 ? (float) ($payment->getPlatformFee() / 100) : null;
+            $payerData = $this->payerMapper->map($payer);
 
             $paymentRequest = [
                 "transaction_amount" => $amount,
@@ -51,7 +55,7 @@ class MercadoPagoPixService
                 "notification_url" => $this->mpConfig->getWebhookUrl(),
                 // Formato ISO 8601 compatível com Mercado Pago
                 "date_of_expiration" => $expiresAt->format('Y-m-d\TH:i:s.vP'),
-                "payer" => $payer->toArray()
+                "payer" => $payerData
             ];
 
             // Remove nulos para evitar erro de validação na SDK

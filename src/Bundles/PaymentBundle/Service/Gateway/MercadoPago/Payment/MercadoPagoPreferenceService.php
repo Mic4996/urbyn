@@ -4,9 +4,11 @@ namespace App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment;
 
 use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\Config\PaymentBundleGlobalConfig;
+use App\Bundles\PaymentBundle\DTO\Payer;
 use App\Bundles\PaymentBundle\Entity\MercadoPagoConnectAccount;
 use App\Bundles\PaymentBundle\Entity\Payment;
 use App\Bundles\PaymentBundle\Enum\PaymentStatus;
+use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPayerMapper;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\MercadoPagoPaymentMethodsResolver;
 use Doctrine\ORM\EntityManagerInterface;
 use MercadoPago\Client\Preference\PreferenceClient;
@@ -19,6 +21,7 @@ class MercadoPagoPreferenceService
         private readonly EntityManagerInterface $em,
         private readonly MercadoPagoGatewayConfig $mpConfig,
         private readonly PaymentBundleGlobalConfig $globalConfig,
+        private readonly MercadoPagoPayerMapper $payerMapper,
         private readonly MercadoPagoPaymentMethodsResolver $methodResolver,
         private readonly LoggerInterface $checkoutLogger
     ) {}
@@ -45,11 +48,13 @@ class MercadoPagoPreferenceService
                 "X-Idempotency-Key: {$idempotencyKey}"
             ]);
 
+            $payerData = $this->payerMapper->map($payer);
+
             // Criar Preferência no MP
             $preference = $client->create([
                 "external_reference" => (string) $payment->getId(),
                 "items" => $items,
-                "payer" => $payer->toArray(),
+                "payer" => $payerData,
                 "marketplace_fee" => $platformFee,
                 "payment_methods" => $this->methodResolver->resolve(),
                 "back_urls" => [

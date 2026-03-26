@@ -11,7 +11,7 @@ use App\Enum\OrderStatus;
 use App\Exception\UserFacingException;
 use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Bundles\OrderBundle\Service\OrderPaymentManager;
-use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Payment\Payer;
+use App\Bundles\PaymentBundle\DTO\Payer;
 use App\Entity\User;
 use App\Service\PurchasesService;
 use App\Support\UI\Toast;
