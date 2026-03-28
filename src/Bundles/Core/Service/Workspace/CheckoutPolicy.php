@@ -11,6 +11,9 @@ use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Core\Enum\Order\ScheduleType;
 use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Bundles\Core\Enum\Payment\PaymentMethod;
+use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
+use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
+use App\Bundles\PaymentBundle\Enum\Gateway;
 use App\Bundles\Plugins\Booking\Entity\Booking;
 use App\Bundles\Plugins\Booking\Service\SchedulerService;
 use App\Entity\User;
@@ -19,6 +22,8 @@ class CheckoutPolicy
 {
     public function __construct(
         private readonly SchedulerService $schedulerService,
+        private readonly StripeGatewayConfig $stripeConfig,
+        private readonly MercadoPagoGatewayConfig $mpConfig,
     ) {}
 
     public function getAvailableScheduleOptions(WorkspaceProfile $profile, Booking $booking): array 
@@ -81,57 +86,6 @@ class CheckoutPolicy
                 );
             }
         }
-
-/*         $options = [];
-        $now = new \DateTimeImmutable();
-
-        // 1. Verificamos se há suporte para pelo menos um tipo de entrega hoje
-        // Usamos DELIVERY como base para o primeiro check de "Ainda está aberto hoje?"
-        $baseType = $booking->isDeliveryEnabled() ? DeliveryType::DELIVERY : DeliveryType::PICKUP;
-        
-        $estimatedToday = $this->schedulerService->calculateScheduledTime($profile, $baseType, $booking, true);
-        $isStillToday = $estimatedToday->format('Y-m-d') === $now->format('Y-m-d');
-        $isOpenAtEstimatedTime = $this->schedulerService->isBusinessOpenAt($profile, $estimatedToday);
-
-        if ($isOpenAtEstimatedTime && $isStillToday) {
-            
-            $descriptionParts = [];
-            $timePickup = null;
-            $timeDelivery = null;
-
-            // Cenário de Entrega (se habilitado no Booking)
-            if ($booking->isDeliveryEnabled()) {
-                $timeDelivery = $this->schedulerService->calculateScheduledTime($profile, DeliveryType::DELIVERY, $booking, true);
-                $descriptionParts[] = sprintf(
-                    '<span class="js-schedule-delivery-desc">Receba hoje por volta das <b class="js-hour-up" data-time="%s">%s</b> finalizando agora!</span>',
-                    $timeDelivery->format('H:i'),
-                    $timeDelivery->format('H:i')
-                );
-            }
-
-            // Cenário de Retirada (se habilitado no Booking)
-            if ($booking->isPickupEnabled()) {
-                $timePickup = $this->schedulerService->calculateScheduledTime($profile, DeliveryType::PICKUP, $booking, true);
-                // Se entrega também estiver ativa, este span começa 'hidden' por padrão
-                $hiddenClass = $booking->isDeliveryEnabled() ? 'hidden' : '';
-                
-                $descriptionParts[] = sprintf(
-                    '<span class="js-schedule-pickup-desc %s">Pronto para retirada a partir das <b class="js-hour-up" data-time="%s">%s</b> finalizando agora!</span>',
-                    $hiddenClass,
-                    $timePickup->format('H:i'),
-                    $timePickup->format('H:i')
-                );
-            }
-
-            $options[] = new ScheduleOption(
-                type: ScheduleType::IMMEDIATE,
-                label: "Hoje",
-                description: implode('', $descriptionParts),
-                icon: "lucide:zap",
-                timeDelivery: $timeDelivery?->format('H:i') ?? null,
-                timePickup: $timePickup?->format('H:i') ?? null
-            );
-        } */
 
         // Opção de Agendamento (Calendário)
         if ($booking->isSchedulingEnabled()) {
@@ -229,8 +183,12 @@ class CheckoutPolicy
         return $options;
     }
 
-    public function getPaymentOptions(WorkspaceProfile $profile): array
-    {
+    public function getPaymentOptions(
+        WorkspaceProfile $profile, 
+        int $transactionAmount = 0, 
+        ?\DateTimeInterface $scheduledDate = null
+    ): array {
+
         $options = [];
         $settings = $profile->getPaymentMethods();
 
@@ -247,22 +205,36 @@ class CheckoutPolicy
 
         foreach ($onlineMap as $item) {
             if ($item['enabled'] && $item['gateway']) {
-                $gateway = $item['gateway'];
-                $account = $profile->getConnectedAccountByGateway($gateway);
+                $gatewayEnum = $item['gateway'];
+                $method = $item['method'];
 
-                // Só adiciona se o gateway estiver configurado e ativo
-                if ($account && $account->getStatus()->isFullyActive()) {
-                    /** @var PaymentMethod $method */
-                    $method = $item['method'];
-                    
-                    $options[] = new PaymentOption(
-                        method: $method,
-                        flow: PaymentFlow::ONLINE,
-                        label: $method->getLabel(),
-                        description: sprintf("Pagamento instantâneo via %s", $gateway->getLabel()),
-                        icon: $method->getIcon() ?? $gateway->getIcon()
-                    );
+                // Verificar se a conta está conectada no banco de dados
+                $account = $profile->getConnectedAccountByGateway($gatewayEnum);
+                if (!$account || !$account->getStatus()->isFullyActive()) {
+                    continue;
                 }
+
+                // VALIDAR REGRAS DO BUNDLE
+                if (!$this->isMethodAllowedByGatewayRules($gatewayEnum, $method, $transactionAmount)) {
+                    continue;
+                }
+
+                // VALIDAR DATA (Específico para Boleto)
+                if ($method === PaymentMethod::TICKET && $scheduledDate) {
+                    if (!$this->isTicketValidForDate($gatewayEnum, $scheduledDate)) {
+                        continue;
+                    }
+                }
+
+                $options[] = new PaymentOption(
+                    method: $method,
+                    flow: PaymentFlow::ONLINE,
+                    label: $method->getLabel(),
+                    description: $method === PaymentMethod::TICKET 
+                        ? "Compensação em até 2 dias úteis" 
+                        : sprintf("Pagamento instantâneo via %s", $gatewayEnum->getLabel()),
+                    icon: $method->getIcon() ?? $gatewayEnum->getIcon()
+                );
             }
         }
 
@@ -290,5 +262,67 @@ class CheckoutPolicy
         }
 
         return $options;
+    }
+
+    /**
+     * Lógica Privada para validar os limites que definimos no Configuration.php
+     */
+    private function isMethodAllowedByGatewayRules(Gateway $gateway, PaymentMethod $method, int $transactionAmount): bool
+    {
+        // Seleciona a config correta baseada no gateway
+        $config = ($gateway->isStripe()) ? $this->stripeConfig : $this->mpConfig;
+
+        // Se o gateway estiver desativado globalmente, mata a opção
+        if (!$config->isEnabled()) return false;
+
+        // Mapeia os limites baseados no método
+        [$min, $max] = match($method) {
+            PaymentMethod::CREDIT_CARD => [$config->getCreditCardMinAmount(), $config->getCreditCardMaxAmount()],
+            PaymentMethod::PIX => [$config->getPixMinAmount(), $config->getPixMaxAmount()],
+            PaymentMethod::TICKET => [$config->getTicketMinAmount(), $config->getTicketMaxAmount()],
+            default => [0, 0]
+        };
+
+        // Validação de Valor Mínimo (Se o total for 0, ignoramos a trava para a listagem inicial)
+        if ($transactionAmount > 0 && $min > 0 && $transactionAmount < $min) return false;
+        
+        // Validação de Valor Máximo
+        if ($transactionAmount > 0 && $max > 0 && $transactionAmount > $max) return false;
+
+        return true;
+    }
+
+    /**
+     * Valida se o boleto pode ser usado para a data selecionada.
+     * O boleto só é válido se houver tempo hábil para compensação antes da entrega.
+     */
+    private function isTicketValidForDate(Gateway $gateway, \DateTimeInterface $scheduledDate): bool
+    {
+        $config = ($gateway->isStripe()) ? $this->stripeConfig : $this->mpConfig;
+        
+        // 1. Pegamos o tempo de expiração (ex: 3 dias = 4320 min)
+        $expiresInMinutes = $config->getTicketExpiresInMinutes();
+        
+        if ($expiresInMinutes <= 0) {
+            return false;
+        }
+
+        $now = new \DateTimeImmutable();
+
+        // 2. Definimos a data limite de compensação (Agora + Tempo de Expiração)
+        // Se o boleto vence em 3 dias, a compensação segura é em Agora + 3 dias.
+        $compensationLimit = $now->add(new \DateInterval("PT{$expiresInMinutes}M"));
+
+        // 3. Margem de segurança (Lead Time)
+        // Além da expiração, adicionamos 24h para o banco processar e o lojista ver o saldo.
+        $safeDeliveryDate = $compensationLimit->modify('+24 hours');
+
+        /**
+         * REGRA DE OURO:
+         * A data da entrega ($scheduledDate) deve ser DEPOIS da data de segurança.
+         * Exemplo: Se hoje é segunda e o boleto vence em 3 dias (quinta), 
+         * a entrega só pode ser a partir de sexta (+24h).
+         */
+        return $scheduledDate >= $safeDeliveryDate;
     }
 }

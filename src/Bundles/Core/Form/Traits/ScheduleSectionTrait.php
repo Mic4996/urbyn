@@ -33,7 +33,9 @@ trait ScheduleSectionTrait {
                 'class' => 'hidden',
                 'data-type' => $opt->getType()->value,
                 'data-icon' => $opt->getIcon(),
-                'data-description' => $opt->getDescription()
+                'data-description' => $opt->getDescription(),
+                'data-online-payments' => json_encode($opt->getOnlinePayments()),
+                'data-local-payments' => json_encode($opt->getLocalPayments())
             ],
         ]);
 
@@ -78,6 +80,8 @@ trait ScheduleSectionTrait {
                 // Injetamos os dois arrays JSON para o JS decidir qual usar
                 'data-delivery-hours' => json_encode($opt->getDeliveryHours()),
                 'data-pickup-hours' => json_encode($opt->getPickupHours()),
+                'data-online-payments' => json_encode($opt->getOnlinePayments()),
+                'data-local-payments' => json_encode($opt->getLocalPayments())
             ],
         ]);
 

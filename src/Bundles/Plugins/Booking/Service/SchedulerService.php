@@ -183,63 +183,6 @@ class SchedulerService
 
         return null;
     }
-    
-  /*   public function getAvailableSlots(WorkspaceProfile $account, Booking $booking): array 
-    {
-        $slots = [];
-        $now = new \DateTimeImmutable();
-        $weekdayHour = $account->getWeekdayHour();
-
-        if (!$weekdayHour) return [];
-
-        // Cálculo dos offsets (Minutos)
-        $prepTime = $booking->getDeliveryPreparationTime();
-        $travelTime = $booking->getDeliveryTravelTime() ?? 0;
-        $daysAhead = $booking->getSchedulingMaxDays();
-
-        // Tempos mínimos para HOJE
-        $minPickup = $now->add(new \DateInterval('PT' . $prepTime . 'M'));
-        $minDelivery = $now->add(new \DateInterval('PT' . ($prepTime + $travelTime) . 'M'));
-
-        for ($i = 0; $i < $daysAhead; $i++) {
-            $date = $now->modify("+$i day");
-            $isToday = $i === 0;
-            
-            $dailyHour = $this->findDailyHourByDay($weekdayHour, strtolower($date->format('D')));
-            
-            if ($dailyHour && $dailyHour->isBusinessOpen()) {
-                // Gera as janelas base (abertura, fechamento e adicionais)
-                $baseHours = $this->generateHourIntervals($dailyHour->getOpeningTime(), $dailyHour->getClosingTime());
-                if ($dailyHour->isAdditionalTimeSaved()) {
-                    $addHours = $this->generateHourIntervals($dailyHour->getAdditionalOpeningTime(), $dailyHour->getAdditionalClosingTime());
-                    $baseHours = array_unique(array_merge($baseHours, $addHours));
-                    sort($baseHours);
-                }
-
-                $deliveryHours = $baseHours;
-                $pickupHours = $baseHours;
-
-                // Filtros independentes para o dia atual
-                if ($isToday) {
-                    $deliveryHours = $this->filterPastSlots($baseHours, $minDelivery);
-                    $pickupHours = $this->filterPastSlots($baseHours, $minPickup);
-                }
-
-                // Só adiciona o dia se houver horários em pelo menos uma das modalidades
-                if (!empty($deliveryHours) || !empty($pickupHours)) {
-                    $slots[] = new DayOption(
-                        date: $date->format('Y-m-d'),
-                        dayName: $this->getTranslatedDayName($date),
-                        dayNumber: $date->format('d'),
-                        fullDate: $this->getTranslatedMonth($date),
-                        deliveryHours: array_values($deliveryHours),
-                        pickupHours: array_values($pickupHours)
-                    );
-                }
-            }
-        }
-        return $slots;
-    } */
 
     /**
      * @return DayOption[]

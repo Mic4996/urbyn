@@ -5,6 +5,7 @@ namespace App\Bundles\Plugins\Booking\Controller\Client;
 use App\Bundles\Core\Dto\Order\OrderCheckoutDataConfigDto;
 use App\Bundles\Core\Dto\Order\OrderCheckoutDto;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Bundles\Core\Form\Order\CheckoutType;
 use App\Bundles\Core\Service\Workspace\CheckoutPolicy;
 use App\Bundles\Core\Traits\Http\HttpResponderTrait;
@@ -71,7 +72,55 @@ class CheckoutController extends AbstractController
         $deliveryTypes = $this->checkoutPolicy->getAvailableDeliveryTypes($booking);
         $scheduleOptions =$this->checkoutPolicy->getAvailableScheduleOptions($profile, $booking);
         $availableSlots = $this->schedulerService->getAvailableSlots($profile, $booking);
-        $paymentOptions = $this->checkoutPolicy->getPaymentOptions($profile);
+        $paymentOptions = $this->checkoutPolicy->getPaymentOptions($profile, $shoppingList->getItemsTotalCents());
+        
+        foreach ($scheduleOptions as $option) {
+            if ($option->getType()->isImmediate()) {
+                $date = new \DateTimeImmutable();
+                $options = $this->checkoutPolicy->getPaymentOptions(
+                    $profile, $shoppingList->getItemsTotalCents(), $date
+                );
+                
+                $online = [];
+                $local = [];
+
+                foreach ($options as $pOpt) {
+                    if ($pOpt->getFlow() === PaymentFlow::ONLINE) {
+                        $online[] = $pOpt->getMethod()->value;
+                    } else {
+                        $local[] = $pOpt->getMethod()->value;
+                    }
+                }
+                $option->setOnlinePayments($online);
+                $option->setLocalPayments($local);
+                break;
+            }
+        }
+
+        foreach ($availableSlots as $slot) {
+            $date = new \DateTimeImmutable($slot->getDate());
+            
+            $slotPaymentOptions = $this->checkoutPolicy->getPaymentOptions(
+                $profile, $shoppingList->getItemsTotalCents(), $date
+            );
+
+            $online = [];
+            $local = [];
+
+            foreach ($slotPaymentOptions as $option) {
+                $methodValue = $option->getMethod()->value;
+                
+                // Separando pelo fluxo (ONLINE vs ON_DELIVERY)
+                if ($option->getFlow() === PaymentFlow::ONLINE) {
+                    $online[] = $methodValue;
+                } else {
+                    $local[] = $methodValue;
+                }
+            }
+
+            $slot->setOnlinePayments($online);
+            $slot->setLocalPayments($local);
+        }
 
         // Setup do Formulário
         $checkoutDto = new OrderCheckoutDto();

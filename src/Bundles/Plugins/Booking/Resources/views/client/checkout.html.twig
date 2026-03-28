@@ -95,15 +95,15 @@
                         deliveryTypes: deliveryTypes
                     } only %}
 					</div>
-					<div class="mt-10">
-						{% include '@Core/components/checkout/_schedule_section_v2.html.twig' with {
+                    <div class="mt-10">
+                        {% include '@Core/components/checkout/_schedule_section.html.twig' with {
                             form: form,
                             deliveryTypes: deliveryTypes,
                             scheduleOptions: scheduleOptions
                         } only %}
-					</div>
+                    </div>
 					<div class="mt-10">
-						{% include '@Core/components/checkout/_payment_section_v2.html.twig' with {
+						{% include '@Core/components/checkout/_payment_section.html.twig' with {
                             userIden: userIden,
                             paymentMethods: paymentMethods,
                             form: form

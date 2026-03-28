@@ -8,7 +8,7 @@ const OrderFlow = (function () {
             paymentMethodsForm: '.js-payment-methods-form',
             logisticsForm: '.js-logistics-form',
             scheduleForm: '.js-schedule-form',
-            
+
             // --- LOGÍSTICA ---
             logistic: {
                 typeInput: '[data-logistic-type]',
@@ -19,10 +19,10 @@ const OrderFlow = (function () {
             // --- AGENDAMENTO ---
             schedule: {
                 title: '[data-schedule-title]',
-                typeOption: '[data-schedule-type-option]', 
-                dayRadio: '[data-schedule-day]', 
-                dayLabel: '[data-schedule-day-label]', 
-                dayHour: '[data-schedule-day-hour]', 
+                typeOption: '[data-schedule-type-option]',
+                dayRadio: '[data-schedule-day]',
+                dayLabel: '[data-schedule-day-label]',
+                dayHour: '[data-schedule-day-hour]',
                 hourTemplate: '[data-hour-item-template]',
                 deliveryDesc: '[data-schedule-delivery-desc]',
                 pickupDesc: '[data-schedule-pickup-desc]',
@@ -41,7 +41,7 @@ const OrderFlow = (function () {
                 subtotalValue: '[data-summary-subtotal-value]',
                 totalValue: '[data-summary-total-value]'
             },
-            
+
             containers: {
                 logistic: '[data-logistic-container]',
                 logisticPickup: '[data-pickup-container]',
@@ -61,7 +61,7 @@ const OrderFlow = (function () {
     function showSmooth(el) {
         if (!el) return;
         el.classList.remove('hidden');
-        void el.offsetWidth; 
+        void el.offsetWidth;
         el.classList.add('opacity-100', 'translate-y-0');
         el.classList.remove('opacity-0', 'translate-y-2');
     }
@@ -105,7 +105,7 @@ const OrderFlow = (function () {
             if (this.totalValue) {
                 this.totalValue.dataset.raw = totalCents;
                 this.totalValue.textContent = formatCurrency(totalCents);
-            }   
+            }
         }
     };
 
@@ -129,27 +129,33 @@ const OrderFlow = (function () {
                     if (e.target.value === 'immediate') {
                         hideSmooth(this.scheduleDaysContainer);
                         clearInputsRadios(this.scheduleDaysContainer);
+                        this.updatePaymentAvailability(e.target);
                     } else {
                         showSmooth(this.scheduleDaysContainer);
+                        // Obter primeiro dia
+                        const firstDay = this.dayRadios[0];
+                        if (firstDay) {
+                            firstDay.checked = true;
+                            this.renderHours();
+                            this.updatePaymentAvailability(firstDay);
+                        }
                     }
                 });
             });
 
             this.dayRadios.forEach(input => {
-                input.addEventListener('change', () => this.renderHours());
+                input.addEventListener('change', (e) => {
+                    this.renderHours();
+                    // Dispara a atualização ao trocar o dia
+                    this.updatePaymentAvailability(e.target);
+                });
             });
 
             // Trigger inicial para o tipo de agendamento (Imediato por padrão)
             const activeType = document.querySelector(config.selectors.schedule.typeOption + ':checked') || this.typeOptions[0];
             if (activeType) activeType.dispatchEvent(new Event('change'));
 
-            // Trigger inicial para o dia
-            const checkedDay = this.checkedDay();
-            if (checkedDay) {
-                checkedDay.dispatchEvent(new Event('change'));
-            }
-
-            let autoSelect = {  
+            let autoSelect = {
                 day: null,
                 hour: null,
                 type: null,
@@ -181,6 +187,17 @@ const OrderFlow = (function () {
             return document.querySelector(config.selectors.schedule.dayHour + ':checked');
         },
 
+        // Ler os datasets e disparar o filtro
+        updatePaymentAvailability(input) {
+
+            if (!input || !input.checked) return;
+
+            const online = JSON.parse(input.dataset.onlinePayments || '[]');
+            const local = JSON.parse(input.dataset.localPayments || '[]');
+
+            paymentMethods.filter(online, local);
+        },
+
         /**
          * Renderiza a lista de horários disponíveis baseada no dia e tipo de operação.
          * * @param {string|null} selectedDayDate  - Data no formato ISO (YYYY-MM-DD). Ex: "2026-03-26"
@@ -202,7 +219,7 @@ const OrderFlow = (function () {
             } else {
                 hoursTypeKey = hoursType === 'delivery' ? 'deliveryHours' : 'pickupHours';
             }
-            
+
             let firstAvailableDay = null;
             this.dayRadios.forEach(input => {
                 const hoursForThisDay = JSON.parse(input.dataset[hoursTypeKey] || '[]');
@@ -225,14 +242,17 @@ const OrderFlow = (function () {
 
             if (!selectedDay) {
                 selectedDay = document.querySelector(config.selectors.schedule.dayRadio + ':checked') || firstAvailableDay;
-                if (selectedDay && !selectedDay.checked) selectedDay.checked = true;
+                if (selectedDay && !selectedDay.checked) {
+                    selectedDay.checked = true;
+                    selectedDay.dispatchEvent(new Event('change', { bubbles: true }));
+                }
             }
 
             const hourContainer = document.querySelector(config.selectors.containers.scheduleHoursContainer);
             if (!hourContainer) return;
 
             const hours = JSON.parse(selectedDay?.dataset[hoursTypeKey] || '[]');
-            
+
             hourContainer.style.opacity = '0.5';
             setTimeout(() => {
                 hourContainer.innerHTML = '';
@@ -280,6 +300,54 @@ const OrderFlow = (function () {
         checked() {
             if (!this.radios.length) return null;
             return Array.from(this.radios).find(r => r.checked);
+        },
+
+        filter(onlineMethods, localMethods) {
+            const onlineGroup = document.querySelector('[data-payment-group="online"]');
+            const localGroup = document.querySelector('[data-payment-group="local"]');
+
+            const processGroup = (group, allowedList) => {
+                if (!group) return;
+                const radios = group.querySelectorAll(`[${config.selectors.payment.method}]`);
+
+                radios.forEach(radio => {
+                    const methodKey = radio.getAttribute(config.selectors.payment.method);
+                    const methodValue = radio.value;
+
+                    // Verifica se a chave do método ou o valor estão na lista permitida
+                    const isAvailable = allowedList.includes(methodKey) || allowedList.includes(methodValue);
+
+                    if (isAvailable) {
+                        radio.disabled = false;
+                    } else {
+                        radio.disabled = true;
+                        if (radio.checked) radio.checked = false;
+                    }
+                });
+
+                // Toggle do grupo (details)
+                /* const hasActive = group.querySelectorAll(`[${config.selectors.payment.method}]:not(:disabled)`).length > 0;
+                hasActive ? showSmooth(group) : hideSmooth(group); */
+            };
+
+            processGroup(onlineGroup, onlineMethods);
+            processGroup(localGroup, localMethods);
+
+            this.checkFirst();
+
+        },
+        checkFirst() {
+            // UX: Se nada estiver marcado após o filtro, marca o primeiro habilitado do formulário todo
+            const allRadios = document.querySelectorAll(`[${config.selectors.payment.method}]`);
+            const anyChecked = Array.from(allRadios).some(r => r.checked && !r.disabled);
+
+            if (!anyChecked) {
+                const firstValid = Array.from(allRadios).find(r => !r.disabled);
+                if (firstValid) {
+                    firstValid.checked = true;
+                    firstValid.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
         }
     };
 
@@ -333,7 +401,7 @@ const OrderFlow = (function () {
                             }
                         }
                     }
-                    
+
                     if (type === 'pickup') {
                         showSmooth(this.pickupBox);
                         hideSmooth(this.deliveryBox);
@@ -354,15 +422,19 @@ const OrderFlow = (function () {
                         }
                     }
                     if (changeSummary) {
-                       schedule.renderHours();
+                        schedule.renderHours();
                     }
+
+                    // Dentro do listener de change do logistic
+                    /* const currentSchedule = schedule.checkedDay() || schedule.checked();
+                    if (currentSchedule) schedule.updatePaymentAvailability(currentSchedule); */
                 });
             });
 
             // SELEÇÃO AUTOMÁTICA
-            let targetInput = [...this.radios].find(r => r.checked) 
-                        || [...this.radios].find(i => i.value === defaultType) 
-                        || this.radios[0];
+            let targetInput = [...this.radios].find(r => r.checked)
+                || [...this.radios].find(i => i.value === defaultType)
+                || this.radios[0];
             if (targetInput) {
                 targetInput.checked = true;
                 targetInput.dispatchEvent(new Event('change'));
@@ -394,7 +466,7 @@ const OrderFlow = (function () {
         init() {
             const form = document.querySelector(config.selectors.checkoutForm);
             if (!form) return;
-            
+
             logistic.init();
             schedule.init();
             paymentMethods.init();
@@ -409,7 +481,7 @@ const OrderFlow = (function () {
                         if (!logistic.checkedDeliveryAddress()) {
                             errors.push("Selecione um endereço.");
                         }
-                    }else {
+                    } else {
                         if (!logistic.checkedPickupAddress()) {
                             errors.push("Selecione um local de retirada.");
                         }
@@ -542,7 +614,7 @@ const OrderFlow = (function () {
                             submitBtn.innerHTML = submitBtn.dataset.originalText;
                             submitBtn.classList.remove("pointer-events-none", "opacity-70");
                         }
-                    }else{
+                    } else {
                         // Desabiltar todo o form
                         paymentMethodsForm.classList.add('pointer-events-none', 'opacity-70');
                     }
@@ -550,7 +622,6 @@ const OrderFlow = (function () {
             }
         }
     };
-
 
     return {
         init: () => {

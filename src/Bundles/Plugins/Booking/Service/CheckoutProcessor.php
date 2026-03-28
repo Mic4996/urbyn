@@ -2,6 +2,7 @@
 
 namespace App\Bundles\Plugins\Booking\Service;
 
+use App\Bundles\Core\Dto\Order\DayOption;
 use App\Bundles\Core\Dto\Order\OrderCheckoutDto;
 use App\Bundles\Core\Enum\Order\DeliveryType;
 use App\Bundles\Core\Enum\Order\ScheduleType;
@@ -83,6 +84,26 @@ class CheckoutProcessor
                     $order->setPickupAddressText($dto->getPickupLocation()->getFormattedAddress());
                 }
 
+                $selectedDay = null;
+                // Define qual dia buscar: ou o agendado ou o "hoje" (primeira opção do array)
+                $targetDay = $dto->getSchedule()->isScheduled() 
+                    ? $dto->getScheduledDay() 
+                    : (new \DateTime())->format('Y-m-d');
+
+                foreach ($dayOptions as $dayOption) {
+                    if ($dayOption->getDate() === $targetDay) {
+                        $selectedDay = $dayOption;
+                        break;
+                    }
+                }
+                
+                if (!$selectedDay) {
+                    throw new UserFacingException("A data selecionada não é válida para este estabelecimento.");
+                }
+
+                // --- VALIDAÇÃO DE MÉTODO DE PAGAMENTO ---
+                $this->validatePaymentAvailability($dto, $selectedDay);
+
                 if ($dto->getSchedule()->isScheduled()) {
 
                     $maxPerSlot = $booking->getMaxOrdersPerSlot();
@@ -104,15 +125,6 @@ class CheckoutProcessor
                             "Puxa, este horário ({$dto->getScheduledHour()}) acabou de esgotar. " .
                             "Por favor, selecione outro horário disponível."
                         );
-                    }
-
-                    // Localizar o DayOption correspondente ao dia enviado
-                    $selectedDay = null;
-                    foreach ($dayOptions as $dayOption) {
-                        if ($dayOption->getDate() === $dto->getScheduledDay()) {
-                            $selectedDay = $dayOption;
-                            break;
-                        }
                     }
 
                     // Pegar a lista de horas permitidas baseada no tipo de entrega
@@ -194,5 +206,30 @@ class CheckoutProcessor
                 throw $e;
             }
         });
+    }
+
+    /**
+     * Valida se o método de pagamento é compatível com o tempo de entrega/retirada.
+     */
+    private function validatePaymentAvailability(OrderCheckoutDto $dto, DayOption $selectedDay): void
+    {
+        $paymentMethod = $dto->getPaymentMethod(); // Objeto PaymentMethod (do seu Enum ou Entity)
+        $paymentKey = $paymentMethod->value; // Supondo que retorne 'pix', 'ticket', 'cash', etc.
+
+        if ($paymentMethod->isOnline()) {
+            $allowedOnline = $selectedDay->getOnlinePayments(); // ['pix', 'credit_card', 'ticket']
+            if (!in_array($paymentKey, $allowedOnline)) {
+                throw new UserFacingException(
+                    "O pagamento online via " . $paymentMethod->getLabel() . " não está disponível para o dia selecionado."
+                );
+            }
+        } else {
+            $allowedLocal = $selectedDay->getLocalPayments(); // ['cash', 'card_pos', 'pix_delivery']
+            if (!in_array($paymentKey, $allowedLocal)) {
+                throw new UserFacingException(
+                    "O pagamento na entrega via " . $paymentMethod->getLabel() . " não está disponível para o dia selecionado."
+                );
+            }
+        }
     }
 }
