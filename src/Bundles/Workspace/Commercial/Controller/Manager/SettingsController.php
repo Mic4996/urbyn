@@ -249,6 +249,9 @@ class SettingsController extends AbstractController
             ])->createView(),
             'disconnectForm' => $this->createForm(StripeConnectDisconnectType::class, null, [
                 'action' => $this->generateUrl('payment_bundle.stripe_connect.disconnect'),
+                'attr' => [
+                    'data-turbo' => 'false',
+                ]
             ])->createView(),
             'cancelOnboardingForm' => $this->createForm(StripeConnectCancelType::class, null, [
                 'action' => $this->generateUrl('payment_bundle.stripe_connect.cancel_onboarding'),
@@ -264,7 +267,7 @@ class SettingsController extends AbstractController
                     ])
                 ]),
                 'gateway_config' => $stripeConfig,
-                'block_prefix' => 'stripe_methods',
+                'block_prefix' => 'stripe_methods'
             ])->createView() : null,
         ];
     }
@@ -282,6 +285,9 @@ class SettingsController extends AbstractController
             'mpDisconnectForm' => $this->createForm(MercadoPagoDisconnectType::class, null, [
                 'action' => $this->generateUrl('payment_bundle.mercadopago_connect.disconnect'),
                 'method' => 'POST',
+                'attr' => [
+                    'data-turbo' => 'false',
+                ]
             ])->createView(),
             'mpMethodsForm' => $account ? $this->createForm(GatewayPaymentMethodsType::class, $account, [
                 'action' => $this->generateUrl('payment_bundle.mercadopago_connect.update_methods', [
@@ -291,7 +297,7 @@ class SettingsController extends AbstractController
                     ])
                 ]),
                 'gateway_config' => $mercadoPagoConfig,
-                'block_prefix' => 'mp_methods'
+                'block_prefix' => 'mp_methods',
             ])->createView() : null,
         ];
     }

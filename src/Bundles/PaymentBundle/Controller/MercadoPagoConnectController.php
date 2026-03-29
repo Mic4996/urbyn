@@ -13,6 +13,7 @@ use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;
 use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoConnectService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
 use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
@@ -126,7 +127,7 @@ class MercadoPagoConnectController extends AbstractController
     }
 
     #[Route(path: '/disconnect', name: 'disconnect', methods: ['POST'])]
-    public function disconnectAccount(Request $request): Response 
+    public function disconnectAccount(Request $request, PaymentConfigurationGuard $paymentGuard): Response 
     {
         // Url de retorno
         $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
@@ -137,6 +138,11 @@ class MercadoPagoConnectController extends AbstractController
         $localAccount = $profile->getConnectedAccountByGateway(Gateway::MERCADOPAGO);
         if (!$localAccount) {
             $this->addFlash(Toast::WARNING, 'Nenhuma conta Mercado Pago conectada para desconectar.');
+            return $this->redirect($returnUrl);
+        }
+
+        if ($paymentGuard->isFlowLocked($profile, PaymentFlow::ONLINE)) {
+            $this->addFlash(Toast::ERROR, 'Não é possível desconectar a conta enquanto houver pedidos pendentes.');
             return $this->redirect($returnUrl);
         }
 

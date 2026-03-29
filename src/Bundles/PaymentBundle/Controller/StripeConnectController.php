@@ -17,6 +17,7 @@ use App\Bundles\PaymentBundle\Form\StripeConnectManualType;
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
 use App\Bundles\Core\Controller\Workspace\Trait\WorkspaceGuards;
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Bundles\PaymentBundle\Form\StripeConnectAccountType;
 use App\Bundles\PaymentBundle\Service\CustomerService;
 use App\Entity\User;
@@ -207,7 +208,7 @@ class StripeConnectController extends AbstractController
      * Desconecta permanentemente a conta Stripe do perfil do Workspace.
      */
     #[Route(path: '/disconnect', name: 'disconnect', methods: ['POST'])]
-    public function disconnectAccount(Request $request): Response
+    public function disconnectAccount(Request $request, PaymentConfigurationGuard $paymentGuard): Response
     {
         // Define o destino de retorno (Gateway Index)
         $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
@@ -223,6 +224,11 @@ class StripeConnectController extends AbstractController
             return $this->redirect($returnUrl);
         }
 
+        if ($paymentGuard->isFlowLocked($profile, PaymentFlow::ONLINE)) {
+            $this->addFlash(Toast::ERROR, 'Não é possível desconectar a conta enquanto houver pedidos pendentes.');
+            return $this->redirect($returnUrl);
+        }
+        
         $form = $this->createForm(StripeConnectDisconnectType::class);
         $form->handleRequest($request);
 

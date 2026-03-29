@@ -21,11 +21,13 @@ class PaymentConfigurationGuard
      */
     public function isConfigurationLocked(WorkspaceProfile $seller, ?array $blockingStatuses = null): bool
     {
-        $blockingStatuses ??= [
-            OrderStatus::AWAITING_PAYMENT,
-            OrderStatus::AWAITING_CONFIRMATION,
-            OrderStatus::CONFIRMED
-        ];
+        if (empty($blockingStatuses)) {
+            $blockingStatuses = [
+                OrderStatus::AWAITING_PAYMENT,
+                OrderStatus::AWAITING_CONFIRMATION,
+                OrderStatus::CONFIRMED
+            ];
+        }
         
         return $this->orderRepository->hasPendingOrdersForGateway($seller, $blockingStatuses);
     }
