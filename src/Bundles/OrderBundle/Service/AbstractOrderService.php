@@ -427,9 +427,22 @@ class AbstractOrderService
                         OrderStatus::PROCESSING,
                         ActionSource::SYSTEM
                     );
-                    
+
                     if (!$isValidTransition) {
                         throw new \LogicException("Não foi possível avançar o pedido para PROCESSING após mudança para pagamento físico.");
+                    }
+                }
+
+                if ($paymentMethod->isOnline() && $lastPaymentMethod->isPhysical() && $order->getStatus() === OrderStatus::CONFIRMED) {
+                    // Reverter para AWAITING_PAYMENT, já que agora depende de pagamento online.
+                    $isValidTransition = $this->orderStatusTransitionManager->transition(
+                        $order,
+                        OrderStatus::AWAITING_PAYMENT,
+                        ActionSource::SYSTEM
+                    );
+
+                    if (!$isValidTransition) {
+                        throw new \LogicException("Não foi possível reverter o pedido para AWAITING_PAYMENT após mudança para pagamento online.");
                     }
                 }
 
@@ -479,6 +492,12 @@ class AbstractOrderService
         if ($targetStatus === OrderStatus::CONFIRMED) {
             if (!$order->getConfirmedAt()) {
                 $order->setConfirmedAt(new \DateTime());
+            }
+        }
+
+        if ($targetStatus === OrderStatus::COMPLETED) {
+            if (!$order->getCompletedAt()) {
+                $order->setCompletedAt(new \DateTime());
             }
         }
         

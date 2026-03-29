@@ -45,11 +45,20 @@ final class OrderStatusTransitionManager
             // ----------------------
             // PAGAMENTO
             // ----------------------
-            OrderStatus::AWAITING_PAYMENT => [
+          /*   OrderStatus::AWAITING_PAYMENT => [
                 OrderStatus::PAID,
                 OrderStatus::CANCELED,
                 OrderStatus::PROCESSING,
             ],
+ */
+            OrderStatus::AWAITING_PAYMENT  => (function() use ($order) {
+                $next = match ($order->getPaymentFlow()?->isOnline()) {
+                    true => OrderStatus::PAID,
+                    false => OrderStatus::PROCESSING,
+                };
+
+                return [$next, OrderStatus::CANCELED];
+            })(),
 
             OrderStatus::PAID => [
                 OrderStatus::PROCESSING,
