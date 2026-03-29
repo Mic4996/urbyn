@@ -43,12 +43,12 @@ final class BookingKernel implements
 
     public function getLabel(): string
     {
-        return 'Booking - Reservas e Agendamentos';
+        return 'Booking - Pedidos e Reservas';
     }
 
     public function getDescription(): string
     {
-        return 'Transforme seu catálogo em um sistema de reservas inteligente. Ideal para produtos que exigem controle de estoque por variação com agendamento de retirada ou entrega.';
+        return 'Gerencie vendas de produtos e agendamentos em um só lugar. Suporte completo para variações (cores/tamanhos), unidades (kg/un) e controle de retirada ou entrega.';
     }
 
     /**
@@ -57,11 +57,11 @@ final class BookingKernel implements
     public function getFeatures(): array
     {
         return [
-            'Gestão por Variações: Suporte nativo para cores e tamanhos em cada item.',
-            'Unidades Flexíveis: Venda por Quilo (kg) ou Unidade (un).',
-            'Logística Personalizada: Configure taxas de entrega e valor mínimo para pedidos.',
-            'Modos de Retirada: Gestão completa de agendamentos para entrega ou busca no local.',
-            'Catálogo Dinâmico: Controle de disponibilidade imediata para o cliente final.',
+            'Venda com Precisão: Suporte nativo para Variações (Cores/Tamanhos) e Unidades (kg/un).',
+            'Logística Inteligente: Configure Taxas de Entrega dinâmicas e Valor Mínimo por pedido.',
+            'Agendamento Flexível: Gestão completa de horários para Entregas ou Retiradas no local.',
+            'Estoque em Tempo Real: Controle automático de disponibilidade para evitar furos nas vendas.',
+            'Checkout Simplificado: Experiência de compra otimizada para converter visitantes em clientes.',
         ];
     }
 
@@ -119,7 +119,7 @@ final class BookingKernel implements
             $items = $booking->getCatalog()?->getItems();
             $pathsToDelete = [];
 
-            // 1. Coletamos os caminhos primeiro (sem executar o delete ainda)
+            // Coletamos os caminhos primeiro (sem executar o delete ainda)
             if ($items) {
                 foreach ($items as $item) {
                     if ($item->getImagePath()) {
@@ -128,19 +128,19 @@ final class BookingKernel implements
                 }
             }
 
-            // 2. Removemos do Banco de Dados primeiro
+            // Removemos do Banco de Dados primeiro
             // Isso garante que se houver erro de FK, o rollback aconteça ANTES de perdermos os arquivos
             $em->remove($booking);
             $em->flush(); 
 
-            // 3. Só deletamos os arquivos físicos APÓS o sucesso do banco (Commit)
+            // Só deletamos os arquivos físicos APÓS o sucesso do banco (Commit)
             foreach ($pathsToDelete as $path) {
                 $this->imageManager->deleteFile($path);
             }
 
         } catch (\Exception $e) {
             // Se o banco falhar, caímos aqui e os arquivos físicos continuam lá (segurança)
-            throw new UserFacingException('Erro ao remover dados do Booking. Verifique dependências.' . $e->getMessage());
+            throw new UserFacingException('Erro ao remover dados do Booking. Verifique dependências.');
         }
     }
 
@@ -182,7 +182,7 @@ final class BookingKernel implements
 
     public function getShortcutLinkText(): string
     {
-        //return 'Ver Catálogo';
-        return 'Ver Cardápio';
+        // Um call-to-action (CTA) que serve para qualquer negócio
+        return 'Fazer Pedido / Reserva';
     }
 }
