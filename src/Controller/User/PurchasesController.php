@@ -193,13 +193,15 @@ class PurchasesController extends AbstractController
         // Pagamento
         $allowedFields = $this->editPolicy->getAllowedFields($order);
         $paymentForm = $this->createPaymentFlowForm($order, $seller, $checkoutPolicy, $allowedFields);
-        if ($this->processEditForm(
-            $request,
-            $paymentForm,
-            fn($data) =>
-            $this->orderService->updatePaymentMethod($data['paymentMethod'], $order, ActionSource::CUSTOMER),
-            'Método de pagamento atualizado!'
-        )) return $this->refresh($id);
+        if ($paymentForm){
+            if ($this->processEditForm(
+                $request,
+                $paymentForm,
+                fn($data) =>
+                $this->orderService->updatePaymentMethod($data['paymentMethod'], $order, ActionSource::CUSTOMER),
+                'Método de pagamento atualizado!'
+            )) return $this->refresh($id);
+        }
 
         return $this->render("user/purchases_details.html.twig", [
             'order' => $order,
@@ -209,13 +211,17 @@ class PurchasesController extends AbstractController
             'paymentIntent' => $paymentIntent,
             'userIden' => $userIden,
             'paymentMethods' => $seller?->getPaymentMethods(),
-            'paymentFlowForm' => $paymentForm->createView(),
+            'paymentFlowForm' => $paymentForm == null ? null : $paymentForm->createView(),
             'allowedFields' => $allowedFields,
         ]);
     }
 
-    private function createPaymentFlowForm(AbstractOrder $order, WorkspaceProfile $seller, CheckoutPolicy $checkoutPolicy, array $allowedFields): FormInterface
+    private function createPaymentFlowForm(AbstractOrder $order, ?WorkspaceProfile $seller, CheckoutPolicy $checkoutPolicy, array $allowedFields): ?FormInterface
     {
+        if (!$seller) {
+            return null;
+        }
+
         return $this->createForm(OrderPaymentUpdateType::class, [
             'paymentMethod' => $order->getPaymentMethod(),
         ], [

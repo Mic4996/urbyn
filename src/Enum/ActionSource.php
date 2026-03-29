@@ -16,7 +16,7 @@ enum ActionSource: string
     {
         return match ($this) {
             self::CUSTOMER => $order?->getCustomerName() ?? 'Cliente',
-            self::SELLER => $order?->getSeller()?->getName() ?? 'Estabelecimento',
+            self::SELLER => $order?->getSeller()?->getName() ?? $order?->getSellerName() ?? 'Estabelecimento',
             self::PAYMENT_GATEWAY => 'Gateway de Pagamento',
             self::SYSTEM => 'Sistema',
         };
