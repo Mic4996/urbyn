@@ -12,6 +12,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
@@ -33,61 +34,64 @@ class SyncPluginBillingCommand extends Command implements CronCommandInterface
         parent::__construct();
     }
 
-    public function getCronExpression(): string { return '0 2 * * *'; } // Roda às 02:00 diariamente
+    protected function configure(): void
+    {
+        $this->addOption('dry-run', null, InputOption::VALUE_NONE, 'Executa o comando sem persistir dados ou cobrar no Stripe.');
+    }
+
+    public function getCronExpression(): string { return '0 2 * * *'; }
 
     public function getCronDescription(): string
     {
         return 'Sincroniza custos de plugins ativos com a fatura da Stripe antes do fechamento.';
     }
 
-    public function getCronImportance(): string
-    {
-        return 'CRÍTICA'; // Essencial para não perder cobranças de plugins
-    }
+    public function getCronImportance(): string { return 'CRÍTICA'; }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        $dryRun = $input->getOption('dry-run');
+        
+        if ($dryRun) {
+            $io->note('MODO DRY-RUN ATIVADO: Nenhuma alteração será feita.');
+        }
+
         $targetDate = (new \DateTimeImmutable())->modify('+2 days');
 
-        // Busca assinaturas que vencem em breve
         /** @var Subscription[] $subscriptions */
         $subscriptions = $this->subscriptionRepo->findExpiringBetween(new \DateTimeImmutable(), $targetDate);
+        
         if (empty($subscriptions)) {
-            $io->info('Nenhuma assinatura próxima do vencimento encontrada. Nada a sincronizar.');
+            $io->info('Nenhuma assinatura próxima do vencimento encontrada.');
             return Command::SUCCESS;
         }
 
         foreach ($subscriptions as $sub) {
             $user = $sub->getUser();
             $customerStripeId = $user->getStripeExternalId()?->getIdentifier();
+            
             if (!$customerStripeId) {
-                $io->warning(sprintf('Usuário ID %d não possui Stripe Customer ID. Pulando cobrança de plugins.', $user->getId()));
+                $io->warning(sprintf('Usuário %d sem Stripe ID.', $user->getId()));
                 continue;
             }
+
             $workspaceProfile = $this->profileRepo->findOneBy(['user' => $user]);
-            if (!$workspaceProfile) {
-                $io->warning(sprintf('Perfil de workspace não encontrado para usuário ID %d. Pulando cobrança de plugins.', $user->getId()));
-                continue;
-            }
+            if (!$workspaceProfile) continue;
 
             $installations = $this->pluginRepo->findActiveForProfile($workspaceProfile);
             $processedAny = false;
-            foreach ($installations as $installation) {
 
-                // Verificação de Segurança: Já foi cobrado neste ciclo?
-                // Se o lastPaymentAt for MAIOR ou IGUAL ao início do período atual, 
-                // significa que já sincronizamos este plugin para a fatura que vai fechar.
+            foreach ($installations as $installation) {
+                // Trava de Ciclo
                 if ($installation->getLastPaymentAt() && $installation->getLastPaymentAt() >= $sub->getCurrentPeriodStart()) {
                     continue; 
                 }
 
-                // Verificamos se há valor devido (mínimo 1 centavo)
                 if ($installation->hasDue()) {
                     $amountInCents = $installation->getEstimatedDueInCents($sub->getCurrentPeriodEnd());
                     $pluginName = $installation->getPluginKernelSync()->getName();
                     
-                    // Criamos a descrição detalhada para o Stripe
                     $startDate = $installation->getLastPaymentAt() ?? $installation->getInstalledAt();
                     $description = sprintf(
                         'Assinatura plugin "%s" (%s a %s)',
@@ -96,27 +100,32 @@ class SyncPluginBillingCommand extends Command implements CronCommandInterface
                         $sub->getCurrentPeriodEnd()->format('d/m/Y')
                     );
 
-                    $success = $this->invoiceService->addInvoiceItem(
-                        $customerStripeId, // ID do Customer
-                        $amountInCents,
-                        $description
-                    );
+                    if ($dryRun) {
+                        $io->writeln(sprintf(
+                            ' <info>[DRY-RUN]</info> Cobraria <comment>%d cents</comment> de <info>%s</info> | %s',
+                            $amountInCents,
+                            $customerStripeId,
+                            $description
+                        ));
+                        $processedAny = true; // Simula sucesso para log
+                    } else {
+                        $success = $this->invoiceService->addInvoiceItem($customerStripeId, $amountInCents, $description);
 
-                    if ($success) {
-                        // Atualizamos o marco zero para o próximo ciclo
-                        $installation->setLastPaymentAt(new \DateTimeImmutable());
-                        $processedAny = true;
+                        if ($success) {
+                            $installation->setLastPaymentAt(new \DateTimeImmutable());
+                            $processedAny = true;
+                            $io->writeln(sprintf(' <info>[OK]</info> %s: %d cents adicionados.', $customerStripeId, $amountInCents));
+                        }
                     }
                 }
             }
 
-            // Salvamos o progresso DESTE usuário antes de ir para o próximo
-            // Assim, se o script morrer no meio, o que já foi cobrado está salvo.
-            if ($processedAny) {
+            if ($processedAny && !$dryRun) {
                 $this->em->flush(); 
             }
         }
 
+        $io->success('Sincronização finalizada.');
         return Command::SUCCESS;
     }
 }
