@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 class BookingOrder extends AbstractOrder
 {
     #[ORM\ManyToOne(inversedBy: 'orders')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(name: 'catalog_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?Catalog $catalog = null;
 
     /**

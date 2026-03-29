@@ -116,23 +116,31 @@ final class BookingKernel implements
         }
 
         try {
-            // Obtemos o catálogo de itens do plugin
             $items = $booking->getCatalog()?->getItems();
-            // Iteramos para remover os arquivos físicos
+            $pathsToDelete = [];
+
+            // 1. Coletamos os caminhos primeiro (sem executar o delete ainda)
             if ($items) {
                 foreach ($items as $item) {
                     if ($item->getImagePath()) {
-                        $this->imageManager->deleteFile($item->getImagePath());
+                        $pathsToDelete[] = $item->getImagePath();
                     }
                 }
             }
 
+            // 2. Removemos do Banco de Dados primeiro
+            // Isso garante que se houver erro de FK, o rollback aconteça ANTES de perdermos os arquivos
             $em->remove($booking);
-            // O flush aqui é importante se o processo de desinstalação 
-            // depender da remoção imediata para prosseguir sem conflitos de FK.
-            $em->flush();
+            $em->flush(); 
+
+            // 3. Só deletamos os arquivos físicos APÓS o sucesso do banco (Commit)
+            foreach ($pathsToDelete as $path) {
+                $this->imageManager->deleteFile($path);
+            }
+
         } catch (\Exception $e) {
-            throw new UserFacingException('Ocorreu um erro ao tentar remover os dados do Booking. Tente novamente.');
+            // Se o banco falhar, caímos aqui e os arquivos físicos continuam lá (segurança)
+            throw new UserFacingException('Erro ao remover dados do Booking. Verifique dependências.' . $e->getMessage());
         }
     }
 
