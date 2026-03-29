@@ -10,7 +10,7 @@
 {% block body %}
     {{ parent() }}
 
-    <div class="w-full lg:w-10/12 xl:w-9/12 pt-4 pb-8">
+    <div class="w-full lg:w-11/12 xl:w-10/12 pt-4 pb-8">
         {{ include('/partials/_page_header.html.twig', {
             back_url: workspace.url ?? '#',
             title: pageTitle,
@@ -29,7 +29,7 @@
 					icon: 'lucide:package-search',
 				) }}
             {% else %}
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-10">
                     {% for view in plugins %}
                         <div class="group relative bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm transition-all hover:shadow-md hover:border-zinc-100 dark:hover:border-zinc-800/30 overflow-hidden">
                             
