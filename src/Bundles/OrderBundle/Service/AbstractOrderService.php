@@ -457,6 +457,12 @@ class AbstractOrderService
                 return true; 
             }
         }
+
+        if ($targetStatus === OrderStatus::CONFIRMED) {
+            if (!$order->getConfirmedAt()) {
+                $order->setConfirmedAt(new \DateTime());
+            }
+        }
         
         return $this->em->wrapInTransaction(function() use ($order, $targetStatus, $source) {
 

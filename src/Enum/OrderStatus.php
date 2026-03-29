@@ -291,7 +291,7 @@ enum OrderStatus: string
         return match($this) {
             self::AWAITING_CONFIRMATION => 'Enviar p/ Confirmação',
             self::CONFIRMED             => 'Confirmar Pedido',
-            self::AWAITING_PAYMENT      => 'Aguardar Pagamento',
+            self::AWAITING_PAYMENT      => 'Liberar para Pagamento',
             self::PAID                  => 'Confirmar Recebimento',
             self::PROCESSING            => 'Iniciar Preparo',
             self::READY                 => 'Marcar como Pronto',

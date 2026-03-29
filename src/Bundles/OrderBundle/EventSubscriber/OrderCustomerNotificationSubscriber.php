@@ -66,16 +66,23 @@ class OrderCustomerNotificationSubscriber implements EventSubscriberInterface
     { 
         $orderId = $order->getId();
         $seller = $order->getSellerName();
+        $paymentMethod = $order->getPaymentMethod();
+        $logistic = $order->getDeliveryType();
 
         return match ($status) {
             OrderStatus::CONFIRMED => [
                 'title' => $seller,
-                'body' => "Confirmamos seu **Pedido #$orderId**. Já vamos começar a cuidar de tudo! 🎉",
+                'body' => "Seu **Pedido #$orderId** foi aceito! 🎉 " . 
+                    ($paymentMethod->isOnline() 
+                        ? "Estamos preparando sua fatura. **Aguarde a notificação de pagamento** que enviaremos em instantes." 
+                        : ($logistic->isDelivery() 
+                            ? "Já estamos preparando tudo para o envio!" 
+                            : "Já estamos preparando tudo para sua retirada!")),
                 'type' => Notification::TYPE_SUCCESS
             ],
             OrderStatus::AWAITING_PAYMENT => [
                 'title' => $seller,
-                'body' => "Tudo pronto! Seu **Pedido #$orderId** foi revisado e já está disponível para pagamento. Clique aqui para finalizar. 💳",
+                'body' => "Fatura disponível! 🧾 Clique para realizar o pagamento do **Pedido #$orderId** via **{$paymentMethod->getLabel()}**.",
                 'type' => Notification::TYPE_INFO
             ],
             OrderStatus::PAID => [
