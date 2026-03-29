@@ -2,11 +2,10 @@
 
 namespace App\Bundles\PaymentBundle\Form;
 
-use App\Bundles\Core\Enum\Payment\PaymentFlow;
+use App\Bundles\Core\Enum\Payment\PaymentMethod;
 use App\Bundles\PaymentBundle\Contract\ConnectedAccountInterface;
 use App\Bundles\PaymentBundle\Contract\GatewayConfigInterface;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
-use App\Enum\OrderStatus;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -18,8 +17,7 @@ class GatewayPaymentMethodsType extends AbstractType
 {
     public function __construct(
         private readonly PaymentConfigurationGuard $paymentGuard
-    ) {
-    }
+    ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -27,40 +25,27 @@ class GatewayPaymentMethodsType extends AbstractType
         $account = $options['data'];
         /** @var GatewayConfigInterface $config */
         $config = $options['gateway_config'];
+        $profile = $account->getProfile();
 
-        // Define os status que bloqueiam a alteração (apenas métodos Online)
-        $blockingStatuses = [
-            OrderStatus::AWAITING_CONFIRMATION,
-            OrderStatus::CONFIRMED,
-            OrderStatus::AWAITING_PAYMENT
-        ];
-
-        $isLocked = $this->paymentGuard->isFlowLocked(
-            $account->getProfile(),
-            PaymentFlow::ONLINE,
-            $blockingStatuses
-        );
-
-        $lockMessage = 'Bloqueado por pedidos pendentes';
+        $disablePix = !$config->isPixEnabled() || $this->paymentGuard->isMethodLocked($profile, PaymentMethod::PIX);
+        $disableCard = !$config->isCreditCardEnabled() || $this->paymentGuard->isMethodLocked($profile, PaymentMethod::CREDIT_CARD);
+        $disableTicket = !$config->isTicketEnabled() || $this->paymentGuard->isMethodLocked($profile, PaymentMethod::TICKET);
 
         $builder
             ->add('allowPix', CheckboxType::class, [
                 'required' => false,
                 'label' => false,
-                'disabled' => $isLocked || !$config->isPixEnabled(),
-                'help' => $isLocked ? $lockMessage : (!$config->isPixEnabled() ? 'Indisponível' : null),
+                'disabled' => $disablePix,
             ])
             ->add('allowCreditCard', CheckboxType::class, [
                 'required' => false,
                 'label' => false,
-                'disabled' => $isLocked || !$config->isCreditCardEnabled(),
-                'help' => $isLocked ? $lockMessage : (!$config->isCreditCardEnabled() ? 'Indisponível' : null),
+                'disabled' => $disableCard,
             ])
             ->add('allowTicket', CheckboxType::class, [
                 'required' => false,
                 'label' => false,
-                'disabled' => $isLocked || !$config->isTicketEnabled(),
-                'help' => $isLocked ? $lockMessage : (!$config->isTicketEnabled() ? 'Indisponível' : null),
+                'disabled' => $disableTicket,
             ]);
     }
 

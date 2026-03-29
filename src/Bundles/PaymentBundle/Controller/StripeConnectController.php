@@ -424,19 +424,12 @@ class StripeConnectController extends AbstractController
     #[Route('/update-methods/{id}', name: 'update_methods', methods: ['POST'])]
     public function updateMethods(
         Request $request, 
-        StripeConnectAccount $account,
-        PaymentConfigurationGuard $guard
+        StripeConnectAccount $account
     ): Response {
         $profile = $account->getProfile();
         $returnUrl = $this->urlResolver->resolveRoute('settings.index', [
             'highlight' => 'payment_settings'
         ]);
-
-        // Bloqueio por segurança se houver pedidos pendentes
-        if ($guard->isFlowLocked($profile, PaymentFlow::ONLINE)) {
-            $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes usando o Stripe.');
-            return $this->redirect($returnUrl);
-        }
 
         // Estado inicial antes da alteração
         $wasAlreadySilent = !$account->isAllowPix() && 
