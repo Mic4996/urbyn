@@ -307,7 +307,7 @@ enum OrderStatus: string
         return match($this) {
             self::AWAITING_CONFIRMATION => 'lucide:send',
             self::CONFIRMED             => 'lucide:check-circle',
-            self::AWAITING_PAYMENT      => 'lucide:clock',
+            self::AWAITING_PAYMENT      => 'lucide:dollar-sign',
             self::PAID                  => 'lucide:dollar-sign',
             self::PROCESSING            => 'lucide:utensils',
             self::READY                 => 'lucide:package-check',

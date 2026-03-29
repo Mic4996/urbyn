@@ -24,9 +24,7 @@ class MercadoPagoPayerMapper
                 "street_name"   => $addr->getStreet(),
                 "street_number" => $addr->getNumber() ?? "SN",
                 "neighborhood"  => $addr->getNeighborhood(),
-                "city"          => [
-                    "name" => $addr->getCity()
-                ],
+                "city"          => $addr->getCity(),
                 "federal_unit"  => strtoupper($addr->getState() ?? '')
             ];
         }

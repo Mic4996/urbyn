@@ -48,6 +48,9 @@ class OrderEditPolicy
         // ou se o pedido já foi confirmado e avançou, não muda mais.
         if (!$isApproved && !$hasActivePayment && $status === OrderStatus::CONFIRMED) {
             $fields[] = OrderChangeField::PAYMENT_FLOW;
+        } else if (!$isApproved && !$hasActivePayment && $status === OrderStatus::AWAITING_PAYMENT) {
+            // Permite mudar o fluxo de pagamento apenas antes da confirmação, desde que não haja um pagamento ativo
+            $fields[] = OrderChangeField::PAYMENT_FLOW;
         }
 
         // REGRA PARA AGENDAMENTO (Schedule)

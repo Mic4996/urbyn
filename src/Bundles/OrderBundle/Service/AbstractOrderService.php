@@ -390,6 +390,7 @@ class AbstractOrderService
         AbstractOrder $order,
         ActionSource $source
     ): void {
+
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($paymentMethod, $order, $source) {
             
             if ($order->getPaymentMethod()->isOnline() && $this->hasApprovedPayment($order)) {
@@ -412,12 +413,28 @@ class AbstractOrderService
                 return;
             }
 
+            $lastPaymentMethod = $order->getPaymentMethod();
+
             $order->setPaymentFlow($paymentMethod->isOnline() ? PaymentFlow::ONLINE : PaymentFlow::ON_DELIVERY);
             $order->setPaymentMethod($paymentMethod);
 
             try {
+
+                if ($paymentMethod->isPhysical() && $lastPaymentMethod->isOnline() && $order->getStatus() === OrderStatus::AWAITING_PAYMENT) {
+                    // Enviar pedido automaticamente para produção, já que não depende mais de pagamento online.
+                    $isValidTransition = $this->orderStatusTransitionManager->transition(
+                        $order,
+                        OrderStatus::PROCESSING,
+                        ActionSource::SYSTEM
+                    );
+                    
+                    if (!$isValidTransition) {
+                        throw new \LogicException("Não foi possível avançar o pedido para PROCESSING após mudança para pagamento físico.");
+                    }
+                }
+
                 $em->persist($order);
-                
+
                 // Nota consolidada para um único registro de log
                 $finalNote = "Atualização de pagamento: " . implode(' | ', $notes);
 
@@ -434,6 +451,7 @@ class AbstractOrderService
                 throw new \LogicException("Erro ao processar a atualização do pagamento: " . $e->getMessage());
             }
         });
+
     }
     
     public function updateStatus(AbstractOrder $order, OrderStatus $targetStatus, ActionSource $source): bool 

@@ -48,6 +48,7 @@ final class OrderStatusTransitionManager
             OrderStatus::AWAITING_PAYMENT => [
                 OrderStatus::PAID,
                 OrderStatus::CANCELED,
+                OrderStatus::PROCESSING,
             ],
 
             OrderStatus::PAID => [
