@@ -81,6 +81,12 @@ abstract class AbstractOrder implements OrderInterface
      */
     #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
     protected ?\DateTimeInterface $scheduledEndAt = null;
+
+    /**
+     * Data em que o pedido foi confirmado pelo gestor
+     */
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    protected ?\DateTimeInterface $confirmedAt = null;
     
     /**
      * Campo para armazenar observações adicionais feitas pelo cliente no checkout.
@@ -212,6 +218,18 @@ abstract class AbstractOrder implements OrderInterface
     public function setScheduledEndAt(?\DateTimeInterface $scheduledEndAt): static
     {
         $this->scheduledEndAt = $scheduledEndAt;
+
+        return $this;
+    }
+
+    public function getConfirmedAt(): ?\DateTimeInterface
+    {
+        return $this->confirmedAt;
+    }
+
+    public function setConfirmedAt(?\DateTimeInterface $confirmedAt): self
+    {
+        $this->confirmedAt = $confirmedAt;
 
         return $this;
     }

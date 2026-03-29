@@ -332,10 +332,10 @@ enum OrderStatus: string
     public function getWarning(): ?string
     {
         return match($this) {
-            self::CONFIRMED => 'Ao confirmar, o cliente receberá uma notificação imediata. O pedido permanecerá editável para ajustes de valores, logística e fluxo de pagamento até que o pagamento seja iniciado ou o preparo comece.',
-            self::AWAITING_PAYMENT => 'Não será possível alterar o fluxo de pagamento, a logística ou realizar ajustes de valores após esta ação. O cliente receberá uma notificação imediata solicitando o pagamento.',
+            self::CONFIRMED => 'Ao confirmar, o cliente receberá uma notificação imediata. O pedido permanecerá editável para ajustes de valores e logística até que o pagamento seja iniciado ou o preparo comece.',
+            self::AWAITING_PAYMENT => 'Não será possível alterar a logística ou realizar ajustes de valores após esta ação. O cliente receberá uma notificação imediata solicitando o pagamento.',
             self::PAID => "Para fluxos de pagamento online, esta ação consultará o gateway em tempo real. O status só será alterado para 'Pago' caso a transação seja confirmada pela instituição financeira.",
-            self::PROCESSING => 'O cliente será notificado imediatamente que o pedido entrou em produção. A partir deste ponto, não será mais possível realizar edições na logística ou no fluxo de pagamento caso ainda esteja ativo.',
+            self::PROCESSING => 'O cliente será notificado imediatamente que o pedido entrou em produção. A partir deste ponto, não será mais possível realizar algumas edições como na logística.',
             self::READY => 'Uma notificação será enviada ao cliente informando que o pedido já pode ser retirado.',
             self::DELIVERING => 'Certifique-se de que o entregador já está com os produtos.',
             self::COMPLETED => 'Certifique-se de que a logística foi concluída (pedido retirado ou entregue) antes de finalizar.',
