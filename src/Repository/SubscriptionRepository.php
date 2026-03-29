@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Subscription;
+use App\Enum\SubscriptionStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -13,10 +14,24 @@ class SubscriptionRepository extends ServiceEntityRepository
         parent::__construct($registry, Subscription::class);
     }
 
-    public function truncate(): void
+    /**
+     * Busca assinaturas ativas que vencem dentro de um intervalo específico.
+     * Útil para processar cobranças de plugins antes do fechamento da fatura no Stripe.
+     *
+     * @param \DateTimeInterface $start
+     * @param \DateTimeInterface $end
+     * @return Subscription[]
+     */
+    public function findExpiringBetween(\DateTimeInterface $start, \DateTimeInterface $end): array
     {
-        $this->getEntityManager()
-            ->getConnection()
-            ->executeStatement('SET FOREIGN_KEY_CHECKS = 0; TRUNCATE TABLE ' . $this->getClassMetadata()->getTableName() . '; SET FOREIGN_KEY_CHECKS = 1;');
+        return $this->createQueryBuilder('s')
+            ->andWhere('s.status = :status')
+            ->andWhere('s.currentPeriodEnd >= :start')
+            ->andWhere('s.currentPeriodEnd <= :end')
+            ->setParameter('status', SubscriptionStatus::ACTIVE)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->getQuery()
+            ->getResult();
     }
 }

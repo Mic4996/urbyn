@@ -66,7 +66,7 @@ class PluginInstallation
      * Retorna a cobrança estimada em centavos com base no tempo de uso.
      * Mantém a precisão multiplicando o valor total pelo tempo decorrido antes da divisão.
      */
-    public function getEstimatedDueInCents(): int
+    public function getEstimatedDueInCents(?\DateTimeInterface $endDate = null): int
     {
         // Define o ponto de partida (Last Payment ou Installed At)
         $startDate = $this->getLastPaymentAt() ?? $this->getInstalledAt();
@@ -75,10 +75,10 @@ class PluginInstallation
             return 0;
         }
 
-        $now = new \DateTimeImmutable();
+        $endDate = $endDate ?? new \DateTimeImmutable();
         
         // Calcula a diferença de tempo (garantindo que não seja negativa)
-        $timeDifference = max(0, $now->getTimestamp() - $startDate->getTimestamp());
+        $timeDifference = max(0, $endDate->getTimestamp() - $startDate->getTimestamp());
         
         // Constante de segundos em 30 dias (padrão do projeto)
         $secondsInMonth = 30 * 24 * 60 * 60;

@@ -18,6 +18,23 @@ class PluginInstallationRepository extends ServiceEntityRepository
     }
 
     /**
+     * Busca todas as instalações de plugins ativos para um perfil específico.
+     * * @param WorkspaceProfile $profile
+     * @return PluginInstallation[]
+     */
+    public function findActiveForProfile(WorkspaceProfile $profile): array
+    {
+        return $this->createQueryBuilder('pi')
+            ->innerJoin('pi.plugin', 'p')
+            ->where('pi.workspaceProfile = :profile')
+            ->andWhere('p.active = :active')
+            ->setParameter('profile', $profile)
+            ->setParameter('active', true)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Verifica se um plugin específico está instalado e ativo para um perfil.
      */
     public function isPluginActiveForProfile(string $pluginIdentifier, WorkspaceProfile $profile): bool
