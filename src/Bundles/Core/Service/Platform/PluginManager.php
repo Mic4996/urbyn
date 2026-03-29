@@ -106,12 +106,15 @@ class PluginManager
         $startDate = $installation->getLastPaymentAt() ?? $installation->getInstalledAt();
         $now = new \DateTimeImmutable();
 
-        $description = sprintf(
-            'Uso proporcional do plugin "%s" (%s a %s)',
-            $plugin->getName(),
-            $startDate->format('d/m/Y'),
-            $now->format('d/m/Y')
-        );
+        $isSameDay = $startDate->format('Y-m-d') === $now->format('Y-m-d');
+
+        $description = $isSameDay 
+            ? sprintf('Uso do plugin "%s" em %s', $plugin->getName(), $now->format('d/m/Y'))
+            : sprintf('Uso proporcional do plugin "%s" (%s a %s)', 
+                $plugin->getName(), 
+                $startDate->format('d/m/Y'), 
+                $now->format('d/m/Y')
+            );
 
         // Chave de idempotência baseada na instalação e no timestamp para evitar duplicidade
         $idempotencyKey = sprintf('uninst_%d_cents_%d', $installation->getId(), $costInCents);
