@@ -39,9 +39,9 @@ class BookingRulesValidator implements CheckoutValidatorInterface
         $user = $this->security->getUser();
 
         // VALIDAÇÃO DE DISPONIBILIDADE (HORÁRIOS)
-        $statusMsg = $this->schedulerService->getBusinessStatusMessage($workspace);
-        if ($statusMsg) {
-            return CheckoutValidationResult::deny($statusMsg);
+        $statusCheckout = $this->schedulerService->getBusinessStatusCheckout($workspace, $booking);
+        if ($statusCheckout) {
+            return $statusCheckout;
         }
 
         // --- VALIDAÇÃO DE CONFIGURAÇÃO DE LOGÍSTICA ---

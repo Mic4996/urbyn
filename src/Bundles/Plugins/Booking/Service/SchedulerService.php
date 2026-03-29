@@ -7,6 +7,7 @@ use App\Bundles\Core\Entity\Workspace\DailyHour;
 use App\Bundles\Core\Entity\Workspace\WeekdayHour;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Order\DeliveryType;
+use App\Bundles\PaymentBundle\Checkout\CheckoutValidationResult;
 use App\Bundles\Plugins\Booking\Entity\Booking;
 use App\Repository\AbstractOrderRepository;
 use DateInterval;
@@ -467,18 +468,19 @@ class SchedulerService
         return false;
     }
 
-    /**
-     * Retorna uma mensagem apenas se a loja estiver FECHADA.
-     * Caso esteja aberta, retorna null.
-     */
-    public function getBusinessStatusMessage(WorkspaceProfile $account): ?string
+    public function getBusinessStatusCheckout(WorkspaceProfile $account, Booking $booking): ?CheckoutValidationResult
     {
         $now = new \DateTimeImmutable();
         $weekdayHour = $account->getWeekdayHour();
 
-        // Se não tem configuração ou é 24h/Aberto agora, não retornamos mensagem de bloqueio
-        if (!$weekdayHour || $weekdayHour->isFullTime() || $this->isBusinessOpenAt($account, $now)) {
-            return null;
+        $slots = $this->getAvailableSlots($account, $booking);
+
+        // Contar total de slots disponíveis
+        $totalSlots = count($slots);
+
+        // O booking nao funciona em tempo integral devemos bloquear.
+        if ($weekdayHour && $weekdayHour->isFullTime()) {
+            return CheckoutValidationResult::deny("Fechado temporariamente.");
         }
 
         // Tentamos primeiro verificar se abre ainda hoje (turno da tarde ou noite)
@@ -491,14 +493,18 @@ class SchedulerService
             
             // Ainda não abriu o primeiro turno hoje
             if ($nowInt < $openNormal) {
-                return sprintf("Fechado. Abre hoje às %s", $dailyHour->getOpeningTime()->format('H:i'));
+                if (!$booking->isSchedulingEnabled() || $booking->isSchedulingEnabled() && $totalSlots == 0){
+                    return CheckoutValidationResult::deny(sprintf("Fechado. Abre hoje às %s", $dailyHour->getOpeningTime()->format('H:i')));
+                }
             }
 
             // Já passou o primeiro, mas tem o segundo turno hoje
             if ($dailyHour->isAdditionalTimeSaved()) {
                 $openAdd = (int)$dailyHour->getAdditionalOpeningTime()->format('Hi');
                 if ($nowInt < $openAdd) {
-                    return sprintf("Fechado. Abre hoje às %s", $dailyHour->getAdditionalOpeningTime()->format('H:i'));
+                    if (!$booking->isSchedulingEnabled() || $booking->isSchedulingEnabled() && $totalSlots == 0){
+                        return CheckoutValidationResult::deny(sprintf("Fechado. Abre hoje às %s", $dailyHour->getAdditionalOpeningTime()->format('H:i')));
+                    }
                 }
             }
         }
@@ -509,13 +515,15 @@ class SchedulerService
             $nextDate = $this->calculateNextAvailableDate($now, $nextDaily->getWeekday()->getEnglishName());
             $dayName = $this->getTranslatedDayName($nextDate);
             
-            return sprintf(
-                "Fechado. Abre %s às %s", 
-                $dayName, 
-                $nextDaily->getOpeningTime()->format('H:i')
-            );
+            if (!$booking->isSchedulingEnabled() || $booking->isSchedulingEnabled() && $totalSlots == 0){
+                return CheckoutValidationResult::deny(sprintf(
+                    "Fechado. Abre %s às %s", 
+                    $dayName, 
+                    $nextDaily->getOpeningTime()->format('H:i')
+                ));
+            }
         }
-
-        return "Fechado temporariamente.";
+        
+        return null;
     }
 }
