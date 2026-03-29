@@ -383,27 +383,16 @@ class AbstractOrderService
     }
 
      /**
-     * Atualiza o fluxo e o método de pagamento de um pedido usando Enums.
+     * Atualiza o método de pagamento de um pedido usando Enums.
      */
-    public function updatePaymentFlow(
-        ?PaymentFlow $newFlow, 
-        ?PaymentMethod $onlineMethod, 
-        ?PaymentMethod $localMethod, 
-        AbstractOrder $order
+    public function updatePaymentMethod( 
+        PaymentMethod $paymentMethod, 
+        AbstractOrder $order,
+        ActionSource $source
     ): void {
-        $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($newFlow, $onlineMethod, $localMethod, $order) {
+        $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($paymentMethod, $order, $source) {
             
-            if (!$newFlow) {
-                throw new \LogicException("O fluxo de pagamento é obrigatório.");
-            }
-
-            $newMethod = ($newFlow === PaymentFlow::ONLINE) ? $onlineMethod : $localMethod;
-            if (!$newMethod) {
-                $flowLabel = ($newFlow === PaymentFlow::ONLINE) ? 'Online' : 'no Local';
-                throw new \LogicException("É necessário selecionar um método para o fluxo {$flowLabel}.");
-            }
-
-            if ($order->getPaymentFlow() === PaymentFlow::ONLINE && $this->hasApprovedPayment($order)) {
+            if ($order->getPaymentMethod()->isOnline() && $this->hasApprovedPayment($order)) {
                 throw new \LogicException('Este pedido já possui uma transação financeira concluída e não pode ser alterado.');
             }
 
@@ -411,28 +400,11 @@ class AbstractOrderService
             $notes = [];
 
             // LÓGICA DE PRIORIDADE:
-            // Se o fluxo mudou, registramos apenas PAYMENT_FLOW, mas a nota descreve tudo.
-            if ($order->getPaymentFlow() !== $newFlow) {
-                $changedFields[] = OrderChangeField::PAYMENT_FLOW;
-                $notes[] = sprintf("Fluxo: de %s para %s", 
-                    $order->getPaymentFlow()?->getLabel() ?? 'Nenhum', 
-                    $newFlow->getLabel()
-                );
-                
-                // Se o método também mudou, apenas adicionamos na nota, sem disparar outro evento de campo
-                if ($order->getPaymentMethod() !== $newMethod) {
-                    $notes[] = sprintf("Método: de %s para %s", 
-                        $order->getPaymentMethod()?->getLabel() ?? 'Nenhum', 
-                        $newMethod->getLabel()
-                    );
-                }
-            } 
-            // Se o fluxo é o mesmo, mas o método mudou (ex: trocou de Pix para Cartão, ambos Online)
-            elseif ($order->getPaymentMethod() !== $newMethod) {
+            if ($order->getPaymentMethod() !== $paymentMethod) {
                 $changedFields[] = OrderChangeField::PAYMENT_METHOD;
                 $notes[] = sprintf("Método: de %s para %s", 
                     $order->getPaymentMethod()?->getLabel() ?? 'Nenhum', 
-                    $newMethod->getLabel()
+                    $paymentMethod->getLabel()
                 );
             }
 
@@ -440,8 +412,8 @@ class AbstractOrderService
                 return;
             }
 
-            $order->setPaymentFlow($newFlow);
-            $order->setPaymentMethod($newMethod);
+            $order->setPaymentFlow($paymentMethod->isOnline() ? PaymentFlow::ONLINE : PaymentFlow::ON_DELIVERY);
+            $order->setPaymentMethod($paymentMethod);
 
             try {
                 $em->persist($order);
@@ -453,7 +425,7 @@ class AbstractOrderService
                     new OrderFieldsUpdatedEvent(
                         $order, 
                         $changedFields, 
-                        ActionSource::SELLER,
+                        $source,
                         $finalNote
                     ),
                     OrderFieldsUpdatedEvent::NAME

@@ -115,7 +115,6 @@ class OrderPaymentManager {
         return $dto;
     }
 
-
     /**
      * Inicia ou Reinicia um pagamento
      */

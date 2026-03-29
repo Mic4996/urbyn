@@ -2,6 +2,7 @@
 {% extends 'base.html.twig' %}
 {% import "components/dialog_macros.html.twig" as dialogs %}
 {% import "macros/ui.html.twig" as ui %}
+{% import "macros/alert.html.twig" as alert %}
 
 {% set pageTitle = 'Minhas Compras - Pedido #' ~ order.id %}
 
@@ -9,6 +10,12 @@
 
 {% block body %}
     {{ parent() }}
+
+    {# Mapeia o array de Enums para um array de strings (values) #}
+    {% set allowedValues = allowedFields|map(f => f.value) %}
+    {% set canEditPayment = 'payment_flow' in allowedValues %}
+    {# Pedido Finalizado #}
+    {% set isFinalized = order.status.isFinalized() %}
 
     <div class="w-full pt-4 pb-10 text-left">
 
@@ -308,7 +315,7 @@
                             {{ ux_icon(order.paymentFlow.getIcon(), { class: 'w-5 h-5 text-zinc-900 dark:text-zinc-300' }) }}
                         </div>
                         
-                        <div class="min-w-0">
+                        {# <div class="min-w-0">
                             <span class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
                                 Método de Pagamento
                             </span>
@@ -317,7 +324,37 @@
                                 {{ order.paymentFlow.isOnDelivery() ? 'Na Entrega' : 'Online' }}
                             </h4>
 
-                            {# Detalhe do Método Específico (Cartão, Pix, etc) #}
+                            {% if order.paymentMethod %}
+                                <div class="flex items-center gap-1.5 mt-1.5 py-1 px-2 w-fit rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700">
+                                    {{ ux_icon(order.paymentMethod.getIcon(), { class: 'w-3 h-3 text-gray-500 dark:text-gray-400' }) }}
+                                    <span class="text-[11px] font-bold text-gray-600 dark:text-gray-300">
+                                        {{ order.paymentMethod.getLabel() }}
+                                    </span>
+                                </div>
+                            {% endif %}
+                        </div> #}
+                        <div class="min-w-0">
+                            <span class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
+                                Método de Pagamento
+                            </span>
+                            <button type="button" 
+                                    {% if not isFinalized %}
+                                    command="show-modal" 
+                                    commandfor="modal-edit-payment"
+                                    {% endif %}
+                                    class="flex items-center gap-2 group/btn focus:outline-none text-left">
+                                
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white group-hover/btn:text-zinc-900 dark:group-hover/btn:text-zinc-400 transition-colors">
+                                    {{ order.paymentFlow.isOnDelivery() ? 'Na Entrega' : 'Online' }}
+                                </h4>
+                                
+                                {% if not isFinalized %}
+                                {# Ícone Discreto de Indicação de Troca #}
+                                <div class="text-gray-300 dark:text-gray-600 group-hover/btn:text-zinc-500 transition-colors">
+                                    {{ ux_icon('lucide:chevrons-up-down', { class: 'w-3.5 h-3.5' }) }}
+                                </div>
+                                {% endif %}
+                            </button>
                             {% if order.paymentMethod %}
                                 <div class="flex items-center gap-1.5 mt-1.5 py-1 px-2 w-fit rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700">
                                     {{ ux_icon(order.paymentMethod.getIcon(), { class: 'w-3 h-3 text-gray-500 dark:text-gray-400' }) }}
@@ -327,6 +364,40 @@
                                 </div>
                             {% endif %}
                         </div>
+
+                        {% if not isFinalized %}
+                            {# Renderização do Dialog #}
+                            {% set paymentFlowFormBody %}
+                                <div class="space-y-6 mb-8 pt-8">
+                                    {{ alert.render(
+                                        'warning',
+                                        'Alteração Restrita',
+                                        'Métodos de pagamento não podem ser alterados após o início do processamento ou pagamento online pendente ou concluído.',
+                                        null, 
+                                        false,
+                                        'mb-0'
+                                    ) }}
+                                    {% include '@Core/components/checkout/_payment_section.html.twig' with {
+                                        label: '',
+                                        userIden: userIden,
+                                        paymentMethods: paymentMethods,
+                                        form: paymentFlowForm,
+                                    } only %}
+                                </div>
+                            {% endset %}
+
+                            {{ dialogs.form_dialog(
+                                'modal-edit-payment', 
+                                'Alterar Método de Pagamento', 
+                                paymentFlowForm,
+                                paymentFlowFormBody,
+                                'Confirmar',
+                                'Voltar',
+                                'lucide:hand-coins',
+                                form_class: 'js-payment-methods-form',
+                                submit_disabled: not canEditPayment
+                            ) }}
+                        {% endif %}
                     </div>
 
                     {# Logística / Entrega #}

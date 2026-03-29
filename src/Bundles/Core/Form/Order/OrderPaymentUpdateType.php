@@ -12,7 +12,7 @@ class OrderPaymentUpdateType extends AbstractType
     use PaymentSectionTrait;
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
-    {
+    {   
         $this->addPaymentSection($builder, $options['payment_options'], $options['disable_form']);
     }
 

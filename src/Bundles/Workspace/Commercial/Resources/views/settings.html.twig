@@ -192,7 +192,8 @@
 					{{ alerts.render(
                 'warning', 
                 'Configurações Parcialmente Bloqueadas', 
-                'Alguns métodos de pagamento não podem ser alterados agora pois você possui pedidos pendentes.'
+                'Alguns métodos de pagamento não podem ser alterados agora pois você possui pedidos pendentes.',
+				dismissible: false
             ) }}
 				{% endif %}
 

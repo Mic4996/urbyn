@@ -10,6 +10,7 @@ use App\Enum\ActionSource;
 use App\Enum\OrderStatus;
 use App\Event\Order\OrderCanceledEvent;
 use App\Event\Order\OrderCreatedEvent;
+use App\Event\Order\OrderFieldsUpdatedEvent;
 use App\Event\Order\OrderStatusChangedEvent;
 use App\Helper\NumberHelper;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -27,7 +28,25 @@ class OrderSellerNotificationSubscriber implements EventSubscriberInterface
             OrderCreatedEvent::NAME       => 'onOrderCreated',
             OrderCanceledEvent::NAME     => 'onCanceled',
             OrderStatusChangedEvent::NAME => 'onStatusChanged',
+            OrderFieldsUpdatedEvent::NAME => 'onFieldsUpdated',
         ];
+    }
+
+    public function onFieldsUpdated(OrderFieldsUpdatedEvent $event): void
+    {
+        $order = $event->getOrder();
+        if (!$order instanceof AbstractOrder || $event->getSource() === ActionSource::SELLER) return;
+
+        $workspace = $order->getSeller();
+        if (!$workspace) return;
+
+        $this->notificationService->notifyWorkspace(
+            $workspace->getId(),
+            "Pedido #{$order->getId()} atualizado 🛠️",
+            sprintf("O cliente atualizou o pedido #%s: %s", $order->getId(), $event->getNote()),
+            Notification::TYPE_INFO,
+            $this->linkRegistry->getAdminLink($order)
+        );
     }
 
     public function onCanceled(OrderCanceledEvent $event): void

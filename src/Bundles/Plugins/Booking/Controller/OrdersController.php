@@ -2,9 +2,6 @@
 
 namespace App\Bundles\Plugins\Booking\Controller;
 
-use App\Bundles\Core\Dto\Order\OrderLogistcUpdateConfigDto;
-use App\Bundles\Core\Dto\Order\OrderPaymentUpdateConfigDto;
-use App\Bundles\Core\Dto\Order\OrderScheduleUpdateConfigDto;
 use App\Bundles\Core\Entity\Order\OrderAdjustment;
 use App\Bundles\Core\Exception\Order\OrderTransitionException;
 use App\Bundles\Core\Exception\Order\PaymentRequiredException;
@@ -12,7 +9,6 @@ use App\Bundles\Core\Form\Order\OrderAdjustmentDeleteType;
 use App\Bundles\Core\Form\Order\OrderAdjustmentType;
 use App\Bundles\Core\Form\Order\OrderCancelType;
 use App\Bundles\Core\Form\Order\OrderLogisticsUpdateType;
-use App\Bundles\Core\Form\Order\OrderPaymentUpdateType;
 use App\Bundles\Core\Form\Order\OrderScheduleUpdateType;
 use App\Bundles\Core\Form\Order\OrderStatusUpdateType;
 use App\Bundles\Core\Service\Workspace\CheckoutPolicy;
@@ -37,8 +33,8 @@ use App\Enum\OrderStatus;
 use App\Security\Voter\WorkspaceVoter;
 use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Bundles\OrderBundle\Service\OrderStatusTransitionManager;
-use App\Bundles\PaymentBundle\Enum\PaymentContextType;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
+use App\Entity\User;
 use App\Support\UI\Toast;
 use Symfony\Component\Form\FormInterface;
 
@@ -99,12 +95,6 @@ class OrdersController extends AbstractController
         // --- FORMULÁRIOS DE EDIÇÃO (DINÂMICOS) ---
         $id = $order->getId();
 
-        // Pagamento
-        $paymentForm = $this->createPaymentFlowForm($order, $booking, $checkoutPolicy, $allowedFields);
-        if ($this->processEditForm($request, $paymentForm, fn($data) => 
-            $this->orderService->updatePaymentFlow($data['paymentFlow'], $data['onlineMethod'], $data['localMethod'], $order)
-        , 'Fluxo de pagamento atualizado!')) return $this->refresh($id);
-
         // Logística
         $logisticsForm = $this->createLogisticsForm($order, $booking, $checkoutPolicy, $allowedFields);
         if ($this->processEditForm($request, $logisticsForm, fn($data) => 
@@ -131,6 +121,10 @@ class OrdersController extends AbstractController
         $scheduleOptions = $checkoutPolicy->getAvailableScheduleOptions($workspace, $booking);
         $deliveryTypes = $checkoutPolicy->getAvailableDeliveryTypes($booking);
 
+        /** @var User|null $user */
+        $user = $order->getUser();
+        $userIden = $user->getIdentification();
+
         return $this->render("@BookingPlugin/order_details.html.twig", [
             'order' => $order,
             'currentPayment' => $payment,
@@ -138,7 +132,6 @@ class OrdersController extends AbstractController
             'transitions' => $transitions,
             'statusForm' => $formsManager['statusForm']?->createView(),
             'cancelForm' => $formsManager['cancelForm']?->createView(),
-            'paymentFlowForm' => $paymentForm->createView(),
             'logisticsForm' => $logisticsForm->createView(),
             'scheduleForm' => $scheduleForm->createView(),
             'adjustmentForm' => $adjForm->createView(),
@@ -148,6 +141,7 @@ class OrdersController extends AbstractController
             "paymentMethods" => $workspace->getPaymentMethods(),
             "scheduleOptions" => $scheduleOptions,
             "deliveryTypes" => $deliveryTypes,
+            "userIden" => $userIden
         ]);
     }
 
@@ -181,16 +175,6 @@ class OrdersController extends AbstractController
             'pickup_addresses' => $pickupAddresses,
             'user_addresses' => $userDeliveryAddress,
             'disable_form' => !in_array(OrderChangeField::LOGISTICS, $allowedFields, true)
-        ]);
-    }
-
-    private function createPaymentFlowForm(AbstractOrder $order, Booking $booking, CheckoutPolicy $checkoutPolicy, array $allowedFields): FormInterface
-    {
-        return $this->createForm(OrderPaymentUpdateType::class, [
-            'paymentMethod' => $order->getPaymentMethod(),
-        ], [
-            'payment_options' => $checkoutPolicy->getPaymentOptions($booking->getWorkspace()),
-            'disable_form' => !in_array(OrderChangeField::PAYMENT_FLOW, $allowedFields, true)
         ]);
     }
 

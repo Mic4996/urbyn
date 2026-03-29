@@ -353,24 +353,11 @@
                             <span class="block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-0.5">
                                 Método de Pagamento
                             </span>
-                            <button type="button" 
-                                    {% if not isFinalized %}
-                                    command="show-modal" 
-                                    commandfor="modal-edit-payment"
-                                    {% endif %}
-                                    class="flex items-center gap-2 group/btn focus:outline-none text-left">
-                                
-                                <h4 class="text-sm font-bold text-gray-900 dark:text-white group-hover/btn:text-zinc-900 dark:group-hover/btn:text-zinc-400 transition-colors">
-                                    {{ order.paymentFlow.isOnDelivery() ? 'Na Entrega' : 'Online' }}
-                                </h4>
-                                
-                                {% if not isFinalized %}
-                                {# Ícone Discreto de Indicação de Troca #}
-                                <div class="text-gray-300 dark:text-gray-600 group-hover/btn:text-zinc-500 transition-colors">
-                                    {{ ux_icon('lucide:chevrons-up-down', { class: 'w-3.5 h-3.5' }) }}
-                                </div>
-                                {% endif %}
-                            </button>
+                            
+                            <h4 class="text-sm font-bold text-gray-900 dark:text-white block">
+                                {{ order.paymentFlow.isOnDelivery() ? 'Na Entrega' : 'Online' }}
+                            </h4>
+
                             {% if order.paymentMethod %}
                                 <div class="flex items-center gap-1.5 mt-1.5 py-1 px-2 w-fit rounded-lg bg-gray-50 dark:bg-gray-800/50 border border-gray-100 dark:border-gray-700">
                                     {{ ux_icon(order.paymentMethod.getIcon(), { class: 'w-3 h-3 text-gray-500 dark:text-gray-400' }) }}
@@ -381,38 +368,6 @@
                             {% endif %}
                         </div>
 
-                        {% if not isFinalized %}
-                            {# Renderização do Dialog #}
-                            {% set paymentFlowFormBody %}
-                                <div class="space-y-6 mb-8 pt-8">
-                                    {{ alert.render(
-                                        'warning',
-                                        'Restrição de Faturamento',
-                                        'A alteração de <b>Pagamento Online</b> para <b>Presencial</b> é restrita enquanto houver uma transação ativa, em processamento ou confirmada no gateway de pagamento.',
-                                        null, 
-                                        false,
-                                        'mb-0'
-                                    ) }}
-                                    {% include '@Core/components/checkout/_payment_section_v2.html.twig' with {
-                                        label: '',
-                                        paymentMethods: paymentMethods,
-                                        form: paymentFlowForm,
-                                    } only %}
-                                </div>
-                            {% endset %}
-
-                            {{ dialogs.form_dialog(
-                                'modal-edit-payment', 
-                                'Alterar Método de Pagamento', 
-                                paymentFlowForm,
-                                paymentFlowFormBody,
-                                'Confirmar',
-                                'Voltar',
-                                'lucide:hand-coins',
-                                form_class: 'js-payment-methods-form',
-                                submit_disabled: not canEditPayment
-                            ) }}
-                        {% endif %}
                     </div>
 
                     {# Logística / Entrega #}
@@ -530,7 +485,7 @@
                                                 false
                                             ) }}
 
-                                            {% include '@Core/components/checkout/_schedule_section_v2.html.twig' with {
+                                            {% include '@Core/components/checkout/_schedule_section.html.twig' with {
                                                 cols: 1,
                                                 label: '',
                                                 form: scheduleForm,
