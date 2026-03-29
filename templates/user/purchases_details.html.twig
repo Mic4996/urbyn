@@ -374,6 +374,13 @@
                                         'Alteração Restrita',
                                         'Métodos de pagamento não podem ser alterados antes da confirmação do pedido ou após o início do processamento ou pagamento online pendente ou concluído.',
                                         null, 
+                                        false
+                                    ) }}
+                                    {{ alert.render(
+                                        'info',
+                                        'Nota',
+                                        'Ao escolher pagar na entrega/retirada, seu pedido entrará em produção imediata e não poderá mais ser alterado para pagamento online.',
+                                        null, 
                                         false,
                                         'mb-0'
                                     ) }}
