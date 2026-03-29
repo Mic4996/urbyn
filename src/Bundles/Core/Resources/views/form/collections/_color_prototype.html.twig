@@ -1,43 +1,46 @@
 {# src/Bundles/Core/Resources/views/form/collection/_color_prototype.html.twig #}
-<div class="flex flex-col items-center js-collection-item group animate-in fade-in zoom-in duration-200">
-    <div class="relative">
-        {# Círculo da Cor #}
-        <div class="size-10 rounded-full ring-2 ring-white dark:ring-slate-800 shadow-md overflow-hidden relative border border-black/5">
-            {{ form_widget(form.hex, {
-                'attr': { 'class': 'absolute w-[160%] h-[160%] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer' }
-            }) }}
-        </div>
-        <div id="{{ feedback_id(form.hex) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-            {{ form_errors(form.hex) }}
-        </div>
-        <button type="button" class="absolute -top-1 -right-1 bg-white dark:bg-slate-700 text-red-500 rounded-full p-1 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50 js-collection-remove">
-            {{ ux_icon('lucide:trash-2', { class: 'w-3 h-3' }) }}
-        </button>
-    </div>
+<div
+	class="flex items-center gap-3 py-3 js-collection-item group animate-in slide-in-from-left-2 duration-200">
 
-    <div class="mt-3 w-25 space-y-1">
-        {# Nome da Cor #}
-        {{ form_widget(form.name, {
+	{# 1. Círculo da Cor (Seletor) #}
+	<div class="relative flex-shrink-0">
+		<div class="size-10 rounded-full ring-4 ring-zinc-50 dark:ring-zinc-950 shadow-inner overflow-hidden relative border border-black/10">
+			{{ form_widget(form.hex, {
+                'attr': { 'class': 'absolute w-[180%] h-[180%] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 cursor-pointer border-none p-0' }
+            }) }}
+		</div>
+	</div>
+
+	{# 2. Nome da Cor #}
+	<div class="flex-1 min-w-[80px]">
+		{{ form_widget(form.name, {
             'attr': {
-                'class': ui_mini_input_classes(),
-                'placeholder': 'Nome'
+                'class': ui_input_classes(),
+                'placeholder': 'Nome da Cor'
             }
         }) }}
-        <div id="{{ feedback_id(form.name) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-            {{ form_errors(form.name) }}
-        </div>
-        {# PREÇO ADICIONAL (Centavos) #}
-        <div class="relative">
-            <span class="absolute left-1 top-1/2 -translate-y-1/2 text-[8px] mt-0.5 font-bold text-slate-400">+ R$</span>
-            {{ form_widget(form.priceModifierCents, {
-                'attr': {
-                    'class': ui_mini_input_classes('!placeholder-zinc-400 !text-[9px] !font-mono !font-bold'),
-                    'placeholder': '0,00',
-                }
-            }) }}
-        </div>
-        <div id="{{ feedback_id(form.priceModifierCents) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-            {{ form_errors(form.priceModifierCents) }}
-        </div>
-    </div>
+		<div id="{{ feedback_id(form.name) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 text-[10px] text-right') }}">
+			{{ form_errors(form.name) }}
+		</div>
+	</div>
+
+	{# 3. Preço Adicional #}
+	<div class="flex-1 w-32 sm:w-44">
+		{{ form_widget(form.priceModifierCents, {
+			'attr': {
+				'class': ui_input_classes('text-right pr-4 font-mono'),
+				'placeholder': 'R$ 0,00',
+			}
+		}) }}
+		<div id="{{ feedback_id(form.priceModifierCents) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 text-[10px] text-right') }}">
+			{{ form_errors(form.priceModifierCents) }}
+		</div>
+	</div>
+
+	{# 4. Botão Remover #}
+	<div class="flex-shrink-0">
+		<button type="button" class="p-2.5 text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl transition-all js-collection-remove" title="Remover">
+			{{ ux_icon('lucide:trash-2', { class: 'size-4' }) }}
+		</button>
+	</div>
 </div>

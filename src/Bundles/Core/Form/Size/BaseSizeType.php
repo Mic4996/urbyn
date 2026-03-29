@@ -41,8 +41,8 @@ class BaseSizeType extends AbstractType
                         maxMessage: 'O nome do tamanho deve ter no máximo {{ limit }} caracteres.'
                     ),
                     new Regex(
-                        pattern: "/^$|^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 .,'\-()]{1,25}[A-Za-zÀ-ÿ0-9)]$/u",
-                        message: 'Use apenas letras, números e os caracteres . , \' - ( ).'
+                        pattern: "/^$|^[\wÀ-ÿ0-9\s.,'\-()\/]{1,25}$/u",
+                        message: 'O nome contém caracteres não permitidos.'
                     ),
                 ],
             ])
@@ -64,8 +64,8 @@ class BaseSizeType extends AbstractType
                         maxMessage: 'A abreviação deve ter no máximo {{ limit }} caracteres.'
                     ),
                     new Regex(
-                        pattern: "/^[A-Za-z0-9 ,.-]{1,5}$/",
-                        message: 'Use apenas letras, números e os caracteres . , -'
+                        pattern: "/^[A-Za-zÀ-ÿ0-9 ºª,.\-\/]{1,5}$/u",
+                        message: 'Abreviação inválida.'
                     ),
                 ],
             ])
@@ -99,14 +99,14 @@ class BaseSizeType extends AbstractType
     {
         // data-pattern para 'name'
         $view['name']->vars['attr']['data-pattern'] = json_encode([
-            'pattern' => "^$|^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 .,'\-()]{1,25}[A-Za-zÀ-ÿ0-9)]$",
+            'pattern' => "^$|^[\wÀ-ÿ0-9\s.,'\-()\/]{1,25}$",
             'message' => 'Descrição inválido!',
             'feedback-id' => FormIdHelper::feedbackId($view['name']->vars['id'])
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         // data-pattern para 'abbreviation'
         $view['abbreviation']->vars['attr']['data-pattern'] = json_encode([
-            'pattern' => "^[A-Za-z0-9 ,.-]{1,5}$",
+            'pattern' => "^[A-Za-zÀ-ÿ0-9 ºª,.\-\/]{1,5}$",
             'message' => 'Abreviação inválida!',
             'feedback-id' => FormIdHelper::feedbackId($view['abbreviation']->vars['id'])
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

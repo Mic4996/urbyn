@@ -25,20 +25,20 @@ class BaseColorType extends AbstractType
             ->add('name', TextType::class, [
                 'label' => 'Nome da cor',
                 'attr' => [
-                    'placeholder' => 'Ex: Azul',
+                    'placeholder' => 'Ex: Azul Marinho, Verde-Limão',
                     'data-color-name' => '',
+                    'maxlength' => 25
                 ],
                 'constraints' => [
                     new Assert\NotBlank(message: 'Informe o nome da cor.'),
                     new Assert\Length(
-                        min: 1,
-                        minMessage: 'O nome da cor deve ter no mínimo {{ limit }} caracteres.',
                         max: 25,
                         maxMessage: 'O nome da cor deve ter no máximo {{ limit }} caracteres.'
                     ),
+                    // Regex Amigável: Aceita acentos, espaços e símbolos comuns no meio do texto
                     new Assert\Regex(
-                        pattern: "/^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 .,'\-()]{1,25}[A-Za-zÀ-ÿ0-9)]$/u",
-                        message: 'Caracteres inválidos no nome.'
+                        pattern: "/^[\wÀ-ÿ0-9\s.,'\-()\/]{1,25}$/u",
+                        message: 'O nome contém caracteres não permitidos.'
                     ),
                 ],
             ])
@@ -74,10 +74,10 @@ class BaseColorType extends AbstractType
 
     public function finishView(FormView $view, FormInterface $form, array $options): void
     {
-        // Centraliza a lógica de feedback do Urbyn
+        // Centraliza a lógica de feedback para o campo 'name' (nome da cor)
         $view['name']->vars['attr']['data-pattern'] = json_encode([
-            'pattern' => "^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 .,'\-()]{1,38}[A-Za-zÀ-ÿ0-9)]$",
-            'message' => 'Nome inválido!',
+            'pattern' => "^[A-Za-zÀ-ÿ0-9\s.,'\-()\/]{1,25}$",
+            'message' => 'Nome da cor inválido!',
             'feedback-id' => FormIdHelper::feedbackId($view['name']->vars['id'])
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }

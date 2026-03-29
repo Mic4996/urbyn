@@ -978,7 +978,7 @@ function theme() {
                 input.classList.add("border-red-500", "ring-red-500");
 
                 const error = document.createElement("p");
-                error.className = "js-error-message mt-1 w-25 text-[10px] text-red-500";
+                error.className = "js-error-message mt-1 w-full text-[10px] text-red-500";
                 error.textContent = message;
                 input.parentElement.appendChild(error);
             };

@@ -1,47 +1,50 @@
 {# src/Bundles/Core/Resources/views/form/collection/_size_prototype.html.twig #}
-<div class="relative flex flex-col items-center js-collection-item group animate-in fade-in zoom-in duration-200">
-    <div class="w-25">
-        <div class="relative">
-            {{ form_widget(form.abbreviation, {
-                'attr': {
-                    'class': ui_mini_input_slot_classes(),
-                    'placeholder': 'GG'
-                }
-            }) }}
-            <div id="{{ feedback_id(form.abbreviation) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                {{ form_errors(form.abbreviation) }}
-            </div>
+<div
+	class="flex items-center gap-3 py-3 js-collection-item group animate-in slide-in-from-left-2 duration-200">
 
-            <button type="button" class="absolute -top-2 -right-2 bg-white dark:bg-slate-700 text-red-500 rounded-full p-1 shadow-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-50 js-collection-remove">
-                {{ ux_icon('lucide:trash-2', { class: 'w-3 h-3' }) }}
-            </button>
-        </div>
+	{# Sigla do Tamanho (ex: P, M, G, 42) #}
+	<div class="relative flex-shrink-0">
+		{{ form_widget(form.abbreviation, {
+            'attr': {
+                'class': ui_input_classes('w-14 text-center font-black uppercase !px-0'),
+                'placeholder': 'GG'
+            }
+        }) }}
+		<div id="{{ feedback_id(form.abbreviation) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 text-[10px] text-center') }}">
+			{{ form_errors(form.abbreviation) }}
+		</div>
+	</div>
 
-        <div class="mt-2 space-y-1">
-            {# Descrição #}
-            {{ form_widget(form.name, {
-                'attr': {
-                    'class': ui_mini_input_classes(),
-                    'placeholder': 'Descrição'
-                }
-            }) }}
-            <div id="{{ feedback_id(form.name) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                {{ form_errors(form.name) }}
-            </div>
+	{# Nome/Descrição (ex: Grande, Especial) #}
+	<div class="flex-1 min-w-[80px]">
+		{{ form_widget(form.name, {
+            'attr': {
+                'class': ui_input_classes(),
+                'placeholder': 'Descrição (ex: Grande)'
+            }
+        }) }}
+		<div id="{{ feedback_id(form.name) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 text-[10px]') }}">
+			{{ form_errors(form.name) }}
+		</div>
+	</div>
 
-            {# PREÇO ADICIONAL (Centavos) #}
-            <div class="relative">
-                <span class="absolute left-1 top-1/2 -translate-y-1/2 text-[8px] mt-0.5 font-bold text-slate-400">+ R$</span>
-                {{ form_widget(form.priceModifierCents, {
-                    'attr': {
-                        'class': ui_mini_input_classes('!placeholder-zinc-400 !text-[9px] !font-mono !font-bold'),
-                        'placeholder': '0,00',
-                    }
-                }) }}
-            </div>
-            <div id="{{ feedback_id(form.priceModifierCents) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
-                {{ form_errors(form.priceModifierCents) }}
-            </div>
-        </div>
-    </div>
+	{# Preço Adicional #}
+	<div class="flex-shrink-0 w-32 sm:w-44">
+		{{ form_widget(form.priceModifierCents, {
+            'attr': {
+                'class': ui_input_classes('text-right pr-4 font-mono'),
+                'placeholder': 'R$ 0,00',
+            }
+        }) }}
+		<div id="{{ feedback_id(form.priceModifierCents) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 text-[10px] text-right') }}">
+			{{ form_errors(form.priceModifierCents) }}
+		</div>
+	</div>
+
+	{# Botão Remover #}
+	<div class="flex-shrink-0">
+		<button type="button" class="p-2.5 text-zinc-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl transition-all js-collection-remove" title="Remover">
+			{{ ux_icon('lucide:trash-2', { class: 'size-4' }) }}
+		</button>
+	</div>
 </div>

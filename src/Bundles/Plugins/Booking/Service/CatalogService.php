@@ -127,10 +127,14 @@ class CatalogService
     public function addItem(Catalog $catalog, FormInterface $form, Request $request): void
     {
         try {
-            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($catalog, $form, $request) {
-                $item = (new Item())
-                    ->setCatalog($catalog);
+            /** @var Item $item */
+            $item = $form->getData(); 
+            $item->setCatalog($catalog);
 
+            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($item, $form, $request) {
+                // Persistir o item ANTES de processar as coleções garante que ele tenha um ID
+                // ou que o Doctrine mapeie a relação corretamente.
+                $em->persist($item); 
                 $this->processValidForm($item, $form, $request);
             });
         } catch (\Throwable $e) {
@@ -161,16 +165,6 @@ class CatalogService
             }
             $item->setImagePath(null);
         }
-
-        // Atualizar restante dos campos apartir do formulario
-        $item->setName($form->get('name')->getData());
-        $item->setDescription($form->get('description')->getData());
-        $item->setQuantityAvailable($form->get('quantityAvailable')->getData());
-        $item->setMinQuantity($form->get('minQuantity')->getData());
-        $item->setMaxQuantity($form->get('maxQuantity')->getData());
-        $item->setUnitType($form->get('unitType')->getData());
-        $item->setUnitAmount($form->get('unitAmount')->getData());
-        $item->setIsAvailable($form->get('isAvailable')->getData());
 
         $catalog = $item->getCatalog();
         $settings = $catalog->getBooking();
