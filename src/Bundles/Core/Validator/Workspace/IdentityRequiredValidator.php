@@ -7,7 +7,7 @@ use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
-#[AutoconfigureTag('app.workspace_state_validator')]
+/* #[AutoconfigureTag('app.workspace_state_validator')] */
 class IdentityRequiredValidator implements WorkspaceStateValidatorInterface
 {
     public function validate(WorkspaceProfile $profile, bool $targetState): void

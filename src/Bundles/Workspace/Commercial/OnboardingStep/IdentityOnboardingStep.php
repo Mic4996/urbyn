@@ -9,7 +9,7 @@ use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
-#[AutoconfigureTag('app.onboarding_step')]
+/* #[AutoconfigureTag('app.onboarding_step')] */
 class IdentityOnboardingStep implements OnboardingStepInterface
 {
     use WorkspaceGuards;
