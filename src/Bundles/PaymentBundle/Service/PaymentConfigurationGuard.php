@@ -17,22 +17,6 @@ class PaymentConfigurationGuard
     ) {}
 
     /**
-     * Verifica se possui pedidos pendentes que impedem a alteração
-     */
-    public function isConfigurationLocked(WorkspaceProfile $seller, ?array $blockingStatuses = null): bool
-    {
-        if (empty($blockingStatuses)) {
-            $blockingStatuses = [
-                OrderStatus::AWAITING_PAYMENT,
-                OrderStatus::AWAITING_CONFIRMATION,
-                OrderStatus::CONFIRMED
-            ];
-        }
-        
-        return $this->orderRepository->hasPendingOrdersForGateway($seller, $blockingStatuses);
-    }
-
-    /**
      * Verifica se um fluxo de pagamento (Online ou Na Entrega) possui pedidos 
      * que impedem a alteração de configurações globais desse fluxo.
      */

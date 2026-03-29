@@ -210,25 +210,6 @@ class AbstractOrderRepository extends ServiceEntityRepository
     }
 
     /**
-     * Verifica se existem pedidos pendentes para um gateway específico de um vendedor.
-     */
-    public function hasPendingOrdersForGateway(
-        WorkspaceProfile $seller,
-        array $blockingStatuses
-    ): bool {
-        $qb = $this->createQueryBuilder('o')
-            ->select('COUNT(o.id)')
-            ->where('o.seller = :seller')
-            ->andWhere('o.status IN (:statuses)')
-            ->andWhere('o.paymentFlow = :onlineMethod') 
-            ->setParameter('seller', $seller)
-            ->setParameter('statuses', $blockingStatuses)
-            ->setParameter('onlineMethod', PaymentFlow::ONLINE->value);
-
-        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
-    }
-
-    /**
      * Verifica se existem pedidos pendentes para um fluxo de pagamento específico (PaymentFlow).
      */
     public function hasPendingOrdersByFlow(WorkspaceProfile $seller, PaymentFlow $flow, array $statuses): bool

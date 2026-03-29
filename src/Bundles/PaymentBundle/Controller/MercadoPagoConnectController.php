@@ -184,7 +184,7 @@ class MercadoPagoConnectController extends AbstractController
             'highlight' => 'payment_settings'
         ]);
 
-        if ($guard->isConfigurationLocked($profile)) {
+        if ($guard->isFlowLocked($profile, PaymentFlow::ONLINE)) {
             $this->addFlash(Toast::ERROR, 'Não é possível alterar os métodos agora. Existem pedidos pendentes usando esta conta.');
             return $this->redirect($returnUrl);
         }

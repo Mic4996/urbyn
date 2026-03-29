@@ -2,6 +2,7 @@
 
 namespace App\Bundles\PaymentBundle\Form;
 
+use App\Bundles\Core\Enum\Payment\PaymentFlow;
 use App\Bundles\PaymentBundle\Contract\ConnectedAccountInterface;
 use App\Bundles\PaymentBundle\Contract\GatewayConfigInterface;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
@@ -34,8 +35,9 @@ class GatewayPaymentMethodsType extends AbstractType
             OrderStatus::AWAITING_PAYMENT
         ];
 
-        $isLocked = $this->paymentGuard->isConfigurationLocked(
+        $isLocked = $this->paymentGuard->isFlowLocked(
             $account->getProfile(),
+            PaymentFlow::ONLINE,
             $blockingStatuses
         );
 
