@@ -1,0 +1,105 @@
+{% extends '@BookingPlugin/layout/backend.html.twig' %}
+{% import "components/dialog_macros.html.twig" as dialogs %}
+
+{% block title %}Categorias - Booking | {{ parent() }}{% endblock %}
+
+{% block content %}
+    {{ include('partials/_page_header.html.twig', {
+        route_name: 'booking_manager.categories.index',
+        title: 'Categorias do Catálogo',
+        breadcrumbs: [
+            { title: 'Início', route: 'booking_manager.catalog.index' },
+            { title: 'Categorias', route: null }
+        ]
+    }) }}
+
+    <div class="max-w-5xl mt-8">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Sua Estrutura</h3>
+                <p class="text-sm text-slate-500">Organize seus itens por grupos e subgrupos.</p>
+            </div>
+            <a href="{{ path('booking_manager.categories.new') }}" class="{{ ui_button_primary_classes() }}">
+                {{ ux_icon('lucide:plus', { class: 'size-4 mr-2' }) }}
+                Nova Categoria
+            </a>
+        </div>
+
+        {% if categories is empty %}
+            <div class="text-center py-20 bg-white dark:bg-zinc-900/50 rounded-3xl border border-dashed border-slate-200 dark:border-zinc-800">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-50 dark:bg-zinc-800 text-slate-400 mb-4">
+                    {{ ux_icon('lucide:folder-tree', { class: 'size-8' }) }}
+                </div>
+                <h4 class="text-slate-900 dark:text-white font-semibold">Nenhuma categoria criada</h4>
+                <p class="text-sm text-slate-500 mt-1">Comece criando sua primeira categoria principal.</p>
+            </div>
+        {% else %}
+            <div class="bg-white dark:bg-zinc-900 rounded-3xl border border-slate-100 dark:border-zinc-800 overflow-hidden">
+                <div class="divide-y divide-slate-50 dark:divide-zinc-800/50">
+                    {% for category in categories %}
+                        {# Renderização da Categoria Pai #}
+                        <div class="group hover:bg-slate-50/50 dark:hover:bg-zinc-800/30 transition-colors">
+                            <div class="px-6 py-4 flex items-center justify-between">
+                                <div class="flex items-center gap-4">
+                                    <div class="size-10 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
+                                        {% if category.iconPath %}
+                                            <img src="{{ category.iconPath }}" class="size-6 object-contain" alt="">
+                                        {% else %}
+                                            {{ ux_icon('lucide:folder', { class: 'size-5' }) }}
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 dark:text-white">{{ category.name }}</h4>
+                                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Categoria Principal</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <a href="{{ path('booking_manager.categories.edit', {id: category.id}) }}" class="p-2 hover:bg-white dark:hover:bg-zinc-700 rounded-lg text-slate-600 dark:text-zinc-400 transition-colors">
+                                        {{ ux_icon('lucide:pencil', { class: 'size-4' }) }}
+                                    </a>
+                                    <button command="show-modal" commandfor="delete-modal-{{ category.id }}" class="p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-red-500 transition-colors">
+                                        {{ ux_icon('lucide:trash-2', { class: 'size-4' }) }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {# Subcategorias #}
+                            {% if category.children is not empty %}
+                                <div class="bg-slate-50/30 dark:bg-zinc-950/20 border-t border-slate-50 dark:border-zinc-800/50">
+                                    {% for child in category.children %}
+                                        <div class="pl-16 pr-6 py-3 flex items-center justify-between border-b last:border-b-0 border-slate-50 dark:border-zinc-800/50 group/child">
+                                            <div class="flex items-center gap-3">
+                                                <div class="size-1.5 rounded-full bg-zinc-300 dark:bg-zinc-600"></div>
+                                                <span class="text-sm font-medium text-slate-700 dark:text-zinc-300">{{ child.name }}</span>
+                                            </div>
+                                            <div class="flex items-center gap-2 opacity-0 group/child-hover:opacity-100 transition-opacity">
+                                                <a href="{{ path('booking_manager.categories.edit', {id: child.id}) }}" class="text-xs font-bold text-zinc-500 hover:text-zinc-900 dark:hover:text-white">Editar</a>
+                                                <span class="text-slate-300">|</span>
+                                                <button command="show-modal" commandfor="delete-modal-{{ child.id }}" class="text-xs font-bold text-red-400 hover:text-red-600">Excluir</button>
+                                            </div>
+                                        </div>
+                                        
+                                        {# {{ dialogs.confirm_delete(
+                                            'delete-modal-' ~ child.id,
+                                            path('booking_manager.categories.delete', {id: child.id}),
+                                            'Excluir Subcategoria',
+                                            'Tem certeza que deseja remover a subcategoria "' ~ child.name ~ '"? Isso não afetará os itens vinculados a ela.'
+                                        ) }} #}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {# {{ dialogs.confirm_delete(
+                            'delete-modal-' ~ category.id,
+                            path('booking_manager.categories.delete', {id: category.id}),
+                            'Excluir Categoria',
+                            'Ao excluir a categoria "' ~ category.name ~ '", todas as subcategorias vinculadas também serão removidas. Os itens do catálogo ficarão sem categoria.'
+                        ) }} #}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

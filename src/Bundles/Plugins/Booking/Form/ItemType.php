@@ -12,6 +12,9 @@ use App\Bundles\Plugins\Booking\BookingConfig;
 use App\Bundles\Plugins\Booking\Config\ItemImageConfig;
 use App\Bundles\Plugins\Booking\Entity\Booking;
 use App\Bundles\Plugins\Booking\Entity\Item;
+use App\Bundles\Plugins\Booking\Entity\Category;
+use App\Bundles\Plugins\Booking\Repository\CategoryRepository;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Enum\UnitType;
 use App\Helper\FormIdHelper;
 use Symfony\Component\Form\AbstractType;
@@ -161,6 +164,29 @@ class ItemType extends AbstractType
                     ),
                 ],
             ])
+->add('category', EntityType::class, [
+        'class' => Category::class,
+        'label' => 'Categoria',
+        'required' => false,
+        'placeholder' => 'Sem categoria',
+        'choice_label' => function (Category $category) {
+            // Se tiver pai, mostra "Pai > Filho", senão mostra só o nome
+            return $category->getParent() 
+                ? $category->getParent()->getName() . ' > ' . $category->getName() 
+                : $category->getName();
+        },
+        'query_builder' => function (CategoryRepository $repo) use ($bookingSettings) {
+            // Filtra categorias apenas deste catálogo
+            return $repo->createQueryBuilder('c')
+                ->where('c.catalog = :catalog')
+                ->setParameter('catalog', $bookingSettings->getCatalog())
+                ->orderBy('c.parent', 'ASC')
+                ->addOrderBy('c.name', 'ASC');
+        },
+        'attr' => [
+            'class' => 'js-select2', // Caso use select2 para um visual mais clean
+        ],
+    ])
             ->add('unitType', ChoiceType::class, [
                 'label' => 'Tipo de Unidade',
                 'disabled' => $isLocked,

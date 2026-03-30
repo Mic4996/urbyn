@@ -19,6 +19,11 @@
 		Catálogo
 	</a>
 
+    <a class="{{ link_classes }}" href="{{ path('booking_manager.categories.index') }}">
+        {{ ux_icon('lucide:folder-tree', { class: icon_classes }) }}
+        Categorias
+    </a>
+
 	<a class="{{ link_classes }} justify-between" href="{{ path('booking_manager.orders.index') }}">
 		<div class="flex items-center">
 			{{ ux_icon('lucide:clipboard-list', { class: icon_classes }) }}
