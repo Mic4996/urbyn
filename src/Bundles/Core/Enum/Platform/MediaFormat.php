@@ -6,12 +6,14 @@ enum MediaFormat: string
 {
     case SQUARE = 'square';
     case RECTANGLE = 'rectangle';
+    case BANNER = 'banner';
 
     public function getLabel(): string
     {
         return match ($this) {
             self::SQUARE => 'Quadrado',
             self::RECTANGLE => 'Retangular',
+            self::BANNER => 'Banner',
         };
     }
 
@@ -23,6 +25,11 @@ enum MediaFormat: string
     public function isRectangle(): bool
     {
         return $this === self::RECTANGLE;
+    }
+
+    public function isBanner(): bool
+    {
+        return $this === self::BANNER;
     }
 }
 

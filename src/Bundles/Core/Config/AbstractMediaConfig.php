@@ -51,6 +51,30 @@ abstract class AbstractMediaConfig
         return $formats ? implode(', ', $formats) . ' ou ' . $last : $last;
     }
 
+    public function getViewPortsField(string $proportionName, bool $single = false): string
+    {
+        $proportions = $this->getProportions();
+
+        // Se for single, filtra apenas a proporção atual
+        if ($single) {
+            $proportions = array_intersect_key($proportions, [$proportionName => null]);
+        }
+
+        $viewports = [];
+        foreach ($proportions as $name => $config) {
+            $viewports[] = (new ViewportDefinition(
+                width: $config['width'],
+                height: $config['height'],
+                label: $config['label'],
+                proportionName: $name,
+                svg: $this->getProportionSvg($name),
+                isDefault: $proportionName === $name
+            ))->toArray();
+        }
+
+        return json_encode($viewports, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
     public function getViewports(string $currentProportionName): array
     {
         $viewports = [];

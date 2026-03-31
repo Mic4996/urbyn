@@ -32,6 +32,13 @@ class Category
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $bannerPath = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Regex(
+        pattern: '/^(https?:\/\/([^\/]+\.)?urbyn\.com\.br\/|#|\/).*$/i',
+        message: 'Apenas URLs do ecossistema Urbyn são permitidas.'
+    )]
+    private ?string $bannerLink = null;
+
     /**
      * O Catálogo ao qual esta categoria pertence.
      */
@@ -98,6 +105,8 @@ class Category
         return $this;
     }
 
+    public function getDisplayIcon(): ?string { return $this->iconPath ? '/uploads/' . $this->iconPath : $this->iconPath; }
+
     public function getBannerPath(): ?string
     {
         return $this->bannerPath;
@@ -109,6 +118,19 @@ class Category
         return $this;
     }
 
+    public function getDisplayBanner(): ?string { return $this->bannerPath ? '/uploads/' . $this->bannerPath : $this->bannerPath; }
+
+    public function getBannerLink(): ?string
+    {
+        return $this->bannerLink;
+    }
+
+    public function setBannerLink(?string $bannerLink): self
+    {
+        $this->bannerLink = $bannerLink;
+        return $this;
+    }
+    
     public function getCatalog(): ?Catalog
     {
         return $this->catalog;

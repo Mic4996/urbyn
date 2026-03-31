@@ -73,14 +73,6 @@ body {
   background-repeat: repeat-x;
 }
 
-/* Proporções padrão de exibição */
-img[data-proportion="banner"] {
-    width: 100%;
-    max-width: 100%; /* Banner ocupa a largura total do container */
-    aspect-ratio: 16 / 6; /* Proporção de capa de rede social */
-    object-fit: cover;
-}
-
 img[data-proportion="rectangle"] {
     max-width: 160px;
     aspect-ratio: 16 / 9;
@@ -90,18 +82,41 @@ img[data-proportion="square"] {
     max-width: 100px;
     aspect-ratio: 1 / 1;
 }
-/* Ajustes específicos para o Preview do Upload */
+img.fileUploadPreview[data-proportion="square"] {
+    height: calc(var(--spacing) * 22);
+    width: calc(var(--spacing) * 22);
+}
+
+/* Regra Geral para Banners (Manter compatibilidade) */
+img[data-proportion="banner"] {
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 6;
+    object-fit: cover;
+}
+
+/* Regra Específica para o Banner Slim (728x90) */
+/* Usamos o seletor combinado para garantir prioridade total */
+img[data-proportion="banner"][data-proportion-size="728x90"] {
+    aspect-ratio: 728 / 90 !important;
+    min-height: unset !important; 
+    height: auto !important;
+}
+
+/* Ajustes para o Preview do Upload */
 img.fileUploadPreview[data-proportion="banner"] {
     width: 100% !important;
     height: auto;
     min-height: 150px;
     max-height: 300px;
 }
-img.fileUploadPreview[data-proportion="square"] {
-    height: calc(var(--spacing) * 22);
-    width: calc(var(--spacing) * 22);
-}
 
+/* Reset do Preview para o formato Slim */
+img.fileUploadPreview[data-proportion="banner"][data-proportion-size="728x90"] {
+    min-height: 60px !important; /* Altura mínima elegante para o formato fino */
+    max-height: 140px !important;
+    background-color: transparent;
+}
 
 /* Estilos para a ponta do balão de chat */
 .message-bubble-left::after,

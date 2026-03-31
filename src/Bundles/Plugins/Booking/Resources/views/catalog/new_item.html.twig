@@ -1,18 +1,21 @@
 {% extends '@BookingPlugin/layout/backend.html.twig' %}
 {% import "macros/alert.html.twig" as alert %}
+{% import "macros/media_macros.html.twig" as media %}
 {% set booking = current_booking() %}
 
-{% block title %}Novo Item - Reserva | {{ parent() }}{% endblock %}
+{% block title %}Novo Item - Reserva |
+	{{ parent() }}
+{% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-     <link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
+	{{ parent() }}
+	{{ media.init_css_cropper() }}
 {% endblock %}
 
 {% block content %}
-<div class="w-full lg:w-10/12 pt-4 pb-2 sm:pb-4">
+	<div class="w-full lg:w-10/12 pt-4 pb-2 sm:pb-4">
 
-    {{ include('partials/_page_header.html.twig', {
+		{{ include('partials/_page_header.html.twig', {
         route_name: 'booking_manager.catalog.index',
         title: 'Novo Item',
         breadcrumbs: [
@@ -21,89 +24,59 @@
         ]
     }) }}
 
-    {% if booking.hasColors == false and booking.hasSizes == false %}
-        {% set alert_actions %}
-            <a href="{{ path('booking_manager.settings.index') }}" 
-            class="text-[11px] font-bold text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-1 transition-colors uppercase tracking-wider">
-                Configurar Extensões
-                {{ ux_icon('lucide:arrow-right', { class: 'size-3' }) }}
-            </a>
-        {% endset %}
+		{% if booking.hasColors == false and booking.hasSizes == false %}
+			{% set alert_actions %}
+			<a href="{{ path('booking_manager.settings.index') }}" class="text-[11px] font-bold text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-1 transition-colors uppercase tracking-wider">
+				Configurar Extensões
+				{{ ux_icon('lucide:arrow-right', { class: 'size-3' }) }}
+			</a>
+			{% endset %}
 
-        {{ alert.render(
+			{{ alert.render(
             'warning',
             'Extensões Desativadas',
             'Ative as extensões de <b>cores</b> e <b>tamanhos</b> nas configurações para adicionar essas opções personalizadas aos seus itens reserváveis.',
             alert_actions
         ) }}
-    {% endif %}
+		{% endif %}
 
-    <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
-        <div class="singleCrop mt-12">
-            {{ form_start(form, {
-                'action': path('booking_manager.catalog.new_item'),
-                'method': 'post',
-                'attr': {
-                    'class': 'js-form-image fieldCrop',
-                    'data-turbo':'false'
-                }
-            }) }}
+		<div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
 
-            <div class=" flex items-center gap-x-6 mb-8">
+			{% set preview_container %}
+			<div class="flex items-center gap-x-6 mb-8">
+				<div class="relative">
+					<img class="bg-white fileUploadPreview border-gray-200 object-contain rounded-lg" src="{{ asset(form.image.vars.attr['data-default-image-path']) }}" alt="Imagem do item" data-proportion="square">
 
-                {% set widgetImage = form.image %}
-                {% set attrs = widgetImage.vars.attr %}
+					<button type="button" command="show-modal" commandfor="crop-image-modal" class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4" id="camera-button">
+						{{ ux_icon('lucide:camera', { class: 'size-4' }) }}
+					</button>
+				</div>
+				<div>
+					<p>Imagem do item (Opcional)</p>
+					<p class="mt-2 text-xs leading-5 text-gray-400">
+						{{ form.image.vars.attr['data-formats-text']|raw }}. Máx.
+						{{ form.image.vars.attr['data-max-size-text'] }}.
+					</p>
+				</div>
+			</div>
+			{% endset %}
 
-                {# Modal de recorte - Definições #}
-                {% set definitions = {
-                    maxFileUploads: 1,
-                    maxSize: attrs['data-max-size'],
-                    maxSizeText: attrs['data-max-size-text'],
-                    allowedFilesFormats: attrs['data-formats'],
-                    allowedFilesFormatsText: attrs['data-formats-text'],
-                    viewPorts: attrs['data-view-ports'],
-                    viewPortDefault: attrs['data-view-port-default']
-                } %}
-
-                {% include 'partials/_modal_image_crop.html.twig' with { definitions: definitions } only %}
-
-                {{ form_widget(widgetImage) }}
-                {{ form_widget(form.delete_image) }}
-
-                <div class="flex items-center gap-x-6">
-                    <div class="relative">
-                        <img
-                            class="bg-white fileUploadPreview border-gray-200 object-contain rounded-lg"
-                            src="{{ asset(attrs['data-default-image-path']) }}"
-                            alt="Imagem do item" data-proportion="square">
-
-                        <button 
-                                type="button"
-                                command="show-modal" commandfor="crop-image-modal"
-                                class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4" id="camera-button">
-                                {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
-                            </button>
-
-                    </div>
-                    <div>
-                        <p>Imagen do item (Opcional)</p>
-                        <p class="mt-2 text-xs leading-5 text-gray-400">{{ definitions.allowedFilesFormatsText|raw }}. Máx. {{ definitions.maxSizeText }}.</p>
-                    </div>
-                </div>
-            </div>
-
-            {# Campos do formulário #}
-            {% include '@BookingPlugin/partials/_item_form_fields.html.twig' with {
+			{% set body_data %}
+			{% include '@BookingPlugin/partials/_item_form_fields.html.twig' with {
                 'form': form
             } only %}
+			{% endset %}
 
-            {{ form_end(form) }}
+			{{ media.ux_image_cropper(
+            'crop-image-modal',
+            form,
+            form.image,
+            form.delete_image,
+            preview_container,
+            body_data
+        ) }}
 
-            </div>
-        </div>
-    </div>
+		</div>
 
-    </div>
+	</div>
 {% endblock %}
-
-

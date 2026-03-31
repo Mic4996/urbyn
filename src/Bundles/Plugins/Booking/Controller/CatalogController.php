@@ -70,6 +70,7 @@ class CatalogController extends AbstractController
 
         $booking = $this->bookingProvider->getBooking();
         $form = $this->createForm(ItemType::class, new Item(), [
+            'action' => $this->generateUrl('booking_manager.catalog.new_item'),
             'booking' => $booking,
             'current_image_proportion' => 'square'
         ]);

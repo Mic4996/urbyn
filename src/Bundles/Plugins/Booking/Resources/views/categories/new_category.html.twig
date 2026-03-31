@@ -1,0 +1,177 @@
+{% extends '@BookingPlugin/layout/backend.html.twig' %}
+{% import 'macros/form_macros.html.twig' as form_macros %}
+{% import "macros/alert.html.twig" as alert %}
+{% import "macros/media_macros.html.twig" as media %}
+
+{% block title %}
+	{{ isNew ? 'Nova Categoria' : 'Editar Categoria' }}
+	|
+	{{ parent() }}
+{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	{{ media.init_css_cropper() }}
+{% endblock %}
+
+{% block content %}
+	{{ include('partials/_page_header.html.twig', {
+        route_name: 'booking_manager.categories.index',
+        title: isNew ? 'Nova Categoria' : 'Editar Categoria',
+        breadcrumbs: [
+            { title: 'Início', route: 'booking_manager.catalog.index' },
+            { title: 'Categorias', route: 'booking_manager.categories.index' },
+            { title: isNew ? 'Novo' : category.name, route: null }
+        ]
+    }) }}
+
+	<div
+		class="max-w-2xl mt-8">
+
+		{# --- DEFINIÇÃO DO CONTEÚDO DO FORMULÁRIO (BODY) --- #}
+		{% set body_data %}
+		<div
+			class="space-y-8">
+
+			{# --- INFORMAÇÕES BÁSICAS --- #}
+			<div class="space-y-6">
+				<div>
+					{{ form_label(form.name, 'Nome da Categoria', {'label_attr': {'class': ui_label_classes() }}) }}
+					{{ form_widget(form.name, { 
+                            attr: { 
+                                class: ui_input_classes(),
+                                placeholder: 'Ex: Pizzas, Serviços de Spa...' 
+                            } 
+                        }) }}
+					<div id="{{ feedback_id(form.name) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+						{{ form_errors(form.name) }}
+					</div>
+				</div>
+
+				<div>
+					{{ form_label(form.parent, 'Vincular a uma categoria pai', {'label_attr': {'class': ui_label_classes() }}) }}
+					{{ form_widget(form.parent, { 
+                            attr: { class: ui_select_classes() } 
+                        }) }}
+					<div class="{{ ui_help_text_classes() }}">
+						Deixe vazio para criar uma categoria principal.
+					</div>
+					<div class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+						{{ form_errors(form.parent) }}
+					</div>
+				</div>
+			</div>
+
+			<hr
+			class="border-slate-100 dark:border-zinc-800">
+
+			{# --- RODAPÉ DE AÇÕES --- #}
+			<div class="mt-8 flex items-center justify-between">
+				<a href="{{ path('booking_manager.categories.index') }}" class="text-sm font-bold text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors">
+					Cancelar e voltar
+				</a>
+
+				<button type="submit" class="{{ ui_button_primary_classes() }}">
+					{{ ux_icon('lucide:save', { class: 'size-4 mr-2' }) }}
+					{{ isNew ? 'Criar Categoria' : 'Salvar Alterações' }}
+				</button>
+			</div>
+		</div>
+		{% endset %}
+
+		{# --- DEFINIÇÃO DO PREVIEW DO ÍCONE --- #}
+		{% set preview_container %}
+		<div class="space-y-4 mb-8">
+			{{ alert.render(
+                    'info',
+                    'Nota',
+                    'Apenas categorias de primeiro nível podem ter um ícone personalizado. Subcategorias herdam o ícone da categoria pai.',
+                    null,
+                    false
+                ) }}
+
+			<div class="flex items-center gap-3">
+				<span class="p-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+					{{ ux_icon('lucide:image', { class: 'size-5' }) }}
+				</span>
+				<h4 class="font-bold text-slate-900 dark:text-white text-sm">Ícone Identificador</h4>
+			</div>
+
+<div class="flex items-center gap-x-6 {{ form.iconFile.vars.disabled ? 'opacity-50' : '' }}">
+    <div class="relative group">
+        {# Preview do Ícone #}
+        <img class="bg-white fileUploadPreview border border-slate-200 dark:border-zinc-800 object-contain rounded-2xl h-24 w-24 shadow-sm transition-all group-hover:ring-2 group-hover:ring-zinc-200 dark:group-hover:ring-zinc-700" 
+             src="{{ booking_category_icon(category) }}" 
+             alt="Ícone" 
+             data-proportion="square">
+
+        {# Ações do Ícone #}
+        {% if not form.iconFile.vars.disabled %}
+            <div class="absolute -bottom-2 -right-2 z-10">
+                {% if category.iconPath is not null %}
+                    {# CENÁRIO 1: Existe ícone, exibe dropdown #}
+                    <el-dropdown>
+                        <button type="button" class="bg-zinc-900 dark:bg-white p-2 rounded-full shadow-lg text-white dark:text-zinc-900 hover:scale-110 transition-transform cursor-pointer border border-white/10 dark:border-zinc-200/50">
+                            {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
+                        </button>
+
+                        <el-menu anchor="top start" popover class="w-56 rounded-xl bg-white dark:bg-zinc-900 shadow-xl border border-zinc-100 dark:border-zinc-800 p-1.5">
+                            <div class="flex flex-col gap-1">
+                                <button command="show-modal" commandfor="crop-image-modal" type="button" class="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-lg transition-colors text-left">
+                                    {{ ux_icon('lucide:upload', { class: 'size-4' }) }}
+                                    <span>Alterar ícone</span>
+                                </button>
+
+                                <div class="my-1 border-t border-zinc-100 dark:border-zinc-800"></div>
+                                
+                                <button type="button" class="js-delete-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors text-left">
+                                    {{ ux_icon('lucide:trash-2', { class: 'size-4' }) }}
+                                    <span>Remover ícone</span>
+                                </button>
+								<button type="submit" name="{{ form.delete_icon.vars.full_name }}" value="1" class="hidden js-submit-btn"></button>
+                            </div>
+                        </el-menu>
+                    </el-dropdown>
+                {% else %}
+                    {# Ícone padrão, clique direto #}
+                    <button type="button" 
+                            command="show-modal" 
+                            commandfor="crop-image-modal" 
+                            class="bg-zinc-900 dark:bg-white p-2 rounded-full shadow-lg text-white dark:text-zinc-900 hover:scale-110 transition-transform cursor-pointer border border-white/10 dark:border-zinc-200/50">
+                        {{ ux_icon('lucide:camera', { class: 'size-4' }) }}
+                    </button>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="flex-1 space-y-1">
+        <p class="text-[10px] text-zinc-400 uppercase tracking-widest font-bold">
+            {{ form.iconFile.vars.attr['data-formats-text']|default('PNG, JPG') }}
+            •
+            {{ form.iconFile.vars.attr['data-max-size-text']|default('1MB') }}
+        </p>
+        <p class="text-xs text-slate-500 dark:text-zinc-500 leading-relaxed">
+            Aparecerá na listagem do catálogo e menus.
+        </p>
+        <div class="{{ ui_help_text_classes('!text-red-500') }}">
+            {{ form_errors(form.iconFile) }}
+        </div>
+    </div>
+</div>
+
+		</div>
+		{% endset %}
+
+		{# --- RENDERIZAÇÃO DO MACRO COMPLETO --- #}
+		{{ media.ux_image_cropper(
+            'crop-image-modal',
+            form,
+            form.iconFile,
+            form.delete_icon,
+            preview_container,
+            body_data
+        ) }}
+
+	</div>
+{% endblock %}

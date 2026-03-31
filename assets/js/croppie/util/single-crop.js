@@ -228,6 +228,7 @@
 
                             // Alterar proporção de visualização
                             $fileUploadPreview.attr('data-proportion', viewPortSizes.proportion_name);
+                            $fileUploadPreview.attr('data-proportion-size', viewPortSizes.width + 'x' + viewPortSizes.height);
 
                             saveCrop();
                             resetPreview();

@@ -4,12 +4,14 @@ namespace App\Bundles\Plugins\Booking\Controller;
 
 use App\Bundles\Core\Traits\Http\HttpResponderTrait;
 use App\Bundles\Plugins\Booking\Entity\Category;
+use App\Bundles\Plugins\Booking\Form\CategoryBannerType;
 use App\Bundles\Plugins\Booking\Form\CategoryType;
 use App\Bundles\Plugins\Booking\Provider\BookingProvider;
 use App\Bundles\Plugins\Booking\Repository\CategoryRepository;
+use App\Bundles\Plugins\Booking\Service\CategoryService;
+use App\Form\Type\DeleteType;
 use App\Security\Voter\WorkspaceVoter;
 use App\Support\UI\Toast;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,81 +27,178 @@ class CategoryController extends AbstractController
 
     public function __construct(
         private readonly BookingProvider $bookingProvider,
-        private readonly CategoryRepository $categoryRepository
+        private readonly CategoryRepository $categoryRepository,
+        private readonly CategoryService $categoryService // Injetando o serviço
     ) {}
 
     #[Route(name: 'index', methods: ['GET'])]
     public function index(): Response
     {
         $booking = $this->bookingProvider->getBooking();
-        
-        // Buscamos a árvore organizada (Pai > Filhos)
         $categories = $this->categoryRepository->findTreeByCatalog($booking->getCatalog());
+        $deleteForms = [];
+    
+        // Função recursiva para criar forms para toda a árvore
+        $this->createDeleteForms($categories, $deleteForms);
 
         return $this->render('@BookingPlugin/categories/index.html.twig', [
             'categories' => $categories,
-            'booking' => $booking
+            'booking' => $booking,
+            'deleteForms' => $deleteForms
         ]);
     }
 
+    private function createDeleteForms(array $categories, array &$deleteForms): void
+    {
+        foreach ($categories as $category) {
+            $deleteForms[$category->getId()] = $this->createForm(DeleteType::class, null, [
+                'action' => $this->generateUrl('booking_manager.categories.delete', ['id' => $category->getId()]),
+            ])->createView();
+
+            if (!empty($category->getChildren())) {
+                $this->createDeleteForms($category->getChildren()->toArray(), $deleteForms);
+            }
+        }
+    }
+
     #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
-    #[Route('/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
-    public function form(Request $request, EntityManagerInterface $em, ?Category $category = null): Response
+    public function new(Request $request): Response
     {
         $booking = $this->bookingProvider->getBooking();
-        $isNew = !$category;
+        $category = new Category();
+        $category->setCatalog($booking->getCatalog());
 
-        if ($isNew) {
-            $category = new Category();
-            $category->setCatalog($booking->getCatalog());
+        // Categoria Principal: parent é nulo, ícone é permitido
+        $form = $this->createForm(CategoryType::class, $category, [
+            'action' => $this->generateUrl('booking_manager.categories.new'),
+            'catalog' => $booking->getCatalog(),
+            'is_sub' => false
+        ]);
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->categoryService->addCategory($booking->getCatalog(), $form, $request);
+            $this->addFlash(Toast::SUCCESS, 'Categoria principal criada!');
+            return $this->redirectToRoute('booking_manager.categories.index');
         }
 
-        // Segurança: Garantir que a categoria pertence ao catálogo do lojista
-        if (!$isNew && $category->getCatalog() !== $booking->getCatalog()) {
-            throw $this->createAccessDeniedException('Esta categoria não pertence ao seu catálogo.');
+        return $this->renderForm('@BookingPlugin/categories/new_category.html.twig', $form, $category, true);
+    }
+
+    #[Route('/{id}/sub/new', name: 'sub_new', methods: ['GET', 'POST'])]
+    public function newSub(Request $request, Category $parent): Response
+    {
+        $booking = $this->bookingProvider->getBooking();
+        $category = new Category();
+        $category->setCatalog($booking->getCatalog());
+        $category->setParent($parent); // Seta o pai automaticamente
+
+        // Subcategoria: parent é travado, ícone é removido/desabilitado
+        $form = $this->createForm(CategoryType::class, $category, [
+            'catalog' => $booking->getCatalog(),
+            'is_sub' => true
+        ]);
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->categoryService->addCategory($booking->getCatalog(), $form, $request);
+            $this->addFlash(Toast::SUCCESS, 'Subcategoria adicionada!');
+            return $this->redirectToRoute('booking_manager.categories.index');
         }
+
+        return $this->renderForm('@BookingPlugin/categories/new_category.html.twig', $form, $category, true);
+    }
+
+    #[Route('/{id}/edit', name: 'edit', methods: ['GET', 'POST'])]
+    public function edit(Request $request, Category $category): Response
+    {
+        $booking = $this->bookingProvider->getBooking();
+        if ($category->getCatalog() !== $booking->getCatalog()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $isSub = $category->getParent() !== null;
 
         $form = $this->createForm(CategoryType::class, $category, [
-            'catalog' => $booking->getCatalog()
+            'catalog' => $booking->getCatalog(),
+            'is_sub' => $isSub
         ]);
+
+        $form->handleRequest($request);
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->categoryService->updateCategory($category, $form, $request);
+            $this->addFlash(Toast::SUCCESS, 'Categoria atualizada!');
+            return $this->redirectToRoute('booking_manager.categories.index');
+        }
+
+        return $this->renderForm('@BookingPlugin/categories/new_category.html.twig', $form, $category, false);
+    }
+
+    // Helper para evitar repetição de render
+    private function renderForm($template, $form, $category, $isNew) {
+        return $this->render($template, [
+            'form' => $form->createView(),
+            'category' => $category,
+            'isNew' => $isNew,
+            'isSub' => $category->getParent() !== null
+        ]);
+    }
+
+    #[Route('/{id}/banner', name: 'banner_edit', methods: ['GET', 'POST'])]
+    public function banner(Request $request, Category $category): Response
+    {
+        $booking = $this->bookingProvider->getBooking();
+        
+        // Verificação de segurança
+        if ($category->getCatalog() !== $booking->getCatalog()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        // Usaremos um formulário simplificado ou o próprio CategoryType 
+        // configurado para exibir APENAS o bannerFile
+        $form = $this->createForm(CategoryBannerType::class, $category);
         
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            // TODO: Aqui entraria a lógica do seu ImageManager para processar iconFile e bannerFile
-            // que seriam campos 'mapped' => false no CategoryType.
-            
-            $em->persist($category);
-            $em->flush();
-
-            $this->addFlash(Toast::SUCCESS, $isNew ? 'Categoria criada com sucesso!' : 'Categoria atualizada!');
-            
+            $this->categoryService->updateBanner($category, $form, $request);
+            $this->addFlash(Toast::SUCCESS, 'Banner atualizado com sucesso!');
             return $this->redirectToRoute('booking_manager.categories.index');
         }
 
-        return $this->render('@BookingPlugin/categories/form.html.twig', [
+        return $this->render('@BookingPlugin/categories/banner_category.html.twig', [
             'form' => $form->createView(),
             'category' => $category,
-            'booking' => $booking,
-            'isNew' => $isNew
         ]);
     }
 
     #[Route('/{id}/delete', name: 'delete', methods: ['POST'])]
-    public function delete(Request $request, Category $category, EntityManagerInterface $em): Response
+    public function delete(Request $request, Category $category): Response
     {
         $booking = $this->bookingProvider->getBooking();
 
-        // Segurança: Validar CSRF e posse
+        // Verificação de segurança de propriedade
         if ($category->getCatalog() !== $booking->getCatalog()) {
-             $this->addFlash(Toast::ERROR, 'Ação não permitida.');
-             return $this->redirectToRoute('booking_manager.categories.index');
+            $this->addFlash(Toast::ERROR, 'Ação não permitida.');
+            return $this->redirectToRoute('booking_manager.categories.index');
         }
 
-        if ($this->isCsrfTokenValid('delete_category_'.$category->getId(), $request->request->get('_token'))) {
-            $em->remove($category);
-            $em->flush();
-            $this->addFlash(Toast::SUCCESS, 'Categoria removida permanentemente.');
+        // Criamos o form passando a mesma action para bater o contexto do CSRF
+        $form = $this->createForm(DeleteType::class, null, [
+            'action' => $this->generateUrl('booking_manager.categories.delete', ['id' => $category->getId()]),
+        ]);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $this->categoryService->deleteCategory($category);
+                $this->addFlash(Toast::SUCCESS, 'Categoria removida permanentemente.');
+            } catch (\Exception $e) {
+                $this->addFlash(Toast::ERROR, $e->getMessage());
+            }
+        } else {
+            $this->addFlash(Toast::ERROR, 'Falha na validação de segurança (CSRF). Tente novamente.');
         }
 
         return $this->redirectToRoute('booking_manager.categories.index');

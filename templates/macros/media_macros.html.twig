@@ -1,0 +1,164 @@
+{# macros/media_macros.html.twig #}
+{% macro init_css_cropper() %}
+    <link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
+{% endmacro %}
+
+{% macro ux_image_cropper(modal_id, form, form_field, delete_field, preview_container, body_data) %}
+
+    <div class="singleCrop">
+        {{ form_start(form, {
+            'method': 'post',
+            'attr': {
+                'class': 'js-form-image fieldCrop',
+                'data-turbo':'false'
+            }
+        }) }}
+            {% set attrs = form_field.vars.attr %}
+
+            {# Modal de recorte - Definições #}
+            {% set definitions = {
+                maxFileUploads: 1,
+                maxSize: attrs['data-max-size'],
+                maxSizeText: attrs['data-max-size-text'],
+                allowedFilesFormats: attrs['data-formats'],
+                allowedFilesFormatsText: attrs['data-formats-text'],
+                viewPorts: attrs['data-view-ports'],
+                viewPortDefault: attrs['data-view-port-default']
+            } %}
+
+            {{ form_widget(form_field) }}
+            {{ form_widget(delete_field) }}
+
+            {{ preview_container|raw }}
+
+            {{ body_data|raw }}
+
+            {{ _self.crop_modal(modal_id, definitions) }}
+        {{ form_end(form) }}
+    </div>
+{% endmacro %}
+
+{% macro crop_modal(modal_id, definitions) %}
+    <el-dialog>
+        <dialog id="{{ modal_id }}" role="dialog" aria-labelledby="dialog-title" class="modalCrop fixed inset-0 size-auto max-h-none max-w-none overflow-y-auto bg-transparent backdrop:bg-transparent">
+            {# Backdrop com Blur Suave #}
+            <el-dialog-backdrop class="fixed inset-0 bg-zinc-900/60 dark:bg-zinc-950/90 backdrop-blur-sm transition-opacity data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in"></el-dialog-backdrop>
+
+            <div tabindex="0" class="flex flex-col focus:outline-none justify-center min-h-full p-4 sm:items-center sm:p-0 text-center">
+                <el-dialog-panel
+                    class="relative transform overflow-hidden rounded-lg bg-white dark:bg-zinc-900 text-left shadow-2xl transition-all data-closed:translate-y-4 data-closed:opacity-0 data-enter:duration-300 data-enter:ease-out data-leave:duration-200 data-leave:ease-in sm:my-8 sm:w-full sm:max-w-lg border border-zinc-100 dark:border-zinc-800">
+
+                    <div class="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 px-8 py-1.5">
+                        <button id="cropExit" command="close" commandfor="{{ modal_id }}" type="button" class="cursor-pointer p-2 -ml-2 rounded-full text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+                            <span class="sr-only">Fechar</span>
+                            {{ ux_icon('lucide:chevron-left', { class: 'size-6' }) }}
+                        </button>
+
+                        <h3 class="text-base font-bold tracking-tight text-zinc-900 dark:text-white" id="modal-title">
+                            Ajustar Imagem
+                        </h3>
+
+                        <button command="close" commandfor="{{ modal_id }}" id="cropSave" type="button" class="cursor-pointer text-sm font-bold text-zinc-900 hover:text-zinc-500 dark:text-zinc-200 dark:hover:text-white transition-colors">
+                            Salvar
+                        </button>
+                    </div>
+
+                    <div class="modal-body demo-wrap upload-demo pt-8 p-0 bg-zinc-50 dark:bg-zinc-950/50 h-[380px] relative">
+
+                        <div id="uploadAlert" class="absolute top-0 z-[60] w-full text-white bg-rose-500 text-center text-xs py-2 font-medium" role="alert" style="display: none;"></div>
+
+                        <div class="upload-msg flex flex-col items-center justify-center h-full text-zinc-500">
+                            <div class="mb-4 p-5 rounded-[2rem] bg-white dark:bg-zinc-800 shadow-sm border border-zinc-100 dark:border-zinc-700">
+                                {{ ux_icon('lucide:image-plus', { class: 'size-10 text-zinc-300' }) }}
+                            </div>
+                            <div class="px-8 text-center">
+                                <p class="text-sm leading-relaxed">
+                                    Formatos aceitos: <span class="text-zinc-900 dark:text-zinc-200 font-semibold">{{ definitions.allowedFilesFormatsText|raw }}</span><br>
+                                    Tamanho máximo: <span class="text-zinc-900 dark:text-zinc-200 font-semibold">{{ definitions.maxSizeText }}</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="upload-demo-wrap h-full">
+                            <div id="upload-demo" class="h-full" data-crop-options='{
+                                "maxFiles": {{ definitions.maxFileUploads }},
+                                "maxFileSize": {{ definitions.maxSize }},
+                                "maxFileSizeText": "{{ definitions.maxSizeText }}",
+                                "fileType": "{{ definitions.allowedFilesFormats }}",
+                                "viewPortDefault": {{ definitions.viewPortDefault|json_encode|raw }}
+                            }'></div>
+                        </div>
+                    </div>
+
+                    <div class="controls flex items-center justify-between bg-white dark:bg-zinc-900 px-6 py-1.5 border-t border-zinc-100 dark:border-zinc-800">
+
+                        <div class="flex items-center gap-x-2 p-1 bg-zinc-100 dark:bg-zinc-800 rounded-2xl">
+
+                            <el-dropdown class="inline-block">
+                                <button type="button" class="flex h-10 w-10 items-center justify-center rounded-xl bg-white dark:bg-zinc-700 text-zinc-500 dark:text-zinc-300 shadow-sm ring-1 ring-zinc-200 dark:ring-zinc-600 hover:bg-zinc-50 transition-all cursor-pointer disabled:opacity-50" title="Selecionar proporção">
+                                    {{ ux_icon('lucide:maximize', { class: 'size-5' }) }}
+                                </button>
+
+                                <el-menu anchor="top start" popover class="w-56 rounded-2xl bg-white dark:bg-zinc-800 shadow-2xl border border-zinc-100 dark:border-zinc-700 p-1.5 mb-2">
+                                    <div id="viewportList" class="space-y-1">
+                                        {% set viewports = definitions.viewPorts ?? [] %}
+                                        {% if viewports is not empty %}
+                                            {% for viewport in viewports|json_decode %}
+                                                <button type="button" data-viewport='{"width":{{ viewport.width }}, "height":{{ viewport.height }}, "proportion_name":"{{ viewport.proportion_name }}"}' 
+                                                        class="viewport group cursor-pointer flex w-full items-center gap-3 px-3 py-2 text-sm text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700/50 rounded-xl transition-colors {% if viewport.default == true %}active{% endif %}">
+                                                    <span class="text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors">
+                                                        {{ viewport.svg|raw }}
+                                                    </span>
+                                                    {{ viewport.label }}
+                                                    <div class="ml-auto checkmark" {% if not viewport.default == true %} style="display: none;" {% endif %}>
+                                                        {{ ux_icon('lucide:check-circle-2', { class: 'size-4 text-emerald-500' }) }}
+                                                    </div>
+                                                </button>
+                                            {% endfor %}
+                                        {% endif %}
+                                    </div>
+                                </el-menu>
+                            </el-dropdown>
+
+                            <el-dropdown class="inline-block">
+                                <button type="button" disabled="true" class="crop-button-action flex h-10 w-10 items-center justify-center rounded-xl bg-white dark:bg-zinc-700 text-zinc-500 dark:text-zinc-300 shadow-sm ring-1 ring-zinc-200 dark:ring-zinc-600 hover:bg-zinc-50 transition-all cursor-pointer disabled:opacity-30" title="Zoom">
+                                    {{ ux_icon('lucide:search-code', { class: 'size-5' }) }}
+                                </button>
+
+                                <el-menu anchor="top start" popover class="w-48 rounded-2xl bg-white dark:bg-zinc-800 shadow-2xl border border-zinc-100 dark:border-zinc-700 p-4 mb-2">
+                                    <input id="zoomRange" type="range" step="0.01" min="0.1" max="1.5" value="1" class="w-full h-1.5 bg-zinc-200 dark:bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-zinc-900 dark:accent-white">
+                                </el-menu>
+                            </el-dropdown>
+                        </div>
+
+                        <button type="button" class="locateFile px-6 py-2.5 text-sm font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-lg hover:opacity-90 transition-all shadow-sm active:scale-95">
+                            Selecionar Imagem
+                        </button>
+                    </div>
+
+                    {# Estilos Críticos para Funcionamento do JS (Mantidos e Refinados) #}
+                    <style type="text/css">
+                        .upload-demo .upload-demo-wrap,
+                        .upload-demo.ready .upload-msg {
+                            display: none;
+                        }
+                        .upload-demo.ready .upload-demo-wrap {
+                            display: block;
+                        }
+                        /* Garantindo que o Croppie ocupe o espaço correto */
+                        .upload-demo-wrap .croppie-container {
+                            height: 100% !important;
+                        }
+                        .cr-boundary {
+                            border-radius: 1rem !important;
+                        }
+                        .croppie-container .cr-image, .croppie-container .cr-overlay, .croppie-container .cr-viewport {
+                            border-radius: 1rem !important;
+                        }
+                    </style>
+
+                </el-dialog-panel>
+            </div>
+        </dialog>
+    </el-dialog>
+{% endmacro %}

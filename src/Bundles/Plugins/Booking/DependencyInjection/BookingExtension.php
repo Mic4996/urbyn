@@ -31,6 +31,11 @@ class BookingExtension extends Extension
         $container->setParameter('booking_plugin.item_image.max_size', $config['item_image']['max_size']);
         $container->setParameter('booking_plugin.item_image.proportions', $config['item_image']['proportions']);
 
+        $container->setParameter('booking_plugin.category_image.default_path', $config['category_image']['default_path']);
+        $container->setParameter('booking_plugin.category_image.formats', $config['category_image']['formats']);
+        $container->setParameter('booking_plugin.category_image.max_size', $config['category_image']['max_size']);
+        $container->setParameter('booking_plugin.category_image.proportions', $config['category_image']['proportions']);
+        
         // Carrega os serviços do bundle
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('services.yaml');
