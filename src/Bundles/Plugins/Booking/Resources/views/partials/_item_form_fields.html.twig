@@ -23,6 +23,24 @@
 		</div>
 	</div>
 
+	<div class="col-span-2">
+		{{ form_label(form.category, null, {'label_attr': {'class': ui_label_classes() }}) }}
+		<div class="relative group">
+			{{ form_widget(form.category, { 
+				attr: { 
+					class: ui_select_classes()
+				} 
+			}) }}
+		</div>
+		<div id="{{ feedback_id(form.category) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
+			{{ form_errors(form.category) }}
+		</div>
+		{{ form_help(form.category, { 'help_attr': { class: ui_help_text_classes() }}) }}
+	</div>
+
+	{# Espaçador sutil antes dos adicionais #}
+	<div class="col-span-2 border-t border-zinc-100 dark:border-zinc-800/50 my-2"></div>
+
 	{% set hasColors = booking.hasColors %}
 	{% set hasSizes = booking.hasSizes %}
 	{% if hasColors or hasSizes %}

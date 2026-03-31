@@ -164,29 +164,27 @@ class ItemType extends AbstractType
                     ),
                 ],
             ])
-->add('category', EntityType::class, [
-        'class' => Category::class,
-        'label' => 'Categoria',
-        'required' => false,
-        'placeholder' => 'Sem categoria',
-        'choice_label' => function (Category $category) {
-            // Se tiver pai, mostra "Pai > Filho", senão mostra só o nome
-            return $category->getParent() 
-                ? $category->getParent()->getName() . ' > ' . $category->getName() 
-                : $category->getName();
-        },
-        'query_builder' => function (CategoryRepository $repo) use ($bookingSettings) {
-            // Filtra categorias apenas deste catálogo
-            return $repo->createQueryBuilder('c')
-                ->where('c.catalog = :catalog')
-                ->setParameter('catalog', $bookingSettings->getCatalog())
-                ->orderBy('c.parent', 'ASC')
-                ->addOrderBy('c.name', 'ASC');
-        },
-        'attr' => [
-            'class' => 'js-select2', // Caso use select2 para um visual mais clean
-        ],
-    ])
+            ->add('category', EntityType::class, [
+                'class' => Category::class,
+                'label' => 'Categoria (opcional)',
+                'required' => false,
+                'placeholder' => 'Sem categoria',
+                'choice_label' => function (Category $category) {
+                    // Se tiver pai, mostra "Pai > Filho", senão mostra só o nome
+                    return $category->getParent() 
+                        ? $category->getParent()->getName() . ' > ' . $category->getName() 
+                        : $category->getName();
+                },
+                'query_builder' => function (CategoryRepository $repo) use ($bookingSettings) {
+                    // Filtra categorias apenas deste catálogo
+                    return $repo->createQueryBuilder('c')
+                        ->where('c.catalog = :catalog')
+                        ->setParameter('catalog', $bookingSettings->getCatalog())
+                        ->orderBy('c.parent', 'ASC')
+                        ->addOrderBy('c.name', 'ASC');
+                },
+                'help' => 'Organize seus itens em categorias para facilitar a navegação dos clientes.'
+            ])
             ->add('unitType', ChoiceType::class, [
                 'label' => 'Tipo de Unidade',
                 'disabled' => $isLocked,
