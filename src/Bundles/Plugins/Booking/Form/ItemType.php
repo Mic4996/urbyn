@@ -194,7 +194,7 @@ class ItemType extends AbstractType
                 'help' => $isLocked ? 'Preço bloqueado: existem clientes com este item na lista de compras.' : null,
             ])
             ->add('minQuantity', TextType::class, [
-                'label' => 'Min. Reservavel',
+                'label' => 'Mín. por pedido',
                 'disabled' => $isLocked,
                 'required' => true,
                 'attr' => [
@@ -219,10 +219,10 @@ class ItemType extends AbstractType
                         max: $maxUnit,
                     ),
                 ],
-                'help' => $isLocked ? 'Mínimo bloqueado: existem clientes com este item na lista de compras.' : 'Mínimo que uma pessoa pode reservar.'
+                'help' => $isLocked ? 'Mínimo bloqueado: existem clientes com este item na lista de compras.' : 'Mínimo que uma pessoa pode comprar ou reservar.'
             ])
             ->add('maxQuantity', TextType::class, [
-                'label' => 'Max. Reservavel',
+                'label' => 'Máx. por pedido',
                 'disabled' => $isLocked,
                 'required' => true,
                 'attr' => [
@@ -247,7 +247,7 @@ class ItemType extends AbstractType
                         min: $minUnit,
                     ),
                 ],
-                'help' => $isLocked ? 'Máximo bloqueado: existem clientes com este item na lista de compras.' : 'Máximo que uma pessoa pode reservar.'
+                'help' => $isLocked ? 'Máximo bloqueado: existem clientes com este item na lista de compras.' : 'Máximo que uma pessoa pode comprar ou reservar.'
             ])
             ->add('isAvailable', CheckboxType::class, [
                 'label' => 'Disponível',
