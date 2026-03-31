@@ -45,20 +45,23 @@
             <div class="min-w-0">
                 {% if breadcrumbs is not empty %}
                     <nav aria-label="Breadcrumb" class="mb-0.5">
-                        <ol role="list" class="flex items-center space-x-1.5">
+                        <ol role="list" class="flex items-center space-x-1.5 overflow-hidden">
                             {% for crumb in breadcrumbs %}
-                                <li class="flex items-center">
+                                <li class="flex items-center min-w-0">
                                     {% if not loop.first %}
-                                        <span class="text-gray-300 dark:text-zinc-700 mr-1.5">/</span>
+                                        <span class="text-gray-300 dark:text-zinc-700 mx-1.5 flex-shrink-0">/</span>
                                     {% endif %}
+
+                                    {% set crumb_classes = "text-[11px] font-medium uppercase tracking-wider transition-colors truncate max-w-[120px] inline-block" %}
 
                                     {% if crumb.route is defined and not loop.last %}
                                         <a href="{{ path(crumb.route, crumb.params|default({})) }}" 
-                                           class="text-[11px] font-medium uppercase tracking-wider text-gray-500 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors">
+                                        class="{{ crumb_classes }} text-gray-500 hover:text-zinc-900 dark:text-zinc-500 dark:hover:text-zinc-300"
+                                        title="{{ crumb.title }}">
                                             {{ crumb.title }}
                                         </a>
                                     {% else %}
-                                        <span class="text-[11px] font-medium uppercase tracking-wider text-gray-400 dark:text-zinc-600">
+                                        <span class="{{ crumb_classes }} text-gray-400 dark:text-zinc-600" title="{{ crumb.title }}">
                                             {{ crumb.title }}
                                         </span>
                                     {% endif %}

@@ -33,6 +33,7 @@ class CatalogController extends AbstractController
 
         // Obter o termo de busca da query string. Use um valor default null.
         $searchQuery = $request->query->get('q');
+        $categoryId = $request->query->getInt('category') ?: null;
 
         // Lista de item do usuario/visitante
         $list = $this->shoppingListService->getShoppingList($booking);
@@ -42,7 +43,8 @@ class CatalogController extends AbstractController
             request: $request,
             isAvailable: true,
             list: $list,
-            searchQuery: $searchQuery
+            searchQuery: $searchQuery,
+            categoryId: $categoryId
         );
 
         $itemsWithForms = [];
@@ -58,13 +60,17 @@ class CatalogController extends AbstractController
         // Numero de itens na lista
         $itemsCount = $this->shoppingListService->getItemsCount($booking);
 
+        $categories = $catalog->getCategories();
+
         return $this->render('@BookingPlugin/client/index.html.twig', [
             'catalogItems' => $itemsWithForms,
             'pagination' => $paginatedItems['pagination'],
             'workspaceProfile' => $profile,
             'catalog' => $catalog,
             'itemsCount' => $itemsCount,
-            'searchQuery' => $searchQuery 
+            'searchQuery' => $searchQuery,
+            'categories' => $categories,
+            'currentCategoryId' => $categoryId
         ]);
     }
 

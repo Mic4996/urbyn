@@ -27,9 +27,16 @@ class Catalog
     #[ORM\OneToMany(mappedBy: 'catalog', targetEntity: Item::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $items;
 
+    /**
+     * @var Collection<int, Category>
+     */
+    #[ORM\OneToMany(mappedBy: 'catalog', targetEntity: Category::class, cascade: ['persist', 'remove'])]
+    private Collection $categories;
+
     public function __construct()
     {
         $this->items = new ArrayCollection();
+        $this->categories = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -69,6 +76,36 @@ class Catalog
             // set the owning side to null (unless already changed)
             if ($item->getCatalog() === $this) {
                 $item->setCatalog(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Category>
+     */
+    public function getCategories(): Collection
+    {
+        return $this->categories;
+    }
+
+    public function addCategory(Category $category): self
+    {
+        if (!$this->categories->contains($category)) {
+            $this->categories->add($category);
+            $category->setCatalog($this);
+        }
+
+        return $this;
+    }
+
+    public function removeCategory(Category $category): self
+    {
+        if ($this->categories->removeElement($category)) {
+            // Define o lado do proprietário como null (se a relação permitir nullable)
+            if ($category->getCatalog() === $this) {
+                $category->setCatalog(null);
             }
         }
 

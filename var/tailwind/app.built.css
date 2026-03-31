@@ -607,6 +607,9 @@
   .mx-1 {
     margin-inline: calc(var(--spacing) * 1);
   }
+  .mx-1\.5 {
+    margin-inline: calc(var(--spacing) * 1.5);
+  }
   .mx-2 {
     margin-inline: calc(var(--spacing) * 2);
   }
@@ -1062,6 +1065,9 @@
   .h-\[380px\] {
     height: 380px;
   }
+  .h-auto {
+    height: auto;
+  }
   .h-full {
     height: 100%;
   }
@@ -1251,6 +1257,9 @@
   .max-w-\[100px\] {
     max-width: 100px;
   }
+  .max-w-\[120px\] {
+    max-width: 120px;
+  }
   .max-w-\[180px\] {
     max-width: 180px;
   }
@@ -1277,6 +1286,9 @@
   }
   .max-w-\[550px\] {
     max-width: 550px;
+  }
+  .max-w-full {
+    max-width: 100%;
   }
   .max-w-lg {
     max-width: var(--container-lg);
@@ -1755,6 +1767,9 @@
   }
   .overflow-y-auto {
     overflow-y: auto;
+  }
+  .\!rounded-full {
+    border-radius: calc(infinity * 1px) !important;
   }
   .\!rounded-lg {
     border-radius: var(--radius-lg) !important;
@@ -3376,6 +3391,12 @@
       --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-zinc-900) 10%, transparent) var(--tw-shadow-alpha), transparent);
     }
   }
+  .shadow-zinc-900\/20 {
+    --tw-shadow-color: color-mix(in srgb, oklch(21% 0.006 285.885) 20%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-zinc-900) 20%, transparent) var(--tw-shadow-alpha), transparent);
+    }
+  }
   .ring-gray-100 {
     --tw-ring-color: var(--color-gray-100);
   }
@@ -3465,6 +3486,10 @@
   }
   .blur-xl {
     --tw-blur: blur(var(--blur-xl));
+    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+  }
+  .brightness-200 {
+    --tw-brightness: brightness(200%);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
   }
   .drop-shadow-sm {
@@ -4197,6 +4222,13 @@
     &:hover {
       @media (hover: hover) {
         border-color: var(--color-zinc-400);
+      }
+    }
+  }
+  .hover\:border-zinc-900 {
+    &:hover {
+      @media (hover: hover) {
+        border-color: var(--color-zinc-900);
       }
     }
   }

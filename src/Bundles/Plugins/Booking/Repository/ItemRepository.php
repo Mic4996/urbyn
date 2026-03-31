@@ -28,16 +28,25 @@ class ItemRepository extends ServiceEntityRepository
         int $currentPage = 1, 
         int $limitRows = 8,
         ?bool $isAvailable = true,
-        ?string $searchQuery = null
+        ?string $searchQuery = null,
+        ?int $categoryId = null
     ): array {
+
         $queryBuilder = $this->createQueryBuilder('i')
             ->where('i.catalog = :catalog')
             ->setParameter('catalog', $catalog);
 
+        // Filtro de Categoria
+        if ($categoryId) {
+            $queryBuilder
+                ->andWhere('i.category = :categoryId')
+                ->setParameter('categoryId', $categoryId);
+        }
+
         // Busca textual
         if ($searchQuery) {
             $queryBuilder
-                ->andWhere('i.name LIKE :searchQuery OR i.description LIKE :searchQuery')
+                ->andWhere('(i.name LIKE :searchQuery OR i.description LIKE :searchQuery)')
                 ->setParameter('searchQuery', '%' . $searchQuery . '%');
         }
 

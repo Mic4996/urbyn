@@ -4,8 +4,8 @@ namespace App\Enum;
 
 enum TimeOption: int
 {
-    case MINUTES_5 = 5;
-    case MINUTES_10 = 10;
+    //case MINUTES_5 = 5;
+    //case MINUTES_10 = 10;
     case MINUTES_15 = 15;
     case MINUTES_30 = 30;
     case MINUTES_45 = 45;
@@ -25,8 +25,8 @@ enum TimeOption: int
     public function label(): string
     {
         return match($this) {
-            self::MINUTES_5 => '5 minutos',
-            self::MINUTES_10 => '10 minutos',
+            //self::MINUTES_5 => '5 minutos',
+            //self::MINUTES_10 => '10 minutos',
             self::MINUTES_15 => '15 minutos',
             self::MINUTES_30 => '30 minutos',
             self::MINUTES_45 => '45 minutos',

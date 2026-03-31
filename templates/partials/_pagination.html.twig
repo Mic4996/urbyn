@@ -1,46 +1,66 @@
-{# --- Paginador --- #}
-{% if pagination.totalPages > 1 %}
-    {% set q_param = pagination.q ? '&q=' ~ pagination.q : '' %}
-    <nav class="flex justify-center mt-8" aria-label="Navegação de página">
-        <ul class="flex items-center space-x-2">
+{# --- Lógica de Parâmetros --- #}
+{# Capturamos todos os parâmetros GET atuais para preservar filtros de categoria e busca #}
+{% set currentQueryParams = app.request.query.all %}
 
-            <!-- Link para a página anterior -->
+{% if pagination.totalPages > 1 %}
+    <nav class="flex flex-col items-center gap-4 mt-12" aria-label="Navegação de página">
+        
+        {# Indicador de Progresso #}
+        <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+            Página {{ pagination.currentPage }} de {{ pagination.totalPages }}
+        </span>
+
+        <ul class="flex items-center gap-2">
+            
+            {# Botão Primeira Página (Só aparece se não estiver na 1) #}
+            {% if pagination.currentPage > 1 %}
+                <li>
+                    <a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge(currentQueryParams)|merge({'page_number': 1})) }}"
+                       class="flex items-center justify-center size-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:border-zinc-400 transition-all shadow-sm"
+                       title="Primeira página">
+                        {{ ux_icon('lucide:chevrons-left', { class: 'size-4' }) }}
+                    </a>
+                </li>
+            {% endif %}
+
+            {# Botão Anterior #}
             <li>
-                <a href="?page_number={{ pagination.currentPage - 1 }}&limit_rows={{ pagination.limitRows }}{{ q_param }}"
-                    class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:z-20 focus:outline-offset-0 rounded-lg transition-colors duration-200
-                            {% if pagination.currentPage == 1 or pagination.currentPage > pagination.totalPages %} opacity-50 cursor-not-allowed pointer-events-none{% endif %}"
-                    aria-label="Anterior">
-                    <span class="sr-only">Anterior</span>
-                    {{ ux_icon('lucide:arrow-left', { class: 'size-5' }) }}
+                {% set prevPage = pagination.currentPage - 1 %}
+                <a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge(currentQueryParams)|merge({'page_number': prevPage})) }}"
+                   class="flex items-center justify-center px-4 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium text-sm hover:border-zinc-400 transition-all shadow-sm
+                   {{ pagination.currentPage <= 1 ? 'opacity-40 pointer-events-none' : '' }}">
+                    {{ ux_icon('lucide:arrow-left', { class: 'size-4 mr-2' }) }}
+                    Anterior
                 </a>
             </li>
 
-            <!-- Link da página atual -->
+            {# Página Atual (Badge de destaque) #}
             <li>
-                <span class="relative z-10 inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-zinc-900 dark:bg-zinc-900 rounded-lg focus:outline-offset-0">
+                <span class="flex items-center justify-center px-5 h-10 rounded-xl bg-zinc-900 text-white font-bold text-sm shadow-md shadow-zinc-900/20">
                     {{ pagination.currentPage }}
                 </span>
             </li>
 
-            <!-- Link para a próxima página -->
+            {# Botão Próxima #}
             <li>
-                <a href="?page_number={{ pagination.currentPage + 1 }}&limit_rows={{ pagination.limitRows }}{{ q_param }}"
-                    class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:z-20 focus:outline-offset-0 rounded-lg transition-colors duration-200
-                            {% if pagination.currentPage >= pagination.totalPages %} opacity-50 cursor-not-allowed pointer-events-none{% endif %}"
-                    aria-label="Próxima">
-                    <span class="sr-only">Próxima</span>
-                    {{ ux_icon('lucide:arrow-right', { class: 'size-5' }) }}
+                {% set nextPage = pagination.currentPage + 1 %}
+                <a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge(currentQueryParams)|merge({'page_number': nextPage})) }}"
+                   class="flex items-center justify-center px-4 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium text-sm hover:border-zinc-400 transition-all shadow-sm
+                   {{ pagination.currentPage >= pagination.totalPages ? 'opacity-40 pointer-events-none' : '' }}">
+                    Próxima
+                    {{ ux_icon('lucide:arrow-right', { class: 'size-4 ml-2' }) }}
                 </a>
             </li>
-            
-            {% if pagination.currentPage > 1 %}
-            <li class="hidden md:block">
-                <a href="?page_number=1&limit_rows={{ pagination.limitRows }}{{ q_param }}"
-                    class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:z-20 focus:outline-offset-0 rounded-lg transition-colors duration-200"
-                    aria-label="Primeira página">
-                    {{ ux_icon('lucide:home', { class: 'size-5' }) }}
-                </a>
-            </li>
+
+            {# Botão Última Página (Opcional) #}
+            {% if pagination.currentPage < pagination.totalPages %}
+                <li>
+                    <a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge(currentQueryParams)|merge({'page_number': pagination.totalPages})) }}"
+                       class="flex items-center justify-center size-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:border-zinc-400 transition-all shadow-sm"
+                       title="Última página">
+                        {{ ux_icon('lucide:chevrons-right', { class: 'size-4' }) }}
+                    </a>
+                </li>
             {% endif %}
 
         </ul>

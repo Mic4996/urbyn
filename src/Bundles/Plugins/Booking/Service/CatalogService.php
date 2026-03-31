@@ -252,6 +252,7 @@ class CatalogService
      * @param ?bool $isAvailable
      * @param ?ShoppingList $list 
      * @param ?string $searchQuery NOVO: Termo de busca opcional
+     * @param ?int $categoryId Filtro de categoria opcional
      * @return array{items: array<Item>, pagination: array}
      */
     public function getPaginatedItems(
@@ -259,7 +260,8 @@ class CatalogService
         Request $request,
         ?bool $isAvailable = true,
         ?ShoppingList $list = null,
-        ?string $searchQuery = null
+        ?string $searchQuery = null,
+        ?int $categoryId = null
     ): array {
         if ($catalog === null) {
             return [
@@ -279,14 +281,15 @@ class CatalogService
             $currentPage,
             $limitRows,
             $isAvailable,
-            $searchQuery
+            $searchQuery,
+            $categoryId
         );
 
         // Calcula o total de páginas e enriquece os dados de paginação.
         $pagination['totalRows'] = $result['totalRows'];
         $pagination['totalPages'] = (int) ceil($result['totalRows'] / $limitRows);
 
-        // Junta os resultados dos tickets com os metadados de paginação e retorna.
+        // Junta os resultados
         return array_merge($result, ['pagination' => $pagination]);
     }
 
