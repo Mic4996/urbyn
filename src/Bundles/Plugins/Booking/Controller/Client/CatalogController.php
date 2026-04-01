@@ -3,10 +3,12 @@
 namespace App\Bundles\Plugins\Booking\Controller\Client;
 
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Plugins\Booking\Provider\BookingClientProvider;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
 use App\Bundles\Plugins\Booking\Service\ShoppingListItemFormFactory;
 use App\Bundles\Plugins\Booking\Service\ShoppingListService;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -74,4 +76,35 @@ class CatalogController extends AbstractController
         ]);
     }
 
+    #[Route('/item/{slug}', name: 'show', methods: ['GET'])]
+    public function show(
+        #[MapEntity(mapping: ['slug' => 'slug'])] Item $item,
+        WorkspaceProfile $profile,
+        BookingClientProvider $bookingProvider,
+    ): Response {
+        $booking = $bookingProvider->getBooking($profile);
+        $catalog = $booking->getCatalog();
+
+        // Verifica se o item pertence ao catálogo deste workspace para segurança
+        if ($item->getCatalog() !== $catalog) {
+            throw $this->createNotFoundException('Item não encontrado neste catálogo.');
+        }
+
+        $itemsCount = $this->shoppingListService->getItemsCount($booking);
+        
+        // Criamos o formulário de adição (mesma lógica do modal para consistência)
+        $form = $this->shoppingListItemFormFactory->createNamedItemAddForm(
+            $item->getId(), 
+            $item, 
+            $booking
+        )->createView();
+
+        return $this->render('@BookingPlugin/client/item_show.html.twig', [
+            'item' => $item,
+            'form' => $form,
+            'workspaceProfile' => $profile,
+            'catalog' => $catalog,
+            'itemsCount' => $itemsCount,
+        ]);
+    }
 }

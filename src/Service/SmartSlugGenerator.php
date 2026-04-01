@@ -33,8 +33,11 @@ class SmartSlugGenerator
         callable $isUniqueCallback,
         int $maxLength = 20
     ): string {
-        // Normaliza e quebra o texto base em palavras
-        $words = preg_split('/\s+/', strtolower(trim($base)));
+        // Remove caracteres especiais (como &) trocando por espaço para garantir o split correto
+        $cleanBase = preg_replace('/[^a-zA-Z0-9\s]/', ' ', $base);
+        
+        // Normaliza e quebra o texto base em palavras (agora o split funciona sobre o espaço criado)
+        $words = preg_split('/\s+/', strtolower(trim($cleanBase)), -1, PREG_SPLIT_NO_EMPTY);
         $normalizedWords = array_map(fn($w) => $this->slugify->slugify($w), $words);
 
         // Otimização: Junta a última palavra com a penúltima se for muito curta (ex: "e", "de")

@@ -39,16 +39,16 @@ class ContactFormType extends AbstractType
                 'required' => true,
                 'attr' => [
                     'data-phone-mask' => 'true',
-                    'placeholder' => '(99) 99999-9999',
+                    'placeholder' => '(99) 9999-9999', // Placeholder neutro
                     'autocomplete' => 'tel',
-                    'minlength' => 15,
-                    'maxlength' => 15,
+                    'minlength' => 14, // Mínimo para fixo: (41) 3012-4589
+                    'maxlength' => 15, // Máximo para celular: (41) 99999-9999
                 ],
                 'constraints' => [
                     new NotBlank(message: 'O telefone é obrigatório.'),
                     new Regex(
-                        pattern: "/^\d{11}$/",
-                        message: 'O telefone deve ter DDD e 9 dígitos (total de 11 números).',
+                        pattern: "/^\d{10,11}$/", // Aceita 10 ou 11 dígitos
+                        message: 'O telefone deve ter DDD e 8 ou 9 dígitos.',
                     )
                 ],
             ]);
@@ -74,8 +74,8 @@ class ContactFormType extends AbstractType
     public function finishView(FormView $view, FormInterface $form, array $options): void
     {
         $view['phone']->vars['attr']['data-pattern'] = json_encode([
-            'pattern' => "^\(\d{2}\)\s\d{5}-\d{4}$",
-            'message' => 'Por favor, use o formato (99) 99999-9999.',
+            'pattern' => '^\(\d{2}\)\s\d{4,5}-\d{4}$',
+            'message' => 'Por favor, use o formato (99) 99999-9999 ou (99) 9999-9999.',
             'feedback-id' => FormIdHelper::feedbackId($view['phone']->vars['id'])
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 

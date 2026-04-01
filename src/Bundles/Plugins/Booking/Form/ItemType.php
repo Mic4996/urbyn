@@ -183,7 +183,7 @@ class ItemType extends AbstractType
                         ->orderBy('c.parent', 'ASC')
                         ->addOrderBy('c.name', 'ASC');
                 },
-                'help' => 'Organize seus itens em categorias para facilitar a navegação dos clientes.'
+                'help' => 'Organize seus itens em categorias para facilitar a navegação dos clientes.',
             ])
             ->add('unitType', ChoiceType::class, [
                 'label' => 'Tipo de Unidade',

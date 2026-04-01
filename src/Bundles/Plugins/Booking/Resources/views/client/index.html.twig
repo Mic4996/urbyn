@@ -4,59 +4,29 @@
 {% import 'macros/ui.html.twig' as ui %}
 
 {% block title %}
-	{% set currentCatId = app.request.query.get('category') %}
-	{% set selectedCat = currentCatId ? categories|filter(c => c.id == currentCatId)|first : null %}
+    {% set currentCatId = app.request.query.get('category') %}
+    {% set selectedCat = currentCatId ? categories|filter(c => c.id == currentCatId)|first : null %}
 
-	{% if searchQuery %}
-		Busca: "{{ searchQuery }}"
-	{% elseif selectedCat %}
-		{{ selectedCat.name }}
-	{% else %}
-		Catálogo
-	{% endif %}
-
-	-
-	{{ workspaceProfile.name }}
-	|
-	{{ parent() }}
+    {% if searchQuery %} Busca: "{{ searchQuery }}" {% elseif selectedCat %} {{ selectedCat.name }} {% else %} Catálogo {% endif %}
+    - {{ workspaceProfile.name }} | {{ parent() }}
 {% endblock %}
 
 {% block content %}
+    {% set currentCatId = app.request.query.get('category') %}
+    {% set selectedCat = currentCatId ? categories|filter(c => c.id == currentCatId)|first : null %}
+    {% set catalogRoute = app.request.attributes.get('_route') %}
+    {% set baseParams = app.request.attributes.get('_route_params')|merge(app.request.query.all) %}
 
-	{# Identifica a categoria atual e determina quais botões exibir #}
-	{% set currentCatId = app.request.query.get('category') %}
-	{% set selectedCat = currentCatId ? categories|filter(c => c.id == currentCatId)|first : null %}
-
-	{# Lógica para Breadcrumbs Simplificada #}
-	{# Iniciamos diretamente pelo Catálogo #}
-	{% set baseParams = app.request.attributes.get('_route_params')|merge(app.request.query.all) %}
-	{% set catalogRoute = app.request.attributes.get('_route') %}
-
-		{% if not selectedCat %}
-		{# Se estiver na raiz, o breadcrumb tem apenas um item (estático) #}
-		{% set breadcrumbs = [{ 'title': 'Catálogo' }] %}
-	{% else %}
-		{# Se houver categoria, o 'Catálogo' vira um link para limpar os filtros #}
-		{% set breadcrumbs = [
-            { 
-                'title': 'Catálogo', 
-                'route': catalogRoute, 
-                'params': baseParams|merge({'category': null, 'q': null}) 
-            }
-        ] %}
-
-		{# Se a categoria selecionada tiver um pai, adicionamos o pai no meio #}
-		{% if selectedCat.parent %}
-			{% set breadcrumbs = breadcrumbs|merge([{ 
-                'title': selectedCat.parent.name, 
-                'route': catalogRoute, 
-                'params': baseParams|merge({'category': selectedCat.parent.id, 'q': null}) 
-            }]) %}
-		{% endif %}
-
-		{# Por fim, a categoria atual (como texto estático, pois é o último nível) #}
-		{% set breadcrumbs = breadcrumbs|merge([{ 'title': selectedCat.name }]) %}
-	{% endif %}
+    {# Lógica de Breadcrumbs #}
+    {% if not selectedCat %}
+        {% set breadcrumbs = [{ 'title': 'Catálogo' }] %}
+    {% else %}
+        {% set breadcrumbs = [{ 'title': 'Catálogo', 'route': catalogRoute, 'params': baseParams|merge({'category': null, 'q': null}) }] %}
+        {% if selectedCat.parent %}
+            {% set breadcrumbs = breadcrumbs|merge([{ 'title': selectedCat.parent.name, 'route': catalogRoute, 'params': baseParams|merge({'category': selectedCat.parent.id, 'q': null}) }]) %}
+        {% endif %}
+        {% set breadcrumbs = breadcrumbs|merge([{ 'title': selectedCat.name }]) %}
+    {% endif %}
 
 	{% set search_form %}
 	<form
@@ -68,8 +38,8 @@
 
 		<div class="relative">
 			<input type="search" name="q" value="{{ searchQuery }}" placeholder="{{ selectedCat ? 'Buscar em ' ~ selectedCat.name ~ '...' : 'Buscar no catálogo...' }}" class="block w-full rounded-xl sm:text-sm border border-slate-200 bg-slate-50/50 px-3 py-2 pl-10 text-slate-700 placeholder-slate-400 transition-all
-				                    focus:border-zinc-900 focus:ring focus:ring-zinc-900/10 focus:outline-none
-				                    dark:bg-zinc-900/50 dark:text-slate-300 dark:border-slate-700 dark:placeholder-zinc-500">
+								                    focus:border-zinc-900 focus:ring focus:ring-zinc-900/10 focus:outline-none
+								                    dark:bg-zinc-900/50 dark:text-slate-300 dark:border-slate-700 dark:placeholder-zinc-500">
 			<div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400 group-focus-within:text-zinc-500 transition-colors">
 				{{ ux_icon('lucide:search', { class: 'size-4' }) }}
 			</div>
@@ -89,8 +59,8 @@
 	</a>
 	{% endset %}
 
-	{{ ui.page_header({
-        'title': selectedCat ? selectedCat.name : (searchQuery ? 'Resultados da busca' : 'Catálogo'),
+    {{ ui.page_header({
+        'title': selectedCat ? selectedCat.name : (searchQuery ? 'Resultados' : 'Catálogo'),
         'back_url': path('wpc.client.index', { 'workspace_profile_slug': workspaceProfile.getSlug() }),
         'urlLogo': commercial_logo_path(workspaceProfile),
         'breadcrumbs': breadcrumbs,
@@ -98,128 +68,152 @@
         'actions_html': cart_action
     }) }}
 
-	{# Se houver categoria selecionada e ela tiver filhos, mostramos os filhos. 
-			   Caso contrário, se for uma subcategoria (tem pai), mostramos os "irmãos".
-			   Se nada selecionado, mostramos as categorias principais (sem pai). #}
-	{% if selectedCat %}
-		{% if selectedCat.children|length > 0 %}
-			{% set navItems = selectedCat.children %}
-		{% elseif selectedCat.parent %}
-			{% set navItems = selectedCat.parent.children %}
-		{% else %}
-			{% set navItems = categories|filter(c => c.parent is null) %}
-		{% endif %}
-	{% else %}
-		{% set navItems = categories|filter(c => c.parent is null) %}
-	{% endif %}
+    <div class="mt-8 lg:mt-16 flex flex-col lg:flex-row gap-8">
+        
+{# Sidebar de Categorias (Desktop) / Dropdown (Mobile) - Urbyn Clean Design #}
+<aside class="w-full lg:w-64 flex-none">
+    <div class="sticky top-6">
+        <h2 class="hidden lg:block text-[10px] font-black uppercase tracking-[0.15em] text-zinc-400 mb-6 px-4">Categorias</h2>
+        
+        {# --- MOBILE DROPDOWN (Global) --- #}
+        <details class="lg:hidden group border border-zinc-200 rounded-2xl bg-white dark:bg-zinc-900 dark:border-zinc-800 transition-all duration-300">
+            <summary class="list-none p-4 flex items-center justify-between cursor-pointer font-bold text-sm text-zinc-700 dark:text-zinc-300">
+                <div class="flex items-center gap-2">
+                    {{ ux_icon('lucide:layout-grid', {class: 'size-4'}) }}
+                    <span>{{ selectedCat ? selectedCat.name : 'Todas as Categorias' }}</span>
+                </div>
+                {{ ux_icon('lucide:chevron-down', {class: 'size-4 transition-transform group-open:rotate-180'}) }}
+            </summary>
+            
+            <div class="p-2 border-t border-zinc-100 dark:border-zinc-800 flex flex-col gap-1">
+                <a href="{{ path(catalogRoute, app.request.attributes.get('_route_params')|merge({'category': null})) }}" 
+                   class="px-4 py-2 rounded-xl text-sm {{ not currentCatId ? 'bg-zinc-100 font-bold text-zinc-900' : 'text-zinc-500' }}">
+                    Todos os Itens
+                </a>
+                {% for cat in categories|filter(c => c.parent is null) %}
+                    <a href="{{ path(catalogRoute, app.request.attributes.get('_route_params')|merge({'category': cat.id})) }}" 
+                       class="px-4 py-2 rounded-xl text-sm {{ currentCatId == cat.id ? 'bg-zinc-100 font-bold text-zinc-900' : 'text-zinc-500' }}">
+                        {{ cat.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </details>
 
-	<div
-		class="mt-8 mb-6">
-		{# justify-center centraliza se não houver overflow #}
-		<div
-			class="flex items-center justify-center gap-3 overflow-x-auto pb-4 no-scrollbar">
+        {# --- DESKTOP SIDEBAR (Lista com Borda e Ícones Circulares) --- #}
+        <nav class="hidden lg:flex flex-col border-l border-zinc-100 dark:border-zinc-800">
+            
+            {# Link "Todos os Itens" #}
+            <a href="{{ path(catalogRoute, app.request.attributes.get('_route_params')|merge({'category': null})) }}" 
+               class="group flex items-center gap-3 px-4 py-2.5 -ml-[1px] transition-all border-l-2 {{ not currentCatId ? 'border-zinc-900 text-zinc-900' : 'border-transparent text-zinc-400 hover:text-zinc-900' }}">
+                <div class="flex-none size-7 rounded-full flex items-center justify-center {{ not currentCatId ? 'bg-zinc-900 text-white' : 'bg-zinc-50 dark:bg-zinc-800/50 group-hover:bg-zinc-100' }}">
+                    {{ ux_icon('lucide:box', {class: 'size-3.5'}) }}
+                </div>
+                <span class="text-sm {{ not currentCatId ? 'font-bold' : 'font-medium' }}">Todos os Itens</span>
+            </a>
 
-			{# Botão "Voltar" ou "Todos" #}
-			{% if selectedCat %}
-				<a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge({'category': selectedCat.parent ? selectedCat.parent.id : null})) }}" class="flex-none flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all border bg-white border-zinc-200 text-zinc-500 hover:border-zinc-900 hover:text-zinc-900">
-					{{ ux_icon('lucide:chevron-left', { class: 'size-4' }) }}
-					<span>{{ selectedCat.parent ? 'Voltar' : 'Ver Tudo' }}</span>
-				</a>
-			{% else %}
-				<span class="flex-none px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider bg-zinc-900 border border-zinc-900 text-white shadow-md">
-					Início
-				</span>
-			{% endif %}
+            {% for cat in categories|filter(c => c.parent is null) %}
+                {% set isActive = currentCatId == cat.id or (selectedCat and selectedCat.parent and selectedCat.parent.id == cat.id) %}
+                
+                <div class="relative">
+                    <a href="{{ path(catalogRoute, app.request.attributes.get('_route_params')|merge({'category': cat.id})) }}" 
+                       class="group flex items-center gap-3 px-4 py-2.5 -ml-[1px] transition-all border-l-2 {{ isActive ? 'border-zinc-900 text-zinc-900' : 'border-transparent text-zinc-400 hover:text-zinc-900' }}">
+                        <div class="flex-none size-7 rounded-full flex items-center justify-center {{ isActive ? 'bg-zinc-900 text-white' : 'bg-zinc-50 dark:bg-zinc-800/50 group-hover:bg-zinc-100' }}">
+                            {{ ux_icon('lucide:tag', {class: 'size-3.5'}) }}
+                        </div>
+                        <span class="text-sm {{ isActive ? 'font-bold' : 'font-medium' }}">{{ cat.name }}</span>
+                    </a>
+                    
+                    {# Área de Subcategorias e Ícone Circular (Só aparece se a categoria estiver ativa) #}
+                    {% if isActive and cat.children|length > 0 %}
+                        <div class="flex flex-col mb-4 ml-4 border-l border-zinc-100 dark:border-zinc-800">
+                            
+                            {# Ícone da Categoria: Redondo, Imersivo e Sem Bordas Extras #}
+                            <div class="px-6 py-3">
+                                <div class="size-20 rounded-full overflow-hidden flex items-center justify-center ring-4 ring-white dark:ring-zinc-950 shadow-sm bg-zinc-50 dark:bg-zinc-900/50">
+                                    <img src="{{ booking_category_icon(cat) }}" 
+                                         class="w-full h-full object-cover" 
+                                         alt="{{ cat.name }}">
+                                </div>
+                            </div>
 
-			{% for navItem in navItems %}
-				{% set isActive = currentCatId == navItem.id %}
-				<a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge({'category': navItem.id})) }}" class="flex-none flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all border
-																		               {{ isActive ? 'bg-zinc-900 dark:bg-slate-700 dark:text-gray-300 dark:border-slate-600 dark:hover:bg-slate-600 border-zinc-900 text-white shadow-md' : 'bg-white border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-900' }}">
+                            {# Link Ver Tudo da Categoria #}
+                            <a href="{{ path(catalogRoute, app.request.attributes.get('_route_params')|merge({'category': cat.id})) }}" 
+                               class="py-2 pl-6 pr-4 text-[10px] font-black uppercase tracking-widest transition-colors {{ currentCatId == cat.id ? 'text-zinc-900 border-l-2 border-zinc-900 -ml-[1px]' : 'text-zinc-400 hover:text-zinc-900' }}">
+                                Ver Tudo
+                            </a>
 
-					<img src="{{ booking_category_icon(navItem) }}" class="size-5 object-contain {{ isActive ? 'brightness-200' : '' }}" alt="" draggable="false">
-					<span>{{ navItem.name }}</span>
-				</a>
-			{% endfor %}
-		</div>
-	</div>
+                            {% for sub in cat.children %}
+                                <a href="{{ path(catalogRoute, app.request.attributes.get('_route_params')|merge({'category': sub.id})) }}" 
+                                   class="py-2 pl-6 pr-4 text-xs transition-colors {{ currentCatId == sub.id ? 'text-zinc-900 font-bold border-l-2 border-zinc-900 -ml-[1px]' : 'text-zinc-400 hover:text-zinc-900' }}">
+                                    {{ sub.name }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </nav>
+    </div>
+</aside>
 
-	{% if selectedCat and selectedCat.bannerPath %}
-		<div class="flex justify-center mt-4 mb-8">
-			{% if selectedCat.bannerLink %}
-				<a href="{{ selectedCat.bannerLink }}" target="_blank" rel="noopener noreferrer" class="block group transition-transform hover:scale-[1.01]">
-				{% else %}
-					<div class="block">
-					{% endif %}
+        {# Área de Conteúdo Principal #}
+        <main class="flex-1">
+            {% if selectedCat and selectedCat.bannerPath %}
+                <div class="mb-8 lg:mb-16 border border-zinc-100 dark:border-zinc-800 overflow-hidden rounded-lg">
+                    <img src="{{ booking_category_banner(selectedCat) }}" class="w-full h-auto object-cover" data-proportion="banner" data-proportion-size="728x90">
+                </div>
+            {% endif %}
 
-					<div class="border border-zinc-100 dark:border-zinc-800 overflow-hidden rounded-xl shadow-sm bg-white dark:bg-zinc-900">
-						<img src="{{ booking_category_banner(selectedCat) }}" class="max-w-full h-auto object-cover" alt="{{ selectedCat.name }}" draggable="false" data-proportion="banner" data-proportion-size="728x90">
-					</div>
+            {% if catalogItems|length > 0 %}
+<div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-x-8 gap-y-12">
+    {% for catalogItem in catalogItems %}
+        {% set item = catalogItem.item %}
+        {% set modalId = 'modal-' ~ item.id %}
+        
+        <div class="relative flex flex-col items-center text-center group">
+            {# Imagem Circular Minimalista #}
+            <a href="{{ path('booking_client.catalog.show', { 'workspace_profile_slug': workspaceProfile.slug, 'slug': item.slug }) }}" 
+               class="relative aspect-square w-full max-w-[120px] rounded-full overflow-hidden bg-zinc-50 dark:bg-zinc-800/50 mb-4 transition-transform duration-500 group-hover:scale-105">
+                <img src="{{ booking_item_image_path(item) }}" 
+                     class="w-full h-full object-cover" 
+                     alt="{{ item.name }}"
+                     draggable="false">
+                
+                {# Overlay sutil apenas para profundidade #}
+                <div class="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-full"></div>
+            </a>
 
-					{% if selectedCat.bannerLink %}
-					</a>
-			{% else %}
-				</div>
-			{% endif %}
-		</div>
-	{% endif %}
+            {# Informações do Produto #}
+            <div class="w-full flex flex-col items-center px-1">
+                <h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-tight line-clamp-1 mb-1">
+                    <a href="{{ path('booking_client.catalog.show', { 'workspace_profile_slug': workspaceProfile.slug, 'slug': item.slug }) }}">
+                        {{ item.name }}
+                    </a>
+                </h3>
+                
+                <div class="flex items-center gap-3">
+                    {# Preço com estilo Urbyn #}
+                    <p class="text-zinc-900 dark:text-white font-black text-base">
+                        <span class="text-[10px] opacity-40 font-medium mr-0.5">R$</span>{{ item.getUnitAmountAsFloat()|brl(false) }}
+                    </p>
 
-	{% if catalogItems|length > 0 %}
-		<div class="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 xl:gap-x-8">
-			{% for catalogItem in catalogItems %}
-				{% set item = catalogItem.item %}
-				{% set modalId = 'modal-' ~ item.id %}
-				<div class="group relative flex flex-col items-center text-center">
-					<div class="aspect-square w-full max-w-[100px] rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 group-hover:opacity-75">
-						<img src="{{ booking_item_image_path(item) }}" alt="{{ item.name }}" draggable="false" class="w-full h-full object-cover">
-					</div>
+                    {# Botão de Ação Minimalista (Ícone) #}
+                    <button type="button" 
+                            command="show-modal" 
+                            commandfor="{{ modalId }}" 
+                            class="flex items-center justify-center size-8 rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-all shadow-sm active:scale-90"
+                            title="Adicionar {{ item.name }}">
+                        {{ ux_icon('lucide:plus', { class: 'size-4' }) }}
+                    </button>
+                </div>
+            </div>
 
-					<h3 class="mt-4 text-sm text-gray-700 dark:text-gray-200">
-						<button type="button" command="show-modal" commandfor="{{ modalId }}" class="w-full">
-							<span aria-hidden="true" class="absolute inset-0 cursor-pointer"></span>
-							<span class="line-clamp-2 overflow-hidden text-ellipsis">{{ item.name }}</span>
-						</button>
-					</h3>
-
-					<p class="mt-1 font-medium text-gray-900 dark:text-white">
-						<span class="text-sm">R$</span>
-						<span class="text-lg">{{ item.getUnitAmountAsFloat()|brl(false) }}</span>
-					</p>
-
-					{{ itemMacro.item_details_add(modalId, item, catalogItem.form, catalog) }}
-				</div>
-			{% endfor %}
-		</div>
-		{% if searchQuery is not empty and catalogItems|length > 0 %}
-			<div class="col-span-full flex flex-col items-center gap-4 mt-12 py-8 border-t border-zinc-100 dark:border-zinc-800/50">
-				<p class="text-sm text-zinc-500">
-					Mostrando resultados para
-					<span class="font-bold text-zinc-900 dark:text-zinc-200">"{{ searchQuery }}"</span>
-				</p>
-
-				<div
-					class="flex gap-3">
-					{# Combinamos os parâmetros da rota com os parâmetros da query string, zerando apenas o 'q' #}
-					{% set clearSearchUrl = path(
-                app.request.attributes.get('_route'), 
-                app.request.attributes.get('_route_params')|merge(app.request.query.all)|merge({'q': null})
-            ) %}
-
-					<a href="{{ clearSearchUrl }}" class="{{ ui_button_secondary_classes() }} !rounded-full">
-						{{ ux_icon('lucide:x', { class: 'size-4 mr-2' }) }}
-						Limpar busca
-					</a>
-
-					{# Se estiver em uma categoria, permite voltar para o catálogo geral #}
-					{% if currentCatId %}
-						<a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge({'q': null, 'category': null})) }}" class="{{ ui_button_primary_classes() }} !rounded-full">
-							Ver catálogo completo
-						</a>
-					{% endif %}
-				</div>
-			</div>
-		{% endif %}
-
-	{% else %}
+            {# O Modal permanece funcional mas invisível até o clique #}
+            {{ itemMacro.item_details_add(modalId, item, catalogItem.form, catalog) }}
+        </div>
+    {% endfor %}
+</div>
+            {% else %}
 		{# Container do Empty State #}
 		<div>
 
@@ -264,7 +258,9 @@
 			{% endif %}
 
 		</div>
-	{% endif %}
+            {% endif %}
 
-	{% include 'partials/_pagination.html.twig' with { 'pagination': pagination } %}
+            {% include 'partials/_pagination.html.twig' with { 'pagination': pagination } %}
+        </main>
+    </div>
 {% endblock %}

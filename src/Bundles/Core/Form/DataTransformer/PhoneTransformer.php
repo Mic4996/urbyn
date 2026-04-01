@@ -15,14 +15,15 @@ class PhoneTransformer implements DataTransformerInterface
             return '';
         }
 
-        // Formata 11999999999 para (11) 99999-9999
-        if (strlen($value) === 11) {
-            return sprintf(
-                '(%s) %s-%s',
-                substr($value, 0, 2),
-                substr($value, 2, 5),
-                substr($value, 7)
-            );
+        $value = preg_replace('/\D/', '', $value);
+        $length = strlen($value);
+
+        if ($length === 11) { // Celular
+            return sprintf('(%s) %s-%s', substr($value, 0, 2), substr($value, 2, 5), substr($value, 7));
+        }
+
+        if ($length === 10) { // Fixo
+            return sprintf('(%s) %s-%s', substr($value, 0, 2), substr($value, 2, 4), substr($value, 6));
         }
 
         return $value;

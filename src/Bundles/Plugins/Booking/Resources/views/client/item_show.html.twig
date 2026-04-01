@@ -1,0 +1,149 @@
+{% extends '@BookingPlugin/layout/frontend.html.twig' %}
+{% import '@BookingPlugin/macros/item.html.twig' as itemMacro %}
+{% import "macros/alert.html.twig" as alert %}
+{% import 'macros/ui.html.twig' as ui %}
+
+{% block title %}{{ item.name }} | {{ workspaceProfile.name }}{% endblock %}
+
+{% block content %}
+    {# Header Padrão Urbyn #}
+    {% set breadcrumbs = [
+        { 'title': 'Catálogo', 'route': 'booking_client.catalog.index', 'params': { 'workspace_profile_slug': workspaceProfile.slug } },
+        { 'title': item.name }
+    ] %}
+
+    {{ ui.page_header({
+        'title': item.name,
+        'back_url': path('booking_client.catalog.index', { 'workspace_profile_slug': workspaceProfile.slug }),
+        'urlLogo': commercial_logo_path(workspaceProfile),
+        'breadcrumbs': breadcrumbs,
+        'actions_html': cart_action|default(null)
+    }) }}
+
+    {# Conteúdo do Item #}
+    <div class="mt-10 max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-16 items-start">
+            
+            {# Lado Esquerdo: Imagem (Máximo 250px) #}
+            <div class="md:col-span-5 lg:col-span-4 flex justify-center md:justify-start">
+                <div class="w-full max-w-[250px] aspect-square rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 shadow-sm overflow-hidden">
+                    <img src="{{ booking_item_image_path(item) }}" 
+                         alt="{{ item.name }}" 
+                         draggable="false"
+                         class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            {# Lado Direito: Informações e Formulário #}
+            <div class="md:col-span-7 lg:col-span-8">
+                <div class="max-w-xl">
+<div class="flex flex-col gap-2">
+    {# Categoria com Ícone/Imagem #}
+    {% if item.category %}
+        <div class="flex items-center gap-2 mb-1">
+            <div class="flex-shrink-0 w-6 h-6 rounded-full overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700">
+                <img src="{{ booking_category_icon(item.category) }}" 
+                     alt="{{ item.category.name }}" 
+                     class="w-full h-full object-cover">
+            </div>
+            <span class="text-xs font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+                {{ item.category.name }}
+            </span>
+        </div>
+    {% endif %}
+
+    {# Nome do Item #}
+    <h2 class="text-3xl font-bold text-zinc-900 dark:text-white leading-tight">
+        {{ item.name }}
+    </h2>
+
+    {# Preço em Centavos (representação padrão Urbyn) #}
+    <p class="text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
+        <span class="text-sm font-medium opacity-60">R$</span> 
+        {{ item.getUnitAmountAsFloat()|brl(false) }}
+    </p>
+</div>
+
+                    {% if item.description %}
+                        <div class="mt-6 text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                            {{ item.description|nl2br }}
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-10 pt-8 border-t border-zinc-100 dark:border-zinc-800">
+                        {{ form_start(form, {'method': 'POST', 'attr': {'id': form.vars.id, 'class': 'space-y-8'}}) }}
+
+                            {# Seleção de Cores #}
+                            {% set settings = catalog.getBooking() %}
+                            {% if settings and settings.hasColors() and not item.getColors().isEmpty() %}
+                                <div class="space-y-3">
+                                    {{ form_label(form.color, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                    {{ form_widget(form.color) }}
+                                    {{ form_errors(form.color) }}
+                                </div>
+                            {% endif %}
+
+                            {# Seleção de Tamanhos #}
+                            {% if settings and settings.hasSizes() and not item.getSizes().isEmpty() %}
+                                <div class="space-y-3">
+                                    {{ form_label(form.size, null, {'label_attr': {'class': ui_label_classes() }}) }}
+                                    {{ form_widget(form.size) }}
+                                    {{ form_errors(form.size) }}
+                                </div>
+                            {% endif %}
+
+{# Quantidade e Ação #}
+<div class="flex flex-col gap-4">
+    <div class="space-y-4">
+        <div class="js-order-item-quantity-container w-full">
+            {{ form_label(form.quantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
+            {{ form_widget(form.quantity) }}
+        </div>
+
+        <div class="js-custom-quantity-container hidden w-full">
+            {{ form_label(form.customQuantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
+            {{ form_widget(form.customQuantity, { attr: { class: ui_input_classes('js-custom-quantity-input w-full') } }) }}
+        </div>
+    </div>
+
+    {# Botão de Ação Principal #}
+    <div class="w-full">
+        {{ form_widget(form.submit, { 
+            'attr': { 
+                'class': ui_button_primary_classes('justify-center w-full py-4 text-base font-bold transition-all active:scale-[0.98]') 
+            }, 
+            'label': 'Adicionar à lista' 
+        }) }}
+    </div>
+
+{# Link Discreto para Copiar (Aparência de Link + Ícone) #}
+<div class="mt-4 flex justify-center">
+    <button type="button" 
+            data-copy="{{ url('booking_client.catalog.show', { 'workspace_profile_slug': workspaceProfile.slug, 'slug': item.slug }) }}"
+            class="group inline-flex items-center gap-2 text-sm font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors duration-200">
+        
+        <span class="flex items-center justify-center">
+            {{ ux_icon('lucide:link', { class: 'size-3.5 transition-transform group-hover:rotate-12' }) }}
+        </span>
+        
+        <span class="underline decoration-zinc-200 dark:decoration-zinc-800 underline-offset-4 group-hover:decoration-current">
+            Copiar link do produto
+        </span>
+    </button>
+</div>
+</div>
+                            
+                            <div class="mt-2">
+                                {{ form_errors(form.quantity) }}
+                                <div id="{{ feedback_id(form.customQuantity) }}" class="{{ ui_help_text_classes('!text-red-500 js-custom-quantity-feedback') }}">
+                                    {{ form_errors(form.customQuantity) }}
+                                </div>
+                            </div>
+
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

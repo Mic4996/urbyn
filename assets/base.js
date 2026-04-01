@@ -123,10 +123,18 @@ const Urbyn = {
             if (cleanValue.length > 0) {
                 formatted = '(' + cleanValue.slice(0, 2);
                 if (cleanValue.length > 2) {
-                    formatted += ') ' + cleanValue.slice(2, 7);
+                    formatted += ') ' + cleanValue.slice(2);
                 }
-                if (cleanValue.length > 7) {
-                    formatted += '-' + cleanValue.slice(7, 11);
+                
+                // Lógica dinâmica para o traço
+                if (cleanValue.length > 6) {
+                    if (cleanValue.length <= 10) {
+                        // Formato Fixo: (41) 3012-4589
+                        formatted = '(' + cleanValue.slice(0, 2) + ') ' + cleanValue.slice(2, 6) + '-' + cleanValue.slice(6);
+                    } else {
+                        // Formato Celular: (41) 99999-9999
+                        formatted = '(' + cleanValue.slice(0, 2) + ') ' + cleanValue.slice(2, 7) + '-' + cleanValue.slice(7);
+                    }
                 }
             }
             return formatted;

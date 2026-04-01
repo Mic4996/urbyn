@@ -270,7 +270,7 @@ class CatalogService
             ];
         }
 
-        $pagination = RequestHelper::getPagination($request);
+        $pagination = RequestHelper::getPagination($request, 8);
         $limitRows = $pagination['limitRows'];
         $currentPage = $pagination['currentPage'];
 

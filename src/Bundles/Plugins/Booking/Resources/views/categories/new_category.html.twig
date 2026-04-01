@@ -154,6 +154,10 @@
         <p class="text-xs text-slate-500 dark:text-zinc-500 leading-relaxed">
             Aparecerá na listagem do catálogo e menus.
         </p>
+        <div class="flex items-center gap-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            {{ ux_icon('lucide:info', { class: 'size-3' }) }}
+            <span>Dimensões Ideais: 256 x 256 px</span>
+        </div>
         <div class="{{ ui_help_text_classes('!text-red-500') }}">
             {{ form_errors(form.iconFile) }}
         </div>
