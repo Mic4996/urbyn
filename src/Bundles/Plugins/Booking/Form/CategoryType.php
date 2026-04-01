@@ -42,10 +42,10 @@ class CategoryType extends AbstractType
                 'constraints' => [
                     new NotBlank(message: 'O nome da categoria é obrigatório.'),
                     new Length(max: 50, maxMessage: 'O nome não pode ter mais de {{ limit }} caracteres.'),
-                    // Regex PHP: Permite letras, números, espaços, hífens e acentuação
+                    // Regex PHP: Adicionada a vírgula (,) após o hífen e espaços
                     new Regex([
-                        'pattern' => '/^[a-zA-Z0-9À-ÿ\s\-]+$/u',
-                        'message' => 'O nome contém caracteres inválidos (use apenas letras, números e espaços).'
+                        'pattern' => '/^[a-zA-Z0-9À-ÿ\s\-,]+$/u',
+                        'message' => 'O nome contém caracteres inválidos (use apenas letras, números, espaços e vírgulas).'
                     ]),
                 ],
             ])
@@ -78,6 +78,14 @@ class CategoryType extends AbstractType
                     return $qb;
                 },
                 'help' => 'Selecione um pai para criar uma subcategoria.',
+            ])
+            ->add('featured', CheckboxType::class, [
+                'label' => 'Destacar na Página Inicial',
+                'required' => false,
+                'attr' => [
+                    'class' => 'size-4 rounded border-zinc-300 text-zinc-900 focus:ring-zinc-500'
+                ],
+                'help' => 'Categorias destacadas aparecem em seções especiais na pagina inicial do catálogo.',
             ])
             ->add('iconFile', FileType::class, [
                 'label' => false,
@@ -121,8 +129,8 @@ class CategoryType extends AbstractType
     {
         // Padrão de validação JS para o Nome da Categoria
         $view['name']->vars['attr']['data-pattern'] = json_encode([
-            'pattern' => "^[a-zA-Z0-9À-ÿ\s\-]+$",
-            'message' => 'Use apenas letras, números e espaços!',
+            'pattern' => "^[a-zA-Z0-9À-ÿ\s\-,]+$",
+            'message' => 'Use apenas letras, números, espaços e vírgulas!',
             'feedback-id' => FormIdHelper::feedbackId($view['name']->vars['id'])
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         

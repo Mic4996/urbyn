@@ -10,6 +10,7 @@ use App\Bundles\Plugins\Booking\Entity\ShoppingList;
 use App\Bundles\Plugins\Booking\File\Item\ImageManager;
 use App\Bundles\Plugins\Booking\Repository\ItemRepository;
 use App\Bundles\Core\Dto\Platform\{ShortcutItem, ShortcutColor, ShortcutSize};
+use App\Bundles\Plugins\Booking\Repository\CategoryRepository;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
 use App\Helper\RequestHelper;
@@ -25,6 +26,7 @@ class CatalogService
     public function __construct(
         private readonly ImageManager $imageManager,
         private readonly AbstractOrderRepository $orderRepository,
+        private readonly CategoryRepository $categoryRepository,
         private readonly ItemRepository $itemRepository,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
@@ -291,6 +293,14 @@ class CatalogService
 
         // Junta os resultados
         return array_merge($result, ['pagination' => $pagination]);
+    }
+
+    public function getFeaturedCategories(Catalog $catalog): array
+    {
+        return $this->categoryRepository->findBy(
+            ['featured' => true, 'catalog' => $catalog],
+            ['name' => 'ASC']
+        );
     }
 
     public function getItemsForShortcut(Catalog $catalog, int $limit = 3): array

@@ -36,6 +36,7 @@ class CatalogController extends AbstractController
         // Obter o termo de busca da query string. Use um valor default null.
         $searchQuery = $request->query->get('q');
         $categoryId = $request->query->getInt('category') ?: null;
+        $pageNumber = $request->query->getInt('page_number', 1);
 
         // Lista de item do usuario/visitante
         $list = $this->shoppingListService->getShoppingList($booking);
@@ -61,18 +62,52 @@ class CatalogController extends AbstractController
 
         // Numero de itens na lista
         $itemsCount = $this->shoppingListService->getItemsCount($booking);
-
         $categories = $catalog->getCategories();
+
+        $isHomepage = empty($searchQuery) && null === $categoryId && $pageNumber === 1;
+        
+        // Categorias em destaque com seus itens e formulários
+        $featuredGroups = [];
+
+        if ($isHomepage) {
+            $featuredCategories = $this->catalogService->getFeaturedCategories($catalog);
+
+            foreach ($featuredCategories as $category) {
+                $itemsData = [];
+                
+                // Pegamos apenas os primeiros 4 itens para a vitrine
+                $items = $category->getItems()->slice(0, 4); 
+
+                foreach ($items as $item) {
+                    $id = $item->getId();
+                    $itemsData[] = [
+                        'entity' => $item,
+                        'form'   => $this->shoppingListItemFormFactory
+                                        ->createNamedItemAddForm($id, $item, $booking)
+                                        ->createView()
+                    ];
+                }
+
+                if (!empty($itemsData)) {
+                    $featuredGroups[] = [
+                        'category' => $category,
+                        'items'    => $itemsData
+                    ];
+                }
+            }
+        }
 
         return $this->render('@BookingPlugin/client/index.html.twig', [
             'catalogItems' => $itemsWithForms,
             'pagination' => $paginatedItems['pagination'],
             'workspaceProfile' => $profile,
             'catalog' => $catalog,
+            'featuredGroups' => $featuredGroups,
             'itemsCount' => $itemsCount,
             'searchQuery' => $searchQuery,
             'categories' => $categories,
-            'currentCategoryId' => $categoryId
+            'currentCategoryId' => $categoryId,
+            'isHomepage' => $isHomepage,
         ]);
     }
 

@@ -1,0 +1,40 @@
+{% import '@BookingPlugin/macros/item.html.twig' as item_macros %}
+{% set modalId = 'modal-' ~ item.id %}
+
+<div
+	class="relative flex flex-col items-center text-center group">
+	{# Imagem Circular Minimalista #}
+	<a href="{{ path('booking_client.catalog.show', { 'workspace_profile_slug': workspaceProfile.slug, 'slug': item.slug }) }}" class="relative aspect-square w-full max-w-[120px] rounded-full overflow-hidden bg-zinc-50 dark:bg-zinc-800/50 mb-4 transition-transform duration-500 group-hover:scale-105">
+		<img
+		src="{{ booking_item_image_path(item) }}" class="w-full h-full object-cover" alt="{{ item.name }}" draggable="false">
+
+		{# Overlay sutil apenas para profundidade #}
+		<div class="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-full"></div>
+	</a>
+
+	{# Informações do Produto #}
+	<div class="w-full flex flex-col items-center px-1">
+		<h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-tight line-clamp-1 mb-1">
+			<a href="{{ path('booking_client.catalog.show', { 'workspace_profile_slug': workspaceProfile.slug, 'slug': item.slug }) }}">
+				{{ item.name }}
+			</a>
+		</h3>
+
+		<div
+			class="flex items-center gap-3">
+			{# Preço com estilo Urbyn #}
+			<p class="text-zinc-900 dark:text-white font-black text-base">
+				<span class="text-[10px] opacity-40 font-medium mr-0.5">R$</span>
+				{{ item.getUnitAmountAsFloat()|brl(false) }}
+			</p>
+
+			{# Botão de Ação Minimalista (Ícone) #}
+			<button type="button" command="show-modal" commandfor="{{ modalId }}" class="flex items-center justify-center size-8 rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-all shadow-sm active:scale-90" title="Adicionar {{ item.name }}">
+				{{ ux_icon('lucide:plus', { class: 'size-4' }) }}
+			</button>
+		</div>
+	</div>
+
+	{# O Modal permanece funcional mas invisível até o clique #}
+	{{ item_macros.item_details_add(modalId, item, form, catalog) }}
+</div>

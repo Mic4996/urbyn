@@ -53,6 +53,9 @@ class Category
     #[ORM\JoinColumn(name: 'parent_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     private ?self $parent = null;
 
+    #[ORM\Column(options: ["default" => false])]
+    private bool $featured = false;
+
     /**
      * @var Collection<int, Category>
      */
@@ -155,6 +158,17 @@ class Category
         }
         
         $this->parent = $parent;
+        return $this;
+    }
+
+    public function isFeatured(): bool
+    {
+        return $this->featured;
+    }
+
+    public function setFeatured(bool $featured): self
+    {
+        $this->featured = $featured;
         return $this;
     }
 
