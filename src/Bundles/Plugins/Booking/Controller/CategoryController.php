@@ -9,7 +9,7 @@ use App\Bundles\Plugins\Booking\Form\CategoryType;
 use App\Bundles\Plugins\Booking\Provider\BookingProvider;
 use App\Bundles\Plugins\Booking\Repository\CategoryRepository;
 use App\Bundles\Plugins\Booking\Service\CategoryService;
-use App\Form\Type\DeleteType;
+use App\Form\DeleteType;
 use App\Security\Voter\WorkspaceVoter;
 use App\Support\UI\Toast;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
