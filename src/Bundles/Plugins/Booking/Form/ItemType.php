@@ -67,7 +67,7 @@ class ItemType extends AbstractType
                     'data-formats-text' => $this->imageConfig->getFormatsText(),
                     'data-max-size' => $this->imageConfig->getMaxSize(),
                     'data-max-size-text' => $this->imageConfig->getMaxSizeText(),
-                    'data-view-ports' => json_encode($this->imageConfig->getViewports($options['current_image_proportion']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    'data-view-ports' => $this->imageConfig->getViewPortsField('square', single: true),
                     'data-view-port-default' => $this->imageConfig->getViewPortDefault($options['current_image_proportion']),
                     'data-default-image-path' => $this->imageConfig->getDefaultPath(),
                 ],
