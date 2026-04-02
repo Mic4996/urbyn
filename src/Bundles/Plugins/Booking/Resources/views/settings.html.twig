@@ -2,6 +2,7 @@
 {% import 'macros/form_macros.html.twig' as form_macros %}
 {% import "components/dialog_macros.html.twig" as dialogs %}
 {% import "macros/alert.html.twig" as alert %}
+{% import "macros/ui.html.twig" as ui %}
 
 {% block title %}Configurações - Booking |
 	{{ parent() }}
@@ -46,41 +47,28 @@
 		</div>
 
 		{{ form_start(featuresForm) }}
-		<h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">Extensões</h3>
+		<h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">Configurações de Venda</h3>
 		<div
 			class="divide-y divide-slate-100 dark:divide-zinc-800">
-
-			{# Item: Cores #}
-			<div class="py-5 flex items-center justify-between">
-				<div class="flex flex-col gap-1">
-					{{ form_label(featuresForm.hasColors, null, {'label_attr': {'class': ui_label_classes() }}) }}
-					<p class="text-xs text-slate-500">{{ featuresForm.hasColors.vars.help|raw }}</p>
-				</div>
-				{{ form_macros.switch(featuresForm.hasColors, { label: false, help: false, margin_bottom: 'mb-0' }) }}
-			</div>
-
-			{# Item: Tamanhos #}
-			<div class="py-5 flex items-center justify-between">
-				<div class="flex flex-col gap-1">
-					{{ form_label(featuresForm.hasSizes, null, {'label_attr': {'class': ui_label_classes() }}) }}
-					<p class="text-xs text-slate-500">{{ featuresForm.hasSizes.vars.help|raw }}</p>
-				</div>
-				{{ form_macros.switch(featuresForm.hasSizes, { label: false, help: false, margin_bottom: 'mb-0' }) }}
-			</div>
-
 			{# Item: Estoque #}
 			<div class="py-5 flex items-center justify-between">
 				<div class="flex flex-col gap-1">
 					{{ form_label(featuresForm.autoReactivateStock, null, {'label_attr': {'class': ui_label_classes() }}) }}
-					<p class="text-xs text-slate-500">{{ featuresForm.autoReactivateStock.vars.help|raw }}</p>
+					<div class="text-xs text-slate-500 leading-relaxed">
+						{{ featuresForm.autoReactivateStock.vars.help }}
+						<span class="inline-flex align-middle ml-1">
+							{{ ui.tooltip('Se ativado, quando um pedido é cancelado e o estoque volta a ficar acima do mínimo configurado, o item se torna visível no catálogo automaticamente.') }}
+						</span>
+					</div>
 				</div>
+
 				{{ form_macros.switch(featuresForm.autoReactivateStock, { label: false, help: false, margin_bottom: 'mb-0' }) }}
 			</div>
 		</div>
 
 		<div class="mt-8 flex justify-end">
 			{{ form_widget(featuresForm.submit, { 
-            'label': 'Salvar Extensões', 
+            'label': 'Salvar Configurações', 
             'attr': { 
                 'class': ui_button_primary_classes() 
             } 

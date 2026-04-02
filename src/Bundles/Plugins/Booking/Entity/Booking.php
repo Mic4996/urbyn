@@ -21,7 +21,6 @@ class Booking implements PluginConfigurationInterface
 {
     use TimestampableTrait;
     use BookingConfigurationTrait;
-    use ProductFeaturesTrait;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

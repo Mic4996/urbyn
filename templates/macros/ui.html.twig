@@ -1,13 +1,24 @@
 {# templates/macros/ui.html.twig #}
 {% macro tooltip(message, icon = 'lucide:help-circle', width = 'w-48', class = '') %}
     <div class="group relative inline-block {{ class }}">
-        {{ ux_icon(icon, { class: 'size-4 text-zinc-400 transition-colors group-hover:text-zinc-900' }) }}
+        {{ ux_icon(icon, { class: 'size-4 text-zinc-400 transition-colors group-hover:text-zinc-900 cursor-help' }) }}
         
-        <div class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 {{ width }}  
-                    opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-[-4px]">
+        {# Container do Tooltip #}
+        <div class="pointer-events-none absolute bottom-full mb-2 {{ width }} 
+                    opacity-0 transition-all duration-200 
+                    group-hover:opacity-100 group-hover:-translate-y-1
+                    right-0 translate-x-0 
+                    md:left-1/2 md:-translate-x-1/2
+                    z-50">
+            
             <div class="relative bg-zinc-900 text-white text-[11px] font-medium p-2.5 rounded-lg shadow-xl text-center leading-tight dark:bg-zinc-800">
                 {{ message|raw }}
-                <div class="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 -mt-1 rotate-45 bg-zinc-900"></div>
+                
+                {# Triângulo (Seta) #}
+                <div class="absolute top-full w-2 h-2 -mt-1 rotate-45 bg-zinc-900 dark:bg-zinc-800
+                            right-2
+                            md:right-auto md:left-1/2 md:-translate-x-1/2
+                "></div>
             </div>
         </div>
     </div>
