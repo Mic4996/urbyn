@@ -623,24 +623,6 @@
                                             <span class="mx-1">×</span> 
                                             {{ (item.getUnitPriceCents() / 100)|brl }}
                                         </span>
-
-                                        {# Atributos (Cor/Tamanho) #}
-                                        {% if item.itemColor or item.itemSize %}
-                                            <div class="flex items-center gap-2">
-                                                {% if item.itemColor %}
-                                                    <span class="flex items-center gap-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-tight">
-                                                        <span class="w-2.5 h-2.5 rounded-full border border-gray-200 shadow-sm" style="background-color: {{ item.itemColor.hex }}"></span>
-                                                        {{ item.itemColor.name }}
-                                                    </span>
-                                                {% endif %}
-                                                
-                                                {% if item.itemSize %}
-                                                    <span class="text-[10px] font-black text-zinc-900 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-950/50 px-1.5 py-0.5 rounded">
-                                                        {{ item.itemSize.abbreviation }}
-                                                    </span>
-                                                {% endif %}
-                                            </div>
-                                        {% endif %}
                                     </div>
                                 </div>
                             </div>

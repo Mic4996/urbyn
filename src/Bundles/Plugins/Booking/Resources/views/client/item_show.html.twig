@@ -73,24 +73,6 @@
                     <div class="mt-10 pt-8 border-t border-zinc-100 dark:border-zinc-800">
                         {{ form_start(form, {'method': 'POST', 'attr': {'id': form.vars.id, 'class': 'space-y-8'}}) }}
 
-                            {# Seleção de Cores #}
-                            {% set settings = catalog.getBooking() %}
-                            {% if settings and settings.hasColors() and not item.getColors().isEmpty() %}
-                                <div class="space-y-3">
-                                    {{ form_label(form.color, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                                    {{ form_widget(form.color) }}
-                                    {{ form_errors(form.color) }}
-                                </div>
-                            {% endif %}
-
-                            {# Seleção de Tamanhos #}
-                            {% if settings and settings.hasSizes() and not item.getSizes().isEmpty() %}
-                                <div class="space-y-3">
-                                    {{ form_label(form.size, null, {'label_attr': {'class': ui_label_classes() }}) }}
-                                    {{ form_widget(form.size) }}
-                                    {{ form_errors(form.size) }}
-                                </div>
-                            {% endif %}
 
 {# Quantidade e Ação #}
 <div class="flex flex-col gap-4">

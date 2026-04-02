@@ -9,15 +9,11 @@ class ShoppingListItemDto
 {
     public ?string $quantity = null; // Valor para o ElSelect
     public ?string $customQuantity = null; // Valor formatado para o TextType
-    public $color = null;
-    public $size = null;
     public bool $isCustom = false;
 
     public static function fromEntity(ShoppingListItem $listItem, QuantityProcessor $processor): self
     {
         $dto = new self();
-        $dto->color = $listItem->getItemColor();
-        $dto->size = $listItem->getItemSize();
         $dto->isCustom = $listItem->isCustomQuantity(); // Campo novo no DTO
 
         $unitType = $listItem->getItem()->getUnitType();

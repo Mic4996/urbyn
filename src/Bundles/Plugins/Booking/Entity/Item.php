@@ -12,8 +12,6 @@ use App\Bundles\Core\Entity\Traits\Item\{
 use App\Bundles\Plugins\Booking\Enum\ItemUpdateSource;
 use App\Bundles\Plugins\Booking\Repository\ItemRepository;
 use App\Common\Traits\TimestampableTrait;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ItemRepository::class)]
@@ -39,12 +37,6 @@ class Item implements PriceableInterface
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Catalog $catalog = null;
 
-    #[ORM\OneToMany(mappedBy: "item", targetEntity: ItemColor::class, cascade: ["persist", "remove"], orphanRemoval: true)]
-    private iterable $colors;
-
-    #[ORM\OneToMany(mappedBy: "item", targetEntity: ItemSize::class, cascade: ["persist", "remove"], orphanRemoval: true)]
-    private iterable $sizes;
-
     /**
      * Relação com a Categoria. 
      * Se for uma subcategoria, o item aponta para ela. 
@@ -53,12 +45,6 @@ class Item implements PriceableInterface
     #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'items')]
     #[ORM\JoinColumn(name: 'category_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
     private ?Category $category = null;
-
-    public function __construct()
-    {
-        $this->colors = new ArrayCollection();
-        $this->sizes = new ArrayCollection();
-    }
 
     // --- PriceableInterface ----
     public function getBasePriceCents(): int
@@ -91,44 +77,6 @@ class Item implements PriceableInterface
     public function setCatalog(?Catalog $catalog): self
     {
         $this->catalog = $catalog;
-        return $this;
-    }
-
-    public function getColors(): Collection
-    {
-        return $this->colors;
-    }
-
-    public function addColor(ItemColor $color): self
-    {
-        if (!$this->colors->contains($color)) {
-            $this->colors->add($color);
-        }
-        return $this;
-    }
-
-    public function removeColor(ItemColor $color): self
-    {
-        $this->colors->removeElement($color);
-        return $this;
-    }
-
-    public function getSizes(): Collection
-    {
-        return $this->sizes;
-    }
-
-    public function addSize(ItemSize $size): self
-    {
-        if (!$this->sizes->contains($size)) {
-            $this->sizes->add($size);
-        }
-        return $this;
-    }
-
-    public function removeSize(ItemSize $size): self
-    {
-        $this->sizes->removeElement($size);
         return $this;
     }
     

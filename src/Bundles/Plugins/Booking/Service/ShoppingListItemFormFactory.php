@@ -33,8 +33,7 @@ class ShoppingListItemFormFactory
                     'workspace_profile_slug' => $booking->getWorkspace()->getSlug(),
                     'item' => $id,
                 ]),
-                'item' => $item,
-                'booking' => $booking,
+                'item' => $item
             ]
         );
     }

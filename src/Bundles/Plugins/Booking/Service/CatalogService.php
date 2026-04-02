@@ -3,13 +3,11 @@
 namespace App\Bundles\Plugins\Booking\Service;
 
 use App\Bundles\Plugins\Booking\Entity\Catalog;
-use App\Bundles\Plugins\Booking\Entity\ItemColor;
-use App\Bundles\Plugins\Booking\Entity\ItemSize;
 use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Plugins\Booking\Entity\ShoppingList;
 use App\Bundles\Plugins\Booking\File\Item\ImageManager;
 use App\Bundles\Plugins\Booking\Repository\ItemRepository;
-use App\Bundles\Core\Dto\Platform\{ShortcutItem, ShortcutColor, ShortcutSize};
+use App\Bundles\Core\Dto\Platform\{ShortcutItem};
 use App\Bundles\Plugins\Booking\Repository\CategoryRepository;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
@@ -168,55 +166,6 @@ class CatalogService
             $item->setImagePath(null);
         }
 
-        $catalog = $item->getCatalog();
-        $settings = $catalog->getBooking();
-
-        // Processar Coleção de Cores
-        if ($settings->hasColors()) {
-            // Lidar com cores existentes que foram removidas
-            $existingColors = $item->getColors()->toArray();
-            foreach ($existingColors as $existingColor) {
-                if (!$form->get('colors')->getData()->contains($existingColor)) {
-                    $this->em->remove($existingColor);
-                }
-            }
-            
-            // Adicionar novos itens do formulário
-            /** @var ItemColor $color */
-            foreach ($form->get('colors')->getData() as $color) {
-                $color->setItem($item);
-            }
-        } else {
-            // Se hasColors for falso, remover todas as cores existentes
-            foreach ($item->getColors() as $color) {
-                $this->em->remove($color);
-            }
-            $item->getColors()->clear();
-        }
-
-        // Processar Coleção de Tamanhos
-        if ($settings->hasSizes()) {
-            // Lidar com tamanhos existentes que foram removidos
-            $existingSizes = $item->getSizes()->toArray();
-            foreach ($existingSizes as $existingSize) {
-                if (!$form->get('sizes')->getData()->contains($existingSize)) {
-                    $this->em->remove($existingSize);
-                }
-            }
-
-            // Adicionar novos itens do formulário
-            /** @var ItemSize $size */
-            foreach ($form->get('sizes')->getData() as $size) {
-                $size->setItem($item);
-            }
-        } else {
-            // Se hasSizes for falso, remover todos os tamanhos existentes
-            foreach ($item->getSizes() as $size) {
-                $this->em->remove($size);
-            }
-            $item->getSizes()->clear();
-        }
-
         $this->em->persist($item);
     }
 
@@ -311,28 +260,14 @@ class CatalogService
         $items = $this->itemRepository->getShortcutItems($catalog, $limit);
 
         return array_map(function (Item $item) {
-            // Mapeamento de Cores usando ColorTrait
-            $colors = $item->getColors()->map(fn($c) => new ShortcutColor(
-                name: $c->getName(),
-                hex: $c->getHex(),
-                priceModifier: $c->getPriceModifierCents()
-            ))->toArray();
-
-            // Mapeamento de Tamanhos usando SizeTrait
-            $sizes = $item->getSizes()->map(fn($s) => new ShortcutSize(
-                abbreviation: $s->getAbbreviation(),
-                name: $s->getName(),
-                priceModifier: $s->getPriceModifierCents()
-            ))->toArray();
-
             return new ShortcutItem(
                 title: $item->getName(),
                 /* subtitle: $item->getDescription(),*/
                 price: $item->getUnitAmount(),
                 imageUrl: $item->getDisplayImage(),
                 link: null,
-                colors: $colors,
-                sizes: $sizes
+                colors: [],
+                sizes: []
             );
         }, $items);
     }

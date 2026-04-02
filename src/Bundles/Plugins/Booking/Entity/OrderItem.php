@@ -37,14 +37,6 @@ class OrderItem implements PayableItemInterface
     #[ORM\Column(type: Types::INTEGER, options: ["default" => 0])]
     private int $unitPriceCents = 0;
 
-    #[ORM\ManyToOne(targetEntity: ItemColor::class)]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    private ?ItemColor $itemColor = null;
-
-    #[ORM\ManyToOne(targetEntity: ItemSize::class)]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    private ?ItemSize $itemSize = null;
-
     public function getId(): ?int
     {
         return $this->id;
@@ -124,39 +116,9 @@ class OrderItem implements PayableItemInterface
         return $this->unitPriceCents * $this->quantity;
     }
 
-    public function getItemColor(): ?ItemColor
-    {
-        return $this->itemColor;
-    }
-
-    public function setItemColor(?ItemColor $itemColor): self
-    {
-        $this->itemColor = $itemColor;
-        return $this;
-    }
-
-    public function getItemSize(): ?ItemSize
-    {
-        return $this->itemSize;
-    }
-
-    public function setItemSize(?ItemSize $itemSize): self
-    {
-        $this->itemSize = $itemSize;
-        return $this;
-    }
-
     public function getItemDescription(): ?string
     {
         $parts = [];
-
-        if ($this->itemColor) {
-            $parts[] = 'Cor: ' . $this->itemColor->getName();
-        }
-
-        if ($this->itemSize) {
-            $parts[] = 'Tamanho: ' . $this->itemSize->getAbbreviation();
-        }
 
         return $parts ? implode(', ', $parts) : null;
     }

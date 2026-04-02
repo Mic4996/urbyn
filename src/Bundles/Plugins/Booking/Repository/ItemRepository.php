@@ -3,7 +3,6 @@
 namespace App\Bundles\Plugins\Booking\Repository;
 
 use App\Bundles\Plugins\Booking\Entity\Item;
-use App\Bundles\Plugins\Booking\Entity\BookingOrder;
 use App\Bundles\Plugins\Booking\Entity\Catalog;
 use App\Bundles\Plugins\Booking\Entity\OrderItem;
 use App\Bundles\Plugins\Booking\Entity\ShoppingList;

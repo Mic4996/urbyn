@@ -87,10 +87,6 @@ class ShoppingListManager
                 $existingItem->setQuantity($newQuantity)
                      ->setCustomQuantity($isCustomQuantity);
 
-                // Define as cores do item caso tenha
-                $this->setItemColor($item, $existingItem, $form, $booking);
-                // Define os tamanhos
-                $this->setItemSize($item, $existingItem, $form, $booking);
                 $em->persist($existingItem); 
             } else {
 
@@ -118,11 +114,6 @@ class ShoppingListManager
                     ->setItem($item)
                     ->setQuantity($newQuantity)
                     ->setCustomQuantity($isCustomQuantity);
-
-                // Define as cores do item caso tenha
-                $this->setItemColor($item, $listItem, $form, $booking);
-                // Define os tamanhos
-                $this->setItemSize($item, $listItem, $form, $booking);
 
                 $em->persist($listItem);
                 $list->addItem($listItem);
@@ -164,53 +155,5 @@ class ShoppingListManager
         }
 
         return $finalQuantity;
-    }
-
-    private function setItemColor(
-        Item $item, 
-        ShoppingListItem $listItem, 
-        FormInterface $form, 
-        Booking $booking
-    ): void {
-
-        if ($booking->hasColors() && !$item->getColors()->isEmpty()) {
-            $colorField = $form->get('color');
-            $selectedColor = $colorField->getData();
-
-            if (!$selectedColor) {
-                throw new UserFacingException('Por favor, selecione uma cor para o item.');
-            }
-
-            // Verifica se a cor selecionada realmente pertence ao item
-            if (!$item->getColors()->contains($selectedColor)) {
-                throw new UserFacingException('A cor selecionada não é válida.');
-            }
-            
-            $listItem->setItemColor($selectedColor);
-        }
-    }
-
-    private function setItemSize(
-        Item $item, 
-        ShoppingListItem $listItem, 
-        FormInterface $form, 
-        Booking $booking
-    ): void {
-
-        if ($booking->hasSizes() && !$item->getSizes()->isEmpty()) {
-            $sizeField = $form->get('size');
-            $selectedSize = $sizeField->getData();
-
-            if (!$selectedSize) {
-                throw new UserFacingException('Por favor, selecione um tamanho para o item.');
-            }
-
-            // Verifica se o tamanho selecionado realmente pertence ao item
-            if (!$item->getSizes()->contains($selectedSize)) {
-                throw new UserFacingException('O tamanho selecionado não é válido.');
-            }
-            
-            $listItem->setItemSize($selectedSize);
-        }
     }
 }

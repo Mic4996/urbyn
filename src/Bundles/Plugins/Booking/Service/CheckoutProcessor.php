@@ -168,8 +168,6 @@ class CheckoutProcessor
                     $orderItem->setItem($cartItem->getItem());
                     $orderItem->setQuantity($cartItem->getQuantity());
                     $orderItem->setUnitPriceCents($cartItem->getEffectiveUnitPrice());
-                    $orderItem->setItemColor($cartItem->getItemColor());
-                    $orderItem->setItemSize($cartItem->getItemSize());
                     
                     $order->addItem($orderItem);
                 }

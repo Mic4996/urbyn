@@ -19,14 +19,6 @@
           </div>
 
           {{ form_start(form, {'method': 'POST'}) }}
-            
-            {% if booking.hasColors() and not listItem.item.colors.isEmpty() %}
-                <div class="mb-4 text-left">{{ form_row(form.color) }}</div>
-            {% endif %}
-
-            {% if booking.hasSizes() and not listItem.item.sizes.isEmpty() %}
-                <div class="mb-4 text-left">{{ form_row(form.size) }}</div>
-            {% endif %}
             <div class="mt-4 mb-4 text-left">
                 <div class="js-order-item-quantity-container">
                     <div>
@@ -108,18 +100,7 @@
                               }
                           }
                       ) }}
-
-                          {# Verifica se o catálogo tem a opção de cores habilitada e se o item tem cores cadastradas #}
-                          {% set settings = catalog.getBooking() %}
-                          {% if settings is not null and settings.hasColors() and not item.getColors().isEmpty() %}
-                              {{ form_row(form.color) }}
-                          {% endif %}
-
-                          {# Verifica se o catálogo tem a opção de tamanhos habilitada e se o item tem tamanhos cadastrados #}
-                          {% if settings is not null and settings.hasSizes() and not item.getSizes().isEmpty() %}
-                              {{ form_row(form.size) }}
-                          {% endif %}
-
+                      
                           <div class="mt-4">
                               <div class="js-order-item-quantity-container">
                                   <div>

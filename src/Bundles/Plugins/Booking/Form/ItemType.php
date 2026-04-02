@@ -18,7 +18,6 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Enum\UnitType;
 use App\Helper\FormIdHelper;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
@@ -30,7 +29,6 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
 use Symfony\Component\Validator\Constraints\Image;
@@ -257,47 +255,6 @@ class ItemType extends AbstractType
             ->add('submit', SubmitType::class, [
                 'label' => 'Salvar',
             ]);
-
-            // cores
-            if ($bookingSettings->hasColors()) {
-                $builder->add('colors', CollectionType::class, [
-                    'entry_type' => ItemColorType::class,
-                    'allow_add' => true,
-                    'allow_delete' => true,
-                    'by_reference' => false, // importante para OneToMany
-                    'label' => 'Cores',
-                    'prototype' => true,
-                    'attr' => ['class' => 'colors-collection'],
-                    'disabled' => $isLocked,
-                    'constraints' => [
-                        new Count([
-                            'max' => $this->bookingConfig->getItemMaxColors(),
-                            'maxMessage' => 'Você atingiu o limite de {{ limit }} cores para este item.',
-                        ])
-                    ],
-                    'help' => $isLocked ? 'Cores bloqueadas: existem clientes com este item na lista de compras.' : null,
-                ]);
-            }
-            // tamanhos
-            if ($bookingSettings->hasSizes()) {
-                $builder->add('sizes', CollectionType::class, [
-                    'entry_type' => ItemSizeType::class,
-                    'allow_add' => true,
-                    'allow_delete' => true,
-                    'by_reference' => false,
-                    'label' => 'Tamanhos',
-                    'prototype' => true,
-                    'attr' => ['class' => 'sizes-collection'],
-                    'disabled' => $isLocked,
-                    'constraints' => [
-                        new Count([
-                            'max' => $this->bookingConfig->getItemMaxSizes(),
-                            'maxMessage' => 'Você atingiu o limite de {{ limit }} tamanhos para este item.',
-                        ])
-                    ],
-                    'help' => $isLocked ? 'Tamanhos bloqueados: existem clientes com este item na lista de compras.' : null,
-                ]);
-            }
 
         $transformer = new QuantityTransformer();
         $builder->get('quantityAvailable')->addModelTransformer($transformer);

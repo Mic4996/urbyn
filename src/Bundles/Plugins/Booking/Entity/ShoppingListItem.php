@@ -34,14 +34,6 @@ class ShoppingListItem
     #[ORM\Column(type: 'boolean', options: ['default' => false])]
     private bool $isCustomQuantity = false;
 
-    #[ORM\ManyToOne(targetEntity: ItemColor::class)]
-    #[ORM\JoinColumn(nullable: true)]
-    private ?ItemColor $itemColor = null;
-
-    #[ORM\ManyToOne(targetEntity: ItemSize::class)]
-    #[ORM\JoinColumn(nullable: true)]
-    private ?ItemSize $itemSize = null;
-
     public function getId(): ?int { return $this->id; }
 
     public function getItem(): Item { return $this->item; }
@@ -56,27 +48,12 @@ class ShoppingListItem
     public function isCustomQuantity(): bool { return $this->isCustomQuantity; }
     public function setCustomQuantity(bool $isCustomQuantity): self { $this->isCustomQuantity = $isCustomQuantity; return $this; }
 
-    public function getItemColor(): ?ItemColor { return $this->itemColor; }
-    public function setItemColor(?ItemColor $itemColor): self { $this->itemColor = $itemColor; return $this; }
-
-    public function getItemSize(): ?ItemSize { return $this->itemSize; }
-    public function setItemSize(?ItemSize $itemSize): self { $this->itemSize = $itemSize; return $this; }
-
     /**
      * Retorna o preço de uma unidade (ou 1kg) com todas as variações aplicadas.
      */
     public function getEffectiveUnitPrice(): int 
     {
         $total = $this->getItem()->getBasePriceCents();
-
-        if ($this->itemColor !== null) {
-            $total += $this->itemColor->getPriceModifierCents();
-        }
-
-        if ($this->itemSize !== null) {
-            $total += $this->itemSize->getPriceModifierCents();
-        }
-
         return $total;
     }
 
