@@ -77,15 +77,18 @@
 
 						{# Quantidade e Ação #}
 						<div class="flex flex-col gap-4">
-							<div class="space-y-4">
-								<div class="js-order-item-quantity-container w-full">
+							<div class="space-y-4 js-order-item-quantity-container">
+								<div class="w-full">
 									{{ form_label(form.quantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
 									{{ form_widget(form.quantity) }}
 								</div>
 
-								<div class="js-custom-quantity-container hidden w-full">
+								<div class="js-custom-quantity-container hidden w-1/2">
 									{{ form_label(form.customQuantity, null, {'label_attr': {'class': ui_label_classes() }}) }}
 									{{ form_widget(form.customQuantity, { attr: { class: ui_input_classes('js-custom-quantity-input w-full') } }) }}
+                                    <div id="{{ feedback_id(form.customQuantity) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1 js-custom-quantity-feedback') }}">
+                                        {{ form_errors(form.customQuantity) }}
+                                    </div>
 								</div>
 							</div>
 

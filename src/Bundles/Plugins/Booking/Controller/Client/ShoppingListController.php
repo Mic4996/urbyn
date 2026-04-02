@@ -20,6 +20,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+use function Symfony\Component\String\u;
+
 #[Route('/shopping-list', name: 'shopping_list.')]
 class ShoppingListController extends AbstractController
 {
@@ -86,8 +88,8 @@ class ShoppingListController extends AbstractController
         Item $item, 
         Request $request
     ): Response {
-
         $catalog = $this->bookingProvider->getCatalog($profile);
+        
         if (!$item || $item->getCatalog() !== $catalog) {
             return $this->redirectWithError('Item não encontrado ou não pertence a este catálogo.', $profile);
         }
@@ -96,14 +98,35 @@ class ShoppingListController extends AbstractController
         $form = $this->listItemFormFactory->createNamedItemAddForm($item->getId(), $item, $booking);
         $form->handleRequest($request);
 
+        // Lógica de Redirecionamento Dinâmico (Sua sugestão aplicada)
+        $workspaceSlug = $profile->getSlug();
+        $indexUrl = $this->generateUrl('booking_client.catalog.index', ['workspace_profile_slug' => $workspaceSlug]);
+        
+        $targetUrl = (function() use ($request, $indexUrl) {
+            $targetPath = $request->query->get('path');
+            // Validação: Começa com / e não é esquema de protocolo (//)
+            if ($targetPath && str_starts_with($targetPath, '/') && !str_contains($targetPath, '//')) {
+                return $targetPath;
+            }
+            return $indexUrl;
+        })();
+
         if ($form->isSubmitted()) {
             if ($form->isValid()) {
                 try {
                     $this->shoppingListService->addItem($form, $item, $catalog);
-                    $this->addFlash(Toast::SUCCESS, 'Item adicionado com sucesso!');
-                    return $this->redirectToRoute('booking_client.catalog.index', [
-                        'workspace_profile_slug' => $profile->getSlug()
-                    ]);
+                    $itemName = u($item->getName())->truncate(40, '...')->toString();
+                    // Mensagem personalizada com HTML para destaque
+                    $message = sprintf(
+                        'Item <span class="font-bold underline decoration-2 decoration-emerald-500/30">%s</span> adicionado com sucesso!',
+                        $itemName
+                    );
+
+                    $this->addFlash(Toast::SUCCESS, $message);
+                    
+                    // Redireciona para a URL calculada (path ou index)
+                    return $this->redirect($targetUrl);
+                    
                 } catch (UserFacingException $e) {
                     return $this->redirectWithError($e->getMessage(), $profile);
                 } catch (\Exception $e) {
@@ -114,7 +137,7 @@ class ShoppingListController extends AbstractController
                     ]);
                     return $this->redirectWithError("Não foi possível adicionar o item a lista.", $profile);
                 }
-            }else{
+            } else {
                 return $this->redirectWithError(
                     $this->getFirstFormError($form) ?? 'Não foi possível adicionar o item a lista.',
                     $profile
@@ -122,7 +145,7 @@ class ShoppingListController extends AbstractController
             }   
         }
 
-        return $this->redirectWithError('Não foi possível adicionar o item a lista.', $profile);
+        return $this->redirect($targetUrl);
     }
 
     #[Route(

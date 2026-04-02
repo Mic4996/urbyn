@@ -5,6 +5,7 @@ import './js/croppie/croppie.min.js';
 import './js/croppie/util/single-crop.min.js';
 import OrderFlow from './js/order-flow.js';
 import UIHelper from './js/ui-helper.js';
+import { OrderQuantityManager } from './js/OrderQuantityManager.js';
 import 'simplebar';
 import '@tailwindplus/elements';
 import { initializeGoogleMaps } from './js/map-loader.min.js';
@@ -530,6 +531,7 @@ function theme() {
     Urbyn.init();
     OrderFlow.init();
     UIHelper.init();
+    OrderQuantityManager.init();
 
     /** Serviço de Notificação Push **/
     const vapidPublicKey = document.body.dataset.vapidPublicKey;
@@ -1142,7 +1144,7 @@ function theme() {
         return parseFloat(normalizedValue);
     }
 
-    (function () {
+/*     (function () {
 
         if (document.querySelectorAll('.js-order-item-quantity-container').length === 0) {
             return;
@@ -1264,7 +1266,7 @@ function theme() {
             }
         });
     });
-    })();
+    })(); */
 
 (function () {
   const unitTypeSelect = document.querySelector(".js-unit-type-select");

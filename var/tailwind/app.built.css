@@ -3312,6 +3312,12 @@
   .underline {
     text-decoration-line: underline;
   }
+  .decoration-emerald-500\/30 {
+    text-decoration-color: color-mix(in srgb, oklch(69.6% 0.17 162.48) 30%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      text-decoration-color: color-mix(in oklab, var(--color-emerald-500) 30%, transparent);
+    }
+  }
   .decoration-gray-200 {
     text-decoration-color: var(--color-gray-200);
   }
@@ -3320,6 +3326,9 @@
   }
   .decoration-zinc-300 {
     text-decoration-color: var(--color-zinc-300);
+  }
+  .decoration-2 {
+    text-decoration-thickness: 2px;
   }
   .underline-offset-2 {
     text-underline-offset: 2px;
@@ -3848,14 +3857,6 @@
       }
     }
   }
-  .group-hover\:translate-y-\[-4px\] {
-    &:is(:where(.group):hover *) {
-      @media (hover: hover) {
-        --tw-translate-y: -4px;
-        translate: var(--tw-translate-x) var(--tw-translate-y);
-      }
-    }
-  }
   .group-hover\:scale-95 {
     &:is(:where(.group):hover *) {
       @media (hover: hover) {
@@ -4038,13 +4039,6 @@
     &:is(:where(.group):hover *) {
       @media (hover: hover) {
         color: var(--color-zinc-500);
-      }
-    }
-  }
-  .group-hover\:text-zinc-600 {
-    &:is(:where(.group):hover *) {
-      @media (hover: hover) {
-        color: var(--color-zinc-600);
       }
     }
   }
@@ -4636,16 +4630,6 @@
       }
     }
   }
-  .hover\:bg-zinc-50\/50 {
-    &:hover {
-      @media (hover: hover) {
-        background-color: color-mix(in srgb, oklch(98.5% 0 0) 50%, transparent);
-        @supports (color: color-mix(in lab, red, red)) {
-          background-color: color-mix(in oklab, var(--color-zinc-50) 50%, transparent);
-        }
-      }
-    }
-  }
   .hover\:bg-zinc-200 {
     &:hover {
       @media (hover: hover) {
@@ -4678,13 +4662,6 @@
     &:hover {
       @media (hover: hover) {
         color: var(--color-red-500) !important;
-      }
-    }
-  }
-  .hover\:text-amber-700 {
-    &:hover {
-      @media (hover: hover) {
-        color: var(--color-amber-700);
       }
     }
   }
@@ -5787,11 +5764,6 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  .md\:grid-cols-4 {
-    @media (width >= 48rem) {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
   .md\:grid-cols-6 {
     @media (width >= 48rem) {
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -6167,11 +6139,6 @@
       justify-content: flex-end;
     }
   }
-  .lg\:gap-6 {
-    @media (width >= 64rem) {
-      gap: calc(var(--spacing) * 6);
-    }
-  }
   .lg\:gap-8 {
     @media (width >= 64rem) {
       gap: calc(var(--spacing) * 8);
@@ -6310,16 +6277,6 @@
       }
     }
   }
-  .dark\:divide-zinc-800\/50 {
-    &:where(.dark, .dark *) {
-      :where(& > :not(:last-child)) {
-        border-color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 50%, transparent);
-        @supports (color: color-mix(in lab, red, red)) {
-          border-color: color-mix(in oklab, var(--color-zinc-800) 50%, transparent);
-        }
-      }
-    }
-  }
   .dark\:border-b {
     &:where(.dark, .dark *) {
       border-bottom-style: var(--tw-border-style);
@@ -6337,14 +6294,6 @@
   .dark\:border-amber-800 {
     &:where(.dark, .dark *) {
       border-color: var(--color-amber-800);
-    }
-  }
-  .dark\:border-amber-800\/30 {
-    &:where(.dark, .dark *) {
-      border-color: color-mix(in srgb, oklch(47.3% 0.137 46.201) 30%, transparent);
-      @supports (color: color-mix(in lab, red, red)) {
-        border-color: color-mix(in oklab, var(--color-amber-800) 30%, transparent);
-      }
     }
   }
   .dark\:border-amber-900\/20 {
@@ -7571,15 +7520,6 @@
       &:is(:where(.group):hover *) {
         @media (hover: hover) {
           color: var(--color-white);
-        }
-      }
-    }
-  }
-  .dark\:group-hover\:text-zinc-300 {
-    &:where(.dark, .dark *) {
-      &:is(:where(.group):hover *) {
-        @media (hover: hover) {
-          color: var(--color-zinc-300);
         }
       }
     }

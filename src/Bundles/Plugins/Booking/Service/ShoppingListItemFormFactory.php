@@ -11,6 +11,7 @@ use App\Bundles\Plugins\Booking\Entity\ShoppingListItem;
 use App\Bundles\Plugins\Booking\Form\ShoppingListItemType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class ShoppingListItemFormFactory
@@ -18,21 +19,33 @@ class ShoppingListItemFormFactory
     public function __construct(
         private readonly FormFactoryInterface $formFactory,
         private readonly UrlGeneratorInterface $urlGenerator,
-        private readonly QuantityProcessor $quantityProcessor
+        private readonly QuantityProcessor $quantityProcessor,
+        private readonly RequestStack $requestStack
     ) {
     } 
 
     public function createNamedItemAddForm(string $id, Item $item, Booking $booking): FormInterface
     {
+        // Capturar o URI da requisição atual
+        $currentRequest = $this->requestStack->getCurrentRequest();
+        $path = $currentRequest ? $currentRequest->getRequestUri() : null;
+
+        $actionParams = [
+            'workspace_profile_slug' => $booking->getWorkspace()->getSlug(),
+            'item' => $id,
+        ];
+
+        // Adicionar o path se ele existir
+        if ($path) {
+            $actionParams['path'] = $path;
+        }
+
         return $this->formFactory->createNamed(
             'item_form_' . $id,
             ShoppingListItemType::class,
             null,
             [
-                'action' => $this->urlGenerator->generate('booking_client.shopping_list.add_item', [
-                    'workspace_profile_slug' => $booking->getWorkspace()->getSlug(),
-                    'item' => $id,
-                ]),
+                'action' => $this->urlGenerator->generate('booking_client.shopping_list.add_item', $actionParams),
                 'item' => $item
             ]
         );
