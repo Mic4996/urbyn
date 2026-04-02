@@ -4,6 +4,7 @@ import './js/jquery/3.1.0/jquery.min.js';
 import './js/croppie/croppie.min.js';
 import './js/croppie/util/single-crop.min.js';
 import OrderFlow from './js/order-flow.js';
+import UIHelper from './js/ui-helper.js';
 import 'simplebar';
 import '@tailwindplus/elements';
 import { initializeGoogleMaps } from './js/map-loader.min.js';
@@ -528,6 +529,7 @@ function theme() {
 
     Urbyn.init();
     OrderFlow.init();
+    UIHelper.init();
 
     /** Serviço de Notificação Push **/
     const vapidPublicKey = document.body.dataset.vapidPublicKey;
@@ -1788,87 +1790,6 @@ function theme() {
         });
     })();
     
-
-/**
- * Módulo para copiar texto via Clipboard API com feedback apenas no ÍCONE.
- */
-var dataCopy = (function () {
-    'use strict';
-
-    async function copyTextToClipboard(text) {
-        if (!navigator.clipboard || !window.isSecureContext) return false;
-        try {
-            await navigator.clipboard.writeText(text);
-            return true;
-        } catch (err) {
-            return false;
-        }
-    }
-
-    function setFeedback(button, isSuccess) {
-        // Buscamos o SVG original (injetado pelo Symfony UX Icon ou Lucide)
-        const originalIcon = button.querySelector('svg');
-        if (!originalIcon) return;
-
-        if (isSuccess) {
-            // Guardamos o HTML original do ícone para restaurar depois
-            if (!button.dataset.originalIconHtml) {
-                button.dataset.originalIconHtml = originalIcon.outerHTML;
-            }
-
-            // Mudamos apenas o ícone para o Check (Zinc Emerald)
-            button.classList.add('!text-emerald-600', 'dark:!text-emerald-400');
-            
-            // Injetamos o SVG de Check mantendo o tamanho do original
-            const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check animate-in zoom-in duration-200"><path d="M20 6 9 17l-5-5"/></svg>`;
-            
-            originalIcon.outerHTML = checkIcon;
-            button.style.pointerEvents = 'none'; // Trava cliques repetidos
-        } else {
-            // Restaura o ícone original
-            const currentIcon = button.querySelector('svg');
-            if (currentIcon && button.dataset.originalIconHtml) {
-                currentIcon.outerHTML = button.dataset.originalIconHtml;
-            }
-            
-            button.classList.remove('!text-emerald-600', 'dark:!text-emerald-400');
-            button.style.pointerEvents = 'auto';
-            delete button.dataset.originalIconHtml;
-        }
-    }
-
-    async function handleCopyClick(event) {
-        event.preventDefault();
-        const button = event.currentTarget;
-        const text = button.getAttribute('data-copy');
-
-        if (!text || button.style.pointerEvents === 'none') return;
-
-        const success = await copyTextToClipboard(text);
-
-        if (success) {
-            setFeedback(button, true);
-            setTimeout(() => setFeedback(button, false), 1800);
-        }
-    }
-
-    function initialize() {
-        document.querySelectorAll('[data-copy]:not([data-copy-init])').forEach((button) => {
-            button.addEventListener('click', handleCopyClick);
-            button.setAttribute('data-copy-init', 'true');
-        });
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initialize);
-    } else {
-        initialize();
-    }
-
-    return { initialize: initialize };
-})();
-
-
     // Função para rolar suavemente até o elemento e ajustar a posição
     function smoothScrollTo(element, offset, timeDuration = 1200) {
         const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;

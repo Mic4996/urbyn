@@ -30,12 +30,13 @@
             {% set slugActions %}
                 <button type="button" 
                         data-copy="{{ fullProfileUrl }}"
-                        class="{{ ui_alert_button_secondary() }} transition-all duration-200"
+                        class="{{ ui_alert_button_secondary() }} inline-flex items-center gap-2 transition-all duration-200"
                         title="Copiar link do perfil">
-                    {{ ux_icon('lucide:copy', { 
-                        class: 'size-3.5',
-                        'data-lucide': 'copy' 
-                    }) }}
+                    
+                    <span class="js-copy-icon-container flex items-center justify-center">
+                        {{ ux_icon('lucide:copy', { class: 'size-3.5' }) }}
+                    </span>
+
                     <span>Copiar Link</span>
                 </button>
             {% endset %}

@@ -3848,6 +3848,14 @@
       }
     }
   }
+  .group-hover\:translate-y-\[-4px\] {
+    &:is(:where(.group):hover *) {
+      @media (hover: hover) {
+        --tw-translate-y: -4px;
+        translate: var(--tw-translate-x) var(--tw-translate-y);
+      }
+    }
+  }
   .group-hover\:scale-95 {
     &:is(:where(.group):hover *) {
       @media (hover: hover) {
@@ -4033,6 +4041,13 @@
       }
     }
   }
+  .group-hover\:text-zinc-600 {
+    &:is(:where(.group):hover *) {
+      @media (hover: hover) {
+        color: var(--color-zinc-600);
+      }
+    }
+  }
   .group-hover\:text-zinc-900 {
     &:is(:where(.group):hover *) {
       @media (hover: hover) {
@@ -4120,6 +4135,13 @@
     &:is(:where(.group\/copy):hover *) {
       @media (hover: hover) {
         background-color: var(--color-zinc-100);
+      }
+    }
+  }
+  .group-hover\/copy\:bg-zinc-200 {
+    &:is(:where(.group\/copy):hover *) {
+      @media (hover: hover) {
+        background-color: var(--color-zinc-200);
       }
     }
   }
@@ -4614,6 +4636,16 @@
       }
     }
   }
+  .hover\:bg-zinc-50\/50 {
+    &:hover {
+      @media (hover: hover) {
+        background-color: color-mix(in srgb, oklch(98.5% 0 0) 50%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          background-color: color-mix(in oklab, var(--color-zinc-50) 50%, transparent);
+        }
+      }
+    }
+  }
   .hover\:bg-zinc-200 {
     &:hover {
       @media (hover: hover) {
@@ -4646,6 +4678,13 @@
     &:hover {
       @media (hover: hover) {
         color: var(--color-red-500) !important;
+      }
+    }
+  }
+  .hover\:text-amber-700 {
+    &:hover {
+      @media (hover: hover) {
+        color: var(--color-amber-700);
       }
     }
   }
@@ -5748,6 +5787,11 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
+  .md\:grid-cols-4 {
+    @media (width >= 48rem) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
   .md\:grid-cols-6 {
     @media (width >= 48rem) {
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -6123,6 +6167,11 @@
       justify-content: flex-end;
     }
   }
+  .lg\:gap-6 {
+    @media (width >= 64rem) {
+      gap: calc(var(--spacing) * 6);
+    }
+  }
   .lg\:gap-8 {
     @media (width >= 64rem) {
       gap: calc(var(--spacing) * 8);
@@ -6261,6 +6310,16 @@
       }
     }
   }
+  .dark\:divide-zinc-800\/50 {
+    &:where(.dark, .dark *) {
+      :where(& > :not(:last-child)) {
+        border-color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 50%, transparent);
+        @supports (color: color-mix(in lab, red, red)) {
+          border-color: color-mix(in oklab, var(--color-zinc-800) 50%, transparent);
+        }
+      }
+    }
+  }
   .dark\:border-b {
     &:where(.dark, .dark *) {
       border-bottom-style: var(--tw-border-style);
@@ -6278,6 +6337,14 @@
   .dark\:border-amber-800 {
     &:where(.dark, .dark *) {
       border-color: var(--color-amber-800);
+    }
+  }
+  .dark\:border-amber-800\/30 {
+    &:where(.dark, .dark *) {
+      border-color: color-mix(in srgb, oklch(47.3% 0.137 46.201) 30%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        border-color: color-mix(in oklab, var(--color-amber-800) 30%, transparent);
+      }
     }
   }
   .dark\:border-amber-900\/20 {
@@ -7508,6 +7575,15 @@
       }
     }
   }
+  .dark\:group-hover\:text-zinc-300 {
+    &:where(.dark, .dark *) {
+      &:is(:where(.group):hover *) {
+        @media (hover: hover) {
+          color: var(--color-zinc-300);
+        }
+      }
+    }
+  }
   .dark\:group-hover\:text-zinc-400 {
     &:where(.dark, .dark *) {
       &:is(:where(.group):hover *) {
@@ -7542,6 +7618,18 @@
           background-color: color-mix(in srgb, oklch(21% 0.006 285.885) 20%, transparent);
           @supports (color: color-mix(in lab, red, red)) {
             background-color: color-mix(in oklab, var(--color-zinc-900) 20%, transparent);
+          }
+        }
+      }
+    }
+  }
+  .dark\:group-hover\/copy\:bg-zinc-900\/40 {
+    &:where(.dark, .dark *) {
+      &:is(:where(.group\/copy):hover *) {
+        @media (hover: hover) {
+          background-color: color-mix(in srgb, oklch(21% 0.006 285.885) 40%, transparent);
+          @supports (color: color-mix(in lab, red, red)) {
+            background-color: color-mix(in oklab, var(--color-zinc-900) 40%, transparent);
           }
         }
       }

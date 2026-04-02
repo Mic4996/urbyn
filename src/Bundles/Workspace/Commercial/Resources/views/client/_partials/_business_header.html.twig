@@ -67,11 +67,16 @@
                             <p class="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Compartilhar</p>
                         </div>
 
-                        {# Botão que usa seu JS dataCopy #}
-                        <button type="button" data-copy="{{ commercial_url(profile) }}" class="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-zinc-50 dark:hover:bg-zinc-700/10 hover:text-zinc-900 rounded-xl transition-all group/copy">
-                            <div class="p-1.5 bg-slate-100 dark:bg-slate-700 rounded-lg group-hover/copy:bg-zinc-100 dark:group-hover/copy:bg-zinc-900/20">
-                                {{ ux_icon('lucide:copy', {class: 'size-4', 'data-lucide': 'copy'}) }}
+                        <button 
+                            type="button" 
+                            data-copy="{{ commercial_url(profile) }}" 
+                            class="w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700/10 hover:text-zinc-900 rounded-xl transition-all group/copy"
+                        >
+                            {# O container JS deve envolver apenas o ícone #}
+                            <div class="js-copy-icon-container p-1.5 bg-zinc-100 dark:bg-zinc-700 rounded-lg group-hover/copy:bg-zinc-200 dark:group-hover/copy:bg-zinc-900/40 transition-colors">
+                                {{ ux_icon('lucide:copy', {class: 'size-4'}) }}
                             </div>
+                            
                             Copiar Link do Perfil
                         </button>
 
