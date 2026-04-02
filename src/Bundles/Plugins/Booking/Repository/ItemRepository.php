@@ -29,18 +29,31 @@ class ItemRepository extends ServiceEntityRepository
         int $limitRows = 8,
         ?bool $isAvailable = true,
         ?string $searchQuery = null,
-        ?int $categoryId = null
+        ?int $categoryId = null,
+        bool $excludeFeatured = false
     ): array {
 
         $queryBuilder = $this->createQueryBuilder('i')
             ->where('i.catalog = :catalog')
             ->setParameter('catalog', $catalog);
 
-        // Filtro de Categoria
+        // LÓGICA DE EXCLUSÃO DE DESTAQUES ---
+        // Se estivermos na Home limpa, removemos itens de categorias "featured"
+        if ($excludeFeatured) {
+            $queryBuilder->innerJoin('i.category', 'c')
+                ->andWhere('c.featured = :isNotFeatured')
+                ->setParameter('isNotFeatured', false);
+        }
+
+        // Filtro de Categoria Específica
         if ($categoryId) {
-            $queryBuilder
-                ->andWhere('i.category = :categoryId')
-                ->setParameter('categoryId', $categoryId);
+            // Se já fizemos o join acima, não precisamos fazer de novo
+            if (!$excludeFeatured) {
+                $queryBuilder->andWhere('i.category = :categoryId');
+            } else {
+                $queryBuilder->andWhere('c.id = :categoryId');
+            }
+            $queryBuilder->setParameter('categoryId', $categoryId);
         }
 
         // Busca textual

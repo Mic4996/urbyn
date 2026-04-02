@@ -163,7 +163,7 @@
 		<main class="flex-1">
 			{% if selectedCat and selectedCat.bannerPath %}
 				<div class="mb-8 lg:mb-16 border border-zinc-100 dark:border-zinc-800 overflow-hidden rounded-lg">
-					<img src="{{ booking_category_banner(selectedCat) }}" class="w-full h-auto object-cover" data-proportion="banner" data-proportion-size="728x90">
+					<img src="{{ booking_category_banner(selectedCat) }}" class="w-full h-auto object-cover" draggable="false" data-proportion="banner" data-proportion-size="728x90">
 				</div>
 			{% endif %}
 			{# Seção de Categorias em Destaque #}
@@ -193,7 +193,7 @@
 
 						{% if category.bannerPath %}
 							<div class="mb-8 lg:mb-10 border border-zinc-100 dark:border-zinc-800 overflow-hidden rounded-lg">
-								<img src="{{ booking_category_banner(category) }}" class="w-full h-auto object-cover" data-proportion="banner" data-proportion-size="728x90">
+								<img src="{{ booking_category_banner(category) }}" class="w-full h-auto object-cover" draggable="false" data-proportion="banner" data-proportion-size="728x90">
 							</div>
 						{% endif %}
 

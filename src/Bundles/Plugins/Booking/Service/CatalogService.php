@@ -255,6 +255,7 @@ class CatalogService
      * @param ?ShoppingList $list 
      * @param ?string $searchQuery NOVO: Termo de busca opcional
      * @param ?int $categoryId Filtro de categoria opcional
+     * @param bool $excludeFeatured Se verdadeiro, itens destacados serão excluídos dos resultados (usado para homepage)
      * @return array{items: array<Item>, pagination: array}
      */
     public function getPaginatedItems(
@@ -263,7 +264,8 @@ class CatalogService
         ?bool $isAvailable = true,
         ?ShoppingList $list = null,
         ?string $searchQuery = null,
-        ?int $categoryId = null
+        ?int $categoryId = null,
+        bool $excludeFeatured = false
     ): array {
         if ($catalog === null) {
             return [
@@ -272,7 +274,7 @@ class CatalogService
             ];
         }
 
-        $pagination = RequestHelper::getPagination($request, 8);
+        $pagination = RequestHelper::getPagination($request, 9); // Default 9 itens por página para catálogo
         $limitRows = $pagination['limitRows'];
         $currentPage = $pagination['currentPage'];
 
@@ -284,7 +286,8 @@ class CatalogService
             $limitRows,
             $isAvailable,
             $searchQuery,
-            $categoryId
+            $categoryId,
+            $excludeFeatured
         );
 
         // Calcula o total de páginas e enriquece os dados de paginação.

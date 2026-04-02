@@ -37,6 +37,7 @@ class CatalogController extends AbstractController
         $searchQuery = $request->query->get('q');
         $categoryId = $request->query->getInt('category') ?: null;
         $pageNumber = $request->query->getInt('page_number', 1);
+        $isHomepage = empty($searchQuery) && null === $categoryId && $pageNumber === 1;
 
         // Lista de item do usuario/visitante
         $list = $this->shoppingListService->getShoppingList($booking);
@@ -47,7 +48,8 @@ class CatalogController extends AbstractController
             isAvailable: true,
             list: $list,
             searchQuery: $searchQuery,
-            categoryId: $categoryId
+            categoryId: $categoryId,
+            excludeFeatured: $isHomepage
         );
 
         $itemsWithForms = [];
@@ -64,8 +66,6 @@ class CatalogController extends AbstractController
         $itemsCount = $this->shoppingListService->getItemsCount($booking);
         $categories = $catalog->getCategories();
 
-        $isHomepage = empty($searchQuery) && null === $categoryId && $pageNumber === 1;
-        
         // Categorias em destaque com seus itens e formulários
         $featuredGroups = [];
 
