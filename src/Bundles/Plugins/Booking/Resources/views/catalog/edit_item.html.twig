@@ -66,7 +66,7 @@
                 {% set viewPorts = form.image.vars.attr['data-view-ports']|json_decode %}
                 <div class="flex items-center gap-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
                     {{ ux_icon('lucide:info', { class: 'size-3' }) }}
-                    <span>Dimensões Ideais: {{ viewPorts[0].width }} x {{ viewPorts[0].height }} px</span>
+                    <span>Dimensões Mínimas: {{ viewPorts[0].width }} x {{ viewPorts[0].height }} px</span>
                 </div>
             </div>
         </div>

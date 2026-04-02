@@ -65,17 +65,21 @@
             <div class="divide-y divide-zinc-100 dark:divide-zinc-800">
                 {% for listItem in shoppingList.items %}
                     {% set catalogItem = listItem.item %}
-                    {% set item_search_route = path('booking_client.catalog.index', { 'workspace_profile_slug': workspaceProfile.getSlug(), 'q': catalogItem.name }) %}
-
+                    {# Rota direta com contexto de origem #}
+                    {% set item_detail_route = path('booking_client.catalog.show', { 
+                        'workspace_profile_slug': workspaceProfile.getSlug(), 
+                        'slug': catalogItem.slug,
+                        'from': 'shopping_list' 
+                    }) %}
                     <div class="py-6 flex items-center gap-5 group">
                         {# Imagem Compacta #}
-                        <a href="{{ item_search_route }}" class="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
+                        <a href="{{ item_detail_route }}" class="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
                             <img src="{{ booking_item_image_path(catalogItem) }}" alt="{{ catalogItem.name }}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110">
                         </a>
 
                         {# Info do Item #}
                         <div class="flex-1 min-w-0">
-                            <a href="{{ item_search_route }}" class="text-base font-bold text-zinc-900 dark:text-zinc-100 hover:text-zinc-900 transition-colors truncate block">
+                            <a href="{{ item_detail_route }}" class="text-base font-bold text-zinc-900 dark:text-zinc-100 hover:text-zinc-900 transition-colors truncate block">
                                 {{ catalogItem.name }}
                             </a>
                             <div class="flex flex-wrap gap-x-4 gap-y-1 mt-1">

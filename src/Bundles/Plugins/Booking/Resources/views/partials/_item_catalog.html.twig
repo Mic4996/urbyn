@@ -1,10 +1,19 @@
 {% import '@BookingPlugin/macros/item.html.twig' as item_macros %}
 {% set modalId = 'modal-' ~ item.id %}
 
+{# Captura a URL atual com todos os filtros para o retorno #}
+{% set current_path = app.request.requestUri %}
+{% set item_show_params = { 
+    'workspace_profile_slug': workspaceProfile.slug, 
+    'slug': item.slug, 
+    'from': 'url', 
+    'path': current_path 
+} %}
+
 <div
 	class="relative flex flex-col items-center text-center group">
 	{# Imagem Circular Minimalista #}
-	<a href="{{ path('booking_client.catalog.show', { 'workspace_profile_slug': workspaceProfile.slug, 'slug': item.slug }) }}" class="relative aspect-square w-full max-w-[120px] rounded-full overflow-hidden bg-zinc-50 dark:bg-zinc-800/50 mb-4 transition-transform duration-500 group-hover:scale-105">
+	<a href="{{ path('booking_client.catalog.show', item_show_params) }}" class="relative aspect-square w-full max-w-[120px] rounded-full overflow-hidden bg-zinc-50 dark:bg-zinc-800/50 mb-4 transition-transform duration-500 group-hover:scale-105">
 		<img
 		src="{{ booking_item_image_path(item) }}" class="w-full h-full object-cover" alt="{{ item.name }}" draggable="false">
 
@@ -15,14 +24,14 @@
 	{# Informações do Produto #}
 	<div class="w-full flex flex-col items-center px-1">
 		<h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-tight line-clamp-1 mb-1">
-			<a href="{{ path('booking_client.catalog.show', { 'workspace_profile_slug': workspaceProfile.slug, 'slug': item.slug }) }}">
+			<a href="{{ path('booking_client.catalog.show', item_show_params) }}">
 				{{ item.name }}
 			</a>
 		</h3>
 
 		<div
 			class="flex items-center gap-3">
-			{# Preço com estilo Urbyn #}
+			{# Preço com estilo #}
 			<p class="text-zinc-900 dark:text-white font-black text-base">
 				<span class="text-[10px] opacity-40 font-medium mr-0.5">R$</span>
 				{{ item.getUnitAmountAsFloat()|brl(false) }}

@@ -116,6 +116,7 @@ class CatalogController extends AbstractController
         #[MapEntity(mapping: ['slug' => 'slug'])] Item $item,
         WorkspaceProfile $profile,
         BookingClientProvider $bookingProvider,
+        Request $request,
     ): Response {
         $booking = $bookingProvider->getBooking($profile);
         $catalog = $booking->getCatalog();
@@ -124,6 +125,27 @@ class CatalogController extends AbstractController
         if ($item->getCatalog() !== $catalog) {
             throw $this->createNotFoundException('Item não encontrado neste catálogo.');
         }
+
+        $from = $request->query->get('from');
+        $workspaceSlug = $profile->getSlug();
+        $indexUrl = $this->generateUrl('booking_client.catalog.index', ['workspace_profile_slug' => $workspaceSlug]);
+
+        $backUrl = match ($from) {
+            'shopping_list' => $this->generateUrl('booking_client.shopping_list.index', ['workspace_profile_slug' => $workspaceSlug]),
+            // Busca o caminho exato passado na query string
+            'url' => (function() use ($request, $indexUrl) {
+                $targetPath = $request->query->get('path');
+                
+                // Validação Crítica: Só aceita caminhos que começam com "/" 
+                // e não contêm "//" (proteção contra open redirect para outros domínios)
+                if ($targetPath && str_starts_with($targetPath, '/') && !str_contains($targetPath, '//')) {
+                    return $targetPath;
+                }
+                return $indexUrl;
+            })(),
+
+            default => $indexUrl,
+        };
 
         $itemsCount = $this->shoppingListService->getItemsCount($booking);
         
@@ -140,6 +162,7 @@ class CatalogController extends AbstractController
             'workspaceProfile' => $profile,
             'catalog' => $catalog,
             'itemsCount' => $itemsCount,
+            'backUrl' => $backUrl
         ]);
     }
 }
