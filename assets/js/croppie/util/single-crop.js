@@ -110,7 +110,7 @@
             }
 
             function closeModal() {
-                /* $modal.modal('hide'); */
+                document.getElementById('crop-image-modal').close();
             }
 
             if (typeof Croppie !== 'undefined') {
@@ -213,6 +213,12 @@
                 }
 
                 $modalBtnCropSave.on('click', function () {
+                    // Verificar se deu certo , caso nao retornar imediatamente
+                    if (!$cropReady.hasClass('ready')) {
+                        modalAlert("Por favor, selecione e carregue uma imagem antes de salvar.");
+                        return;
+                    }
+                    
                     $croppieContainer.croppie('result', {
                         type: 'canvas',
                         size: { width: viewPortSizes.width, height: viewPortSizes.height }

@@ -21,23 +21,6 @@
         ]
     }) }}
 
-    {% if booking.hasColors == false and booking.hasSizes == false %}
-        {% set alert_actions %}
-            <a href="{{ path('booking_manager.settings.index') }}" 
-            class="text-[11px] font-bold text-amber-600 hover:text-amber-700 dark:text-amber-400 flex items-center gap-1 transition-colors uppercase tracking-wider">
-                Configurar Extensões
-                {{ ux_icon('lucide:arrow-right', { class: 'size-3' }) }}
-            </a>
-        {% endset %}
-
-        {{ alert.render(
-            'warning',
-            'Extensões Desativadas',
-            'Ative as extensões de <b>cores</b> e <b>tamanhos</b> nas configurações para adicionar essas opções personalizadas aos seus itens reserváveis.',
-            alert_actions
-        ) }}
-    {% endif %}
-
     <div class="space-y-10 divide-y divide-gray-200 dark:divide-white/10">
         <div class="singleCrop mt-12">
             {{ form_start(form, {
