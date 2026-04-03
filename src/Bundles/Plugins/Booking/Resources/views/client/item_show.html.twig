@@ -16,12 +16,24 @@
         { 'title': item.name }
     ] %}
 
+	{% set cart_action %}
+	<a href="{{ path('booking_client.shopping_list.index', { 'workspace_profile_slug': workspaceProfile.getSlug() }) }}" class="group relative flex items-center justify-center size-10 rounded-xl hover:bg-slate-100 dark:hover:bg-zinc-900 transition-all duration-300" title="Minha Lista">
+
+		<div class="relative">
+			{{ ux_icon('lucide:shopping-bag', { class: 'size-6 text-slate-500 group-hover:text-zinc-900 transition-colors' }) }}
+			<span class="absolute -top-2 -right-2 flex h-4.5 min-w-[18px] px-1 items-center justify-center rounded-full bg-zinc-900 text-[9px] text-white font-black antialiased shadow-sm">
+				{{ itemsCount|default(0) > 99 ? '99+' : itemsCount|default(0) }}
+			</span>
+		</div>
+	</a>
+	{% endset %}
+
     {{ ui.page_header({
         'title': item.name,
         'back_url': backUrl,
         'urlLogo': commercial_logo_path(workspaceProfile),
         'breadcrumbs': breadcrumbs,
-        'actions_html': cart_action|default(null)
+        'actions_html': cart_action
     }) }}
 
 	{# Conteúdo do Item #}

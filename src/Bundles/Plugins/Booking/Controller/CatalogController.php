@@ -36,17 +36,27 @@ class CatalogController extends AbstractController
     #[Route(name: 'index', methods: ['GET'])]
     public function index(Request $request): Response
     {
+        // Obter o termo de busca da query string. Use um valor default null.
+        $searchQuery = $request->query->get('q');
+        $categoryId = $request->query->getInt('category') ?: null;
+        $pageNumber = $request->query->getInt('page_number', 1);
+        $isHomepage = empty($searchQuery) && null === $categoryId && $pageNumber === 1;
+
         $catalog = $this->bookingProvider->getCatalog();
         $paginatedItems = $this->catalogService->getPaginatedItems(
             $catalog, 
             $request,
-            null
+            null,
+            null,
+            $searchQuery,
+            $categoryId
         );
 
         // Contagem atual vs Limite do YAML
         $currentCount = $catalog->getItems()->count();
         $maxItems = $this->bookingConfig->getCatalogMaxItems();
         $limitReached = $currentCount >= $maxItems;
+        $categories = $catalog->getCategories();
 
         return $this->render('@BookingPlugin/catalog/index.html.twig', [
             'catalogItems' =>  $paginatedItems['items'],
@@ -54,6 +64,10 @@ class CatalogController extends AbstractController
             'limitReached' => $limitReached,
             'maxItems' => $maxItems,
             'currentCount' => $currentCount,
+            'categories' => $categories,
+            'selectedCategoryId' => $categoryId,
+            'searchQuery' => $searchQuery,
+            'isHomepage' => $isHomepage
         ]);
     }
 
