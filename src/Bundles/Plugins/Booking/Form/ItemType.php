@@ -153,7 +153,7 @@ class ItemType extends AbstractType
                 'attr' => [
                     'data-amount' => true
                 ],
-                'help' => $isLocked ? 'Tipo bloqueado: existem clientes com este item na lista de compras.' : null,
+                'help' => $isLocked ? 'Preço bloqueado: existem clientes com este item na lista de compras.' : null,
                 'constraints' => [
                     new NotBlank(message: 'O valor não pode estar em branco.'),
                     new GreaterThanOrEqual(
@@ -189,7 +189,7 @@ class ItemType extends AbstractType
                 'choices' => UnitType::cases(),
                 'choice_label' => fn (UnitType $choice) => $choice->getTranslatedName(),
                 'choice_value' => fn (?UnitType $choice) => $choice?->value,
-                'help' => $isLocked ? 'Preço bloqueado: existem clientes com este item na lista de compras.' : null,
+                'help' => $isLocked ? 'Tipo bloqueado: existem clientes com este item na lista de compras.' : null,
             ])
             ->add('minQuantity', TextType::class, [
                 'label' => 'Mín. por pedido',
@@ -250,7 +250,8 @@ class ItemType extends AbstractType
             ->add('isAvailable', CheckboxType::class, [
                 'label' => 'Disponível',
                 'required' => false,
-                'help' => 'Desmarque para ocultar este item do catálogo sem excluí-lo.',
+                'disabled' => $isLocked,
+                'help' => $isLocked ? 'Disponibilidade bloqueada: existem clientes com este item na lista de compras.' : 'Desmarque para ocultar este item do catálogo sem excluí-lo.',
             ])    
             ->add('submit', SubmitType::class, [
                 'label' => 'Salvar',

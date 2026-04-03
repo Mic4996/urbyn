@@ -7,17 +7,39 @@
 {% endblock %}
 
 {% block content %}
+
+	{% set selectedCat = selectedCategoryId ? categories|filter(c => c.id == selectedCategoryId)|first : null %}
+	{% set catalogRoute = app.request.attributes.get('_route') %}
+	{% set baseParams = app.request.attributes.get('_route_params')|merge(app.request.query.all) %}
+
+	{# Lógica de Breadcrumbs #}
+	{% if not selectedCat %}
+		{% set breadcrumbs = [
+            { title: 'Booking', route: 'booking_manager.catalog.index' },
+            { title: 'Catálogo', route: null },
+            { title: null, route: null }
+        ] %}
+	{% else %}
+		{% set breadcrumbs = [{ 'title': 'Catálogo', 'route': catalogRoute, 'params': baseParams|merge({'category': null, 'q': null}) }] %}
+		{% if selectedCat.parent %}
+			{% set breadcrumbs = breadcrumbs|merge([{ 'title': selectedCat.parent.name, 'route': catalogRoute, 'params': baseParams|merge({'category': selectedCat.parent.id, 'q': null}) }]) %}
+		{% endif %}
+		{% set breadcrumbs = breadcrumbs|merge([{ 'title': selectedCat.name }]) %}
+	{% endif %}
+
 	<div class="w-full pt-4 pb-2 sm:pb-4">
 
 		{{ include('partials/_page_header.html.twig', {
         route_name: 'wpc.index',
-        title: 'Catálogo',
-        breadcrumbs: [
+        title: selectedCat ? selectedCat.name : (searchQuery ? 'Resultados' : 'Catálogo'),
+        breadcrumbs: breadcrumbs
+    }) }}
+
+    {# [
             { title: 'Perfil Comercial', route: 'wpc.index'},
             { title: 'Booking', route: null },
             { title: null, route: null }
-        ]
-    }) }}
+        ] #}
 
 		<div
 			class="py-6">
@@ -34,15 +56,15 @@
 				</div>
 			{% endif %}
 
-			{% set currentCatId = app.request.query.get('category') %}
+			{# {% set selectedCategoryId = app.request.query.get('category') %} #}
 
-			<form action="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}" method="GET">
-				<div class="flex items-stretch mb-3">
+			<form action="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')) }}" method="GET" data-turbo="false">
+				<div class="flex flex-wrap gap-3 items-stretch mb-3">
 					<div class="relative flex-shrink-0">
-						<select name="category" onchange="this.form.submit()" class="h-full rounded-l-xl border border-r-0 border-zinc-200 bg-zinc-50 px-3 pr-8 text-xs font-bold text-zinc-600 appearance-none focus:ring-0 focus:border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 dark:text-zinc-400 transition-colors cursor-pointer">
+						<select name="category" onchange="this.form.submit()" class="{{ ui_select_classes() }}">
 							<option value="">Todas Categorias</option>
 							{% for cat in categories %}
-								<option value="{{ cat.id }}" {{ currentCatId == cat.id ? 'selected' : '' }}>
+								<option value="{{ cat.id }}" {{ selectedCategoryId == cat.id ? 'selected' : '' }}>
 									{{ cat.parent ? '↳ ' : '' }}{{ cat.name }}
 								</option>
 							{% endfor %}
@@ -51,7 +73,7 @@
 
 					{# Campo de Busca #}
 					<div class="relative flex-grow">
-						<input type="search" name="q" value="{{ searchQuery }}" placeholder="Buscar no catálogo..." class="block w-full h-full rounded-r-xl border border-zinc-200 bg-white px-3 py-2.5 pl-10 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 focus:outline-none dark:bg-zinc-900/50 dark:text-zinc-100 dark:border-zinc-700 dark:placeholder-zinc-500 transition-all">
+						<input type="search" name="q" value="{{ searchQuery }}" placeholder="Buscar no catálogo..." class="{{ ui_input_classes('pl-10') }}">
 
 						<div class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-zinc-400">
 							{{ ux_icon('lucide:search', { class: 'size-4' }) }}
@@ -127,6 +149,12 @@
 						</li>
 					{% endfor %}
 				</ul>
+                {% if not isHomepage %}
+					<a href="{{ path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params')|merge({'category': null, 'q': null})) }}" class="mt-4 inline-flex items-center gap-2 text-sm text-zinc-600 hover:text-zinc-900 transition-colors">
+                        {{ ux_icon('lucide:arrow-left', { class: 'size-4' }) }}
+                        Voltar ao inicio
+					</a>
+				{% endif %}
 			{% else %}
 				{# Container do Empty State - Backend #}
 				<div class="py-12">
@@ -141,14 +169,14 @@
             buttonIcon: 'lucide:rotate-ccw'
         ) }}
 
-					{% elseif currentCatId %}
+					{% elseif selectedCategoryId %}
 						{# Cenário: Categoria selecionada está vazia #}
 						{{ alert.empty_state(
             title: 'Categoria vazia',
             description: 'Você ainda não associou nenhum item a esta categoria.',
             icon: 'lucide:tag',
             buttonText: 'Adicionar Item nesta Categoria',
-            url: path('booking_manager.catalog.new_item', { category_id: currentCatId }),
+            url: path('booking_manager.catalog.new_item', { category_id: selectedCategoryId }),
             buttonIcon: 'lucide:plus'
         ) }}
 

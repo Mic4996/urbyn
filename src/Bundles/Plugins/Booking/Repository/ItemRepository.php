@@ -33,26 +33,21 @@ class ItemRepository extends ServiceEntityRepository
     ): array {
 
         $queryBuilder = $this->createQueryBuilder('i')
+            ->leftJoin('i.category', 'c') // Faz o join uma única vez aqui
+            ->addSelect('c') // já traz os dados da categoria p/ evitar lazy loading
             ->where('i.catalog = :catalog')
             ->setParameter('catalog', $catalog);
 
-        // LÓGICA DE EXCLUSÃO DE DESTAQUES ---
-        // Se estivermos na Home limpa, removemos itens de categorias "featured"
         if ($excludeFeatured) {
-            $queryBuilder->innerJoin('i.category', 'c')
-                ->andWhere('c.featured = :isNotFeatured')
-                ->setParameter('isNotFeatured', false);
+            $queryBuilder->andWhere($queryBuilder->expr()->orX(
+                'i.category IS NULL',
+                'c.featured = :isNotFeatured'
+            ))->setParameter('isNotFeatured', false);
         }
 
-        // Filtro de Categoria Específica
         if ($categoryId) {
-            // Se já fizemos o join acima, não precisamos fazer de novo
-            if (!$excludeFeatured) {
-                $queryBuilder->andWhere('i.category = :categoryId');
-            } else {
-                $queryBuilder->andWhere('c.id = :categoryId');
-            }
-            $queryBuilder->setParameter('categoryId', $categoryId);
+            $queryBuilder->andWhere('c.id = :categoryId')
+                        ->setParameter('categoryId', $categoryId);
         }
 
         // Busca textual

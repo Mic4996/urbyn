@@ -551,7 +551,7 @@
                                         </span>
 
                                         {# Atributos (Cor/Tamanho) #}
-                                        {% if item.itemColor or item.itemSize %}
+                                        {% if (item.itemColor is defined and item.itemColor) or (item.itemSize is defined and item.itemSize) %}
                                             <div class="flex items-center gap-2">
                                                 {% if item.itemColor %}
                                                     <span class="flex items-center gap-1.5 text-[10px] font-bold text-gray-400 uppercase tracking-tight">

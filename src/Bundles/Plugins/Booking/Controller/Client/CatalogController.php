@@ -34,8 +34,8 @@ class CatalogController extends AbstractController
         $catalog = $booking->getCatalog();
 
         // Obter o termo de busca da query string. Use um valor default null.
-        $searchQuery = $request->query->get('q');
-        $categoryId = $request->query->getInt('category') ?: null;
+        $searchQuery = $request->query->get('q', null);
+        $categoryId = $request->query->get('category', null);
         $pageNumber = $request->query->getInt('page_number', 1);
         $isHomepage = empty($searchQuery) && null === $categoryId && $pageNumber === 1;
 
@@ -48,7 +48,7 @@ class CatalogController extends AbstractController
             isAvailable: true,
             list: $list,
             searchQuery: $searchQuery,
-            categoryId: $categoryId,
+            categoryId: (int)$categoryId,
             excludeFeatured: $isHomepage
         );
 

@@ -104,17 +104,16 @@
 								<span class="text-[10px] font-black uppercase tracking-widest text-gray-400">Dúvidas ou urgências?</span>
 
 								{% set isWhatsapp = profile.contact.phoneIsWhatsapp %}
-								{% set phoneRaw = profile.contact.getPhone(false) %}
-								{% set phoneFormatted = profile.contact.getPhone(true) %}
+								{% set phone = profile.contact.phone %}
 
-								<a href="{{ isWhatsapp ? 'https://wa.me/' ~ phoneRaw : 'tel:' ~ phoneRaw }}" target="_blank" class="flex items-center gap-2.5 px-6 py-2.5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-full shadow-sm hover:shadow-zinc-200 dark:hover:shadow-none hover:-translate-y-0.5 transition-all group">
+								<a href="{{ isWhatsapp ? 'https://wa.me/' ~ phone : 'tel:' ~ phone }}" target="_blank" class="flex items-center gap-2.5 px-6 py-2.5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-full shadow-sm hover:shadow-zinc-200 dark:hover:shadow-none hover:-translate-y-0.5 transition-all group">
 
 									<div class="p-1 bg-zinc-50 dark:bg-zinc-800/30 rounded-full group-hover:bg-zinc-100 transition-colors">
 										{{ ux_icon(isWhatsapp ? 'lucide:message-circle' : 'lucide:phone', {class: 'size-3.5 text-zinc-900 dark:text-zinc-300'}) }}
 									</div>
 
-									<span class="text-xs font-bold text-gray-700 dark:text-gray-200">
-										{{ phoneFormatted }}
+									<span class="text-xs font-bold text-gray-700 dark:text-gray-200" data-phone-format>
+										{{ phone }}
 									</span>
 								</a>
 							</div>

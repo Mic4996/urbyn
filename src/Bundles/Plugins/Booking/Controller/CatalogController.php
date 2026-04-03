@@ -13,6 +13,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Plugins\Booking\Form\ItemType;
 use App\Bundles\Plugins\Booking\Provider\BookingProvider;
+use App\Bundles\Plugins\Booking\Repository\CategoryRepository;
 use App\Bundles\Plugins\Booking\Service\ShoppingListService;
 use App\Context\AccessContext;
 use App\Exception\UserFacingException;
@@ -37,8 +38,8 @@ class CatalogController extends AbstractController
     public function index(Request $request): Response
     {
         // Obter o termo de busca da query string. Use um valor default null.
-        $searchQuery = $request->query->get('q');
-        $categoryId = $request->query->getInt('category') ?: null;
+        $searchQuery = $request->query->get('q', null);
+        $categoryId = $request->query->get('category', null);
         $pageNumber = $request->query->getInt('page_number', 1);
         $isHomepage = empty($searchQuery) && null === $categoryId && $pageNumber === 1;
 
@@ -49,7 +50,7 @@ class CatalogController extends AbstractController
             null,
             null,
             $searchQuery,
-            $categoryId
+            (int)$categoryId
         );
 
         // Contagem atual vs Limite do YAML
@@ -72,7 +73,7 @@ class CatalogController extends AbstractController
     }
 
     #[Route('/new-item', name: 'new_item', methods: ['GET', 'POST'])]
-    public function new(Request $request): Response
+    public function new(Request $request, CategoryRepository $categoryRepository): Response
     {
         $catalog = $this->bookingProvider->getCatalog();
         $currentCount = $catalog->getItems()->count();
@@ -83,7 +84,18 @@ class CatalogController extends AbstractController
         }
 
         $booking = $this->bookingProvider->getBooking();
-        $form = $this->createForm(ItemType::class, new Item(), [
+        $newItem = new Item();
+        $categoryId = $request->query->get('category_id');
+        if ($categoryId) {
+            $category = $categoryRepository->findOneBy([
+                'id' => $categoryId,
+                'catalog' => $catalog
+            ]);
+            if ($category) {
+                $newItem->setCategory($category);
+            }
+        }
+        $form = $this->createForm(ItemType::class, $newItem, [
             'action' => $this->generateUrl('booking_manager.catalog.new_item'),
             'booking' => $booking,
             'current_image_proportion' => 'square'
