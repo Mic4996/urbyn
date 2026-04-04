@@ -45,7 +45,8 @@ if (!$dataId) {
     throw new \RuntimeException('Mercado Pago resource ID not found for signature validation', 400);
 }
 
-$manifest = "id:$dataId;request-id:$xRequestId;ts:$ts;";
+//$manifest = "id:$dataId;request-id:$xRequestId;ts:$ts;";
+$manifest = "id:$dataId;ts:$ts;";
 
         $sha = hash_hmac('sha256', $manifest, $webhookSecret);
 
