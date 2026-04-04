@@ -33,6 +33,7 @@ class MercadoPagoPaymentHandler implements EventHandlerInterface
         $resourceId = $event['data']['id'] ?? $event['id'] ?? null;
 
         if (!$resourceId) {
+            $this->checkoutLogger->debug('[MP Webhook] Notificação ignorada: ID ausente.', ['payload' => $event]);
             return new Response('ID não encontrado', Response::HTTP_OK);
         }
 

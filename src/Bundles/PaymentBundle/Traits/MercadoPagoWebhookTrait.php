@@ -35,11 +35,13 @@ trait MercadoPagoWebhookTrait
         $dataId = $content['data']['id'] ?? $request->query->get('data_id') ?? $content['id'] ?? null;
 
         if (!$dataId) {
-            throw new RuntimeException('Resource ID not found', 400);
+            // Em vez de throw, apenas logue como INFO ou ignore silenciosamente
+            // para evitar poluir o log de produção.
+            $this->checkoutLogger->info('[MP Webhook] Assinatura ignorada: Payload sem ID de recurso.');
+            return; 
         }
 
-        // CORREÇÃO: O template exato do manifesto deve ser este:
-        // id:[data.id];request-id:[x-request-id];ts:[ts];
+        // O template exato do manifesto
         $manifest = "id:{$dataId};request-id:{$xRequestId};ts:{$ts};";
 
         $sha = hash_hmac('sha256', $manifest, $webhookSecret);
