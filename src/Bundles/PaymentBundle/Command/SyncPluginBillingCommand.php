@@ -9,6 +9,7 @@ use App\Command\Cron\CronCommandInterface;
 use App\Entity\Subscription;
 use App\Repository\SubscriptionRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -16,6 +17,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 #[AsCommand(
     name: 'urbyn:billing:sync-plugins',
@@ -29,7 +31,9 @@ class SyncPluginBillingCommand extends Command implements CronCommandInterface
         private readonly PluginInstallationRepository $pluginRepo,
         private readonly WorkspaceProfileRepository $profileRepo,
         private readonly InvoiceService $invoiceService,
-        private readonly EntityManagerInterface $em
+        private readonly EntityManagerInterface $em,
+        #[Target('monolog.logger.cron')]
+        private readonly LoggerInterface $cronLogger
     ) {
         parent::__construct();
     }
@@ -107,14 +111,23 @@ class SyncPluginBillingCommand extends Command implements CronCommandInterface
                             $customerStripeId,
                             $description
                         ));
-                        $processedAny = true; // Simula sucesso para log
+                        $processedAny = true;
                     } else {
                         $success = $this->invoiceService->addInvoiceItem($customerStripeId, $amountInCents, $description);
 
                         if ($success) {
                             $installation->setLastPaymentAt(new \DateTimeImmutable());
+                            $this->cronLogger->info(sprintf(
+                                '[Billing Sync] %d cents adicionados à fatura de %s (Plugin: %s)',
+                                $amountInCents, $customerStripeId, $pluginName
+                            ));
                             $processedAny = true;
                             $io->writeln(sprintf(' <info>[OK]</info> %s: %d cents adicionados.', $customerStripeId, $amountInCents));
+                        }else{
+                            $this->cronLogger->error(sprintf(
+                                '[Billing Sync] FALHA ao adicionar item de fatura para %s. Valor: %d',
+                                $customerStripeId, $amountInCents
+                            ));
                         }
                     }
                 }

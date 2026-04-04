@@ -2,6 +2,7 @@ monolog:
     channels:
         - deprecation
         - checkout
+        - cron
 
 when@dev:
     monolog:
@@ -39,6 +40,13 @@ when@prod:
                 path: "%kernel.logs_dir%/checkout_%kernel.environment%.log"
                 level: debug
                 channels: [checkout]
+                
+            # Canal de Automação (Commands/Crons)
+            cron:
+                type: stream
+                path: "%kernel.logs_dir%/cron_%kernel.environment%.log"
+                level: info
+                channels: [cron]
 
             # Handler para capturar erros gerais em arquivo (Backup do Forge)
             app_log:

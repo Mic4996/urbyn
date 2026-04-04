@@ -6,12 +6,14 @@ use App\Bundles\PaymentBundle\Repository\PaymentRefundRepository;
 use App\Bundles\PaymentBundle\Message\ExecuteRefundMessage;
 use App\Command\Cron\CronCommandInterface;
 use App\Enum\ActionSource;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 #[AsCommand(
@@ -23,7 +25,9 @@ class RetryRefundsCommand extends Command implements CronCommandInterface
 {
     public function __construct(
         private readonly PaymentRefundRepository $refundRepository,
-        private readonly MessageBusInterface $bus
+        private readonly MessageBusInterface $bus,
+        #[Target('monolog.logger.cron')]
+        private readonly LoggerInterface $cronLogger
     ) {
         parent::__construct();
     }
@@ -70,6 +74,13 @@ class RetryRefundsCommand extends Command implements CronCommandInterface
                 ActionSource::SYSTEM, // Marcamos como SYSTEM pois é um retry automático
                 'Tentativa automática de estorno (Retry Scheduled).',
                 $refund->getAmount()
+            ));
+
+            $this->cronLogger->info(sprintf(
+                '[Refund Retry] Estorno #%d (Pagamento #%d) reenviado para fila. Tentativa: %d',
+                $refund->getId(),
+                $refund->getPayment()->getId(),
+                $refund->getAttempts()
             ));
 
             $io->writeln(sprintf(

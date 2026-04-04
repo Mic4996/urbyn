@@ -16,14 +16,10 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * COMANDO DE MANUTENÇÃO DE PEDIDOS EXPIRADOS
- * * Instruções para o Servidor (Crontab):
- * 1. Acesse o terminal do servidor (SSH).
- * 2. Digite: crontab -e
- * 3. Adicione a linha abaixo para rodar TODO MINUTO:
- * * * * * * php /caminho/para/o/projeto/bin/console urbyn:orders:check-expired >> /dev/null 2>&1
  */
 #[AsCommand(
     name: 'urbyn:orders:check-expired',
@@ -35,7 +31,8 @@ class CheckExpiredOrdersCommand extends Command implements CronCommandInterface
     public function __construct(
         private readonly AbstractOrderRepository $orderRepository,
         private readonly AbstractOrderService $orderService,
-        private readonly LoggerInterface $logger
+        #[Target('monolog.logger.cron')]
+        private readonly LoggerInterface $cronLogger
     ) {
         parent::__construct();
     }
@@ -77,36 +74,38 @@ HELP
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-
-        // Busca os pedidos expirados (tanto confirmação quanto pagamento)
         $expiredOrders = $this->orderRepository->findExpiredOrdersForMaintenance();
 
         if (empty($expiredOrders)) {
             return Command::SUCCESS;
         }
 
-        $io->title('Manutenção Automática: Pedidos Expirados');
-        $io->note(sprintf('Processando %d pedidos.', count($expiredOrders)));
+        $this->cronLogger->info(sprintf('Iniciando limpeza de %d pedidos expirados.', count($expiredOrders)));
 
         foreach ($expiredOrders as $order) {
             try {
                 $reason = $this->resolveCancellationReason($order);
 
+                // Executamos o cancelamento
                 $this->orderService->cancel($order, $reason, ActionSource::SYSTEM);
 
-                $io->writeln(sprintf(
-                    ' <info>[%s]</info> #%d | Motivo: %s',
-                    strtoupper($order->getStatus()->value),
+                // Log de sucesso no canal CRON
+                $this->cronLogger->notice(sprintf(
+                    '[Cron] Pedido #%d cancelado com sucesso. Status anterior: %s. Motivo: %s',
                     $order->getId(),
+                    $order->getStatus()->value,
                     $reason
                 ));
+
+            } catch (\LogicException $e) {
+                // Erro de regra de negócio (ex: transição inválida)
+                $this->cronLogger->warning(sprintf('[Cron] Pulei pedido #%d: %s', $order->getId(), $e->getMessage()));
             } catch (\Exception $e) {
-                $this->logger->error(sprintf('Erro ao processar expiração do pedido #%d: %s', $order->getId(), $e->getMessage()));
-                continue;
+                // Erro grave (Banco fora, erro de código)
+                $this->cronLogger->error(sprintf('[Cron] FALHA CRÍTICA no pedido #%d: %s', $order->getId(), $e->getMessage()));
             }
         }
 
-        $io->success('Processamento concluído.');
         return Command::SUCCESS;
     }
 

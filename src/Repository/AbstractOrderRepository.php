@@ -129,24 +129,14 @@ class AbstractOrderRepository extends ServiceEntityRepository
 
     public function findExpiredOrdersForMaintenance(): array
     {
-        $now = new \DateTime();
-
         return $this->createQueryBuilder('o')
-            ->where('(
-                o.status = :awaitingConfirmation AND (
-                    (o.scheduleType = :immediate AND o.scheduledAt <= :now) OR 
-                    (o.scheduleType = :scheduled AND o.scheduledAt <= :now)
-                )
-            )')
-            ->orWhere('(
-                o.status = :awaitingPayment AND 
-                o.scheduledAt <= :now
-            )')
-            ->setParameter('awaitingConfirmation', OrderStatus::AWAITING_CONFIRMATION)
-            ->setParameter('awaitingPayment', OrderStatus::AWAITING_PAYMENT)
-            ->setParameter('immediate', ScheduleType::IMMEDIATE)
-            ->setParameter('scheduled', ScheduleType::SCHEDULED)
-            ->setParameter('now', $now)
+            ->where('o.scheduledAt <= :now')
+            ->andWhere('o.status IN (:statuses)')
+            ->setParameter('now', new \DateTime())
+            ->setParameter('statuses', [
+                OrderStatus::AWAITING_CONFIRMATION,
+                OrderStatus::AWAITING_PAYMENT
+            ])
             ->getQuery()
             ->getResult();
     }

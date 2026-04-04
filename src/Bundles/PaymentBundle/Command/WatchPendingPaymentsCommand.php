@@ -5,12 +5,14 @@ namespace App\Bundles\PaymentBundle\Command;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Bundles\PaymentBundle\Service\PaymentSyncService;
 use App\Command\Cron\CronCommandInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 #[AsCommand(
     name: 'urbyn:payments:watch',
@@ -21,7 +23,9 @@ class WatchPendingPaymentsCommand extends Command implements CronCommandInterfac
 {
     public function __construct(
         private readonly PaymentRepository $paymentRepository,
-        private readonly PaymentSyncService $syncService
+        private readonly PaymentSyncService $syncService,
+        #[Target('monolog.logger.cron')]
+        private readonly LoggerInterface $cronLogger
     ) {
         parent::__construct();
     }
@@ -49,23 +53,34 @@ class WatchPendingPaymentsCommand extends Command implements CronCommandInterfac
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        
-        // Buscamos pagamentos PENDING com mais de 10 minutos de vida
         $stalePayments = $this->paymentRepository->findStalePendingPayments(10);
 
         if (empty($stalePayments)) {
-            $io->success('Nenhum pagamento pendente estagnado encontrado.');
             return Command::SUCCESS;
         }
 
-        $io->note(sprintf('Encontrados %d pagamentos para sincronização ativa.', count($stalePayments)));
+        $this->cronLogger->info(sprintf(
+            '[Payments Watch] Iniciando sincronização ativa de %d pagamentos estagnados.', 
+            count($stalePayments)
+        ));
 
         foreach ($stalePayments as $payment) {
-            $this->syncService->sync($payment);
-            $io->writeln(sprintf(' <info>[OK]</info> Sincronização disparada para o Pagamento ID: %d', $payment->getId()));
+            try {
+                $this->syncService->sync($payment);
+                
+                $this->cronLogger->debug(sprintf(
+                    '[Payments Watch] Mensagem de sync enviada para Fila: ID %d (Gateway: %s)',
+                    $payment->getId(),
+                    $payment->getGateway()->value
+                ));
+            } catch (\Exception $e) {
+                $this->cronLogger->error(sprintf(
+                    '[Payments Watch] Erro ao despachar sync para pagamento #%d: %s',
+                    $payment->getId(),
+                    $e->getMessage()
+                ));
+            }
         }
-
-        $io->success('Processo de monitoramento concluído.');
 
         return Command::SUCCESS;
     }

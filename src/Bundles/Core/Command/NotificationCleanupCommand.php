@@ -4,6 +4,7 @@ namespace App\Bundles\Core\Command;
 
 use App\Bundles\Core\Repository\NotificationRepository;
 use App\Command\Cron\CronCommandInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -11,14 +12,10 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * COMANDO DE LIMPEZA DO PROJETO
- * * Instruções para o Servidor (Crontab):
- * 1. Acesse o terminal do servidor (SSH).
- * 2. Digite: crontab -e
- * 3. Adicione a linha abaixo para rodar todo domingo à meia-noite:
- * 0 0 * * 0 php /caminho/para/o/projeto/bin/console app:notifications:cleanup --days=30 >> /dev/null 2>&1
  */
 #[AsCommand(
     name: 'app:notifications:cleanup',
@@ -28,7 +25,9 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 class NotificationCleanupCommand extends Command implements CronCommandInterface
 {
     public function __construct(
-        private readonly NotificationRepository $notificationRepository
+        private readonly NotificationRepository $notificationRepository,
+        #[Target('monolog.logger.cron')]
+        private readonly LoggerInterface $cronLogger
     ) {
         parent::__construct();
     }
@@ -80,9 +79,10 @@ HELP
 
         try {
             $deletedCount = $this->notificationRepository->deleteOldNotifications($days);
+            $this->cronLogger->info(sprintf('[Cleanup] Limpeza semanal concluída. %d notificações removidas (> %d dias).', $deletedCount, $days));
             $io->success(sprintf('Limpeza concluída! %d registros removidos com sucesso.', $deletedCount));
         } catch (\Exception $e) {
-            $io->error('Erro ao executar limpeza: ' . $e->getMessage());
+            $this->cronLogger->error('[Cleanup] Falha ao limpar notificações: ' . $e->getMessage());
             return Command::FAILURE;
         }
 
