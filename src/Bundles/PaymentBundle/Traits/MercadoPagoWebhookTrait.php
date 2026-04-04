@@ -30,11 +30,23 @@ trait MercadoPagoWebhookTrait
             throw new RuntimeException('Invalid Mercado Pago signature format', 400);
         }
 
-        // O Mercado Pago exige validar o ID do recurso que vem na Query
-        $dataId = $request->query->get('data.id') ?? json_decode($request->getContent(), true)['data']['id'] ?? null;
-        
-        // Template de verificação conforme doc oficial do MP
-        $manifest = "id:$dataId;request-id:$xRequestId;ts:$ts;";
+// 1. Tenta pegar da Query String (comum em Webhooks do MP)
+$dataId = $request->query->get('data_id') ?? $request->query->get('id');
+
+// 2. Se não achou na Query, tenta no Body JSON
+if (!$dataId) {
+    $content = json_decode($request->getContent(), true);
+    // Tenta no padrão 'data.id' ou no 'id' raiz
+    $dataId = $content['data']['id'] ?? $content['id'] ?? null;
+}
+
+// 3. O MANIFEST PRECISA DO ID (Sem ele, o hash morre)
+if (!$dataId) {
+    throw new \RuntimeException('Mercado Pago resource ID not found for signature validation', 400);
+}
+
+$manifest = "id:$dataId;request-id:$xRequestId;ts:$ts;";
+
         $sha = hash_hmac('sha256', $manifest, $webhookSecret);
 
         if (!hash_equals($hash, $sha)) {
