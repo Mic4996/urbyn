@@ -66,17 +66,24 @@ final class SyncMercadoPagoPaymentHandler
 
             $newStatus = $this->mapStatus($mpPayment->status);
 
-            // Reutilizamos as mensagens de processamento que já criamos!
+            // Identificadores para as mensagens
+            $localId = $payment->getId();
+            $remoteId = $mpPayment->mpId;
+            $sessionId = $payment->getGatewaySessionId();
+
             match ($newStatus) {
                 PaymentStatus::PAID => $this->bus->dispatch(new ProcessApprovedPaymentMessage(
-                    $payment->getId(), $mpPayment->mpId, Gateway::MERCADOPAGO, $payment->getStatus() 
+                    $localId, (string) $remoteId, Gateway::MERCADOPAGO, $payment->getStatus() 
                 )),
-                PaymentStatus::EXPIRED => $this->bus->dispatch(new ProcessExpiredPaymentMessage(
-                    $payment->getId(), $payment->getGatewaySessionId(), Gateway::MERCADOPAGO
-                )),
-                PaymentStatus::CANCELED => $this->bus->dispatch(new ProcessCanceledPaymentMessage(
-                    $payment->getId(), $payment->getGatewaySessionId(), Gateway::MERCADOPAGO
-                )),
+                
+                PaymentStatus::EXPIRED => $sessionId ? $this->bus->dispatch(new ProcessExpiredPaymentMessage(
+                    $localId, (string) $sessionId, Gateway::MERCADOPAGO
+                )) : $this->logger->warning("[MP Sync] Falha ao expirar: SessionId nulo no Pagamento #$localId"),
+
+                PaymentStatus::CANCELED => $sessionId ? $this->bus->dispatch(new ProcessCanceledPaymentMessage(
+                    $localId, (string) $sessionId, Gateway::MERCADOPAGO
+                )) : $this->logger->warning("[MP Sync] Falha ao cancelar: SessionId nulo no Pagamento #$localId"),
+
                 default => null
             };
 
