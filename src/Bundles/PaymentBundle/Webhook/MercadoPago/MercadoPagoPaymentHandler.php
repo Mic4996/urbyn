@@ -18,7 +18,7 @@ class MercadoPagoPaymentHandler implements EventHandlerInterface
         private readonly MessageBusInterface $bus,
         private readonly MercadoPagoPaymentService $mpPaymentService,
         private readonly MercadoPagoGatewayConfig $mpConfig,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $checkoutLogger,
     ) {}
 
     public function supports(string $eventType): bool
@@ -29,7 +29,7 @@ class MercadoPagoPaymentHandler implements EventHandlerInterface
 
     public function handle(mixed $event): Response
     {
-        $this->logger->info('[MP Webhook] Notificação recebida', ['payload' => $event]);
+        $this->checkoutLogger->info('[MP Webhook] Notificação recebida', ['payload' => $event]);
         $resourceId = $event['data']['id'] ?? $event['id'] ?? null;
 
         if (!$resourceId) {
@@ -39,12 +39,12 @@ class MercadoPagoPaymentHandler implements EventHandlerInterface
         // Obter pagamento na api
        $payment = $this->mpPaymentService->fetchPaymentById($resourceId, $this->mpConfig->getAccessToken());
        if (!$payment) {
-           $this->logger->info('[MP Webhook] Pagamento não encontrado no Mercado Pago.', ['id' => $resourceId]);
+           $this->checkoutLogger->info('[MP Webhook] Pagamento não encontrado no Mercado Pago.', ['id' => $resourceId]);
            return new Response('OK', Response::HTTP_OK);
        }
 
        if (!$payment->external_reference) {
-           $this->logger->info('[MP Webhook] Pagamento não possui referência externa .', ['id' => $resourceId]);
+           $this->checkoutLogger->info('[MP Webhook] Pagamento não possui referência externa .', ['id' => $resourceId]);
            return new Response('OK', Response::HTTP_OK);
        }
        

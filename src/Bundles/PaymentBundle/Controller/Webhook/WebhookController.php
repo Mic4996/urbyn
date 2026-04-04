@@ -23,7 +23,7 @@ class WebhookController extends AbstractController
     public function __construct(
         private readonly StripeGatewayConfig $stripeConfig,
         private readonly MercadoPagoGatewayConfig $mercadoPagoConfig,
-        private readonly LoggerInterface $logger,
+        private readonly LoggerInterface $checkoutLogger,
     ) {
     }
 
@@ -37,7 +37,7 @@ class WebhookController extends AbstractController
                 default => $this->unknownGatewayResponse($gateway),
             };
         } catch (\Throwable $e) {
-            $this->logger->error('[PaymentWebhookController] Erro ao processar webhook de pagamento', [
+            $this->checkoutLogger->error('[PaymentWebhookController] Erro ao processar webhook de pagamento', [
                 'gateway' => $gateway,
                 'error' => $e->getMessage(),
             ]);
@@ -54,14 +54,14 @@ class WebhookController extends AbstractController
 
             $data = json_decode($request->getContent(), true) ?? $request->query->all();
 
-            $this->logger->info('[PaymentWebhookController] Webhook do Mercado Pago validado e recebido', [
+            $this->checkoutLogger->info('[PaymentWebhookController] Webhook do Mercado Pago validado e recebido', [
                 'data' => $data,
             ]);
 
             return $webhookRegistry->processMercadoPagoEvent($data);
             
         } catch (RuntimeException $e) {
-            $this->logger->warning('[PaymentWebhookController] Assinatura do Mercado Pago inválida', [
+            $this->checkoutLogger->warning('[PaymentWebhookController] Assinatura do Mercado Pago inválida', [
                 'error' => $e->getMessage()
             ]);
             return new Response('Unauthorized', Response::HTTP_UNAUTHORIZED);
@@ -72,7 +72,7 @@ class WebhookController extends AbstractController
     {
         $event = $this->getStripeEvent($request, $this->stripeConfig->getWebhookSecret());
 
-        $this->logger->info('[PaymentWebhookController] Webhook de pagamento do Stripe recebido', [
+        $this->checkoutLogger->info('[PaymentWebhookController] Webhook de pagamento do Stripe recebido', [
             'event_type' => $event->type,
             'event_id'   => $event->id,
         ]);
@@ -82,7 +82,7 @@ class WebhookController extends AbstractController
 
     private function unknownGatewayResponse(string $gateway): Response
     {
-        $this->logger->warning('[PaymentWebhookController] Tentativa de webhook de gateway desconhecido', [
+        $this->checkoutLogger->warning('[PaymentWebhookController] Tentativa de webhook de gateway desconhecido', [
             'gateway' => $gateway,
         ]);
 
