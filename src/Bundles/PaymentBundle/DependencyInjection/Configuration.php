@@ -26,19 +26,21 @@ class Configuration implements ConfigurationInterface
                 ->end()
 
                 /*
-                 * Taxas globais da plataforma
-                 */
+                * Taxas globais da plataforma
+                */
                 ->arrayNode('fees')
                     ->addDefaultsIfNotSet()
                     ->children()
-                        ->floatNode('platform_fee_percent')
+                        ->scalarNode('platform_fee_percent')
                             ->defaultValue(1.0)
-                            ->info('Porcentagem da taxa da plataforma (ex: 1.0 = 1%)')
+                            ->info('Porcentagem da taxa da plataforma (ex: 1.80 = 1.8%)')
                         ->end()
-                        ->integerNode('platform_fee_fixed')
+                        
+                        ->scalarNode('platform_fee_fixed')
                             ->defaultValue(95)
                             ->info('Taxa fixa da plataforma (ex: 95 = R$ 0,95)')
                         ->end()
+
                         ->scalarNode('currency')
                             ->defaultValue('BRL')
                             ->info('Moeda padrão usada para as taxas.')
@@ -60,7 +62,7 @@ class Configuration implements ConfigurationInterface
                             ->defaultValue(60)
                             ->info('Duração em minutos antes que a sessão de checkout expire.')
                         ->end()
-                        ->integerNode('min_order_value_cents')
+                        ->scalarNode('min_order_value_cents')
                             ->defaultValue(200)
                             ->info('Valor mnimo do pedido em centavos. Pedidos com valor total abaixo deste não serão processados.')
                         ->end()
