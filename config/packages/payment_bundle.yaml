@@ -4,9 +4,9 @@ payment_bundle:
     default_gateway: 'stripe'
 
     fees:
-        platform_fee_percent: 1.80
-        platform_fee_fixed: 95
-        currency: 'BRL'
+        platform_fee_percent: '%env(PLATFORM_FEE_PERCENT)%'
+        platform_fee_fixed: '%env(PLATFORM_FEE_FIXED)%'
+        currency: '%env(PLATFORM_CURRENCY)%'
 
     checkout:
         max_attempts_per_order: 3
