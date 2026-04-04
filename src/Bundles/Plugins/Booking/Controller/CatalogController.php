@@ -185,6 +185,13 @@ class CatalogController extends AbstractController
     public function delete(Request $request, Item $item): Response
     {
         try {
+
+            $booking = $this->bookingProvider->getBooking();
+            if ($item->getCatalog() !== $booking->getCatalog()) {
+                $this->addFlash(Toast::ERROR, 'Item não encontrado no seu catálogo.');
+                return $this->redirectToRoute('booking_manager.catalog.index');
+            }
+
             if ($this->isCsrfTokenValid('delete' . $item->getId(), $request->request->get('_token'))) {
                 $this->catalogService->deleteItem($item);
                 $this->addFlash(Toast::SUCCESS, 'Item removido com sucesso!');

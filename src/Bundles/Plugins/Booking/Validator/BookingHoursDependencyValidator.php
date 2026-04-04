@@ -30,7 +30,7 @@ class BookingHoursDependencyValidator implements WorkspaceHoursValidatorInterfac
 
         if (in_array($targetHourType, $forbiddenModes)) {
             throw new BookingConfigurationException(
-                'O Plugin Booking está com agendamento ativo. Desative o agendamento no plugin antes de alterar o modo de funcionamento.'
+                'O Plugin Booking está com agendamento ativo. Desative o agendamento no plugin antes de alterar o tipo de horário.'
             );
         }
 

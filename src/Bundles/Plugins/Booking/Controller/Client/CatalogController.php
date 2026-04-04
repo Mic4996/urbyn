@@ -8,6 +8,7 @@ use App\Bundles\Plugins\Booking\Provider\BookingClientProvider;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
 use App\Bundles\Plugins\Booking\Service\ShoppingListItemFormFactory;
 use App\Bundles\Plugins\Booking\Service\ShoppingListService;
+use App\Support\UI\Toast;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -146,6 +147,12 @@ class CatalogController extends AbstractController
 
             default => $indexUrl,
         };
+
+        // Disponibilidade: Se o item estiver inativo, redireciona com aviso
+        if (!$item->isAvailable()) {
+            $this->addFlash(Toast::WARNING, 'Este item não está disponível no momento.');
+            return $this->redirect($backUrl);
+        }
 
         $itemsCount = $this->shoppingListService->getItemsCount($booking);
         

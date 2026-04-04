@@ -8,6 +8,8 @@ use App\Bundles\Plugins\Booking\Entity\ShoppingList;
 use App\Bundles\Plugins\Booking\File\Item\ImageManager;
 use App\Bundles\Plugins\Booking\Repository\ItemRepository;
 use App\Bundles\Core\Dto\Platform\{ShortcutItem};
+use App\Bundles\Plugins\Booking\Event\BeforeCatalogItemDeletedEvent;
+use App\Bundles\Plugins\Booking\Event\BeforeCatalogItemUpdatedEvent;
 use App\Bundles\Plugins\Booking\Repository\CategoryRepository;
 use App\Entity\Abstracts\AbstractOrder;
 use App\Exception\UserFacingException;
@@ -15,6 +17,7 @@ use App\Helper\RequestHelper;
 use App\Repository\AbstractOrderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,6 +29,7 @@ class CatalogService
         private readonly AbstractOrderRepository $orderRepository,
         private readonly CategoryRepository $categoryRepository,
         private readonly ItemRepository $itemRepository,
+        private readonly EventDispatcherInterface $dispatcher,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
     ) {}
@@ -80,12 +84,16 @@ class CatalogService
     {
         try {
             $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($item) {
+                $this->dispatcher->dispatch(new BeforeCatalogItemDeletedEvent($item), BeforeCatalogItemDeletedEvent::NAME);
                 // Remover a imagem associada, se existir
                 if ($item->getImagePath()) {
                     $this->imageManager->deleteFile($item->getImagePath());
                 }
                 $em->remove($item);
+                $em->flush();
             });
+        } catch (UserFacingException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             // Logar erro
             $this->logger->error('Erro ao processar o formulario de item reservável ', [
@@ -107,7 +115,13 @@ class CatalogService
         try {
             $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($item, $form, $request) {
                 $this->processValidForm($item, $form, $request);
+                // Veto de Atualização (valida se o estado pretendido é lícito)
+                $this->dispatcher->dispatch(new BeforeCatalogItemUpdatedEvent($item), BeforeCatalogItemUpdatedEvent::NAME);
+                
+                $em->flush();
             });
+        } catch (UserFacingException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             // Logar erro
             $this->logger->error('Erro ao processar o formulario de item reservável', [

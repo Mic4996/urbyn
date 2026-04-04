@@ -111,7 +111,7 @@ final class BookingKernel implements
         // Validação de estado antes da remoção
         if ($booking->isActive()) {
             throw new UserFacingException(
-                'O módulo de Reserva ainda está ativo. Para garantir a segurança dos seus dados, desative-o antes de realizar a desinstalação.'
+                'O catálogo ainda está ativo. Para garantir a segurança dos seus dados, desative-o antes de realizar a desinstalação.'
             );
         }
 

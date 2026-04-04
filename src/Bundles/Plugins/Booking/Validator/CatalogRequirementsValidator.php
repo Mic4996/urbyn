@@ -3,19 +3,25 @@
 namespace App\Bundles\Plugins\Booking\Validator;
 
 use App\Bundles\Core\Enum\Workspace\HourType;
+use App\Bundles\Core\Service\Workspace\WorkspaceUrlResolver;
 use App\Bundles\Plugins\Booking\Contract\BookingConfigurationValidatorInterface;
 use App\Bundles\Plugins\Booking\Entity\Booking;
 use App\Bundles\Plugins\Booking\Exception\BookingConfigurationException;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\Routing\RouterInterface;
 
 #[AutoconfigureTag('app.booking_configuration_validator')]
 class CatalogRequirementsValidator implements BookingConfigurationValidatorInterface
 {
-    public static function getPriority(): int { return 90; } // Roda logo após os horários
+    public function __construct(
+        private readonly WorkspaceUrlResolver $urlResolver,
+        private readonly RouterInterface $router
+    ){}
+
+    public static function getPriority(): int { return 90; }
 
     public function validate(Booking $booking, array $changeSet): void
     {
-        // Só validamos se o plugin estiver sendo ativado ou já estiver ativo
         $isAttemptingToActivate = $changeSet['isActive'] ?? false;
         
         if (!$isAttemptingToActivate && !$booking->isActive()) {
@@ -24,38 +30,31 @@ class CatalogRequirementsValidator implements BookingConfigurationValidatorInter
 
         $workspace = $booking->getWorkspace();
         $weekdayHours = $workspace->getWeekdayHour();
-
-        // Regra: Exige "Horário Selecionado" ou "Tempo Integral (24h)"
-        // Se estiver em modo "Sempre Fechado" ou algo incompatível, bloqueia.
-        $allowedModes = [
-            HourType::SELECTED_TIME,
-            HourType::FULL_TIME
-        ];
-
-        if (!in_array($weekdayHours?->getHourType(), $allowedModes)) {
-            throw new BookingConfigurationException(
-                'Não é possível ativar o plugin. Você precisa configurar um Horário de Funcionamento (Horários Selecionados ou 24h) no seu perfil.'
-            );
-        }
         
-        if ($weekdayHours?->getHourType() === HourType::SELECTED_TIME) {
-            if ($weekdayHours->getOpenDays()->isEmpty()) {
-                 throw new BookingConfigurationException(
-                    'Não é possível ativar o plugin porque todos os dias na sua agenda de horários estão marcados como "Fechado".'
-                );
-            }
-        }
+        // URLs de Destino
+        $urlHours = $this->urlResolver->resolveRoute("weekday_hours.index");
+        $urlCatalog = $this->router->generate('booking_manager.catalog.index', [
+            'workspaceSlug' => $workspace->getSlug()
+        ]);
+        $urlPayments = $this->urlResolver->resolveRoute('settings.index', ['highlight' => 'payment_settings']);
 
-        $items = $booking->getCatalog()?->getItems();
-
-        // Verifica se o catálogo está totalmente vazio
-        if ($items === null || $items?->isEmpty()) {
+        // Validação de Horários
+        $allowedModes = [HourType::SELECTED_TIME, HourType::FULL_TIME];
+        if (!in_array($weekdayHours?->getHourType(), $allowedModes) || $weekdayHours->getOpenDays()->isEmpty()) {
             throw new BookingConfigurationException(
-                'Não é possível ativar o plugin. Seu catálogo está vazio. Adicione pelo menos um item primeiro.'
+                sprintf('Defina seu horário de funcionamento para ativar seu catálogo. <a href="%s" class="underline font-bold">Configurar Horários</a>', $urlHours)
             );
         }
 
-        // Verifica se existe pelo menos UM item ativo/disponível
+        // Validação de Itens no Catálogo
+        $items = $booking->getCatalog()?->getItems();
+        if (!$items || $items->isEmpty()) {
+            throw new BookingConfigurationException(
+                sprintf('Seu catálogo está vazio. Adicione itens para habilitar este serviço. <a href="%s" class="underline font-bold">Gerenciar Catálogo</a>', $urlCatalog)
+            );
+        }
+
+        // Validação de Itens Disponíveis
         $hasActiveItem = false;
         foreach ($items as $item) {
             if ($item->isAvailable()) {
@@ -66,32 +65,18 @@ class CatalogRequirementsValidator implements BookingConfigurationValidatorInter
 
         if (!$hasActiveItem) {
             throw new BookingConfigurationException(
-                'Ação negada: Todos os itens do seu catálogo estão desativados. Ative pelo menos um item para habilitar o plugin.'
+                sprintf('Você não possui itens ativos no catálogo. Ative ao menos um item. <a href="%s" class="underline font-bold">Ver Catálogo</a>', $urlCatalog)
             );
         }
 
+        // Validação de Pagamentos
         $settings = $workspace->getPaymentMethods();
+        $hasLocal = $settings && ($settings->isAcceptCash() || $settings->isAcceptCardOnDelivery() || $settings->isAcceptPixOnDelivery() || $settings->isAcceptStoreCredit());
+        $hasOnline = $settings && ($settings->isPixOnlineEnabled() || $settings->isCardOnlineEnabled() || $settings->isTicketOnlineEnabled());
 
-        // Verificamos se existe QUALQUER método local/entrega ativo
-        $hasLocalActive = $settings && (
-            $settings->isAcceptCash() || 
-            $settings->isAcceptCardOnDelivery() || 
-            $settings->isAcceptPixOnDelivery() ||
-            $settings->isAcceptStoreCredit()
-        );
-
-        // Verificamos se existe QUALQUER método online habilitado
-        $hasOnlineEnabled = $settings && (
-            $settings->isPixOnlineEnabled() || 
-            $settings->isCardOnlineEnabled() || 
-            $settings->isTicketOnlineEnabled()
-        );
-
-        // Bloqueio total: se não tiver absolutamente nada configurado
-        if (!$settings || (!$hasLocalActive && !$hasOnlineEnabled)) {
+        if (!$settings || (!$hasLocal && !$hasOnline)) {
             throw new BookingConfigurationException(
-                'Ação Negada: Você ainda não configurou nenhuma forma de recebimento ativa. ' .
-                'Configure seus métodos de pagamento (Online ou Presencial) antes de ativar o plugin de Reservas.'
+                sprintf('Configure ao menos um método de pagamento para receber pedidos. <a href="%s" class="underline font-bold">Configurar Pagamentos</a>', $urlPayments)
             );
         }
     }

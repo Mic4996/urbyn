@@ -46,7 +46,7 @@ class UninstallBookingController extends AbstractController
                 try {
 
                     if ($booking->isActive()) {
-                        throw new UserFacingException("O módulo de Reserva ainda está ativo. Desative-o nas configurações antes de realizar a desinstalação.");
+                        throw new UserFacingException("O catálogo ainda está ativo. Desative-o nas configurações antes de realizar a desinstalação.");
                     }
                 
                     if ($this->orderRepository->hasPendingOrders($seller, 'booking')) {

@@ -5,6 +5,9 @@ namespace App\Bundles\Core\Service\Workspace;
 use App\Bundles\Core\Dto\Workspace\AddressDTO;
 use App\Bundles\Core\Entity\Workspace\Address;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
+use App\Bundles\Core\Event\Workspace\BeforeAddressDeletedEvent;
+use App\Bundles\Core\Event\Workspace\BeforeWorkspaceAddressDeletedEvent;
+use App\Bundles\Core\Event\Workspace\BeforeWorkspaceWeekdayHoursChangedEvent;
 use App\Bundles\Core\Event\Workspace\WorkspaceStateChangedEvent;
 use App\Bundles\Core\Form\Workspace\AddressFormType;
 use App\Exception\UserFacingException;
@@ -140,6 +143,10 @@ class AddressService
     {
         try {
             $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($address) {
+
+                // Dispara o Veto. Se algum plugin lançar exceção, nada abaixo executa.
+                $this->dispatcher->dispatch(new BeforeWorkspaceAddressDeletedEvent($address), BeforeWorkspaceAddressDeletedEvent::NAME);
+
                 $account = $address->getProfile();
                 $isMain = $address->isMainAddress();
                 

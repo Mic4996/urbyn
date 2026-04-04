@@ -460,49 +460,63 @@ const Urbyn = {
         });
     },
 
-    /**
-     * Gerencia globalmente os estados de carregamento dos botões de submit.
+/**
+     * Gerencia globalmente os estados de carregamento dos botões de submit e trava o formulário.
      */
     initSubmitHandlers: function() {
         const submitButtons = document.querySelectorAll("form button[type=submit]");
         
         submitButtons.forEach(button => {
             button.addEventListener("click", (e) => {
-                // Se explicitamente definido como falso, ignoramos a lógica de loading
                 if (button.dataset.loading === "false") return;
 
                 const form = button.closest("form");
-                if (!form) return;
+                if (!form || !form.checkValidity()) return;
 
-                // Se o formulário for inválido, o navegador já mostra os erros nativos
-                if (!form.checkValidity()) return;
-
-                // Lógica de arquivos: detecta se o upload será "pesado"
+                // Lógica de arquivos (Feedback visual para uploads pesados)
                 let fileCount = 0;
                 form.querySelectorAll("input[type=file]").forEach(input => {
                     fileCount += input.files.length;
                 });
 
-                // Se houver muitos arquivos (ex: mais de 3), avisamos o usuário via Toast
                 if (fileCount > 3) {
                     this.showToast("Enviando vários arquivos... Isso pode levar um momento.", "info");
                 }
 
-                // Preserva o label original para o botão
+                // Trava a interação em TODOS os campos do formulário
+                // Usamos pointer-events para o usuário não conseguir clicar/digitar, 
+                // mas sem o atributo 'disabled' para não remover os campos do POST.
+                const formElements = form.querySelectorAll("input, select, textarea, button, checkbox, radio");
+                formElements.forEach(el => {
+                    el.style.pointerEvents = "none";
+                // Tratamento especial para Checkbox e Radio
+                    if (el.type === 'checkbox' || el.type === 'radio') {
+                        // Impede a mudança via teclado (Espaço)
+                        el.onclick = (e) => e.preventDefault();
+                        el.onkeydown = (e) => {
+                            if (e.code === "Space") e.preventDefault();
+                        };
+                    }
+                    if (el !== button) {
+                        el.classList.add("cursor-not-allowed", "opacity-80");
+                        el.blur(); // Remove o foco de qualquer campo para evitar digitação acidental após o clique
+                    }
+                });
+
+                // Atualiza o botão de submit
                 if (!button.dataset.originalText) {
                     button.dataset.originalText = button.innerHTML;
                 }
 
-                // Estilo Urbyn: Spinner + Texto de Aguarde
                 button.innerHTML = `
                     <svg class="animate-spin h-4 w-4 text-current inline-block mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    Aguarde...
+                    Processando...
                 `;
                 
-                button.classList.add("pointer-events-none", "opacity-70");
+                button.classList.add("cursor-not-allowed", "opacity-80");
             });
         });
     },

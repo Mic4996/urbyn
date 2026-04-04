@@ -14,6 +14,7 @@ use App\Bundles\Plugins\Booking\Form\BookingFeaturesFormType;
 use App\Bundles\Plugins\Booking\Form\BookingLogisticsFormType;
 use App\Bundles\Plugins\Booking\Form\BookingSchedulingForm;
 use App\Bundles\Plugins\Booking\Form\UninstallBookingType;
+use App\Bundles\Plugins\Booking\Provider\BookingLinkProvider;
 use App\Bundles\Plugins\Booking\Provider\BookingProvider;
 use App\Bundles\Plugins\Booking\Validator\Guard\BookingConfigurationGuard;
 use App\Security\Voter\WorkspaceVoter;
@@ -30,19 +31,33 @@ class BookingConfigController extends AbstractController
 
     public function __construct(
         private readonly BookingProvider $bookingProvider,
+        private readonly BookingLinkProvider $linkProvider,
     ) {}
 
     #[Route(name: 'index', methods: ['GET'])]
     public function index(): Response
     {
         $booking = $this->bookingProvider->getBooking();
+        $workspace = $booking->getWorkspace();
+
+        // Geramos o link apenas se estiver ativo
+        $viewOnlineLink = $booking->isActive() 
+            ? sprintf(' <a href="%s" target="_blank" rel="noopener" class="underline font-bold ml-1 text-blue-500">Ver Online</a>', $this->linkProvider->getClientLink($workspace))
+            : '';
+
         $activationForm = $this->createForm(PluginActivationFormType::class, $booking, [
             'action' => $this->generateUrl('booking_manager.settings.update_status'),
             'method' => 'POST',
             'attr' => [
                 'data-turbo' => 'false',
                 'class' => 'js-form-auto-submit'
-            ]
+            ],
+            'activation_label' => sprintf(
+                'Catálogo (%s)%s', 
+                $booking->isActive() ? 'Ativo' : 'Inativo', 
+                $viewOnlineLink
+            ),
+            'activation_help' => 'Habilite ou desabilite o catálogo a qualquer momento.'
         ]);
         $logisticsForm = $this->createForm(BookingLogisticsFormType::class, $booking, [
             'action' => $this->generateUrl('booking_manager.settings.update_logistics'),
@@ -110,7 +125,7 @@ class BookingConfigController extends AbstractController
 
                     $em->flush();
                     $statusText = $newState ? 'ativado' : 'desativado';
-                    $this->addFlash(Toast::SUCCESS, "O módulo de Reserva foi $statusText com sucesso!");
+                    $this->addFlash(Toast::SUCCESS, "O catálogo foi $statusText com sucesso!");
                 } catch (\DomainException $e) {
                     $this->addFlash(Toast::WARNING, $e->getMessage());
                 } catch (\Exception $e) {
@@ -133,6 +148,11 @@ class BookingConfigController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Verificar se esta tentando ativar a retirada sem endereço cadastrado
+            if ($booking->isPickupEnabled() && $booking->getWorkspace()->getAddresses()->isEmpty()) {
+                $this->addFlash(Toast::ERROR, 'Ative a retirada somente após cadastrar ao menos um endereço para seu negócio.');
+                return $this->redirectToRoute('booking_manager.settings.index');
+            }
             $em->flush();
             $this->addFlash(Toast::SUCCESS, 'Configurações de logística atualizadas!');
         } else {

@@ -471,59 +471,85 @@ class SchedulerService
     public function getBusinessStatusCheckout(WorkspaceProfile $account, Booking $booking): ?CheckoutValidationResult
     {
         $now = new \DateTimeImmutable();
-        $weekdayHour = $account->getWeekdayHour();
+        
+        // VALIDAÇÃO SOBERANA: Existe disponibilidade hoje ou no futuro?
+        $isDeliveryToday = $booking->isDeliveryEnabled() && 
+            $this->calculateScheduledTime($account, DeliveryType::DELIVERY, $booking, true)->format('Y-m-d') === $now->format('Y-m-d');
 
+        $isPickupToday = $booking->isPickupEnabled() && 
+            $this->calculateScheduledTime($account, DeliveryType::PICKUP, $booking, true)->format('Y-m-d') === $now->format('Y-m-d');
+
+        $canServeToday = ($isDeliveryToday || $isPickupToday);
         $slots = $this->getAvailableSlots($account, $booking);
+        $hasFutureSlots = count($slots) > 0;
 
-        // Contar total de slots disponíveis
-        $totalSlots = count($slots);
-
-        // O booking nao funciona em tempo integral devemos bloquear.
-        if ($weekdayHour && $weekdayHour->isFullTime()) {
-            return CheckoutValidationResult::deny("Fechado temporariamente.");
+        // Se não tem hoje e não tem agendamento, para tudo.
+        if (!$canServeToday && !$hasFutureSlots) {
+            return CheckoutValidationResult::deny("Serviço indisponível no momento.");
         }
 
-        // Tentamos primeiro verificar se abre ainda hoje (turno da tarde ou noite)
-        $todayStr = strtolower($now->format('D'));
-        $dailyHour = $this->findDailyHourByDay($weekdayHour, $todayStr);
-
-        if ($dailyHour && $dailyHour->isBusinessOpen()) {
-            $nowInt = (int)$now->format('Hi');
-            $openNormal = (int)$dailyHour->getOpeningTime()->format('Hi');
+        // SE CHEGOU AQUI, O CHECKOUT É POSSÍVEL.
+        // Agora, se o agendamento está DESATIVADO, precisamos garantir que ele está dentro do horário de funcionamento.
+        if (!$booking->isSchedulingEnabled()) {
+            $weekdayHour = $account->getWeekdayHour();
             
-            // Ainda não abriu o primeiro turno hoje
-            if ($nowInt < $openNormal) {
-                if (!$booking->isSchedulingEnabled() || $booking->isSchedulingEnabled() && $totalSlots == 0){
-                    return CheckoutValidationResult::deny(sprintf("Fechado. Abre hoje às %s", $dailyHour->getOpeningTime()->format('H:i')));
-                }
+            // Se não tem horário definido e não é FullTime, assume fechado por segurança
+            if (!$weekdayHour) {
+                return CheckoutValidationResult::deny("Horário de funcionamento não configurado.");
             }
 
-            // Já passou o primeiro, mas tem o segundo turno hoje
+            // Se o negócio é FullTime, ele nunca está fechado. (Corrigindo seu erro anterior)
+            /* if ($weekdayHour->isFullTime()) {
+                return null; 
+            } */
+
+            //$todayStr = strtolower($now->format('D'));
+            //$dailyHour = $this->findDailyHourByDay($weekdayHour, $todayStr);
+
+            // Verifica se está fechado AGORA usando o método que você já tem na classe
+            if (!$this->isBusinessOpenAt($account, $now)) {
+                // Tenta achar quando abre para dar a mensagem bonitinha
+                $nextOpen = $this->getNextOpeningMessage($weekdayHour, $now);
+                return CheckoutValidationResult::deny($nextOpen ?: "Fechado no momento.");
+            }
+        }
+
+        // Se Scheduling está ativo e tem slots, ou se passou na regra de horário acima:
+        return null; 
+    }
+
+    /**
+     * Helper para organizar a bagunça de "Abre às..."
+     */
+    private function getNextOpeningMessage($weekdayHour, $now): ?string 
+    {
+        $todayStr = strtolower($now->format('D'));
+        $dailyHour = $this->findDailyHourByDay($weekdayHour, $todayStr);
+        $nowInt = (int)$now->format('Hi');
+
+        if ($dailyHour && $dailyHour->isBusinessOpen()) {
+            $openNormal = (int)$dailyHour->getOpeningTime()->format('Hi');
+            if ($nowInt < $openNormal) {
+                return sprintf("Fechado. Abre hoje às %s", $dailyHour->getOpeningTime()->format('H:i'));
+            }
+            
             if ($dailyHour->isAdditionalTimeSaved()) {
                 $openAdd = (int)$dailyHour->getAdditionalOpeningTime()->format('Hi');
                 if ($nowInt < $openAdd) {
-                    if (!$booking->isSchedulingEnabled() || $booking->isSchedulingEnabled() && $totalSlots == 0){
-                        return CheckoutValidationResult::deny(sprintf("Fechado. Abre hoje às %s", $dailyHour->getAdditionalOpeningTime()->format('H:i')));
-                    }
+                    return sprintf("Fechado. Abre hoje às %s", $dailyHour->getAdditionalOpeningTime()->format('H:i'));
                 }
             }
         }
 
-        // Se não abre mais hoje, buscamos o próximo dia disponível na semana
         $nextDaily = $this->findNextOpenDay($weekdayHour, $now);
         if ($nextDaily) {
             $nextDate = $this->calculateNextAvailableDate($now, $nextDaily->getWeekday()->getEnglishName());
-            $dayName = $this->getTranslatedDayName($nextDate);
-            
-            if (!$booking->isSchedulingEnabled() || $booking->isSchedulingEnabled() && $totalSlots == 0){
-                return CheckoutValidationResult::deny(sprintf(
-                    "Fechado. Abre %s às %s", 
-                    $dayName, 
-                    $nextDaily->getOpeningTime()->format('H:i')
-                ));
-            }
+            return sprintf("Fechado. Abre %s às %s", 
+                $this->getTranslatedDayName($nextDate), 
+                $nextDaily->getOpeningTime()->format('H:i')
+            );
         }
-        
+
         return null;
     }
 }

@@ -25,8 +25,7 @@ class SchedulingRequirementsValidator implements BookingConfigurationValidatorIn
         $workspace = $booking->getWorkspace();
         $weekdayHours = $workspace->getWeekdayHour();
 
-        // Regra: Exige "Horário Selecionado" ou "Tempo Integral (24h)"
-        // Se estiver em modo "Sempre Fechado" ou algo incompatível, bloqueia.
+        // Exige "Horário Selecionado" ou "Tempo Integral (24h)"
         $allowedModes = [
             HourType::SELECTED_TIME,
             HourType::FULL_TIME
@@ -38,12 +37,10 @@ class SchedulingRequirementsValidator implements BookingConfigurationValidatorIn
             );
         }
         
-        if ($weekdayHours?->getHourType() === HourType::SELECTED_TIME) {
-            if ($weekdayHours->getOpenDays()->isEmpty()) {
-                 throw new BookingConfigurationException(
-                    'Não é possível ativar o agendamento porque todos os dias na sua agenda de horários estão marcados como "Fechado".'
-                );
-            }
+        if ($weekdayHours->getOpenDays()->isEmpty()) {
+                throw new BookingConfigurationException(
+                'Não é possível ativar o agendamento porque todos os dias na sua agenda de horários estão marcados como "Fechado".'
+            );
         }
     }
 }

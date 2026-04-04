@@ -7,18 +7,22 @@ use App\Bundles\Core\Entity\Workspace\WeekdayHour;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Core\Enum\Workspace\HourType;
 use App\Bundles\Core\Enum\Workspace\Weekday;
+use App\Bundles\Core\Event\Workspace\BeforeWorkspaceWeekdayHoursChangedEvent;
+use App\Bundles\Core\Event\Workspace\WorkspaceWeekdayHoursChangedEvent;
 use App\Exception\UserFacingException;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
 
 class WeekdayHoursService
 {
     public function __construct(
         private readonly LoggerInterface $logger,
-        private readonly EntityManagerInterface $em
+        private readonly EntityManagerInterface $em,
+        private readonly EventDispatcherInterface $dispatcher
     ) {}
 
     /**
@@ -60,8 +64,21 @@ class WeekdayHoursService
             // Processa os horários de funcionamento
             $this->processWeekdayHours($form, $weekdayHour, $hourType);
 
-            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($weekdayHour) {
+            // DISPARA A VALIDAÇÃO (ANTES DA TRANSAÇÃO)
+            $event = new BeforeWorkspaceWeekdayHoursChangedEvent($profile->getId(), $hourType);
+            $this->dispatcher->dispatch($event); 
+            // Se algum plugin lançar exceção aqui, o fluxo para antes de encostar no banco.
+
+            // SE PASSOU, PERSISTE
+            $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($weekdayHour, $profile, $hourType) {
                 $em->persist($weekdayHour);
+                $em->flush(); // Garante que salvou antes de notificar o sucesso
+
+                // NOTIFICAÇÃO DE SUCESSO (O QUE JÁ ACONTECEU)
+                $this->dispatcher->dispatch(
+                    new WorkspaceWeekdayHoursChangedEvent($profile->getId(), $hourType, $profile->getName()),
+                    WorkspaceWeekdayHoursChangedEvent::NAME
+                );
             });
 
         } catch (UserFacingException $e) {

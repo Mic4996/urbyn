@@ -12,6 +12,7 @@ use App\Bundles\PaymentBundle\Config\PaymentGatewayRegistry;
 use App\Bundles\PaymentBundle\Contract\ConnectedAccountInterface;
 use App\Bundles\PaymentBundle\Entity\PaymentMethods;
 use App\Bundles\PaymentBundle\Enum\Gateway;
+use App\Bundles\PaymentBundle\Event\BeforePaymentMethodsChangedEvent;
 use App\Bundles\PaymentBundle\Form\GatewayPaymentMethodsType;
 use App\Bundles\PaymentBundle\Form\MercadoPagoDisconnectType;
 use App\Bundles\PaymentBundle\Form\PaymentMethodsType;
@@ -24,6 +25,7 @@ use App\Bundles\PaymentBundle\Service\Gateway\MercadoPago\Connect\MercadoPagoCon
 use App\Bundles\PaymentBundle\Service\Gateway\Stripe\ConnectAccountService;
 use App\Bundles\PaymentBundle\Service\PaymentConfigurationGuard;
 use App\Bundles\Workspace\Commercial\Form\DeleteProfileType;
+use App\Exception\UserFacingException;
 use App\Provider\SubscriptionProvider;
 use App\Provider\WorkspaceProfileProvider;
 use App\Security\Voter\WorkspaceVoter;
@@ -31,6 +33,7 @@ use App\Support\UI\Toast;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
@@ -50,6 +53,7 @@ class SettingsController extends AbstractController
         private readonly ConnectAccountService $connectService,
         private readonly MercadoPagoConnectService $mercadoPagoConnectService,
         private readonly GatewayConfigurationProvider $gatewayConfigProvider,
+        private readonly EventDispatcherInterface $dispatcher,
         private readonly PaymentGatewayRegistry $gatewayRegistry,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly LoggerInterface $logger
@@ -76,6 +80,10 @@ class SettingsController extends AbstractController
         $formPaymentMethods = $this->createForm(PaymentMethodsType::class, $paymentMethods, [
             'profile' => $profile,
             'action' => $this->generateUrl('wpc.settings.update_payment_methods'),
+            'method' => 'POST',
+            'attr' => [
+                'data-turbo' => 'false',
+            ]
         ]);
 
         $access = $this->getGatewayAccess();
@@ -104,7 +112,7 @@ class SettingsController extends AbstractController
         ]);
     }
 
-    #[Route(name: "update_payment_methods", methods: ["POST"])]
+    #[Route(path: '/update-payment-methods', name: "update_payment_methods", methods: ["POST"])]
     public function updatePaymentMethods(Request $request, EntityManagerInterface $em): Response
     {
         $profile = $this->workspace($this->wsProvider, $this->subProvider);
@@ -125,14 +133,33 @@ class SettingsController extends AbstractController
 
         $form = $this->createForm(PaymentMethodsType::class, $paymentMethods, [
             'profile' => $profile,
+            'action' => $this->generateUrl('wpc.settings.update_payment_methods'),
+            'method' => 'POST',
+            'attr' => [
+                'data-turbo' => 'false',
+            ]
         ]);
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted()) {
             if ($form->isValid()) {
-                $em->flush();
-                $this->addFlash(Toast::SUCCESS, 'Métodos de pagamento atualizados com sucesso!');
+                try {
+
+                    // Dispara a validação ANTES de salvar
+                    $this->dispatcher->dispatch(
+                        new BeforePaymentMethodsChangedEvent($paymentMethods),
+                        BeforePaymentMethodsChangedEvent::NAME
+                    );
+
+                    $em->flush();
+
+                    $this->addFlash(Toast::SUCCESS, 'Métodos de pagamento atualizados com sucesso!');
+                } catch (UserFacingException $e) {
+                    $this->addFlash(Toast::ERROR, $e->getMessage());
+                } catch (\Throwable $e) {
+                    $this->addFlash(Toast::ERROR, 'Erro ao processar alteração.');
+                }
             } else {
                 $errorMessage = $this->getFirstFormError($form);
                 $this->addFlash(Toast::ERROR, $errorMessage ?? 'Erro ao atualizar os métodos de pagamento.');
@@ -323,9 +350,7 @@ class SettingsController extends AbstractController
                     }
                     $em->flush();
                     $this->addFlash(Toast::SUCCESS, 'Configurações salvas com sucesso.');
-                    return $this->redirectToRoute('wpc.settings.index', [
-                        'highlight' => 'payment_settings'
-                    ]);
+                    return $this->redirectToRoute('wpc.settings.index');
                 } catch (\DomainException $e) {
                     // Captura as mensagens dos validadores
                     $this->addFlash(Toast::WARNING, $e->getMessage());
@@ -343,9 +368,7 @@ class SettingsController extends AbstractController
             }
         }
 
-        return $this->redirectToRoute('wpc.settings.index', [
-            'highlight' => 'payment_settings'
-        ]);
+        return $this->redirectToRoute('wpc.settings.index');
     }
 
 }

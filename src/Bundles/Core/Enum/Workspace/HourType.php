@@ -8,6 +8,21 @@ enum HourType: string
     case FULL_TIME = 'full_time';
     case SCHEDULING = 'scheduling';
 
+    public function isScheduling(): bool
+    {
+        return $this === self::SCHEDULING;
+    }
+
+    public function isSelectedTime(): bool
+    {
+        return $this === self::SELECTED_TIME;
+    }
+
+    public function isFullTime(): bool
+    {
+        return $this === self::FULL_TIME;
+    }
+
     public function getLabel(): string
     {
         return match ($this) {
