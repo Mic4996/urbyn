@@ -31,7 +31,7 @@ class WebhookRegistry {
         try {
             foreach ($this->handlers as $handler) {
                 if ($handler->supports($mpType)) {
-                    return $handler->handle($mpType, $data);
+                    return $handler->handle($data);
                 }
             }
 
