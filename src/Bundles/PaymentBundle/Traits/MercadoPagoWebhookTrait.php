@@ -38,18 +38,17 @@ trait MercadoPagoWebhookTrait
         $sha = hash_hmac('sha256', $manifest, $webhookSecret);
 
         if (!hash_equals($hash, $sha)) {
-// LOG DE DIAGNÓSTICO (Remover após validar)
-            // IMPORTANTE: Nunca logue o $webhookSecret inteiro em produção!
-            error_log(sprintf(
-                "[MP DEBUG] Manifest: %s | Received Hash: %s | Calculated: %s | Secret Start: %s",
+// Injetamos o diagnóstico direto na mensagem da exceção
+            // Isso aparecerá no checkout_prod.log como a causa do erro 400
+            $debugData = sprintf(
+                "M:[%s] | REC:[%s] | CALC:[%s] | S:[%s...]",
                 $manifest,
                 $hash,
                 $sha,
-                substr($webhookSecret, 0, 4) . '...'
-            ));
+                substr($webhookSecret, 0, 4)
+            );
 
-            throw new RuntimeException('Invalid Mercado Pago signature hash', 400);
-            //throw new RuntimeException('Invalid Mercado Pago signature hash', 400);
+            throw new \RuntimeException("Invalid MP signature hash. Details: $debugData", 400);
         }
     }
 }
