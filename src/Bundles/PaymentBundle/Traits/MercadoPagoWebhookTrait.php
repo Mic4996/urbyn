@@ -38,7 +38,18 @@ trait MercadoPagoWebhookTrait
         $sha = hash_hmac('sha256', $manifest, $webhookSecret);
 
         if (!hash_equals($hash, $sha)) {
+// LOG DE DIAGNÓSTICO (Remover após validar)
+            // IMPORTANTE: Nunca logue o $webhookSecret inteiro em produção!
+            error_log(sprintf(
+                "[MP DEBUG] Manifest: %s | Received Hash: %s | Calculated: %s | Secret Start: %s",
+                $manifest,
+                $hash,
+                $sha,
+                substr($webhookSecret, 0, 4) . '...'
+            ));
+
             throw new RuntimeException('Invalid Mercado Pago signature hash', 400);
+            //throw new RuntimeException('Invalid Mercado Pago signature hash', 400);
         }
     }
 }
