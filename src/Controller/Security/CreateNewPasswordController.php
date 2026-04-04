@@ -2,6 +2,7 @@
 
 namespace App\Controller\Security;
 
+use App\Bundles\Core\Traits\Http\HttpResponderTrait;
 use App\Entity\User;
 use App\Entity\UserAuthenticationMethod;
 use App\Entity\UserToken;
@@ -23,6 +24,8 @@ use Symfony\Component\Routing\Annotation\Route;
 
 class CreateNewPasswordController extends AbstractController
 {
+    use HttpResponderTrait;
+
     public function __construct(
         private readonly UserTokenRepository $userTokenRepository,
         private readonly PasswordChangedNotifier $notifier,
@@ -39,25 +42,31 @@ class CreateNewPasswordController extends AbstractController
     ): Response {
         try {
 
-            $userToken = $this->getUserToken($token);
+            $userToken = $this->getUserToken($token); 
             $user = $userToken->getUser();
 
             $form = $this->createForm(CreateNewPasswordFormType::class);
             $form->handleRequest($request);
 
             if ($form->isSubmitted()) {
-                if (!$form->isValid()) {
+                if ($form->isValid()) {
                     $plainPassword = $form->get('password')->getData();
 
                     $this->confirmChange($user, $userToken, $plainPassword);
+                    // Se o usuário estiver logado, invalidamos a sessão manualmente
                     if ($this->getUser()) {
-                        $this->security->logout();
+                        // Remove o token de segurança do Storage (limpa o contexto do Symfony)
+                        $this->container->get('security.token_storage')->setToken(null);
+                        
+                        // Invalida a sessão atual no PHP/Nginx
+                        $request->getSession()->invalidate();
                     }
 
                     $this->addFlash(Toast::SUCCESS, sprintf("Senha redefinida com sucesso! Você pode fazer login agora, %s.", $user->getFirstName()));
                     return $this->redirectToRoute('app_login');
                 } else {
-                    $this->addFlash(Toast::ERROR, 'Algo deu errado. Por favor, tente novamente.');
+                    $errorMessage = $this->getFirstFormError($form);
+                    $this->addFlash(Toast::ERROR, $errorMessage ?? 'Algo deu errado. Por favor, tente novamentex.');
                 }
             }
 

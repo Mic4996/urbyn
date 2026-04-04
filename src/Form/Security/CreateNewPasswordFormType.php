@@ -35,6 +35,10 @@ class CreateNewPasswordFormType extends AbstractType
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([]);
+        $resolver->setDefaults([
+            'data_class' => null,
+            // habilitar CSRF protection para segurança adicional
+            'csrf_protection' => true,
+        ]);
     }
 }
