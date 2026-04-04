@@ -2,11 +2,14 @@
 
 namespace App\Bundles\PaymentBundle\Controller\Webhook;
 
+use App\Bundles\PaymentBundle\Config\MercadoPagoGatewayConfig;
 use App\Bundles\PaymentBundle\Config\StripeGatewayConfig;
 use App\Bundles\PaymentBundle\Enum\Gateway;
+use App\Bundles\PaymentBundle\Traits\MercadoPagoWebhookTrait;
 use App\Bundles\PaymentBundle\Webhook\Registry\WebhookRegistry;
 use App\Bundles\PaymentBundle\Traits\StripeWebhookEventTrait;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,9 +18,11 @@ use Symfony\Component\Routing\Annotation\Route;
 class WebhookController extends AbstractController
 {
     use StripeWebhookEventTrait;
+    use MercadoPagoWebhookTrait;
 
     public function __construct(
         private readonly StripeGatewayConfig $stripeConfig,
+        private readonly MercadoPagoGatewayConfig $mercadoPagoConfig,
         private readonly LoggerInterface $logger,
     ) {
     }
@@ -43,15 +48,24 @@ class WebhookController extends AbstractController
 
     private function handleMercadoPagoWebhook(Request $request, WebhookRegistry $webhookRegistry): Response
     {
-        // O Mercado Pago envia notificações de diferentes tipos (payment, plan, etc)
-        // Pegamos os dados do body ou query params conforme o SDK
-        $data = json_decode($request->getContent(), true) ?? $request->query->all();
+        try {
+            // Validar a assinatura ANTES de qualquer log ou processamento
+            $this->validateMercadoPagoSignature($request, $this->mercadoPagoConfig->getWebhookSecret());
 
-        $this->logger->info('[PaymentWebhookController] Webhook do Mercado Pago recebido', [
-            'data' => $data,
-        ]);
+            $data = json_decode($request->getContent(), true) ?? $request->query->all();
 
-        return $webhookRegistry->processMercadoPagoEvent($data);
+            $this->logger->info('[PaymentWebhookController] Webhook do Mercado Pago validado e recebido', [
+                'data' => $data,
+            ]);
+
+            return $webhookRegistry->processMercadoPagoEvent($data);
+            
+        } catch (RuntimeException $e) {
+            $this->logger->warning('[PaymentWebhookController] Assinatura do Mercado Pago inválida', [
+                'error' => $e->getMessage()
+            ]);
+            return new Response('Unauthorized', Response::HTTP_UNAUTHORIZED);
+        }
     }
 
     private function handleStripeWebhook(Request $request, WebhookRegistry $webhookRegistry): Response

@@ -178,6 +178,7 @@ class PaymentBundleExtension extends Extension
 
             // Webhook
             $container->setParameter('payment_bundle.gateways.mercadopago.webhook_url', $mp['webhook_url']);
+            $container->setParameter('payment_bundle.gateways.mercadopago.webhook_secret', $mp['webhook_secret']);
         }
 
         /*

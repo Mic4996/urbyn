@@ -228,7 +228,6 @@ class Configuration implements ConfigurationInterface
                                 ->scalarNode('client_id')->defaultNull()->end()
                                 ->scalarNode('client_secret')->defaultNull()->end()
                                 ->scalarNode('access_token')->defaultNull()->end()
-
                                 ->booleanNode('test_mode')->defaultTrue()->end()
 
                                 # Métodos de pagamento permitidos
@@ -355,6 +354,7 @@ class Configuration implements ConfigurationInterface
 
                                 // Webhook de retorno de eventos
                                 ->scalarNode('webhook_url')->defaultNull()->end()
+                                ->scalarNode('webhook_secret')->defaultNull()->end()
                             ->end()
                         ->end()
 

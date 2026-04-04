@@ -199,4 +199,9 @@ class MercadoPagoGatewayConfig implements GatewayConfigInterface
     {
         return (int) $this->params->get('payment_bundle.gateways.mercadopago.method_rules.ticket.expires_in_min');
     }
+
+    public function getWebhookSecret(): ?string
+    {
+        return $this->params->get('payment_bundle.gateways.mercadopago.webhook_secret');
+    }
 }
