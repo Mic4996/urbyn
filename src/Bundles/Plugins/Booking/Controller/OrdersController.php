@@ -84,7 +84,7 @@ class OrdersController extends AbstractController
             throw $this->createNotFoundException('O pedido solicitado não foi encontrado ou você não tem permissão para acessá-lo.');
         }
 
-        $transitions = $transitionManager->getAllowedTransitions($order, $order->getStatus());
+        $transitions = $transitionManager->getAllowedTransitions($order, $order->getStatus(), ActionSource::SELLER);
         $allowedFields = $this->editPolicy->getAllowedFields($order);
 
         // --- PROCESSAMENTO DE STATUS ---
