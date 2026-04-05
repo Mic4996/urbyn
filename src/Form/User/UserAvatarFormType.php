@@ -14,34 +14,33 @@ use Symfony\Component\Validator\Constraints as Assert;
 class UserAvatarFormType extends AbstractType
 {
     public function __construct(
-        private readonly UserAvatarConfig $avatarConfig
+        private readonly UserAvatarConfig $imageConfig
     ) {}
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $formatsString = implode(', ', $this->avatarConfig->getFormats());
         $builder
             ->add('avatarFile', FileType::class, [
                 'label' => false,
                 'required' => true,
                 'attr' => [
-                    'accept' => $formatsString,
+                    'accept' => $this->imageConfig->getFormatsField(),
                     'class' => 'js-file-upload fileUpload',
                     'hidden' => true,
-                    'data-formats' => $formatsString,
-                    'data-formats-text' => $this->avatarConfig->getFormatsText(),
-                    'data-max-size' => $this->avatarConfig->getMaxSize(),
-                    'data-max-size-text' => $this->avatarConfig->getMaxSizeText(),
-                    'data-default-avatar-path' => $this->avatarConfig->getDefaultPath(),
-                    'data-view-ports' => json_encode($this->avatarConfig->getViewports('square'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                    'data-view-port-default' => $this->avatarConfig->getViewPortDefault('square'),
+                    'data-formats' => $this->imageConfig->getFormatsField(),
+                    'data-formats-text' => $this->imageConfig->getFormatsText(),
+                    'data-max-size' => $this->imageConfig->getMaxSize(),
+                    'data-max-size-text' => $this->imageConfig->getMaxSizeText(),
+                    'data-view-ports' => $this->imageConfig->getViewPortsField('square', single: true),
+                    'data-view-port-default' => $this->imageConfig->getViewPortDefault('square'),
+                    'data-default-image-path' => $this->imageConfig->getDefaultPath(),
                 ],
                 'constraints' => [
                     new Assert\Image(
-                        maxSize: $this->avatarConfig->getMaxSize(),
-                        mimeTypes: $this->avatarConfig->getFormats(),
-                        maxSizeMessage: 'A imagem é muito grande. O tamanho máximo é ' . $this->avatarConfig->getMaxSizeText(),
-                        mimeTypesMessage: 'Por favor, envie uma imagem válida (' . $this->avatarConfig->getFormatsText() . ').',
+                        maxSize: $this->imageConfig->getMaxSize(),
+                        mimeTypes: $this->imageConfig->getFormats(),
+                        maxSizeMessage: 'A imagem é muito grande. O tamanho máximo é ' . $this->imageConfig->getMaxSizeText(),
+                        mimeTypesMessage: 'Por favor, envie uma imagem válida (' . $this->imageConfig->getFormatsText() . ').',
                     )
                 ]
             ])

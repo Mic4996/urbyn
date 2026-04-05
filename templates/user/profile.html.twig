@@ -3,6 +3,7 @@
 {% import 'macros/drawer.html.twig' as drawer %}
 {% import "components/dialog_macros.html.twig" as dialogs %}
 {% import "macros/alert.html.twig" as alert %}
+{% import "macros/media_macros.html.twig" as media %}
 
 {% block title %}Perfil Pessoal |
 	{{ parent() }}
@@ -10,7 +11,7 @@
 
 {% block stylesheets %}
 	{{ parent() }}
-	<link rel="stylesheet" media="screen" href="{{ asset('js/croppie/croppie.css') }}"/>
+	{{ media.init_css_cropper() }}
 {% endblock %}
 
 {% block body %}
@@ -36,40 +37,18 @@
 
 				{{ include('partials/_email_status_alert.html.twig') }}
 
-				<div class="singleCrop">
-					{% set widgetAvatar = avatarForm.avatarFile %}
-					{% set attrs = widgetAvatar.vars.attr %}
+				<div>
 
-					{# Modal de recorte - Definições #}
-					{% set definitions = {
-						maxFileUploads: 1,
-						maxSize: attrs['data-max-size'],
-						maxSizeText: attrs['data-max-size-text'],
-						allowedFilesFormats: attrs['data-formats'],
-						allowedFilesFormatsText: attrs['data-formats-text'],
-						viewPorts: attrs['data-view-ports'],
-						viewPortDefault: attrs['data-view-port-default']
-					} %}
-
-					{% include 'partials/_modal_image_crop.html.twig' %}
-
-					{{ form_start(avatarForm, {
-						'action': path('app_user.avatar_update'),
-						'method': 'post',
-						'attr': {
-							'class': 'js-form-image fieldCrop flex items-center gap-x-6 mb-8',
-						}
-					}) }}
-
-					{{ form_widget(widgetAvatar) }}
-					{{ form_widget(avatarForm.delete_avatar) }}
-
-					<div class="flex items-center gap-x-6">
+					{# Definimos o Preview Container #}
+					{% set preview_container %}
+					<div class="flex items-center gap-x-6 mb-8">
 						<div class="relative w-24 h-24">
-							<img class="bg-white border border-gray-200 fileUploadPreview flex-none h-24 object-cover rounded-full w-24" src="{{ avatar_path(app.user) }}" alt="Foto de perfil" draggable="false" data-proportion="square">
+							<img
+							class="bg-white border border-gray-200 fileUploadPreview flex-none h-24 object-cover rounded-full w-24" src="{{ avatar_path(app.user) }}" alt="Foto de perfil" draggable="false" data-proportion="square">
 
-							<el-dropdown class="inline-block">
-								<button type="button" class="absolute bg-white bottom-0 cursor-pointer dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 disabled:opacity-50 hover:bg-gray-50 mb-2 mr-2 p-2 right-0 ring-1 ring-gray-300 ring-inset rounded-full shadow translate-x-1/4 translate-y-1/4" id="camera-button">
+							{# Botão de Gatilho do Modal #}
+							<el-dropdown class="inline-block absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4">
+								<button type="button" class="bg-white dark:bg-slate-700 dark:hover:bg-slate-600 dark:ring-slate-600 hover:bg-gray-50 p-2 ring-1 ring-gray-300 ring-inset rounded-full shadow cursor-pointer" id="camera-button">
 									{{ ux_icon('lucide:camera', { class: 'size-4' }) }}
 								</button>
 
@@ -79,8 +58,9 @@
 											{{ ux_icon('lucide:upload', { class: 'size-4' }) }}
 											<span class="mx-1">Nova foto</span>
 										</button>
-										{% if app.user.getLocalAvatarPath() != null and asset(app.user.getLocalAvatarPath()) != asset(attrs['data-default-avatar-path']) %}
-											<div class="h-px bg-gray-100 dark:bg-gray-700 my-1"></div>
+
+										{% if app.user.getLocalAvatarPath() != null %}
+											<div class="my-1 border-t border-gray-100 dark:border-slate-700"></div>
 											<button type="button" class="js-delete-btn w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
 												{{ ux_icon('lucide:trash', { class: 'size-4' }) }}
 												<span class="mx-1">Remover foto</span>
@@ -89,17 +69,39 @@
 									</div>
 								</el-menu>
 							</el-dropdown>
-
 						</div>
 						<div>
-							{{ form_widget(avatarForm.submit, { 'attr':{ class: ui_button_secondary_classes('js-submit-btn'), 'disabled': 'disabled' }}) }}
-							<p class="mt-2 text-xs leading-5 text-gray-400">{{ definitions.allowedFilesFormatsText|raw }}. Máx
-								{{ definitions.maxSizeText }}.</p>
+							<p class="text-sm font-medium text-gray-900 dark:text-white">Foto de Perfil</p>
+							<p class="mt-2 text-xs leading-5 text-gray-400">
+								{{ avatarForm.avatarFile.vars.attr['data-formats-text']|raw }}. Máx.
+								{{ avatarForm.avatarFile.vars.attr['data-max-size-text'] }}.
+							</p>
+							{% set viewPorts = avatarForm.avatarFile.vars.attr['data-view-ports']|json_decode %}
+							<div class="flex items-center gap-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+								{{ ux_icon('lucide:info', { class: 'size-3' }) }}
+								<span>Dimensões Mínimas:
+									{{ viewPorts[0].width }}
+									x
+									{{ viewPorts[0].height }}
+									px</span>
+							</div>
+							{# Botão de Salvar (Submit do formulário) #}
+							<div class="mt-4">
+								{{ form_widget(avatarForm.submit, { 'attr':{ class: ui_button_secondary_classes('js-submit-btn'), 'disabled': 'disabled' }}) }}
+							</div>
 						</div>
 					</div>
+					{% endset %}
 
-					{{ form_end(avatarForm) }}
-
+					{# Invocação do Macro #}
+					{{ media.ux_image_cropper(
+						'crop-image-modal',
+						avatarForm,
+						avatarForm.avatarFile,
+						avatarForm.delete_avatar,
+						preview_container,
+						null
+					) }}
 					<!-- Sub-seção: Informações Pessoais e Senha -->
 					<dl class="divide-y divide-gray-200 dark:divide-gray-700">
 
@@ -126,11 +128,11 @@
 												{{ ux_icon('lucide:clock', { class: 'size-3 mr-1' }) }}
 												Pendente
 											</span>
-										{# {% elseif idStatus and idStatus.isBlocked() %}
-											<span class="inline-flex items-center rounded-full bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
-												{{ ux_icon('lucide:shield-alert', { class: 'size-3 mr-1' }) }}
-												Bloqueada
-											</span> #}
+											{# {% elseif idStatus and idStatus.isBlocked() %}
+																						<span class="inline-flex items-center rounded-full bg-red-50 px-2 py-1 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-600/20">
+																							{{ ux_icon('lucide:shield-alert', { class: 'size-3 mr-1' }) }}
+																							Bloqueada
+																						</span> #}
 										{% endif %}
 									</div>
 
@@ -169,14 +171,14 @@
 
 												{{ alert.render('error', 'Divergência de Dados', rejectionMessage, dismissible: false) }}
 											{% elseif idStatus and idStatus.isVerified() %}
-											    
+
 												{{ alert.render(
 													'success', 
 													'Identificação Verificada', 
 													'Seus dados foram validados com sucesso. Sua conta está totalmente habilitada para transações.', 
 													dismissible: false
 												) }}
-												
+
 											{% else %}
 												{{ alert.render('info', 'Verificação Opcional', 'Estes dados só são necessários caso você deseje realizar pagamentos online ou vender produtos na Urbyn. Se você utiliza a plataforma apenas para consulta, não é necessário preenchê-los agora.', dismissible: false) }}
 
@@ -329,7 +331,7 @@
                                                         'attr': {
                                                             'class': ui_input_classes('text-center letter-spacing-lg font-bold text-2xl !mx-auto !w-48')
                                                         }}) 
-													                                                    }}
+																										                                                    }}
 													<div id="{{ feedback_id(phoneForm.verificationCode) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
 														{{ form_errors(phoneForm.verificationCode) }}
 													</div>
@@ -351,7 +353,7 @@
                                                     'attr': {
                                                         'class': ui_input_classes()
                                                     }}) 
-												                                                }}
+																								                                                }}
 												<div id="{{ feedback_id(phoneForm.phone) }}" class="{{ ui_help_text_classes('!text-red-500 !mt-1') }}">
 													{{ form_errors(phoneForm.phone) }}
 												</div>

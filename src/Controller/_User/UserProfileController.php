@@ -59,7 +59,13 @@ class UserProfileController extends AbstractController
 
         $dto = UserProfileDTO::createFromUser($user);
         $form = $this->createForm(UserDataFormType::class, $dto);
-        $avatarForm = $this->createForm(UserAvatarFormType::class);
+        $avatarForm = $this->createForm(UserAvatarFormType::class, null, [
+            'action' => $this->generateUrl('app_user.avatar_update'),
+            'method' => 'POST',
+            'attr' => [
+                'data-turbo' => 'false', // Desativa o Turbo para este formulário específico
+            ]
+        ]);
         $passwordRequestForm = $this->createForm(ConfirmActionFormType::class, null, [
             'action' => $this->generateUrl('user.forgot_password_request')
         ]);
