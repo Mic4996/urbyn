@@ -92,11 +92,11 @@
                             <div class="text-left">
                                 <p class="leading-relaxed mb-6 mt-4 text-slate-500 text-sm">
                                     Você está prestes a alterar o status do pedido para <strong>{{ next.label() }}</strong>. 
-                                    {% if next.hasWarning() %}
+                                    {% if next.hasWarning(order) %}
                                         {{ alert.render(
                                             'warning',
                                             'Aviso de Processamento',
-                                            next.getWarning(),
+                                            next.getWarning(order),
                                             null,
                                             false
                                         ) }}
@@ -797,9 +797,10 @@
 
                                             {{ alert.render(
                                                 'warning',
-                                                'Restrição de Ajuste',
-                                                'A edição de valores é restrita a pedidos com <b>pagamento presencial</b> ou transações <b>online não liquidadas</b> (pendentes, expiradas ou canceladas).',
-                                                null, false
+                                                'Bloqueio de Ajuste Financeiro',
+                                                'A edição de valores (taxas e descontos) é permitida <b>apenas enquanto o pedido aguarda confirmação</b>. Após a confirmação, os valores são fixados para garantir a segurança da transação.',
+                                                null, 
+                                                false
                                             ) }}
 
                                             <div class="px-1">

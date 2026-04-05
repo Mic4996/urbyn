@@ -10,7 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 trait OrderLogTrait
 {
     #[ORM\OneToMany(mappedBy: 'order', targetEntity: OrderChangeLog::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
-    #[ORM\OrderBy(['changedAt' => 'DESC'])]
+    #[ORM\OrderBy(['changedAt' => 'DESC', 'id' => 'DESC'])]
     private Collection $changeLogs;
 
     protected function initializeOrderLogs(): void

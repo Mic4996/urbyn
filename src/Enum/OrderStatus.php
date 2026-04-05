@@ -2,6 +2,8 @@
 
 namespace App\Enum;
 
+use App\Entity\Abstracts\AbstractOrder;
+
 enum OrderStatus: string
 {
     // Fluxo inicial do cliente
@@ -321,15 +323,40 @@ enum OrderStatus: string
     /**
      * Verifica se o status possui um aviso crítico ou informativo para o lojista.
      */
-    public function hasWarning(): bool
+    public function hasWarning(AbstractOrder $order): bool
     {
-        return $this->getWarning() !== null;
+        return $this->getWarning($order) !== null;
     }
 
     /**
-     * Retorna o texto de aviso específico para cada transição.
+     * Retorna o texto de aviso específico para cada transição, 
+     * adaptando a mensagem ao tipo de pagamento do pedido.
      */
-    public function getWarning(): ?string
+    public function getWarning(AbstractOrder $order): ?string
+    {
+        $isOnlinePayment = $order->getPaymentMethod()?->isOnline();
+
+        return match($this) {
+            self::CONFIRMED => $isOnlinePayment 
+                ? 'Ao confirmar, o <b>link de pagamento será liberado instantaneamente</b> no WhatsApp e na conta do cliente. Ajustes financeiros e de logística serão bloqueados para evitar divergências no checkout.'
+                : 'Ao confirmar, o pedido será aceito e o cliente notificado no site e WhatsApp. O preparo deverá ser iniciado imediatamente.',
+            
+            //self::AWAITING_PAYMENT => 'Uma cobrança ativa será enviada. Certifique-se de que todos os valores estão corretos: uma vez gerado o link, o financeiro do pedido não poderá mais ser editado.',
+
+            //self::PAID => "Esta ação consultará o gateway em tempo real. O status só mudará se a transação estiver liquidada na instituição financeira.",
+            
+            //self::PROCESSING => 'O cliente será notificado que o preparo começou. A partir daqui, a logística (entrega/retirada) e o agendamento ficam bloqueados para edição.',
+            
+            self::READY => 'O cliente será avisado que o pedido está pronto. Se for retirada, ele receberá as instruções de local.',
+            
+            self::DELIVERING => 'O status mudará para "Em Rota". Certifique-se de que o entregador já conferiu todos os itens.',
+            
+            self::COMPLETED => 'Finaliza o ciclo do pedido. Certifique-se de que o produto foi entregue ou retirado com sucesso.',
+            
+            default => null,
+        };
+    }
+/*     public function getWarning(): ?string
     {
         return match($this) {
             self::CONFIRMED => 'Ao confirmar, o cliente receberá uma notificação imediata. O pedido permanecerá editável para ajustes de valores e logística até que o pagamento seja iniciado ou o preparo comece.',
@@ -341,5 +368,5 @@ enum OrderStatus: string
             self::COMPLETED => 'Certifique-se de que a logística foi concluída (pedido retirado ou entregue) antes de finalizar.',
             default => null,
         };
-    }
+    } */
 }

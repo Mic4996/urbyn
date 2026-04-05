@@ -21,6 +21,46 @@ final class OrderStatusTransitionManager
     public function getAllowedTransitions(AbstractOrder $order, OrderStatus $current): array
     {
         return match ($current) {
+            OrderStatus::DRAFT => [OrderStatus::AWAITING_CONFIRMATION],
+
+            // O GESTOR só vê isso. Ao clicar, o sistema processará o CONFIRMED.
+            OrderStatus::AWAITING_CONFIRMATION => [
+                OrderStatus::CONFIRMED,
+                OrderStatus::CANCELED,
+            ],
+
+            // O CONFIRMED é um "túnel". Ele redireciona para o próximo status real.
+            OrderStatus::CONFIRMED => (function() use ($order) {
+                return $order->getPaymentFlow()?->isOnline()
+                    ? [OrderStatus::AWAITING_PAYMENT] // Se online, vai cobrar
+                    : [OrderStatus::PROCESSING];      // Se entrega/balcão, vai preparar
+            })(),
+
+            // Status automáticos (Gateway ou Sistema)
+            OrderStatus::AWAITING_PAYMENT => [OrderStatus::PAID, OrderStatus::CANCELED],
+            
+            OrderStatus::PAID => [OrderStatus::PROCESSING, OrderStatus::CANCELED],
+
+            // EXECUÇÃO MANUAL (O gestor volta a interagir aqui)
+            OrderStatus::PROCESSING => (function() use ($order) {
+                $next = $order->getDeliveryType()?->isPickup() 
+                    ? OrderStatus::READY 
+                    : OrderStatus::DELIVERING;
+
+                return [$next, OrderStatus::CANCELED];
+            })(),
+
+            OrderStatus::READY => [OrderStatus::COMPLETED, OrderStatus::CANCELED],
+            OrderStatus::DELIVERING => [OrderStatus::COMPLETED, OrderStatus::CANCELED],
+
+            default => [],
+        };
+    }
+
+
+/*     public function getAllowedTransitions(AbstractOrder $order, OrderStatus $current): array
+    {
+        return match ($current) {
             // ----------------------
             // FLUXO INICIAL
             // ----------------------
@@ -42,15 +82,6 @@ final class OrderStatusTransitionManager
                 return [$next, OrderStatus::CANCELED];
             })(),
 
-            // ----------------------
-            // PAGAMENTO
-            // ----------------------
-          /*   OrderStatus::AWAITING_PAYMENT => [
-                OrderStatus::PAID,
-                OrderStatus::CANCELED,
-                OrderStatus::PROCESSING,
-            ],
- */
             OrderStatus::AWAITING_PAYMENT  => (function() use ($order) {
                 $next = match ($order->getPaymentFlow()?->isOnline()) {
                     true => OrderStatus::PAID,
@@ -89,7 +120,7 @@ final class OrderStatusTransitionManager
             // Status finais não permitem transição
             default => [],
         };
-    }
+    } */
 
     /**
      * Verifica se a transição de um status atual para outro é válida.
@@ -114,10 +145,7 @@ final class OrderStatusTransitionManager
         return in_array($to, $this->getAllowedTransitions($order, $from), true);
     }
 
-    /**
-     * Tenta aplicar a transição e dispara eventos apropriados.
-     */
-    public function transition(
+/*     public function transition(
         AbstractOrder $order,
         OrderStatus $newStatus,
         ActionSource $source,
@@ -132,11 +160,11 @@ final class OrderStatusTransitionManager
         // Atualiza o status do pedido na entidade
         $order->setStatus($newStatus);
 
-        /**
-         * ATALHO: Casos em que o OrderStatusChangedEvent é ignorado:
-         * 1. Saída de DRAFT: Já tratado pelo OrderCreatedEvent.
-         * 2. Ida para CANCELED: Já tratado pelo OrderCanceledEvent.
-         */
+        
+        // ATALHO: Casos em que o OrderStatusChangedEvent é ignorado:
+         // 1. Saída de DRAFT: Já tratado pelo OrderCreatedEvent.
+         // 2. Ida para CANCELED: Já tratado pelo OrderCanceledEvent.
+       
         if ($oldStatus === OrderStatus::DRAFT || $newStatus === OrderStatus::CANCELED) {
             // Não registra log para Draft -> Outro status e qualquer transição para Cancelado
             return true;
@@ -153,6 +181,42 @@ final class OrderStatusTransitionManager
             ),
             OrderStatusChangedEvent::NAME
         );
+
+        return true;
+    } */
+
+    public function transition(
+        AbstractOrder $order,
+        OrderStatus $newStatus,
+        ActionSource $source,
+        ?string $note = null
+    ): bool {
+        $oldStatus = $order->getStatus();
+
+        if (!$this->canTransition($order, $oldStatus, $newStatus, $source)) {
+            return false;
+        }
+
+        $order->setStatus($newStatus);
+
+        // DISPARE O EVENTO (Aqui os Subscribers enviarão WhatsApp, gerarão links, etc.)
+        if ($oldStatus !== OrderStatus::DRAFT && $newStatus !== OrderStatus::CANCELED) {
+            $this->eventDispatcher->dispatch(
+                new OrderStatusChangedEvent($order, $oldStatus, $newStatus, $source, $note),
+                OrderStatusChangedEvent::NAME
+            );
+        }
+
+        // --- LÓGICA DE AUTO-FORWARD (O "Escorregador") ---
+        // Se o status atual for CONFIRMED, ele deve avançar automaticamente 
+        // para o próximo nível sem intervenção do gestor, pois o CONFIRMED é um "túnel" de transição.
+        if ($newStatus === OrderStatus::CONFIRMED) {
+            $nextPossible = $this->getAllowedTransitions($order, OrderStatus::CONFIRMED);
+            if (!empty($nextPossible)) {
+                // O sistema (ActionSource::SYSTEM) assume o comando para o próximo passo
+                $this->transition($order, $nextPossible[0], ActionSource::SYSTEM, 'Automação de fluxo pós-confirmação.');
+            }
+        }
 
         return true;
     }

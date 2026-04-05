@@ -21,8 +21,7 @@ class OrderEditPolicy
         $status = $order->getStatus();
 
         // BLOQUEIO TOTAL: Status terminais ou iniciais sem confirmação
-        if (in_array($status, [
-            OrderStatus::AWAITING_CONFIRMATION, 
+        if (in_array($status, [ 
             OrderStatus::CANCELED, 
             OrderStatus::COMPLETED
         ], true)) {
@@ -59,9 +58,10 @@ class OrderEditPolicy
             $fields[] = OrderChangeField::SCHEDULE;
         }
         
-        // REGRA PARA AJUSTES (Descontos/Taxas)
-        // Estritamente proibido após o pagamento ou se já estiver pronto
-        if (!$isApproved && !$isAlreadyExecuting && !$hasActivePayment) {
+        // --- REGRA PARA AJUSTES FINANCEIROS (Taxas/Descontos) ---
+        // SÓ permite enquanto o gestor não confirmou o pedido. 
+        // Confirmou? O valor vira "pedra".
+        if ($status === OrderStatus::AWAITING_CONFIRMATION) {
             $fields[] = OrderChangeField::ADJUSTMENTS;
         }
         

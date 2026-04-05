@@ -467,7 +467,7 @@ class AbstractOrderService
 
     }
     
-    public function updateStatus(AbstractOrder $order, OrderStatus $targetStatus, ActionSource $source): bool 
+/*     public function updateStatus(AbstractOrder $order, OrderStatus $targetStatus, ActionSource $source): bool 
     {
         if (!$this->orderStatusTransitionManager->canTransition($order, $order->getStatus(), $targetStatus, $source)) {
             throw new OrderTransitionException("A transição de {$order->getStatus()->value} para {$targetStatus->value} não é permitida para esta origem.");
@@ -512,6 +512,56 @@ class AbstractOrderService
 
             if ($success) {
                 $this->logger->info("[OrderService] Pedido #{$order->getId()} movido para {$targetStatus->value} por {$source->value}");
+            }
+
+            return $success;
+        });
+    } */
+
+    public function updateStatus(AbstractOrder $order, OrderStatus $targetStatus, ActionSource $source): bool 
+    {
+        // Validação Prévia (Fail Fast)
+        if (!$this->orderStatusTransitionManager->canTransition($order, $order->getStatus(), $targetStatus, $source)) {
+            throw new OrderTransitionException("A transição de {$order->getStatus()->value} para {$targetStatus->value} não é permitida.");
+        }
+
+        // Validação de Pagamento 
+        if ($targetStatus === OrderStatus::PAID) {
+            $lastPayment = $this->getLatestPayment($order);
+            if (!$lastPayment) {
+                throw new PaymentRequiredException("Nenhum pagamento foi iniciado.");
+            }
+
+            if (!$lastPayment->getStatus()->isPaid()) {
+                $newPaymentStatus = $this->paymentService->syncWithGateway($lastPayment);
+                if (!$newPaymentStatus->isPaid()) {
+                    throw new PaymentRequiredException("Pagamento não confirmado pelo gateway.");
+                }
+                // Se o sync confirmou o pagamento, o fluxo segue para a transação abaixo
+            }
+        }
+
+        // Transação Atômica 
+        return $this->em->wrapInTransaction(function() use ($order, $targetStatus, $source) {
+            
+            // Definir timestamps DENTRO da transação
+            if ($targetStatus === OrderStatus::CONFIRMED && !$order->getConfirmedAt()) {
+                $order->setConfirmedAt(new \DateTime());
+            }
+
+            if ($targetStatus === OrderStatus::COMPLETED && !$order->getCompletedAt()) {
+                $order->setCompletedAt(new \DateTime());
+            }
+
+            // A transição dispara o log e os eventos automáticos 
+            $success = $this->orderStatusTransitionManager->transition(
+                $order,
+                $targetStatus,
+                $source
+            );
+
+            if ($success) {
+                $this->logger->info("[OrderService] Pedido #{$order->getId()} movido para {$targetStatus->value}");
             }
 
             return $success;
