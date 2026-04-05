@@ -3,6 +3,8 @@
 namespace App\Bundles\Core\Service\Platform\Messaging;
 
 use App\Bundles\Core\Config\WhatsAppConfig;
+use App\Helper\NumberHelper;
+use App\Service\ShortUrlService;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
@@ -11,8 +13,98 @@ class WhatsAppService
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly WhatsAppConfig $config,
+        private readonly ShortUrlService $shortUrlService,
         private readonly LoggerInterface $logger
     ) {}
+
+    /**
+     * Template: request_payment_pix_v2 (Marketing Padrão)
+     * Header: Pague R${{1}} no Pix
+     * Corpo: {{1}} Nome, {{2}} Pedido, {{3}} Loja
+     * Botão 1: Pagar agora (URL: .../pay/{{1}})
+     * Botão 2: Ver detalhes (URL: .../me/purchases/{{1}})
+     */
+    public function sendPaymentPix(string $to, int $amount, string $customerName, string $orderId, string $sellerName, string $checkoutUrl, string $orderHash): array
+    {
+        // Encurtamos a URL de checkout (Stripe/MP) para o botão "Pagar agora"
+        $shortCode = $this->shortUrlService->create($checkoutUrl);
+
+        $parameters = [
+            'header' => [
+                ['type' => 'text', 'text' => NumberHelper::formatToBRL($amount / 100)],
+            ],
+            'body' => [
+                ['type' => 'text', 'text' => $customerName],
+                ['type' => 'text', 'text' => $orderId],
+                ['type' => 'text', 'text' => $sellerName],
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => $shortCode], // Pagar agora
+                ['index' => 1, 'text' => $orderHash], // Ver detalhes do pedido
+            ]
+        ];
+
+        return $this->sendTemplate($to, 'request_payment_pix_v2', $parameters);
+    }
+
+    /**
+     * Template: request_payment_boleto
+     * Header: Pague R${{1}} no Boleto
+     * Corpo: {{1}} Nome, {{2}} Pedido, {{3}} Loja
+     * Botão 1: Pagar agora (URL: .../pay/{{1}})
+     * Botão 2: Ver detalhes (URL: .../me/purchases/{{1}})
+     */
+    public function sendPaymentBoleto(string $to, int $amount, string $customerName, string $orderId, string $sellerName, string $checkoutUrl, string $orderHash): array
+    {
+        // Encurtamos a URL de checkout (Stripe/MP)
+        $shortCode = $this->shortUrlService->create($checkoutUrl);
+
+        $parameters = [
+            'header' => [
+                ['type' => 'text', 'text' => NumberHelper::formatToBRL($amount / 100)],
+            ],
+            'body' => [
+                ['type' => 'text', 'text' => $customerName],
+                ['type' => 'text', 'text' => $orderId],
+                ['type' => 'text', 'text' => $sellerName],
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => $shortCode], // Pagar agora
+                ['index' => 1, 'text' => $orderHash], // Ver detalhes do pedido
+            ]
+        ];
+
+        return $this->sendTemplate($to, 'request_payment_boleto', $parameters);
+    }
+
+    /**
+     * Template: request_payment_card
+     * Header: {{1}} Valor (Ex: R$ 12,34)
+     * Corpo: {{1}} Nome, {{2}} Pedido, {{3}} Loja
+     * Botões: 0 (Ver detalhes) e 1 (Pagar agora)
+     */
+    public function sendPaymentCard(string $to, int $amount, string $customerName, string $orderId, string $sellerName, string $orderHash, string $checkoutUrl): array
+    {
+        // Encurtamos a URL de checkout (Stripe/MP)
+        $shortCode = $this->shortUrlService->create($checkoutUrl);
+
+        $parameters = [
+            'header' => [
+                ['type' => 'text', 'text' => NumberHelper::formatToBRL($amount / 100)],
+            ],
+            'body' => [
+                ['type' => 'text', 'text' => $customerName],
+                ['type' => 'text', 'text' => $orderId],
+                ['type' => 'text', 'text' => $sellerName],
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => $orderHash], // Botão: Ver detalhes
+                ['index' => 1, 'text' => $shortCode], // Botão: Pagar agora
+            ]
+        ];
+
+        return $this->sendTemplate($to, 'request_payment_card', $parameters);
+    }
 
     /**
      * Envia o código de verificação de 6 dígitos usando o template
@@ -47,19 +139,34 @@ class WhatsAppService
         $to = $this->formatPhoneNumber($to);
         $url = sprintf('%s/%s/messages', $this->config->getApiUrl(), $this->config->getPhoneNumberId());
 
-        // Montamos os componentes dinamicamente baseado no que foi passado
         $components = [];
-        foreach ($parameters as $type => $params) {
-            $components[] = [
-                'type' => $type, // 'body' ou 'button'
-                'sub_type' => ($type === 'button') ? 'url' : null,
-                'index' => ($type === 'button') ? '0' : null,
-                'parameters' => $params
-            ];
-        }
 
-        // Limpa campos nulos do array de componentes
-        $components = array_map(fn($item) => array_filter($item, fn($v) => !is_null($v)), $components);
+        foreach ($parameters as $type => $params) {
+            // Botões (Tratados individualmente por índice)
+            if ($type === 'buttons') {
+                foreach ($params as $btn) {
+                    $components[] = [
+                        'type' => 'button',
+                        'sub_type' => 'url',
+                        'index' => (string) ($btn['index'] ?? '0'),
+                        'parameters' => [
+                            ['type' => 'text', 'text' => (string) $btn['text']]
+                        ]
+                    ];
+                }
+                continue;
+            }
+
+            // Caso 2: Header e Body (Parâmetros agrupados)
+            if (in_array($type, ['header', 'body'])) {
+                $components[] = [
+                    'type' => $type,
+                    'parameters' => array_map(function($p) {
+                        return ['type' => 'text', 'text' => (string) $p['text']];
+                    }, $params)
+                ];
+            }
+        }
 
         try {
             $response = $this->httpClient->request('POST', $url, [

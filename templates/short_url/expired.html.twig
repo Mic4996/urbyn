@@ -1,0 +1,80 @@
+{# templates/short_url/expired.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% set pageTitle = 'Link Expirado' %}
+{% block title %}{{ pageTitle ~ ' - ' ~ app_name }}{% endblock %}
+
+{% block body %}
+    {{ parent() }}
+    <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+
+        {{ include('/partials/_page_header.html.twig', {
+            route_name: 'app_home',
+            title: pageTitle,
+            breadcrumbs: [
+                { title: 'Início', route: 'app_home' },
+                { title: pageTitle, route: null }
+            ]
+        }) }}
+
+        <section class="mt-8">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 space-y-4 sm:space-y-0 sm:space-x-4">
+                <div class="flex-grow">
+                    <p class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-1">
+                        Ops! Este link não está mais disponível.
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 ml-2">
+                            Expirado
+                        </span>
+                    </p>
+                    <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+                        O tempo limite para este pagamento esgotou.
+                    </h2>
+                    
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mb-0">
+                        Por segurança, links de pagamento têm validade limitada. 
+                        Mas não se preocupe, seu pedido ainda pode estar aguardando você.
+                    </p>
+                    
+                    <div class="mt-2">
+                        <p class="text-xs text-zinc-500">
+                            Tentando acessar um link antigo? Verifique suas notificações no WhatsApp ou no painel.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex-shrink-0 mt-4 sm:mt-0">
+                    <a href="{{ path('app_user.purchases') }}" class="{{ ui_button_secondary_classes() }}">
+                        Minhas Compras
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
+                <div>
+                    <div class="text-sm text-zinc-500 dark:text-gray-400 uppercase font-semibold mb-1">O que fazer agora?</div>
+                    <ul class="list-none p-0 space-y-2">
+                        <li class="text-gray-800 dark:text-gray-200 flex items-start">
+                            <span class="text-zinc-400 mr-2">1.</span> 
+                            <span>Acesse sua área de <strong>Minhas Compras</strong>.</span>
+                        </li>
+                        <li class="text-gray-800 dark:text-gray-200 flex items-start">
+                            <span class="text-zinc-400 mr-2">2.</span> 
+                            <span>Localize o pedido pendente e clique em <strong>Pagar</strong>.</span>
+                        </li>
+                        <li class="text-gray-800 dark:text-gray-200 flex items-start">
+                            <span class="text-zinc-400 mr-2">3.</span> 
+                            <span>Um novo código ou link será gerado na hora para você.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-8 border-t border-zinc-100 pt-6">
+                <a href="{{ path('app_home') }}" class="{{ ui_button_primary_classes() }}">
+                    Voltar para a Loja
+                </a>
+            </div>
+
+        </section>
+    </div>
+{% endblock %}
