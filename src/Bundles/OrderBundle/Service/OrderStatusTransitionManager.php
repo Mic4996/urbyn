@@ -18,7 +18,7 @@ final class OrderStatusTransitionManager
      * Retorna os status permitidos para transição a partir de um status atual.
      * retornamos o próximo passo e opções de cancelamento.
      */
-    public function getAllowedTransitions(AbstractOrder $order, OrderStatus $current): array
+    public function getAllowedTransitions(AbstractOrder $order, OrderStatus $current, ActionSource $source): array
     {
         return match ($current) {
             OrderStatus::DRAFT => [OrderStatus::AWAITING_CONFIRMATION],
@@ -30,14 +30,24 @@ final class OrderStatusTransitionManager
             ],
 
             // O CONFIRMED é um "túnel". Ele redireciona para o próximo status real.
-            OrderStatus::CONFIRMED => (function() use ($order) {
+            OrderStatus::CONFIRMED => (function() use ($order, $source) {
+                // Somente o Vendedor ou o próprio Sistema podem confirmar um pedido.
+                // O Cliente NUNCA confirma o próprio pedido após enviado.
+                if ($source === ActionSource::CUSTOMER) {
+                    return []; 
+                }
+
                 return $order->getPaymentFlow()?->isOnline()
-                    ? [OrderStatus::AWAITING_PAYMENT] // Se online, vai cobrar
-                    : [OrderStatus::PROCESSING];      // Se entrega/balcão, vai preparar
+                    ? [OrderStatus::AWAITING_PAYMENT]
+                    : [OrderStatus::PROCESSING];
             })(),
 
             // Status automáticos (Gateway ou Sistema)
-            OrderStatus::AWAITING_PAYMENT => [OrderStatus::PAID, OrderStatus::CANCELED],
+            OrderStatus::AWAITING_PAYMENT => match ($source) {
+                ActionSource::SYSTEM, ActionSource::PAYMENT_GATEWAY => [OrderStatus::PAID, OrderStatus::CANCELED],
+                ActionSource::SELLER => [OrderStatus::CANCELED], // Gestor não "paga" o pedido
+                default => [],
+            },
             
             OrderStatus::PAID => [OrderStatus::PROCESSING, OrderStatus::CANCELED],
 
@@ -142,7 +152,7 @@ final class OrderStatusTransitionManager
         }
 
         // Para outras transições, mantemos a lógica de permissões padrão
-        return in_array($to, $this->getAllowedTransitions($order, $from), true);
+        return in_array($to, $this->getAllowedTransitions($order, $from, $source), true);
     }
 
 /*     public function transition(
@@ -211,7 +221,7 @@ final class OrderStatusTransitionManager
         // Se o status atual for CONFIRMED, ele deve avançar automaticamente 
         // para o próximo nível sem intervenção do gestor, pois o CONFIRMED é um "túnel" de transição.
         if ($newStatus === OrderStatus::CONFIRMED) {
-            $nextPossible = $this->getAllowedTransitions($order, OrderStatus::CONFIRMED);
+            $nextPossible = $this->getAllowedTransitions($order, OrderStatus::CONFIRMED, $source);
             if (!empty($nextPossible)) {
                 // O sistema (ActionSource::SYSTEM) assume o comando para o próximo passo
                 $this->transition($order, $nextPossible[0], ActionSource::SYSTEM, 'Automação de fluxo pós-confirmação.');
