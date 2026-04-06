@@ -65,7 +65,8 @@ class OrderWhatsAppSubscriber implements EventSubscriberInterface
 
         try {
             if ($method->isPix()) {
-                $this->whatsAppService->sendPaymentPix($to, $amount, $customerName, $orderId, $sellerName, $checkoutUrl, $orderHash);
+                $this->whatsAppService->sendDetailedPixRequest($order, $checkoutUrl);
+                //$this->whatsAppService->sendPaymentPix($to, $amount, $customerName, $orderId, $sellerName, $checkoutUrl, $orderHash);
             } elseif ($method->isTicket()) {
                 $this->whatsAppService->sendPaymentBoleto($to, $amount, $customerName, $orderId, $sellerName, $checkoutUrl, $orderHash);
             } elseif ($method->isCreditCard()) {

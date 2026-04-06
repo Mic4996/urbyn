@@ -52,38 +52,24 @@ class OrderAdjustmentType extends AbstractType
                     new Positive(['message' => 'O valor deve ser maior que zero.']), // O sinal vem do AdjustmentType
                 ],
             ])
-            ->add('description', TextareaType::class, [
-                'label' => 'Justificativa',
+            ->add('description', ChoiceType::class, [
+                'label' => 'Justificativa do Ajuste',
                 'required' => true,
                 'disabled' => $options['disable_form'],
-                'attr' => [
-                    'placeholder' => 'Descreva o motivo para o ajuste.',
-                    'rows' => 2,
-                    'maxlength' => 180,
-                    'class' => 'resize-none'
+                'choices' => [
+                    'Adição de item extra' => 'Adição de item extra solicitado pelo cliente.',
+                    'Diferença de peso/quantidade' => 'Ajuste devido à diferença de peso ou quantidade final.',
+                    'Taxa de entrega (ajuste)' => 'Reajuste na taxa de entrega conforme combinado.',
+                    'Item indisponível (desconto)' => 'Desconto por item em falta no estoque.',
+                    'Erro de precificação' => 'Correção de valor por erro no catálogo.',
+                    'Desconto de cortesia' => 'Desconto concedido por cortesia do estabelecimento.',
+                    'Outro (especificar no chat)' => 'Ajuste manual (detalhes enviados via chat).',
                 ],
+                'placeholder' => 'Selecione o motivo...',
                 'constraints' => [
-                    new NotBlank(['message' => 'A justificativa não pode estar vazia.']),
-                    new Length(
-                        max: 180, 
-                        maxMessage: 'A justificativa deve ter no máximo {{ limit }} caracteres.'
-                    ),
-                    new Regex(
-                        pattern: '/^[^<>{};]+$/u', 
-                        message: 'A justificativa contém caracteres inválidos (como < > { } ;).'
-                    ),
+                    new NotBlank(['message' => 'Selecione uma justificativa para o ajuste.']),
                 ],
             ]);
-    }
-
-    public function finishView(FormView $view, FormInterface $form, array $options): void
-    {
-        // Sincronizando o data-pattern com o maxlength definido no buildForm
-        $view['description']->vars['attr']['data-pattern'] = json_encode([
-            'pattern' => '^[^<>{};]{0,180}$',
-            'message' => 'A justificativa deve ter no máximo 180 caracteres e não pode conter < > { } ;',
-            'feedback-id' => FormIdHelper::feedbackId($view['description']->vars['id'])
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

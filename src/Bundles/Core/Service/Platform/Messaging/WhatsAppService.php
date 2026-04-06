@@ -3,6 +3,7 @@
 namespace App\Bundles\Core\Service\Platform\Messaging;
 
 use App\Bundles\Core\Config\WhatsAppConfig;
+use App\Entity\Abstracts\AbstractOrder;
 use App\Helper\NumberHelper;
 use App\Service\ShortUrlService;
 use Psr\Log\LoggerInterface;
@@ -16,6 +17,62 @@ class WhatsAppService
         private readonly ShortUrlService $shortUrlService,
         private readonly LoggerInterface $logger
     ) {}
+
+    /**
+     * Template: order_confirmation_with_payment_pix_request
+     * Parâmetros: {{1}}Nome, {{2}}PedidoID, {{3}}Loja, {{4}}Itens, {{5}}Valor, {{6}}Tipo, {{7}}Total
+     */
+    public function sendDetailedPixRequest(AbstractOrder $order, string $checkoutUrl): array
+    {
+        $user = $order->getUser();
+        $adjustmentsTotal = $order->getAdjustmentsTotalCents();
+        
+        // Se for positivo, é Acréscimo. Se for 0, usamos "Ajuste".
+        $typeLabel = match (true) {
+            $adjustmentsTotal < 0 => 'Desconto',
+            $adjustmentsTotal > 0 => 'Acréscimo',
+            default => 'Ajuste'
+        };
+
+        $amount = NumberHelper::formatToBRL($order->getTotalWithAdjustments() / 100, false);
+
+        $parameters = [
+            'header' => [
+                ['type' => 'text', 'text' => $amount],
+            ],
+            'body' => [
+                ['type' => 'text', 'text' => $user->getFirstName()],
+                ['type' => 'text', 'text' => (string) $order->getId()],
+                ['type' => 'text', 'text' => $order->getSellerName()],
+                ['type' => 'text', 'text' => (string) $order->getItemsCount()],
+                ['type' => 'text', 'text' => NumberHelper::formatToBRL(abs($adjustmentsTotal) / 100, false)],
+                ['type' => 'text', 'text' => $typeLabel],
+                ['type' => 'text', 'text' => $amount],
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => $this->shortUrlService->create($checkoutUrl)],
+                ['index' => 1, 'text' => (string) $order->getId()],
+            ]
+        ];
+
+        return $this->sendTemplate(
+            $user->getPhone(),
+            'order_confirmation_with_payment_pix_request',
+            $parameters
+        );
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * Template: request_payment_pix_v2 (Marketing Padrão)

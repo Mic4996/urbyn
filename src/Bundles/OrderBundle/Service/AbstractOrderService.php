@@ -98,6 +98,9 @@ class AbstractOrderService
      */
     public function addAdjustment(AbstractOrder $order, OrderAdjustment $adjustment): void
     {
+        if (!$order->getStatus()->isAwaitingConfirmation()) {
+            throw new \LogicException("Só é possível adicionar ajustes enquanto o pedido está aguardando confirmação.");
+        }
         $this->em->wrapInTransaction(function (EntityManagerInterface $em) use ($order, $adjustment) {
             $oldTotal = $order->getTotalWithAdjustments();
             $isAdd = $adjustment->getType() === AdjustmentType::ADD;
@@ -115,7 +118,7 @@ class AbstractOrderService
             if ($order->getPaymentFlow()->isOnline()) {
                 $minOnline = $this->globalConfig->getMinOrderValueCents();
                 if ($amountFinal < $minOnline) {
-                    throw new \DomainException(sprintf(
+                    throw new \LogicException(sprintf(
                         "Para pagamentos online, o valor mínimo do pedido deve ser %s. Não e possível aplicar este ajuste.",
                         NumberHelper::formatToBRL($minOnline / 100)
                     ));
@@ -125,7 +128,7 @@ class AbstractOrderService
             if ($order->getPaymentFlow()->isOnDelivery()) {
                 $minDelivery = 100; // 1 real em centavos
                 if ($amountFinal < $minDelivery) {
-                    throw new \DomainException("Para pagamentos na entrega, o valor mínimo do pedido deve ser R$ 1,00. Não e possível aplicar este ajuste.");
+                    throw new \LogicException("Para pagamentos na entrega, o valor mínimo do pedido deve ser R$ 1,00. Não e possível aplicar este ajuste.");
                 }
             }
 
@@ -377,7 +380,7 @@ class AbstractOrderService
                     OrderFieldsUpdatedEvent::NAME
                 );
             } catch (\Exception $e) {
-                throw new \LogicException("Erro ao processar a atualização da logística: " . $e->getMessage());
+                throw new \LogicException("Erro ao processar a atualização da logística.");
             }
         });
     }

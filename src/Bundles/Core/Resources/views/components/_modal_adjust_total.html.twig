@@ -59,8 +59,7 @@
                 {{ adjustmentForm.description.vars.label }}
             </label>
             {{ form_widget(adjustmentForm.description, { 'attr': { 
-                'class': ui_textarea_classes(),
-                'placeholder': 'Descreva o motivo...'
+                'class': ui_select_classes(),
             }}) }}
             <div id="{{ feedback_id(adjustmentForm.description) }}">
                 {{ form_errors(adjustmentForm.description) }}

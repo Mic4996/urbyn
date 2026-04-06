@@ -35,6 +35,7 @@ use App\Bundles\OrderBundle\Service\AbstractOrderService;
 use App\Bundles\OrderBundle\Service\OrderStatusTransitionManager;
 use App\Bundles\PaymentBundle\Repository\PaymentRepository;
 use App\Entity\User;
+use App\Exception\UserFacingException;
 use App\Support\UI\Toast;
 use Symfony\Component\Form\FormInterface;
 
@@ -153,8 +154,10 @@ class OrdersController extends AbstractController
                 $action($form->getData());
                 $this->addFlash(Toast::SUCCESS, $msg);
                 return true;
-            } catch (\Exception $e) {
+            } catch (\LogicException $e) {
                 $this->addFlash(Toast::ERROR, $e->getMessage());
+            } catch (\Exception $e) {
+                $this->addFlash(Toast::ERROR, 'Erro ao processar a atualização');
             }
         }
         return false;

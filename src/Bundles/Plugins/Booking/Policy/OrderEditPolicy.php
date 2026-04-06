@@ -19,7 +19,9 @@ class OrderEditPolicy
     {
         $fields = [];
         $status = $order->getStatus();
-
+        // Contar ajustes
+        $adjustmentsCount = $order->getAdjustments()->count();
+        
         // BLOQUEIO TOTAL: Status terminais ou iniciais sem confirmação
         if (in_array($status, [ 
             OrderStatus::CANCELED, 
@@ -61,7 +63,7 @@ class OrderEditPolicy
         // --- REGRA PARA AJUSTES FINANCEIROS (Taxas/Descontos) ---
         // SÓ permite enquanto o gestor não confirmou o pedido. 
         // Confirmou? O valor vira "pedra".
-        if ($status === OrderStatus::AWAITING_CONFIRMATION) {
+        if ($status === OrderStatus::AWAITING_CONFIRMATION && $adjustmentsCount < 3) {
             $fields[] = OrderChangeField::ADJUSTMENTS;
         }
         
