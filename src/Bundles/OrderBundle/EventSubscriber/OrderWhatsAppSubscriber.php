@@ -36,9 +36,15 @@ class OrderWhatsAppSubscriber implements EventSubscriberInterface
         // Regra de Ouro: No WhatsApp, só notificamos ações que o cliente NÃO fez
         if ($event->getSource() === ActionSource::CUSTOMER) return;
 
-        // CENÁRIO 1: O escorregador parou em AWAITING_PAYMENT (Pagamento Online)
+        // O escorregador parou em AWAITING_PAYMENT (Pagamento Online)
         if ($newStatus === OrderStatus::AWAITING_PAYMENT && $order->getPaymentMethod()->isOnline()) {
             $this->handleOnlinePaymentNotification($order);
+            return;
+        }
+
+        // Pedido Confirmado
+        if ($newStatus === OrderStatus::CONFIRMED) {
+            $this->whatsAppService->sendStandardConfirmation($order);
             return;
         }
     }

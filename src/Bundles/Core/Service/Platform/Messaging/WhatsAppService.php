@@ -20,34 +20,27 @@ class WhatsAppService
 
     /**
      * Template: order_confirmation_with_payment_pix_request
-     * Parâmetros: {{1}}Nome, {{2}}PedidoID, {{3}}Loja, {{4}}Itens, {{5}}Valor, {{6}}Tipo, {{7}}Total
+     * Header: {{1}} Valor formatado + Loja (ex: R$ 5,05 para Yummy Porções)
+     * Body: {{1}} Nome, {{2}} Pedido ID, {{3}} Loja, {{4}} Itens, {{5}} Taxas, {{6}} Descontos, {{7}} Total
      */
     public function sendDetailedPixRequest(AbstractOrder $order, string $checkoutUrl): array
     {
         $user = $order->getUser();
-        $adjustmentsTotal = $order->getAdjustmentsTotalCents();
+        $total = $order->getTotalWithAdjustments();
         
-        // Se for positivo, é Acréscimo. Se for 0, usamos "Ajuste".
-        $typeLabel = match (true) {
-            $adjustmentsTotal < 0 => 'Desconto',
-            $adjustmentsTotal > 0 => 'Acréscimo',
-            default => 'Ajuste'
-        };
-
-        $amount = NumberHelper::formatToBRL($order->getTotalWithAdjustments() / 100, false);
-
+        $financials = $this->prepareOrderFinancials($order);
         $parameters = [
             'header' => [
-                ['type' => 'text', 'text' => $amount],
+                ['type' => 'text', 'text' => sprintf("R$%s", $financials['total'])],
             ],
             'body' => [
-                ['type' => 'text', 'text' => $user->getFirstName()],
-                ['type' => 'text', 'text' => (string) $order->getId()],
-                ['type' => 'text', 'text' => $order->getSellerName()],
-                ['type' => 'text', 'text' => (string) $order->getItemsCount()],
-                ['type' => 'text', 'text' => NumberHelper::formatToBRL(abs($adjustmentsTotal) / 100, false)],
-                ['type' => 'text', 'text' => $typeLabel],
-                ['type' => 'text', 'text' => $amount],
+                ['type' => 'text', 'text' => $user->getFirstName()],                          // {{1}}
+                ['type' => 'text', 'text' => (string) $order->getId()],                      // {{2}}
+                ['type' => 'text', 'text' => $order->getSellerName()],                       // {{3}}
+                ['type' => 'text', 'text' => $order->getItemsCount()],                         // {{4}}
+                ['type' => 'text', 'text' => $financials['taxas']],    // {{5}}
+                ['type' => 'text', 'text' => $financials['descontos']], // {{6}}
+                ['type' => 'text', 'text' => $financials['total']],                         // {{7}}
             ],
             'buttons' => [
                 ['index' => 0, 'text' => $this->shortUrlService->create($checkoutUrl)],
@@ -62,8 +55,63 @@ class WhatsAppService
         );
     }
 
+    /**
+     * Template: order_confirmed_with_summary
+     */
+    public function sendStandardConfirmation(AbstractOrder $order): array
+    {
+        $user = $order->getUser();
+        $financials = $this->prepareOrderFinancials($order);
 
+        $parameters = [
+            'header' => [
+                ['type' => 'text', 'text' => (string) $order->getId()],
+            ],
+            'body' => [
+                ['type' => 'text', 'text' => $user->getFirstName()],                    // {{1}}
+                ['type' => 'text', 'text' => (string) $order->getId()],                // {{2}}
+                ['type' => 'text', 'text' => $order->getDeliveryType()->isDelivery() ? 'Entrega' : 'Retirada'],         // {{3}}
+                ['type' => 'text', 'text' => $order->getSellerName()],                 // {{4}}
+                ['type' => 'text', 'text' => (string) $order->getItemsCount()],        // {{5}}
+                ['type' => 'text', 'text' => $financials['taxas']],                          // {{6}}
+                ['type' => 'text', 'text' => $financials['descontos']],                      // {{7}}
+                ['type' => 'text', 'text' => $financials['total']],                         // {{8}}
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => (string) $order->getId()],
+            ]
+        ];
 
+        return $this->sendTemplate(
+            $user->getPhone(), 
+            'order_confirmed_with_summary', 
+            $parameters
+        );
+    }
+
+    private function prepareOrderFinancials(AbstractOrder $order): array
+    {
+        $taxas = 0;
+        $descontos = 0;
+
+        foreach ($order->getAdjustments() as $adjustment) {
+            $amount = $adjustment->getCalculatedAmount();
+            if ($amount > 0) {
+                $taxas += $amount;
+            } else {
+                $descontos += abs($amount);
+            }
+        }
+
+        $taxas += $order->getShippingFeeCents();
+
+        return [
+            'taxas' => NumberHelper::formatToBRL($taxas / 100, false),
+            'descontos' => NumberHelper::formatToBRL($descontos / 100, false),
+            'total' => NumberHelper::formatToBRL($order->getTotalWithAdjustments() / 100, false),
+        ];
+    }
+    
 
 
 
