@@ -8,6 +8,7 @@ use App\Entity\Abstracts\AbstractOrder;
 use App\Event\Order\OrderStatusChangedEvent;
 use App\Enum\OrderStatus;
 use App\Enum\ActionSource;
+use App\Event\Order\OrderCanceledEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
@@ -24,8 +25,36 @@ class OrderWhatsAppSubscriber implements EventSubscriberInterface
         return [
             // Prioridade -10 para garantir que rode DEPOIS da geração do pagamento
             OrderStatusChangedEvent::NAME => ['onStatusChanged', -10],
-            //OrderCanceledEvent::NAME => ['onCanceled', -10],
+            OrderCanceledEvent::NAME => ['onCanceled', -10],
         ];
+    }
+
+    public function onCanceled(OrderCanceledEvent $event): void
+    {
+        $order = $event->getOrder();
+        
+        // Regra de Ouro: Cliente cancelou? Não mandamos nada (ele já sabe).
+        if (!$order instanceof AbstractOrder || $event->getSource() === ActionSource::CUSTOMER) return;
+
+        $source = $event->getSource();
+        $reason = $event->getReason() ?? "Pedido cancelado automaticamente.";
+
+        // Definimos a frase de contexto para o WhatsApp (Variável {{4}})
+        $infoContexto = match ($source) {
+            ActionSource::SELLER => "O estabelecimento precisou cancelar seu pedido. Motivo: {$reason}",
+            ActionSource::PAYMENT_GATEWAY => "O pagamento não foi identificado a tempo e o pedido foi cancelado automaticamente.",
+            ActionSource::SYSTEM => "O pedido expirou e foi cancelado automaticamente. Motivo: {$reason}",
+            default => "Seu pedido foi cancelado. Motivo: {$reason}"
+        };
+
+        if ($order->getPaymentMethod()->isOnline()) {
+            $payment = $this->orderService->getApprovedPayment($order);
+            if ($payment && $payment->isPaid()) {
+                $infoContexto .= "\n\nO estorno será processado automaticamente através do seu método de pagamento.";
+            }
+        }
+
+        $this->whatsAppService->sendOrderCanceled($order, $infoContexto);
     }
 
     public function onStatusChanged(OrderStatusChangedEvent $event): void
@@ -38,7 +67,38 @@ class OrderWhatsAppSubscriber implements EventSubscriberInterface
 
         // O escorregador parou em AWAITING_PAYMENT (Pagamento Online)
         if ($newStatus === OrderStatus::AWAITING_PAYMENT && $order->getPaymentMethod()->isOnline()) {
-            $this->handleOnlinePaymentNotification($order);
+ 
+            $payment = $this->orderService->getLatestPayment($order);
+            if (!$payment) {
+                $this->checkoutLogger->warning("[WhatsApp] Tentativa de enviar cobrança sem pagamento gerado para Pedido #{$order->getId()}");
+                return;
+            }
+            $checkoutUrl = $payment->getCheckoutUrl();
+            // Definimos o sufixo baseado no método
+            $viaMethod = match (true) {
+                $order->getPaymentMethod()->isPix() => 'via Pix',
+                $order->getPaymentMethod()->isCreditCard() => 'no Cartão',
+                $order->getPaymentMethod()->isTicket() => 'no Boleto',
+                default => null
+            };
+            if ($checkoutUrl === null || $viaMethod === null) {
+                $this->checkoutLogger->warning("[WhatsApp] Checkout URL ou Método inválido para Pedido #{$order->getId()}",[
+                    'checkout_url' => $checkoutUrl,
+                    'viaMethod' => $viaMethod,
+                    'payment_method' => $order->getPaymentMethod()?->getLabel()
+                ]);
+                return;
+            }
+            $this->whatsAppService->sendOrderConfirmationWithPaymentRequest(
+                $order, 
+                $checkoutUrl, 
+                $viaMethod
+            );
+            return;
+        }
+
+        if ($newStatus === OrderStatus::PAID){
+            $this->whatsAppService->sendPaymentConfirmed($order);
             return;
         }
 
@@ -47,39 +107,18 @@ class OrderWhatsAppSubscriber implements EventSubscriberInterface
             $this->whatsAppService->sendStandardConfirmation($order);
             return;
         }
-    }
 
-    private function handleOnlinePaymentNotification(AbstractOrder $order): void
-    {
-        $payment = $this->orderService->getLatestPayment($order);
-        if (!$payment) {
-            $this->checkoutLogger->warning("[WhatsApp] Tentativa de enviar cobrança sem pagamento gerado para Pedido #{$order->getId()}");
+        // Pedido Pronto para Retirada
+        if ($newStatus === OrderStatus::READY) {
+            $this->whatsAppService->sendReadyForPickup($order);
             return;
         }
 
-        $user = $order->getUser();
-        $method = $order->getPaymentMethod();
-        
-        // Dados comuns para os templates
-        $to = $user->getPhone();
-        $amount = $order->getTotalWithAdjustments();
-        $customerName = $user->getFirstName();
-        $orderId = (string) $order->getId();
-        $sellerName = $order->getSellerName();
-        $checkoutUrl = $payment->getCheckoutUrl();
-        $orderHash = (string) $order->getId();
-
-        try {
-            if ($method->isPix()) {
-                $this->whatsAppService->sendDetailedPixRequest($order, $checkoutUrl);
-                //$this->whatsAppService->sendPaymentPix($to, $amount, $customerName, $orderId, $sellerName, $checkoutUrl, $orderHash);
-            } elseif ($method->isTicket()) {
-                $this->whatsAppService->sendPaymentBoleto($to, $amount, $customerName, $orderId, $sellerName, $checkoutUrl, $orderHash);
-            } elseif ($method->isCreditCard()) {
-                $this->whatsAppService->sendPaymentCard($to, $amount, $customerName, $orderId, $sellerName, $orderHash, $checkoutUrl);
-            }
-        } catch (\Exception $e) {
-            $this->checkoutLogger->error("[WhatsApp] Falha ao enviar template de pagamento: " . $e->getMessage());
+        // Pedido Saiu para Entrega
+        if ($newStatus === OrderStatus::DELIVERING) {
+            $this->whatsAppService->sendOutForDelivery($order);
+            return;
         }
     }
+
 }

@@ -19,19 +19,18 @@ class WhatsAppService
     ) {}
 
     /**
-     * Template: order_confirmation_with_payment_pix_request
-     * Header: {{1}} Valor formatado + Loja (ex: R$ 5,05 para Yummy Porções)
+     * Template: order_confirmation_with_payment_request_v2
+     * Header: {{1}} Valor formatado (ex: R$5,05 via Pix)
      * Body: {{1}} Nome, {{2}} Pedido ID, {{3}} Loja, {{4}} Itens, {{5}} Taxas, {{6}} Descontos, {{7}} Total
      */
-    public function sendDetailedPixRequest(AbstractOrder $order, string $checkoutUrl): array
+    public function sendOrderConfirmationWithPaymentRequest(AbstractOrder $order, string $checkoutUrl, string $viaMethod): array
     {
         $user = $order->getUser();
-        $total = $order->getTotalWithAdjustments();
         
         $financials = $this->prepareOrderFinancials($order);
         $parameters = [
             'header' => [
-                ['type' => 'text', 'text' => sprintf("R$%s", $financials['total'])],
+                ['type' => 'text', 'text' => sprintf("R$%s %s", $financials['total'], $viaMethod)],
             ],
             'body' => [
                 ['type' => 'text', 'text' => $user->getFirstName()],                          // {{1}}
@@ -50,7 +49,7 @@ class WhatsAppService
 
         return $this->sendTemplate(
             $user->getPhone(),
-            'order_confirmation_with_payment_pix_request',
+            'order_confirmation_with_payment_request_v2',
             $parameters
         );
     }
@@ -89,6 +88,98 @@ class WhatsAppService
         );
     }
 
+    /**
+     * Template: order_payment_confirmed
+     * Body: {{1}} Pedido ID, {{2}} Loja, {{3}} Status Texto (ex: Em Preparo)
+     */
+    public function sendPaymentConfirmed(AbstractOrder $order): array
+    {
+        $user = $order->getUser();
+
+        $parameters = [
+            'body' => [
+                ['type' => 'text', 'text' => (string) $order->getId()],       // {{1}}
+                ['type' => 'text', 'text' => $order->getSellerName()],        // {{2}}
+                ['type' => 'text', 'text' => 'Em Preparo'],                   // {{3}}
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => (string) $order->getId()],
+            ]
+        ];
+
+        return $this->sendTemplate($user->getPhone(), 'order_payment_confirmed', $parameters);
+    }
+
+    /**
+     * Template: order_cancelled
+     * Body: {{1}} Nome, {{2}} Pedido ID, {{3}} Loja, {{4}} Motivo
+     */
+    public function sendOrderCanceled(AbstractOrder $order, string $reason): array
+    {
+        $user = $order->getUser();
+        $parameters = [
+            'body' => [
+                ['type' => 'text', 'text' => $user->getFirstName()],    // {{1}}
+                ['type' => 'text', 'text' => (string) $order->getId()], // {{2}}
+                ['type' => 'text', 'text' => $order->getSellerName()],  // {{3}}
+                ['type' => 'text', 'text' => $reason],           // {{4}}
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => (string) $order->getId()],
+            ]
+        ];
+
+        return $this->sendTemplate($user->getPhone(), 'order_cancelled', $parameters);
+    }
+
+    /**
+     * Template: order_ready_for_pickup
+     * Header: Seu pedido está pronto!
+     * Body: {{1}} Nome, {{2}} Pedido ID, {{3}} Loja, {{4}} Endereço da Loja
+     */
+    public function sendReadyForPickup(AbstractOrder $order): array
+    {
+        $user = $order->getUser();
+        $pickupAddressText = $order->getPickupAddressText();
+
+        $parameters = [
+            'body' => [
+                ['type' => 'text', 'text' => $user->getFirstName()],                // {{1}}
+                ['type' => 'text', 'text' => (string) $order->getId()],             // {{2}}
+                ['type' => 'text', 'text' => $order->getSellerName()],              // {{3}}
+                ['type' => 'text', 'text' => $pickupAddressText],                   // {{4}}
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => (string) $order->getId()],
+            ]
+        ];
+
+        return $this->sendTemplate($user->getPhone(), 'order_ready_for_pickup', $parameters);
+    }
+
+    /**
+     * Template: order_out_for_delivery
+     * Header: Seu pedido saiu para entrega!
+     * Body: {{1}} Nome, {{2}} Pedido ID, {{3}} Loja
+     */
+    public function sendOutForDelivery(AbstractOrder $order): array
+    {
+        $user = $order->getUser();
+
+        $parameters = [
+            'body' => [
+                ['type' => 'text', 'text' => $user->getFirstName()],    // {{1}}
+                ['type' => 'text', 'text' => (string) $order->getId()], // {{2}}
+                ['type' => 'text', 'text' => $order->getSellerName()],  // {{3}}
+            ],
+            'buttons' => [
+                ['index' => 0, 'text' => (string) $order->getId()],
+            ]
+        ];
+
+        return $this->sendTemplate($user->getPhone(), 'order_out_for_delivery', $parameters);
+    }
+
     private function prepareOrderFinancials(AbstractOrder $order): array
     {
         $taxas = 0;
@@ -117,99 +208,6 @@ class WhatsAppService
 
 
 
-
-
-
-
-
-    /**
-     * Template: request_payment_pix_v2 (Marketing Padrão)
-     * Header: Pague R${{1}} no Pix
-     * Corpo: {{1}} Nome, {{2}} Pedido, {{3}} Loja
-     * Botão 1: Pagar agora (URL: .../pay/{{1}})
-     * Botão 2: Ver detalhes (URL: .../me/purchases/{{1}})
-     */
-    public function sendPaymentPix(string $to, int $amount, string $customerName, string $orderId, string $sellerName, string $checkoutUrl, string $orderHash): array
-    {
-        // Encurtamos a URL de checkout (Stripe/MP) para o botão "Pagar agora"
-        $shortCode = $this->shortUrlService->create($checkoutUrl);
-
-        $parameters = [
-            'header' => [
-                ['type' => 'text', 'text' => NumberHelper::formatToBRL($amount / 100)],
-            ],
-            'body' => [
-                ['type' => 'text', 'text' => $customerName],
-                ['type' => 'text', 'text' => $orderId],
-                ['type' => 'text', 'text' => $sellerName],
-            ],
-            'buttons' => [
-                ['index' => 0, 'text' => $shortCode], // Pagar agora
-                ['index' => 1, 'text' => $orderHash], // Ver detalhes do pedido
-            ]
-        ];
-
-        return $this->sendTemplate($to, 'request_payment_pix_v2', $parameters);
-    }
-
-    /**
-     * Template: request_payment_boleto
-     * Header: Pague R${{1}} no Boleto
-     * Corpo: {{1}} Nome, {{2}} Pedido, {{3}} Loja
-     * Botão 1: Pagar agora (URL: .../pay/{{1}})
-     * Botão 2: Ver detalhes (URL: .../me/purchases/{{1}})
-     */
-    public function sendPaymentBoleto(string $to, int $amount, string $customerName, string $orderId, string $sellerName, string $checkoutUrl, string $orderHash): array
-    {
-        // Encurtamos a URL de checkout (Stripe/MP)
-        $shortCode = $this->shortUrlService->create($checkoutUrl);
-
-        $parameters = [
-            'header' => [
-                ['type' => 'text', 'text' => NumberHelper::formatToBRL($amount / 100)],
-            ],
-            'body' => [
-                ['type' => 'text', 'text' => $customerName],
-                ['type' => 'text', 'text' => $orderId],
-                ['type' => 'text', 'text' => $sellerName],
-            ],
-            'buttons' => [
-                ['index' => 0, 'text' => $shortCode], // Pagar agora
-                ['index' => 1, 'text' => $orderHash], // Ver detalhes do pedido
-            ]
-        ];
-
-        return $this->sendTemplate($to, 'request_payment_boleto', $parameters);
-    }
-
-    /**
-     * Template: request_payment_card
-     * Header: {{1}} Valor (Ex: R$ 12,34)
-     * Corpo: {{1}} Nome, {{2}} Pedido, {{3}} Loja
-     * Botões: 0 (Ver detalhes) e 1 (Pagar agora)
-     */
-    public function sendPaymentCard(string $to, int $amount, string $customerName, string $orderId, string $sellerName, string $orderHash, string $checkoutUrl): array
-    {
-        // Encurtamos a URL de checkout (Stripe/MP)
-        $shortCode = $this->shortUrlService->create($checkoutUrl);
-
-        $parameters = [
-            'header' => [
-                ['type' => 'text', 'text' => NumberHelper::formatToBRL($amount / 100)],
-            ],
-            'body' => [
-                ['type' => 'text', 'text' => $customerName],
-                ['type' => 'text', 'text' => $orderId],
-                ['type' => 'text', 'text' => $sellerName],
-            ],
-            'buttons' => [
-                ['index' => 0, 'text' => $orderHash], // Botão: Ver detalhes
-                ['index' => 1, 'text' => $shortCode], // Botão: Pagar agora
-            ]
-        ];
-
-        return $this->sendTemplate($to, 'request_payment_card', $parameters);
-    }
 
     /**
      * Envia o código de verificação de 6 dígitos usando o template
