@@ -218,13 +218,22 @@ final class OrderStatusTransitionManager
         }
 
         // --- LÓGICA DE AUTO-FORWARD (O "Escorregador") ---
-        // Se o status atual for CONFIRMED, ele deve avançar automaticamente 
-        // para o próximo nível sem intervenção do gestor, pois o CONFIRMED é um "túnel" de transição.
+
+        // Túnel de Confirmação (CONFIRMED -> AWAITING_PAYMENT ou PROCESSING)
         if ($newStatus === OrderStatus::CONFIRMED) {
             $nextPossible = $this->getAllowedTransitions($order, OrderStatus::CONFIRMED, $source);
             if (!empty($nextPossible)) {
-                // O sistema (ActionSource::SYSTEM) assume o comando para o próximo passo
                 $this->transition($order, $nextPossible[0], ActionSource::SYSTEM, 'Automação de fluxo pós-confirmação.');
+            }
+        }
+
+        // Túnel de Pagamento (PAID -> PROCESSING)
+        // Assim que o pagamento é confirmado, o pedido entra em preparo automaticamente.
+        if ($newStatus === OrderStatus::PAID) {
+            $nextPossible = $this->getAllowedTransitions($order, OrderStatus::PAID, $source);
+            if (!empty($nextPossible)) {
+                // O sistema assume o comando para colocar o pedido em produção
+                $this->transition($order, $nextPossible[0], ActionSource::SYSTEM, 'Automação: Pagamento identificado, movido para produção.');
             }
         }
 
