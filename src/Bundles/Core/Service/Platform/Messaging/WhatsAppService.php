@@ -49,13 +49,13 @@ class WhatsAppService
 
         return $this->sendTemplate(
             $user->getPhone(),
-            'order_confirmation_with_payment_request_v2',
+            'order_confirmation_with_payment_request_v3',
             $parameters
         );
     }
 
     /**
-     * Template: order_confirmed_with_summary
+     * Template: order_confirmed_with_summary_v2
      */
     public function sendStandardConfirmation(AbstractOrder $order): array
     {
@@ -83,13 +83,13 @@ class WhatsAppService
 
         return $this->sendTemplate(
             $user->getPhone(), 
-            'order_confirmed_with_summary', 
+            'order_confirmed_with_summary_v2', 
             $parameters
         );
     }
 
     /**
-     * Template: order_payment_confirmed
+     * Template: order_payment_confirmed_v2
      * Body: {{1}} Pedido ID, {{2}} Loja, {{3}} Status Texto (ex: Em Preparo)
      */
     public function sendPaymentConfirmed(AbstractOrder $order): array
@@ -107,7 +107,7 @@ class WhatsAppService
             ]
         ];
 
-        return $this->sendTemplate($user->getPhone(), 'order_payment_confirmed', $parameters);
+        return $this->sendTemplate($user->getPhone(), 'order_payment_confirmed_v2', $parameters);
     }
 
     /**
