@@ -105,12 +105,13 @@ class WhatsAppService
     public function sendPaymentConfirmed(AbstractOrder $order): array
     {
         $user = $order->getUser();
+        $status = $order->getStatus()->label();
 
         $parameters = [
             'body' => [
                 ['type' => 'text', 'text' => (string) $order->getId()],       // {{1}}
                 ['type' => 'text', 'text' => $order->getSellerName()],        // {{2}}
-                ['type' => 'text', 'text' => 'Em Preparo'],                   // {{3}}
+                ['type' => 'text', 'text' => $status],                   // {{3}}
             ],
             'buttons' => [
                 ['index' => 0, 'text' => (string) $order->getId()],
