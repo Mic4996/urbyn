@@ -15,7 +15,7 @@ class WhatsAppService
         private readonly HttpClientInterface $httpClient,
         private readonly WhatsAppConfig $config,
         private readonly ShortUrlService $shortUrlService,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $whatsappLogger
     ) {}
 
     /**
@@ -25,6 +25,11 @@ class WhatsAppService
      */
     public function sendOrderConfirmationWithPaymentRequest(AbstractOrder $order, string $checkoutUrl, string $viaMethod): array
     {
+        if (!$order->getPaymentMethod()->isOnline()) {
+            $this->whatsappLogger->error("[WhatsApp] Tentativa de enviar cobrança via template de pagamento para um pedido com método offline. Pedido #{$order->getId()}");
+            return [];
+        }
+
         $user = $order->getUser();
         
         $financials = $this->prepareOrderFinancials($order);
@@ -59,6 +64,11 @@ class WhatsAppService
      */
     public function sendStandardConfirmation(AbstractOrder $order): array
     {
+        if (!$order->getPaymentMethod()->isPhysical()) {
+            $this->whatsappLogger->error("[WhatsApp] Tentativa de enviar confirmação padrão para um pedido com pagamento online pendente. Pedido #{$order->getId()}");
+            return [];
+        }
+
         $user = $order->getUser();
         $financials = $this->prepareOrderFinancials($order);
 
@@ -139,8 +149,14 @@ class WhatsAppService
      */
     public function sendReadyForPickup(AbstractOrder $order): array
     {
+        if (!$order->getDeliveryType()->isPickup()){
+            $this->whatsappLogger->error("[WhatsApp] Tentativa de enviar pronto para retirada para um pedido que não é do tipo Retirada. Pedido #{$order->getId()}");
+            return [];
+        }
+
         $user = $order->getUser();
         $pickupAddressText = $order->getPickupAddressText();
+        $phone = $user->getPhone();
 
         $parameters = [
             'body' => [
@@ -154,7 +170,7 @@ class WhatsAppService
             ]
         ];
 
-        return $this->sendTemplate($user->getPhone(), 'order_ready_for_pickup', $parameters);
+        return $this->sendTemplate($phone, 'order_ready_for_pickup', $parameters);
     }
 
     /**
@@ -164,6 +180,11 @@ class WhatsAppService
      */
     public function sendOutForDelivery(AbstractOrder $order): array
     {
+        if (!$order->getDeliveryType()->isDelivery()) {
+            $this->whatsappLogger->error("[WhatsApp] Tentativa de enviar saída para entrega para um pedido que não é do tipo Entrega. Pedido #{$order->getId()}");
+            return [];
+        }
+
         $user = $order->getUser();
 
         $parameters = [
@@ -203,12 +224,6 @@ class WhatsAppService
         ];
     }
     
-
-
-
-
-
-
     /**
      * Envia o código de verificação de 6 dígitos usando o template
      */
@@ -217,16 +232,10 @@ class WhatsAppService
         // O template de autenticação com "Zero Toque" exige o parâmetro no body e no botão
         $parameters = [
             'body' => [
-                [
-                    'type' => 'text',
-                    'text' => $code,
-                ],
+                ['type' => 'text', 'text' => $code],
             ],
-            'button' => [
-                [
-                    'type' => 'text',
-                    'text' => $code,
-                ],
+            'buttons' => [
+                ['index' => 0, 'text' => $code],
             ]
         ];
 
@@ -239,6 +248,17 @@ class WhatsAppService
 
     public function sendTemplate(string $to, string $templateName, array $parameters = [], string $language = 'pt_BR'): array
     {
+
+        try {
+            $this->validateParameters($parameters, $templateName);
+        } catch (\InvalidArgumentException $e) {
+            $this->whatsappLogger->error("[WhatsApp] erro de validação " . $e->getMessage(), [
+                'template' => $templateName,
+                'to' => $to
+            ]);
+            throw $e; // Relança para o Subscriber capturar
+        }
+
         $to = $this->formatPhoneNumber($to);
         $url = sprintf('%s/%s/messages', $this->config->getApiUrl(), $this->config->getPhoneNumberId());
 
@@ -260,7 +280,7 @@ class WhatsAppService
                 continue;
             }
 
-            // Caso 2: Header e Body (Parâmetros agrupados)
+            // Header e Body (Parâmetros agrupados)
             if (in_array($type, ['header', 'body'])) {
                 $components[] = [
                     'type' => $type,
@@ -291,8 +311,25 @@ class WhatsAppService
             ]);
             return $response->toArray();
         } catch (\Exception $e) {
-            $this->logger->error('WhatsApp API Error: ' . $e->getMessage());
+            $this->whatsappLogger->error('[WhatsApp] API Error: ' . $e->getMessage());
             throw $e;
+        }
+    }
+
+    /**
+     * Valida se existe algum valor nulo ou vazio nos parâmetros
+     */
+    private function validateParameters(array $parameters, string $templateName): void
+    {
+        foreach ($parameters as $section => $fields) {
+            foreach ($fields as $index => $data) {
+                // Se o campo 'text' for nulo ou string vazia
+                if (!isset($data['text']) || $data['text'] === '' || $data['text'] === null) {
+                    // Montamos uma mensagem clara: "Campo vazio no body (índice 2) do template X"
+                    $position = ($section === 'buttons') ? "Botão {$data['index']}" : "{$section} (variável " . ($index + 1) . ")";
+                    throw new \InvalidArgumentException("O valor para {$position} no template '{$templateName}' não pode ser nulo.");
+                }
+            }
         }
     }
 

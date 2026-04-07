@@ -3,6 +3,7 @@ monolog:
         - deprecation
         - checkout
         - cron
+        - whatsapp
 
 when@dev:
     monolog:
@@ -20,7 +21,7 @@ when@dev:
 when@prod:
     monolog:
         handlers:
-            # 1. Handler principal: Continua mandando erros críticos para o stderr (padrão cloud/docker)
+            # Handler principal: Continua mandando erros críticos para o stderr (padrão cloud/docker)
             main:
                 type: fingers_crossed
                 action_level: error
@@ -47,6 +48,12 @@ when@prod:
                 path: "%kernel.logs_dir%/cron_%kernel.environment%.log"
                 level: info
                 channels: [cron]
+                
+            whatsapp:
+                type: rotating_file
+                path: "%kernel.logs_dir%/whatsapp.log"
+                level: info
+                channels: ["whatsapp"]
 
             # Handler para capturar erros gerais em arquivo (Backup do Forge)
             app_log:
