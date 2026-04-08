@@ -159,12 +159,14 @@ class WhatsAppService
         $pickupAddressText = $order->getPickupAddressText();
         $phone = $user->getPhone();
 
+        $this->whatsappLogger->error("[WhatsApp] Endereço enviado: $pickupAddressText");
+
         $parameters = [
             'body' => [
                 ['type' => 'text', 'text' => $user->getFirstName()],                // {{1}}
                 ['type' => 'text', 'text' => (string) $order->getId()],             // {{2}}
                 ['type' => 'text', 'text' => $order->getSellerName()],              // {{3}}
-                ['type' => 'text', 'text' => $pickupAddressText],                   // {{4}}
+                ['type' => 'text', 'text' => 'endereço aqui'],                   // {{4}}
             ],
             'buttons' => [
                 ['index' => 0, 'text' => (string) $order->getId()],
