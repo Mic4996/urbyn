@@ -12,16 +12,21 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Util\TargetPathTrait;
 
 class CreateUserAccountController extends AbstractController
 {
+    use TargetPathTrait;
+
     #[Route("/register", name: "app_register", methods: ["GET", "POST"])]
     public function register(
         Request $request,
         EmailPasswordUserResolver $emailPasswordUserResolver
     ): Response {
+
+        $targetPath = $this->getTargetPath($request->getSession(), 'main');
         $form = $this->createForm(RegisterFormType::class, null, [
-            "urlRedirect" => $request->query->get('redirect')
+            "urlRedirect" => $request->query->get('redirect') ?? $targetPath
         ]);
 
         $form->handleRequest($request);

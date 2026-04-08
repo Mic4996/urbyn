@@ -10,9 +10,11 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+use Symfony\Component\Security\Http\Util\TargetPathTrait;
 
 class AuthenticationController extends AbstractController
 {
+    use TargetPathTrait;
 
     #[Route("/app-login", name: "app_login", methods: ["GET", "POST"])]
     public function login(
@@ -42,9 +44,10 @@ class AuthenticationController extends AbstractController
         }
 
         $lastUsername = $authenticationUtils->getLastUsername();
+        $targetPath = $this->getTargetPath($request->getSession(), 'main'); 
 
         $form = $this->createForm(LoginFormType::class, ['lastUsername' => $lastUsername], [
-            "urlRedirect" => $request->query->get('redirect')
+            "urlRedirect" => $request->query->get('redirect') ?? $targetPath
         ]);
         $form->handleRequest($request);
 
