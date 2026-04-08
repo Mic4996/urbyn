@@ -159,14 +159,12 @@ class WhatsAppService
         $pickupAddressText = $order->getPickupAddressText();
         $phone = $user->getPhone();
 
-        $this->whatsappLogger->error("[WhatsApp] Endereço enviado: $pickupAddressText");
-
         $parameters = [
             'body' => [
                 ['type' => 'text', 'text' => $user->getFirstName()],                // {{1}}
                 ['type' => 'text', 'text' => (string) $order->getId()],             // {{2}}
                 ['type' => 'text', 'text' => $order->getSellerName()],              // {{3}}
-                ['type' => 'text', 'text' => 'endereço aqui'],                   // {{4}}
+                ['type' => 'text', 'text' => $pickupAddressText],                   // {{4}}
             ],
             'buttons' => [
                 ['index' => 0, 'text' => (string) $order->getId()],
@@ -268,7 +266,7 @@ class WhatsAppService
         $components = [];
 
         foreach ($parameters as $type => $params) {
-            // Botões (Tratados individualmente por índice)
+            // --- BOTÕES ---
             if ($type === 'buttons') {
                 foreach ($params as $btn) {
                     $components[] = [
@@ -276,19 +274,25 @@ class WhatsAppService
                         'sub_type' => 'url',
                         'index' => (string) ($btn['index'] ?? '0'),
                         'parameters' => [
-                            ['type' => 'text', 'text' => (string) $btn['text']]
+                            // Sanitizamos o texto do botão também por segurança
+                            ['type' => 'text', 'text' => $this->sanitizeText((string)$btn['text'])]
                         ]
                     ];
                 }
                 continue;
             }
 
-            // Header e Body (Parâmetros agrupados)
+            // --- HEADER E BODY ---
             if (in_array($type, ['header', 'body'])) {
                 $components[] = [
                     'type' => $type,
                     'parameters' => array_map(function($p) {
-                        return ['type' => 'text', 'text' => (string) $p['text']];
+                        // A MÁGICA ACONTECE AQUI: 
+                        // Todo parâmetro de texto passa pelo sanitizeText antes do JSON ser montado
+                        return [
+                            'type' => 'text', 
+                            'text' => $this->sanitizeText((string)($p['text'] ?? ''))
+                        ];
                     }, $params)
                 ];
             }
@@ -334,6 +338,24 @@ class WhatsAppService
                 }
             }
         }
+    }
+
+    /**
+     * Remove quebras de linha e caracteres que podem quebrar o JSON da API do WhatsApp.
+     */
+    private function sanitizeText(?string $text): string
+    {
+        if (!$text) return '';
+
+        // Remove quebras de linha reais e literais (\n)
+        $search = ["\r\n", "\r", "\n", "\\n"];
+        $text = str_replace($search, ' ', $text);
+
+        // Remove múltiplos espaços gerados pela substituição acima
+        $text = preg_replace('/\s+/', ' ', $text);
+
+        // Limitar o tamanho (o WhatsApp tem limites por variável, geralmente 1024 caracteres)
+        return trim(mb_substr($text, 0, 1024));
     }
 
     /**
