@@ -349,7 +349,7 @@ enum OrderStatus: string
             
             self::READY => 'O cliente será avisado que o pedido está pronto. Se for retirada, ele receberá as instruções de local.',
             
-            self::DELIVERING => 'O status mudará para "Em Rota". Certifique-se de que o entregador já conferiu todos os itens.',
+            self::DELIVERING => 'O status mudará para "Sendo entregue". Certifique-se de que o entregador já conferiu todos os itens.',
             
             self::COMPLETED => 'Finaliza o ciclo do pedido. Certifique-se de que o produto foi entregue ou retirado com sucesso.',
             

@@ -2,89 +2,121 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ pageTitle }} - {{ app_name }}{% endblock %}
+{% block sidebar %}{% endblock %}
 
 {% block body %}
     {{ parent() }}
 
-    <div class="max-w-3xl mb-8 mt-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">{{ pageTitle }}</h1>
-
-        {# Removida a classe 'prose' e 'dark:prose-invert' #}
-        <div class="text-gray-700 dark:text-gray-300 space-y-4"> {# Adicionado space-y para espaçamento entre blocos #}
-            <p class="mb-4 leading-relaxed"> {# Adicionado mb-4 para parágrafos e leading-relaxed para espaçamento de linha #}
-                Na Urbyn, a sua privacidade é de extrema importância para nós. Esta Política de Privacidade descreve
-                como coletamos, usamos, processamos e protegemos suas informações pessoais ao utilizar nossos serviços.
+    <div class="max-w-4xl mx-auto mb-16 mt-8 px-4">
+        {# Header Profissional #}
+        <header class="mb-12 border-b border-zinc-200 dark:border-zinc-800 pb-8">
+            <h1 class="text-4xl font-extrabold text-zinc-900 dark:text-white mb-4 tracking-tight">
+                {{ pageTitle }}
+            </h1>
+            <p class="text-zinc-500 dark:text-zinc-400 italic">
+                Na Urbyn, a sua privacidade é de extrema importância para nós.
             </p>
+        </header>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">1. Informações que Coletamos</h2>
-            <p class="mb-4 leading-relaxed">
-                Coletamos informações para fornecer e melhorar nossos serviços. Isso inclui informações que você nos fornece
-                diretamente (como nome, e-mail, dados de perfil comercial) e informações coletadas automaticamente (como dados de uso,
-                endereço IP, informações do dispositivo).
-            </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            
+            {# Navegação Lateral #}
+            <aside class="hidden md:block">
+                <nav class="sticky top-24 space-y-3">
+                    <p class="text-xs font-bold uppercase text-zinc-400 mb-4 tracking-widest">Seções da Política</p>
+                    <a href="#coleta" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">1. Informações que Coletamos</a>
+                    <a href="#uso" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">2. Como Usamos</a>
+                    <a href="#compartilhamento" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">3. Compartilhamento</a>
+                    <a href="#seguranca" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">4. Segurança</a>
+                    <a href="#direitos" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">5. Seus Direitos</a>
+                </nav>
+            </aside>
 
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">1.1 Informações Fornecidas por Você</h3> {# Estilo para h3 #}
-            <ul class="list-disc list-inside space-y-2 mb-4 pl-5"> {# Estilo para listas #}
-                <li><p class="leading-relaxed inline">Dados de Registro: Quando você cria uma conta, coletamos seu nome, e-mail e senha.</p></li>
-                <li><p class="leading-relaxed inline">Dados de Perfil Comercial: Informações sobre seu negócio, como nome da empresa, handle, slogan, categoria, endereços e contatos.</p></li>
-                <li><p class="leading-relaxed inline">Dados de Pagamento: Informações de pagamento são processadas por terceiros (Stripe) e não são armazenadas diretamente por nós.</p></li>
-            </ul>
-
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-6 mb-3">1.2 Informações Coletadas Automaticamente</h3>
-            <ul class="list-disc list-inside space-y-2 mb-4 pl-5">
-                <li><p class="leading-relaxed inline">Dados de Uso: Informações sobre como você interage com nossos serviços, como páginas visitadas, tempo de permanência, cliques.</p></li>
-                <li><p class="leading-relaxed inline">Dados de Dispositivo: Endereço IP, tipo de navegador, sistema operacional, identificadores de dispositivo.</p></li>
-            </ul>
-
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">2. Como Usamos Suas Informações</h2>
-            <p class="mb-4 leading-relaxed">
-                Utilizamos as informações coletadas para:
-            </p>
-            <ul class="list-disc list-inside space-y-2 mb-4 pl-5">
-                <li><p class="leading-relaxed inline">Fornecer, operar e manter nossos serviços.</p></li>
-                <li><p class="leading-relaxed inline">Melhorar, personalizar e expandir nossos serviços.</p></li>
-                <li><p class="leading-relaxed inline">Entender e analisar como você utiliza nossos serviços.</p></li>
-                <li><p class="leading-relaxed inline">Desenvolver novos produtos, serviços, recursos e funcionalidades.</p></li>
-                <li><p class="leading-relaxed inline">Comunicar-nos com você, diretamente ou através de um de nossos parceiros, para atendimento ao cliente, para fornecer atualizações e outras informações relacionadas ao serviço.</p></li>
-                <li><p class="leading-relaxed inline">Processar suas transações e gerenciar suas assinaturas.</p></li>
-            </ul>
-
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">3. Compartilhamento de Informações</h2>
-            <p class="mb-4 leading-relaxed">
-                Não compartilhamos suas informações pessoais com terceiros, exceto nas seguintes circunstâncias:
-            </p>
-            <ul class="list-disc list-inside space-y-2 mb-4 pl-5">
-                <li><p class="leading-relaxed inline">Com provedores de serviços terceirizados que nos auxiliam na operação de nossos serviços (ex: Stripe, Mercado Pago para processamento de pagamentos, provedores de e-mail).</p></li>
-                <li><p class="leading-relaxed inline">Para cumprir com obrigações legais.</p></li>
-                <li><p class="leading-relaxed inline">Para proteger e defender os direitos ou propriedade da Urbyn.</p></li>
-                <li><p class="leading-relaxed inline">Para o envio de notificações transacionais e atualizações de informações via aplicativos de mensagens, utilizando APIs oficiais.</p></li>
+            {# Conteúdo Jurídico Transcrito #}
+            <div class="md:col-span-2 text-zinc-700 dark:text-zinc-300 leading-relaxed space-y-12">
                 
-            </ul>
+                <section>
+                    <p>
+                        Esta Política de Privacidade descreve como coletamos, usamos, processamos e protegemos suas informações pessoais ao utilizar nossos serviços.
+                    </p>
+                </section>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">4. Segurança dos Dados</h2>
-            <p class="mb-4 leading-relaxed">
-                Implementamos medidas de segurança razoáveis para proteger suas informações pessoais contra acesso não autorizado,
-                alteração, divulgação ou destruição. No entanto, nenhum método de transmissão pela internet ou de armazenamento eletrônico é 100% seguro.
-            </p>
+                {# 1. Coleta #}
+                <section id="coleta">
+                    <h2 class="text-2xl font-bold text-zinc-900 dark:text-white mb-6 flex items-center">
+                        <span class="mr-3 text-zinc-400">1.</span> Informações que Coletamos
+                    </h2>
+                    <p class="mb-4">Coletamos informações para fornecer e melhorar nossos serviços, incluindo dados fornecidos diretamente e coletados automaticamente.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 rounded-lg shadow-sm">
+                            <h3 class="text-lg font-semibold text-zinc-900 dark:text-white mb-3">1.1 Informações Fornecidas por Você</h3>
+                            <ul class="list-disc list-inside space-y-2 text-sm pl-2">
+                                <li><strong>Dados de Registro:</strong> Nome, e-mail e senha no ato da criação da conta.</li>
+                                <li><strong>Perfil Comercial:</strong> Nome da empresa, handle, slogan, categoria, endereços e contatos.</li>
+                                <li><strong>Dados de Pagamento:</strong> Processados por terceiros (Stripe) e não armazenados diretamente por nós.</li>
+                            </ul>
+                        </div>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">5. Seus Direitos de Privacidade</h2>
-            <p class="mb-4 leading-relaxed">
-                Você tem o direito de acessar, corrigir, atualizar ou solicitar a exclusão de suas informações pessoais.
-                Para exercer esses direitos, por favor, entre em contato conosco.
-            </p>
+                        <div class="bg-zinc-50 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 rounded-lg shadow-sm">
+                            <h3 class="text-lg font-semibold text-zinc-900 dark:text-white mb-3">1.2 Informações Coletadas Automaticamente</h3>
+                            <ul class="list-disc list-inside space-y-2 text-sm pl-2">
+                                <li><strong>Dados de Uso:</strong> Páginas visitadas, tempo de permanência e cliques.</li>
+                                <li><strong>Dados de Dispositivo:</strong> Endereço IP, navegador, sistema operacional e identificadores.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">6. Alterações nesta Política de Privacidade</h2>
-            <p class="mb-4 leading-relaxed">
-                Podemos atualizar nossa Política de Privacidade periodicamente. Notificaremos você sobre quaisquer alterações,
-                publicando a nova Política de Privacidade nesta página.
-            </p>
+                {# 2. Uso #}
+                <section id="uso">
+                    <h2 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center">
+                        <span class="mr-3 text-zinc-400">2.</span> Como Usamos Suas Informações
+                    </h2>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <li class="p-3 border border-zinc-100 dark:border-zinc-800 rounded">Operar e manter nossos serviços.</li>
+                        <li class="p-3 border border-zinc-100 dark:border-zinc-800 rounded">Melhorar e personalizar a experiência.</li>
+                        <li class="p-3 border border-zinc-100 dark:border-zinc-800 rounded">Desenvolver novos recursos.</li>
+                        <li class="p-3 border border-zinc-100 dark:border-zinc-800 rounded">Comunicação direta e suporte ao cliente.</li>
+                        <li class="p-3 border border-zinc-100 dark:border-zinc-800 rounded">Processar transações e assinaturas.</li>
+                    </ul>
+                </section>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">7. Contato</h2>
-            <p class="mb-4 leading-relaxed">
-                Se você tiver alguma dúvida sobre esta Política de Privacidade, por favor, entre em contato conosco através do nosso formulário de suporte.
-            </p>
+                {# 3. Compartilhamento #}
+                <section id="compartilhamento">
+                    <h2 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center">
+                        <span class="mr-3 text-zinc-400">3.</span> Compartilhamento de Informações
+                    </h2>
+                    <p class="mb-4 text-sm font-semibold italic">Não compartilhamos suas informações pessoais com terceiros, exceto para:</p>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-start italic bg-zinc-50 dark:bg-zinc-800/40 p-4 rounded-lg">
+                            Provedores de serviços terceirizados (ex: Stripe, Mercado Pago, provedores de e-mail) e envio de notificações transacionais via APIs oficiais.
+                        </li>
+                        <li class="p-2 border-l-4 border-zinc-200 dark:border-zinc-700 pl-4">Cumprir obrigações legais.</li>
+                        <li class="p-2 border-l-4 border-zinc-200 dark:border-zinc-700 pl-4">Proteger e defender os direitos ou propriedade da Urbyn.</li>
+                    </ul>
+                </section>
 
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-8">Última atualização: 29 de Julho de 2025</p>
+                {# 4 e 5 Segurança e Direitos #}
+                <div class="grid grid-cols-1 gap-8 pt-8">
+                    <section id="seguranca">
+                        <h2 class="text-xl font-bold text-zinc-900 dark:text-white mb-3">4. Segurança dos Dados</h2>
+                        <p class="text-sm">Implementamos medidas razoáveis contra acesso não autorizado. No entanto, nenhum método de transmissão pela internet é 100% seguro.</p>
+                    </section>
+
+                    <section id="direitos">
+                        <h2 class="text-xl font-bold text-zinc-900 dark:text-white mb-3">5. Seus Direitos de Privacidade</h2>
+                        <p class="text-sm">Você tem o direito de acessar, corrigir, atualizar ou solicitar a exclusão de suas informações pessoais através do nosso formulário de suporte.</p>
+                    </section>
+                </div>
+
+                <footer class="pt-12 border-t border-zinc-200 dark:border-zinc-800">
+                    <p class="text-xs text-zinc-400 uppercase tracking-widest">
+                        Última atualização: 29 de Julho de 2025
+                    </p>
+                </footer>
+
+            </div>
         </div>
     </div>
 {% endblock %}

@@ -2,63 +2,124 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ pageTitle }} - {{ app_name }}{% endblock %}
+{% block sidebar %}{% endblock %}
 
 {% block body %}
     {{ parent() }}
 
-    <div class="max-w-3xl mb-8 mt-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-6">{{ pageTitle }}</h1>
-
-        {# Removida a classe 'prose' e 'dark:prose-invert' #}
-        <div class="text-gray-700 dark:text-gray-300 space-y-4"> {# Adicionado space-y para espaçamento entre blocos #}
-            <p class="mb-4 leading-relaxed"> {# Adicionado mb-4 para parágrafos e leading-relaxed para espaçamento de linha #}
-                Bem-vindo aos Termos de Uso da Urbyn. Ao acessar e utilizar nosso site e serviços, você concorda em cumprir
-                e estar vinculado aos seguintes termos e condições. Por favor, leia-os atentamente.
+    <div class="max-w-4xl mx-auto mb-16 mt-8 px-4">
+        {# Header com Identidade Urbyn #}
+        <header class="mb-12 border-b border-zinc-200 dark:border-zinc-800 pb-8">
+            <h1 class="text-4xl font-extrabold text-zinc-900 dark:text-white mb-4 tracking-tight">
+                {{ pageTitle }}
+            </h1>
+            <p class="text-zinc-500 dark:text-zinc-400 italic">
+                Ao utilizar nossos serviços, você concorda com os termos e condições descritos nesta página.
             </p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
             
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">1. Aceitação dos Termos</h2> {# Estilo para h2 #}
-            <p class="mb-4 leading-relaxed">
-                Ao utilizar os serviços da Urbyn, você reconhece que leu, entendeu e concorda em estar vinculado a estes Termos de Uso.
-                Se você não concordar com estes termos, por favor, não utilize nossos serviços.
-            </p>
+            {# Navegação Rápida #}
+            <aside class="hidden md:block">
+                <nav class="sticky top-24 space-y-3">
+                    <p class="text-xs font-bold uppercase text-zinc-400 mb-4 tracking-widest">Navegação</p>
+                    <a href="#aceitacao" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">1. Aceitação dos Termos</a>
+                    <a href="#uso" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">2. Uso dos Serviços</a>
+                    <a href="#conta" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">3. Sua Conta</a>
+                    <a href="#propriedade" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">4. Propriedade Intelectual</a>
+                    <a href="#limitacao" class="block text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition">5. Limitação de Responsabilidade</a>
+                </nav>
+            </aside>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">2. Uso dos Serviços</h2>
-            <p class="mb-4 leading-relaxed">
-                Os serviços da Urbyn são fornecidos para fins de gestão de negócios e perfis comerciais. Você concorda em usar os serviços
-                apenas para fins lícitos e de maneira que não infrinja os direitos de, restrinja ou iniba o uso e o desfrute dos serviços por terceiros.
-            </p>
+            {# Conteúdo Jurídico #}
+            <div class="md:col-span-2 text-zinc-700 dark:text-zinc-300 leading-relaxed space-y-12">
+                
+                <section>
+                    <p class="text-lg font-medium text-zinc-900 dark:text-zinc-100">
+                        Bem-vindo aos Termos de Uso da Urbyn. Por favor, leia atentamente as condições abaixo.
+                    </p>
+                </section>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">3. Sua Conta</h2>
-            <p class="mb-4 leading-relaxed">
-                Você é responsável por manter a confidencialidade de sua conta e senha e por restringir o acesso ao seu computador.
-                Você concorda em aceitar a responsabilidade por todas as atividades que ocorram em sua conta ou senha.
-            </p>
+                {# 1. Aceitação #}
+                <section id="aceitacao">
+                    <h2 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center">
+                        <span class="mr-3 text-zinc-400 font-mono text-xl">01</span> Aceitação dos Termos
+                    </h2>
+                    <div class="p-5 bg-zinc-50 dark:bg-zinc-900 border-l-4 border-zinc-300 dark:border-zinc-700 rounded-r-lg">
+                        <p class="text-sm italic">
+                            Ao utilizar os serviços da Urbyn, você reconhece que leu, entendeu e concorda em estar vinculado a estes Termos de Uso. Se você não concordar, por favor, não utilize nossos serviços.
+                        </p>
+                    </div>
+                </section>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">4. Propriedade Intelectual</h2>
-            <p class="mb-4 leading-relaxed">
-                Todo o conteúdo presente nos serviços da Urbyn, incluindo textos, gráficos, logotipos, ícones, imagens, clipes de áudio,
-                downloads digitais, compilações de dados e software, é propriedade da Urbyn ou de seus fornecedores de conteúdo e é protegido por leis de direitos autorais.
-            </p>
+                {# 2. Uso #}
+                <section id="uso">
+                    <h2 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center">
+                        <span class="mr-3 text-zinc-400 font-mono text-xl">02</span> Uso dos Serviços
+                    </h2>
+                    <p class="text-sm mb-4">
+                        Os serviços da Urbyn são fornecidos para fins de gestão de negócios e perfis comerciais. Você concorda em:
+                    </p>
+                    <ul class="space-y-3 pl-4 border-l border-zinc-200 dark:border-zinc-800">
+                        <li class="text-sm">Usar os serviços apenas para fins lícitos.</li>
+                        <li class="text-sm">Não infringir direitos de terceiros.</li>
+                        <li class="text-sm">Não inibir ou restringir o desfrute dos serviços por outros usuários.</li>
+                    </ul>
+                </section>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">5. Limitação de Responsabilidade</h2>
-            <p class="mb-4 leading-relaxed">
-                A Urbyn não será responsável por quaisquer danos diretos, indiretos, incidentais, especiais, consequenciais ou exemplares,
-                incluindo, mas não se limitando a, danos por perda de lucros, boa vontade, uso, dados ou outras perdas intangíveis,
-                resultantes do uso ou da incapacidade de usar os serviços.
-            </p>
+                {# 3. Conta #}
+                <section id="conta">
+                    <h2 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center">
+                        <span class="mr-3 text-zinc-400 font-mono text-xl">03</span> Sua Conta
+                    </h2>
+                    <p class="text-sm">
+                        Você é responsável por manter a confidencialidade de sua conta e senha e por restringir o acesso ao seu computador. Você concorda em aceitar a responsabilidade por todas as atividades que ocorram em sua conta ou senha.
+                    </p>
+                </section>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">6. Alterações nos Termos</h2>
-            <p class="mb-4 leading-relaxed">
-                A Urbyn reserva-se o direito de, a seu exclusivo critério, modificar ou substituir estes Termos de Uso a qualquer momento.
-                É sua responsabilidade revisar estes Termos periodicamente para quaisquer alterações.
-            </p>
+                {# 4. Propriedade #}
+                <section id="propriedade">
+                    <h2 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center">
+                        <span class="mr-3 text-zinc-400 font-mono text-xl">04</span> Propriedade Intelectual
+                    </h2>
+                    <div class="bg-zinc-50 dark:bg-zinc-900/50 p-6 rounded-xl border border-zinc-200 dark:border-zinc-800">
+                        <p class="text-xs uppercase font-bold text-zinc-400 mb-4 tracking-widest">Patrimônio Digital Urbyn</p>
+                        <p class="text-sm">
+                            Todo o conteúdo presente, incluindo textos, gráficos, logotipos, ícones, imagens, clipes de áudio, downloads digitais, compilações de dados e software, é propriedade da Urbyn ou de seus fornecedores e é protegido por leis de direitos autorais.
+                        </p>
+                    </div>
+                </section>
 
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">7. Contato</h2>
-            <p class="mb-4 leading-relaxed">
-                Se você tiver alguma dúvida sobre estes Termos de Uso, por favor, entre em contato conosco através do nosso formulário de suporte.
-            </p>
+                {# 5. Limitação #}
+                <section id="limitacao">
+                    <h2 class="text-2xl font-bold text-zinc-900 dark:text-white mb-4 flex items-center">
+                        <span class="mr-3 text-zinc-400 font-mono text-xl">05</span> Limitação de Responsabilidade
+                    </h2>
+                    <p class="text-sm bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 p-4 rounded-lg">
+                        A Urbyn não será responsável por quaisquer danos diretos, indiretos, incidentais ou consequenciais (incluindo perda de lucros, dados ou outras perdas intangíveis) resultantes do uso ou da incapacidade de usar os serviços.
+                    </p>
+                </section>
 
-            <p class="text-sm text-gray-500 dark:text-gray-400 mt-8">Última atualização: 29 de Julho de 2025</p>
+                {# 6 e 7 Alterações e Contato #}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8">
+                    <section>
+                        <h3 class="text-lg font-bold text-zinc-900 dark:text-white mb-2 text-zinc-400">6. Alterações</h3>
+                        <p class="text-xs">Reservamo-nos o direito de modificar estes Termos a qualquer momento. É sua responsabilidade revisá-los periodicamente.</p>
+                    </section>
+                    <section>
+                        <h3 class="text-lg font-bold text-zinc-900 dark:text-white mb-2 text-zinc-400">7. Contato</h3>
+                        <p class="text-xs">Dúvidas sobre estes Termos? Entre em contato através do nosso formulário de suporte.</p>
+                    </section>
+                </div>
+
+                <footer class="pt-12 border-t border-zinc-200 dark:border-zinc-800">
+                    <p class="text-xs text-zinc-400 tracking-widest uppercase">
+                        Última atualização: 29 de Julho de 2025
+                    </p>
+                </footer>
+
+            </div>
         </div>
     </div>
 {% endblock %}
