@@ -1,10 +1,13 @@
 framework:
     router:
-        # Configure how to generate URLs in non-HTTP contexts, such as CLI commands.
-        # See https://symfony.com/doc/current/routing.html#generating-urls-in-commands
-        #default_uri: http://localhost
+        # Esse valor é usado como fallback caso não haja contexto de requisição
+        default_uri: '%env(APP_DOMAIN)%' 
 
 when@prod:
     framework:
         router:
             strict_requirements: null
+            # Força o HTTPS e o domínio correto em produção
+            default_uri: 'https://www.urbyn.com.br'
+            http_port: 80
+            https_port: 443
