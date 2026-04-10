@@ -50,7 +50,7 @@ class SchedulerService
         return $extraMinutes;
     }
 
-    public function calculateScheduledTime(
+/*     public function calculateScheduledTime(
         WorkspaceProfile $account,
         DeliveryType $deliveryType,
         Booking $booking,
@@ -123,8 +123,83 @@ class SchedulerService
         }
 
         return $estimated;
-    }
+    } */
+    public function calculateScheduledTime(
+        WorkspaceProfile $account,
+        DeliveryType $deliveryType,
+        Booking $booking,
+        bool $onlyToday = false
+    ): \DateTimeInterface {
+        $now = new \DateTimeImmutable();
+        
+        // Tempo BASE (Sempre fixo)
+        $baseOffset = $booking->getDeliveryPreparationTime();
+        if ($deliveryType->isDelivery()) {
+            $baseOffset += $booking->getDeliveryTravelTime();
+        }
 
+        // Tempo DINÂMICO (Fila atual - Para o HOJE)
+        $dynamicOffset = $this->getDynamicOffset($account, $deliveryType, $booking);
+
+        // Estimativa para agora considera a fila
+        $estimated = $now->add(new \DateInterval('PT' . ($baseOffset + $dynamicOffset) . 'M'));
+        
+        $weekdayHour = $account->getWeekdayHour();
+        if (!$weekdayHour || $weekdayHour->isFullTime() || $weekdayHour->isScheduleTime()) {
+            return $estimated;
+        }
+
+        if ($weekdayHour->isSelectedTime()) {
+            $currentDay = strtolower($estimated->format('D'));
+            $dailyHour = $this->findDailyHourByDay($weekdayHour, $currentDay);
+
+            // --- CASO: FECHADO OU APÓS FECHAMENTO ---
+            if (!$dailyHour || !$dailyHour->isBusinessOpen() || $this->isAfterClosing($estimated, $dailyHour)) {
+                if ($onlyToday) return $estimated;
+                
+                $nextDaily = $this->findNextOpenDay($weekdayHour, $estimated);
+                if ($nextDaily) {
+                    $nextDate = $this->calculateNextAvailableDate($estimated, $nextDaily->getWeekday()->getEnglishName());
+                     
+                    // Para o próximo dia, ignoramos o $dynamicOffset, pois a fila de hoje não existe amanhã.
+                    return $nextDate->setTime(
+                        (int)$nextDaily->getOpeningTime()->format('H'),
+                        (int)$nextDaily->getOpeningTime()->format('i')
+                    )->add(new \DateInterval('PT' . $baseOffset . 'M'));
+                }
+            }
+
+            // --- CASO: AINDA NÃO ABRIU (HOJE) ---
+            $openTimeStr = $dailyHour->getOpeningTime()->format('Hi');
+            $estimatedTimeStr = $estimated->format('Hi');
+
+            if ($estimatedTimeStr < $openTimeStr) {
+                // Se ainda não abriu hoje, a fila de pedidos ativos provavelmente é zero ou irrelevante,
+                // mas por segurança, se você quiser manter a fila aqui, use ($baseOffset + $dynamicOffset).
+                // Eu recomendo usar apenas o $baseOffset para aberturas futuras.
+                return $estimated->setTime(
+                    (int)$dailyHour->getOpeningTime()->format('H'),
+                    (int)$dailyHour->getOpeningTime()->format('i')
+                )->add(new \DateInterval('PT' . $baseOffset . 'M'));
+            }
+            
+            // --- CASO: INTERVALO (ALMOÇO) ---
+            // Mesma lógica: se vai reabrir depois, a fila de "agora" não deve punir o horário de reabertura.
+            if ($dailyHour->isAdditionalTimeSaved()) {
+                $closeNormal = $dailyHour->getClosingTime()->format('Hi');
+                $openAdd = $dailyHour->getAdditionalOpeningTime()->format('Hi');
+                
+                if ($estimatedTimeStr > $closeNormal && $estimatedTimeStr < $openAdd) {
+                    return $estimated->setTime(
+                        (int)$dailyHour->getAdditionalOpeningTime()->format('H'),
+                        (int)$dailyHour->getAdditionalOpeningTime()->format('i')
+                    )->add(new \DateInterval('PT' . $baseOffset . 'M'));
+                }
+            }
+        }
+
+        return $estimated;
+    }
     /**
      * Helper para verificar se passou do último minuto de atendimento
      */
@@ -224,10 +299,20 @@ class SchedulerService
             $dailyHour = $this->findDailyHourByDay($weekdayHour, strtolower($date->format('D')));
             
             if ($dailyHour && $dailyHour->isBusinessOpen()) {
-                $baseHours = $this->generateHourIntervals($dailyHour->getOpeningTime(), $dailyHour->getClosingTime());
+                $baseHours = $this->generateHourIntervals(
+                    $dailyHour->getOpeningTime(), 
+                    $dailyHour->getClosingTime(),
+                    120,
+                    !$isToday
+                );
                 
                 if ($dailyHour->isAdditionalTimeSaved()) {
-                    $addHours = $this->generateHourIntervals($dailyHour->getAdditionalOpeningTime(), $dailyHour->getAdditionalClosingTime());
+                    $addHours = $this->generateHourIntervals(
+                        $dailyHour->getAdditionalOpeningTime(),
+                        $dailyHour->getAdditionalClosingTime(),
+                        120,
+                        !$isToday
+                    );
                     $baseHours = array_unique(array_merge($baseHours, $addHours));
                     sort($baseHours);
                 }
@@ -278,15 +363,15 @@ class SchedulerService
             // LÓGICA DE TEMPO REAL (Apenas se $minTime for fornecido, ex: HOJE)
             if ($minTime) {
                 $parts = explode(' - ', $slot);
-                $slotEndStr = $parts[1] ?? $parts[0];
-
-                $slotEndTime = (new \DateTimeImmutable())->setTime(
-                    (int) substr($slotEndStr, 0, 2),
-                    (int) substr($slotEndStr, 3, 2)
+                $slotStartStr = $parts[0];
+                $slotStartTime = (new \DateTimeImmutable())->setTime(
+                    (int) substr($slotStartStr, 0, 2),
+                    (int) substr($slotStartStr, 3, 2)
                 );
 
-                $bufferMinutes = 15;
-                $deadline = $slotEndTime->modify("-{$bufferMinutes} minutes");
+                // Permite que o pedido entre na janela se ficar pronto até 15 minutos após o início dela
+                $toleranceMinutes = 15;
+                $deadline = $slotStartTime->modify("+{$toleranceMinutes} minutes");
 
                 return (int)$minTime->format('Hi') <= (int)$deadline->format('Hi');
             }
@@ -402,23 +487,31 @@ class SchedulerService
 
     /**
      * Gera janelas de entrega (ex: 08:00 - 10:00)
+     * * @param bool $includeCurrentHour Se false, remove intervalos passados ou que iniciam na hora atual.
      */
     private function generateHourIntervals(
         \DateTimeInterface $opening, 
         \DateTimeInterface $closing, 
-        int $windowSizeMinutes = 120 // 2 horas
+        int $windowSizeMinutes = 120,
+        bool $includeCurrentHour = false
     ): array {
         $slots = [];
         $current = \DateTime::createFromInterface($opening);
         $end = \DateTime::createFromInterface($closing);
+        $now = new \DateTime();
 
         while ($current < $end) {
+            // Se não devemos incluir a hora atual, pulamos slots que iniciam antes ou agora
+            if (!$includeCurrentHour && $current <= $now) {
+                $current->modify("+{$windowSizeMinutes} minutes");
+                continue;
+            }
+
             $start = $current->format('H:i');
             $current->modify("+{$windowSizeMinutes} minutes");
             
             // Evita exibir uma janela que termina depois do fechamento
             if ($current > $end) {
-                // Opcional: pode ajustar o último slot para terminar no horário de fechamento
                 $slots[] = "$start - " . $end->format('H:i');
                 break;
             }

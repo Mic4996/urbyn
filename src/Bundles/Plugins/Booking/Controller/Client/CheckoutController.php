@@ -52,6 +52,12 @@ class CheckoutController extends AbstractController
         $booking = $this->bookingProvider->getBooking($profile);
         $shoppingList = $this->shoppingListService->getShoppingList($booking);
 
+        if (!$shoppingList) {
+            return $this->redirectToRoute('booking_client.shopping_list.index', [
+                'workspace_profile_slug' => $profile->getSlug()
+            ]);
+        }
+
         // O Manager executa a infraestrutura (Contas) E as regras do Plugin
         $validation = $this->checkoutValidator->validateAll(
             $shoppingList, $this->generateUrl("booking_client.checkout.index", [
