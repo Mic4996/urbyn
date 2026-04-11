@@ -173,6 +173,11 @@ final class BookingKernel implements
         return '@Booking/partials/_shortcut_card.html.twig';
     }
 
+    public function getMiniShortcutTemplate(): string
+    {
+        return '@Booking/partials/_mini_shortcut_card.html.twig';
+    }
+
     public function getShortcutLink(WorkspaceProfileInterface $profile): string
     {
         return $this->urlGenerator->generate('booking_client.catalog.index', [

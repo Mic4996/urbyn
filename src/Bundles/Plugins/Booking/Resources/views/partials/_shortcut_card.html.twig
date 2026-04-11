@@ -30,28 +30,5 @@
 				{{ item.subtitle }}
 			</p>
 		{% endif %}
-
-		{# Variantes: Cores (ColorTrait) #}
-		{# {% if item.colors is not empty %}
-			<div class="flex items-center gap-1.5 mt-3">
-				{% for color in item.colors|slice(0, 4) %}
-					<div class="size-3.5 rounded-full border-2 border-white dark:border-gray-800 shadow-sm ring-1 ring-gray-100" style="background-color: {{ color.hex ?: '#ccc' }}" title="{{ color.name }}"></div>
-				{% endfor %}
-				{% if item.colors|length > 4 %}
-					<span class="text-[9px] font-black text-gray-400">+{{ item.colors|length - 4 }}</span>
-				{% endif %}
-			</div>
-		{% endif %} #}
-
-		{# Variantes: Tamanhos (SizeTrait) #}
-		{# {% if item.sizes is not empty %}
-			<div class="flex flex-wrap gap-1 mt-3">
-				{% for size in item.sizes|slice(0, 3) %}
-					<span class="text-[9px] font-black bg-gray-50 dark:bg-gray-700/50 px-2 py-0.5 rounded-lg text-gray-500 dark:text-gray-300 border border-gray-100 dark:border-gray-600">
-						{{ size.abbreviation }}
-					</span>
-				{% endfor %}
-			</div>
-		{% endif %} #}
 	</div>
 </div>

@@ -1,0 +1,202 @@
+{% extends '@wpc/client/base.html.twig' %}
+{% import "macros/alert.html.twig" as alert %}
+
+{% set pageTitle = 'Comércios Próximos' %}
+{% block title %}
+	{{ pageTitle ~ ' - ' ~ app_name }}
+{% endblock %}
+
+{% block content %}
+	<div class="max-w-4xl mx-auto px-4 py-8">
+
+		{% if needs_location %}
+			<div class="py-20 text-center animate-fade-in">
+				<div class="w-20 h-20 bg-zinc-100 rounded-full flex items-center justify-center mx-auto mb-6">
+					{{ ux_icon('lucide:map-pin-off', {class: 'size-10 text-zinc-400'}) }}
+				</div>
+				<h2 class="text-2xl font-bold text-zinc-900 tracking-tight">Onde você está?</h2>
+				<p class="text-zinc-500 max-w-sm mx-auto mt-2 mb-8">
+					Para mostrar os negócios mais próximos, precisamos saber sua localização. Você não precisa de uma conta para isso.
+				</p>
+				<div data-location-group>
+					<button
+						type="button" data-get-location class="{{ ui_button_primary_classes('gap-2') }}">
+						{# O JS mostrará/esconderá este span automaticamente #}
+						<span data-location-content class="flex items-center gap-2">
+							{{ ux_icon('lucide:navigation', {class: 'size-4'}) }}
+							<span>Usar minha localização</span>
+						</span>
+
+						{# O JS mostrará este span durante o processo #}
+						<span data-location-loader class="hidden flex items-center gap-2">
+							{{ ux_icon('lucide:loader-2', {class: 'size-4 animate-spin'}) }}
+							<span>Obtendo posição...</span>
+						</span>
+					</button>
+				</div>
+			</div>
+
+		{% else %}
+			<header
+				class="mb-10 flex flex-col gap-6">
+				{# Título e Localização #}
+				<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+					<div>
+						<h1 class="text-3xl font-bold font-black text-zinc-900 tracking-tight">Próximos a você</h1>
+						<div class="flex items-center gap-2 mt-1">
+							{% if is_logged and city_name %}
+								<span class="flex items-center gap-1.5 text-zinc-500 text-sm font-medium">
+									{{ ux_icon('lucide:map-pin', {class: 'size-3.5 text-emerald-500'}) }}
+									Em
+									{{ city_name }}
+								</span>
+							{% else %}
+								<span class="flex items-center gap-1.5 text-zinc-400 text-sm font-medium">
+									{{ ux_icon('lucide:map-pin', {class: 'size-3.5 text-zinc-300'}) }}
+									Localização aproximada
+								</span>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+
+				{# Barra de Busca e Filtro #}
+				<form
+					action="{# {{ path('my_city') }} #}" method="GET" class="flex items-center gap-2">
+					{# Input de Busca #}
+					<div class="relative flex-1">
+						<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+							{{ ux_icon('lucide:search', {class: 'size-4'}) }}
+						</div>
+						<input type="text" name="q" value="{{ app.request.query.get('q') }}" placeholder="Buscar por nome do estabelecimento..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-zinc-200 rounded-xl text-sm shadow-sm focus:ring-2 focus:ring-zinc-900/5 focus:border-zinc-900 transition-all outline-none">
+					</div>
+
+					{# Dropdown de Filtros #}
+					<el-dropdown class="inline-block">
+						<button type="button" class="flex items-center gap-2 px-4 py-2.5 bg-white border border-zinc-200 rounded-xl text-sm font-bold text-zinc-700 shadow-sm hover:bg-zinc-50 transition-all">
+							{{ ux_icon('lucide:sliders-horizontal', {class: 'size-4 text-zinc-400'}) }}
+							<span>Filtros</span>
+						</button>
+
+						<el-menu anchor="top end" data-stop-propagation popover class="w-72 rounded-xl bg-white shadow-xl border border-zinc-100 p-4">
+							<div
+								class="flex flex-col gap-4">
+								{# Range de Distância #}
+								<div class="space-y-3">
+									<div class="flex justify-between items-center">
+										<label class="text-[10px] font-black uppercase tracking-widest text-zinc-400">Raio de busca</label>
+										<span id="range-value" class="text-xs font-black text-zinc-900">{{ current_radius }}
+											km</span>
+									</div>
+									<input type="range" name="radius" min="5" max="50" step="5" value="{{ current_radius }}" oninput="document.getElementById('range-value').innerText = this.value + ' km'" class="w-full h-1.5 bg-zinc-100 rounded-lg appearance-none cursor-pointer accent-zinc-900">
+									<div class="flex justify-between text-[8px] font-bold text-zinc-300 uppercase">
+										<span>5km</span>
+										<span>50km</span>
+									</div>
+								</div>
+
+								<div class="h-px bg-zinc-100 my-1"></div>
+
+								{# Botão Aplicar #}
+								<button type="submit" class="w-full py-2 bg-zinc-900 text-white rounded-lg text-xs font-black uppercase tracking-widest hover:bg-zinc-800 transition-colors">
+									Aplicar Filtros
+								</button>
+							</div>
+						</el-menu>
+					</el-dropdown>
+				</form>
+			</header>
+
+		<div class="overflow-hidden">
+			{% for store in stores %}
+				{# Item da Lista - Sem arredondamento individual para parecer uma lista contínua #}
+				<div
+					class="group flex items-center gap-4 p-4 bg-white hover:bg-zinc-50/80 transition-all duration-200 {% if not loop.last %}border-b border-zinc-100{% endif %}">
+
+					{# Logo Circular #}
+					<div class="relative flex-shrink-0">
+						<div class="w-14 h-14 rounded-full bg-zinc-50 border border-zinc-100 flex items-center justify-center overflow-hidden shadow-sm">
+							<img src="{{ store.displayLogo ?: commercial_logo_path(null) }}" alt="{{ store.name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+						</div>
+					</div>
+
+					{# Informações Principais #}
+					<div class="flex-1 min-w-0">
+						<div class="flex items-center gap-2 mb-0.5">
+							<a href="{{ path('wpc.client.index', {'workspace_profile_slug': store.slug}) }}" class="font-bold text-zinc-900 hover:underline truncate tracking-tight text-sm md:text-base">
+								{{ store.name }}
+							</a>
+
+							{# Status Badge #}
+							{% if store.isOpen %}
+								<span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-600 border border-emerald-100">
+									Aberto
+								</span>
+							{% else %}
+								<span class="inline-flex items-center px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-zinc-50 text-zinc-400 border border-zinc-100">
+									Fechado
+								</span>
+							{% endif %}
+						</div>
+
+						<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+							<span class="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+								{{ store.category }}
+							</span>
+
+							<span class="text-xs text-zinc-500 flex items-center gap-1">
+								{{ ux_icon('lucide:map-pin', {class: 'size-3 text-zinc-300'}) }}
+								{{ store.neighborhood }}
+							</span>
+
+							<span class="text-xs font-bold text-zinc-900 flex items-center gap-1">
+								<span class="text-zinc-300 font-normal">•</span>
+								{{ ux_icon('lucide:navigation-2', {class: 'size-3 text-zinc-400'}) }}
+								{{ (store.distance / 1000)|number_format(1, ',', '.') }}
+								km
+							</span>
+						</div>
+
+						{# Seção de Atalhos: Posicionada logo abaixo das infos, sem margens laterais forçadas #}
+						{% set storeShortcuts = shortcutProvider.getShortcuts(store) %}
+						{% if storeShortcuts %}
+							<div class="flex gap-3 overflow-x-auto py-3 scrollbar-hide">
+								{% for shortcut in storeShortcuts %}
+									{% for item in shortcut.items %}
+										{{ include(shortcut.miniTemplate, { 'item': item }) }}
+									{% endfor %}
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+
+					{# Ação Lateral #}
+					<div class="flex-shrink-0">
+						<a href="{{ path('wpc.client.index', {'workspace_profile_slug': store.slug}) }}" class="w-8 h-8 rounded-full flex items-center justify-center group-hover:bg-zinc-100 transition-colors">
+							{{ ux_icon('lucide:chevron-right', {class: 'size-5 text-zinc-300 group-hover:text-zinc-900'}) }}
+						</a>
+					</div>
+				</div>
+			{% else %}
+				{{ alert.empty_state(
+                        title: 'Nenhum comércio encontrado',
+                        description: 'Não encontramos nenhum estabelecimento próximo a você. Tente ampliar o raio de busca ou verifique se sua localização está correta.',
+                        icon: 'lucide:map-pin-off',
+                        buttonText: 'Voltar para o início',
+                        url: path('wpc.explore.my_city'),
+                        buttonIcon: 'lucide:home',
+                    ) }}
+			{% endfor %}
+            {% if not is_homepage %}
+                <div class="mt-6 flex justify-center">
+                    <a href="{{ path('wpc.explore.my_city') }}" class="{{ ui_button_primary_classes('gap-2') }}">
+                        {{ ux_icon('lucide:home', {class: 'size-4'}) }}
+                        Voltar para o início
+                    </a>
+                </div>
+            {% endif %}
+		</div>
+		{% include 'partials/_pagination.html.twig' with { 'pagination': pagination } %}
+	{% endif %}
+
+</div>{% endblock %}

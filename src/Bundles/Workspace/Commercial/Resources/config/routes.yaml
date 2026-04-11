@@ -1,5 +1,14 @@
 # Resources/config/routes.yaml
 
+# EXPLORAÇÃO (Listagem Geral)
+controllers_explore:
+    resource:
+        path: ../../Controller/Explore
+        namespace: App\Bundles\Workspace\Commercial\Controller\Explore
+    type: attribute
+    prefix: /explore
+    name_prefix: wpc.explore.
+    
 # ÁREA DO CLIENTE (WEB PÚBLICA)
 controllers_client:
     resource:

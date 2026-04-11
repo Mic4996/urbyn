@@ -4,7 +4,8 @@ import './js/jquery/3.1.0/jquery.min.js';
 import './js/croppie/croppie.min.js';
 import './js/croppie/util/single-crop.min.js';
 import OrderFlow from './js/order-flow.js';
-import UIHelper from './js/ui-helper.js';
+import UIHelper from './js/helpers/ui-helper.js';
+import MapHelper from './js/helpers/MapHelper.js';
 import { OrderQuantityManager } from './js/OrderQuantityManager.js';
 import 'simplebar';
 import '@tailwindplus/elements';
@@ -545,6 +546,7 @@ function theme() {
     Urbyn.init();
     OrderFlow.init();
     UIHelper.init();
+    MapHelper.init();
     OrderQuantityManager.init();
 
     /** Serviço de Notificação Push **/

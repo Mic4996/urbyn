@@ -21,6 +21,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\RouterInterface;
 
 class CatalogService
 {
@@ -29,6 +30,7 @@ class CatalogService
         private readonly AbstractOrderRepository $orderRepository,
         private readonly CategoryRepository $categoryRepository,
         private readonly ItemRepository $itemRepository,
+        private readonly RouterInterface $router,
         private readonly EventDispatcherInterface $dispatcher,
         private readonly EntityManagerInterface $em,
         private readonly LoggerInterface $logger
@@ -273,13 +275,16 @@ class CatalogService
     {
         $items = $this->itemRepository->getShortcutItems($catalog, $limit);
 
-        return array_map(function (Item $item) {
+        return array_map(function (Item $item) use ($catalog) {
             return new ShortcutItem(
                 title: $item->getName(),
                 /* subtitle: $item->getDescription(),*/
                 price: $item->getUnitAmount(),
                 imageUrl: $item->getDisplayImage(),
-                link: null,
+                link: $this->router->generate('booking_client.catalog.show', [
+                    'workspace_profile_slug' => $catalog->getBooking()->getWorkspace()->getSlug(),
+                    'slug' => $item->getSlug()
+                ]),
                 colors: [],
                 sizes: []
             );

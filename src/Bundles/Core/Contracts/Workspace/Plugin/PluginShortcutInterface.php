@@ -28,6 +28,11 @@ interface PluginShortcutInterface
      * O caminho do template (ex: @Booking/client/_shortcut.html.twig).
      */
     public function getShortcutTemplate(): string;
+    
+    /**
+     * Template para listagens reduzidas (ex: busca por localização).
+     */
+    public function getMiniShortcutTemplate(): string;
 
     /**
      * Link

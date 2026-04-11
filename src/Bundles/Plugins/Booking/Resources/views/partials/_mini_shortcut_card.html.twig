@@ -1,0 +1,25 @@
+{# @Booking/partials/_mini_shortcut_card.html.twig #}
+<div class="relative group w-24 flex-shrink-0">
+    <a href="{{ item.link ?: '#' }}" class="block">
+        <div class="aspect-square rounded-2xl overflow-hidden bg-zinc-100 border border-zinc-200 group-hover:border-zinc-400 transition-all">
+            <img 
+                src="{{ item.imageUrl ?: asset('images/box-open-full.png') }}" 
+                alt="{{ item.title }}" 
+                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            >
+            
+            {% if item.price %}
+                <div class="absolute top-1 right-1">
+                    <span class="bg-emerald-500 text-white text-[9px] font-black px-1.5 py-0.5 rounded-lg shadow-sm">
+                        {{ (item.price / 100)|brl }}
+                    </span>
+                </div>
+            {% endif %}
+        </div>
+        
+        {# Título bem curto para não quebrar a UI #}
+        <p class="text-[10px] font-bold text-zinc-900 mt-1 truncate px-1">
+            {{ item.title }}
+        </p>
+    </a>
+</div>
