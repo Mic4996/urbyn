@@ -29,6 +29,11 @@
 		Minhas Compras
 	</a>
 
+	<a class="{{ link_classes }}" href="{{ path('user.favorites.index') }}">
+		{{ ux_icon('lucide:heart', { class: icon_classes }) }}
+		Favoritos
+	</a>
+
 	{# Notificações com Badge Ajustada #}
 	<a class="{{ link_classes }}" href="{{ path('core_bundle.notifications.index') }}">
 		{{ ux_icon('lucide:bell', { class: icon_classes }) }}

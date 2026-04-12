@@ -48,6 +48,9 @@
             "./config/routes/hwi_oauth_routing.yaml"
         ]
     },
+    "knplabs/knp-paginator-bundle": {
+        "version": "v6.10.0"
+    },
     "nelmio/security-bundle": {
         "version": "3.5",
         "recipe": {

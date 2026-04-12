@@ -50,6 +50,11 @@
 										{{ ux_icon('lucide:shopping-bag', { class: 'size-4 opacity-70' }) }}
 										Minhas Compras
 									</a>
+									
+									<a href="{{ path('user.favorites.index') }}" class="{{ item_classes }}">
+										{{ ux_icon('lucide:heart', { class: 'size-4 opacity-70' }) }}
+										Favoritos
+									</a>
 
 									<a href="{{ path('core_bundle.notifications.index') }}" class="{{ item_classes }} justify-between">
 										<div class="flex items-center gap-3">

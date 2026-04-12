@@ -8,6 +8,7 @@ class NearbyCommercialDto
 {
     public ?string $displayLogo = null;
     public bool $isOpen = false;
+    public bool $isFavorited = false;
 
     public function __construct(
         public int $id,
@@ -20,6 +21,8 @@ class NearbyCommercialDto
         public ?string $neighborhood,
         public ?string $city,
         public float $distance,
+        public int $totalFavorites = 0,
+        mixed $isFavoritedValue = 0,
         ?WeekdayHour $hours = null
     ) {
         // Lógica de renderização simplificada dentro do DTO
@@ -30,5 +33,8 @@ class NearbyCommercialDto
         if ($hours) {
             $this->isOpen = $hours->isOpenNow();
         }
+
+        // Converte o retorno do banco (0 ou 1) para booleano real
+        $this->isFavorited = (bool) $isFavoritedValue;
     }
 }

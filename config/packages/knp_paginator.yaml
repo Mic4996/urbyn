@@ -1,0 +1,13 @@
+knp_paginator:
+    page_range: 5                       # Quantidade de números de página visíveis
+    default_options:
+        page_name: page                # Nome do parâmetro na URL
+        sort_field_name: sort          # Parâmetro de ordenação
+        sort_direction_name: direction
+        distinct: true                 # Garante resultados únicos
+        filter_field_name: filterField
+        filter_value_name: filterValue
+    template:
+        # Usaremos o template de Tailwind para manter o design limpo do Urbyn
+        pagination: 'partials/_knp_custom_pagination.html.twig'  # Template personalizado para paginação
+        sortable: '@KnpPaginator/Pagination/sortable_link.html.twig'

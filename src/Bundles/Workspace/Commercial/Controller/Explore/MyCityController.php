@@ -26,17 +26,17 @@ class MyCityController extends AbstractController
         $addr = $user?->getAddress();
         $session = $request->getSession();
 
-        // 1. Prioridade: Coordenadas enviadas na URL (via JS de geolocalização)
+        // Prioridade: Coordenadas enviadas na URL (via JS de geolocalização)
         $lat = $request->query->get('lat');
         $lng = $request->query->get('lng');
 
-        // 2. Segunda opção: Se estiver logado, tenta o endereço do perfil
+        // Segunda opção: Se estiver logado, tenta o endereço do perfil
         if (!$lat && $user && $addr) {
             $lat = $addr->getCoordsLat();
             $lng = $addr->getCoordsLng();
         }
 
-        // 3. Terceira opção: Tenta recuperar da sessão (para visitantes que já permitiram o GPS)
+        // Terceira opção: Tenta recuperar da sessão (para visitantes que já permitiram o GPS)
         if (!$lat) {
             $lat = $session->get('_user_lat');
             $lng = $session->get('_user_lng');
@@ -68,7 +68,7 @@ class MyCityController extends AbstractController
         $radius = max(5, min($radius, 50));
 
         // Busca os comerciais próximos usando o repositório
-        $result = $this->getPaginatedCommercials($request, (float)$lat, (float)$lng, $radius);
+        $result = $this->getPaginatedCommercials($request, (float)$lat, (float)$lng, $radius, $user);
         $stores = $result['items'];
         $pagination = $result['pagination'];
 
@@ -86,7 +86,7 @@ class MyCityController extends AbstractController
         ]);
     }
 
-    public function getPaginatedCommercials(Request $request, float $lat, float $lng, float $radius): array 
+    public function getPaginatedCommercials(Request $request, float $lat, float $lng, float $radius, ?User $user): array 
     {
         // Usa seu Helper (limit padrão 10)
         $pagination = RequestHelper::getPagination($request, 10);
@@ -98,7 +98,8 @@ class MyCityController extends AbstractController
             (float)$radius, 
             $pagination['currentPage'], 
             $pagination['limitRows'], 
-            $search
+            $search,
+            $user ? $user->getId() : null
         );
 
         if (empty($result['items'])) {

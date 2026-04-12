@@ -26,4 +26,5 @@ return [
     App\Bundles\Core\Core::class => ['all' => true],
     App\Bundles\Plugins\Booking\BookingBundle::class => ['all' => true],
     App\Bundles\OrderBundle\OrderBundle::class => ['all' => true],
+    Knp\Bundle\PaginatorBundle\KnpPaginatorBundle::class => ['all' => true],
 ];

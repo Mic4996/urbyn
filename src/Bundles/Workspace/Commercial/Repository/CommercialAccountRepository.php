@@ -29,9 +29,10 @@ public function findNearbyCommercials(
     float $radiusKm = 10.0, 
     int $currentPage = 1,
     int $limitRows = 10,
-    ?string $search = null
+    ?string $search = null,
+    ?int $currentUserId = null
 ): array {
-    $em = $this->getEntityManager();
+$em = $this->getEntityManager();
     $radiusMeters = $radiusKm * 1000;
     $offset = ($currentPage - 1) * $limitRows;
 
@@ -47,22 +48,33 @@ public function findNearbyCommercials(
 
     $whereSql = implode(" AND ", $whereClauses);
 
-    // SQL 1: Para buscar os dados
+    // SQL Otimizado: Removemos GROUP BY e usamos Subqueries indexadas
     $sql = "
-        SELECT 
-            wp.id, wp.name, wp.slug, wp.isActive,
-            ca.logo_path, ca.category, ca.slogan,
-            addr.neighborhood as neighborhood, addr.city as city,
-            ST_Distance_Sphere(point(addr.coordsLng, addr.coordsLat), point(:lng, :lat)) as distance
-        FROM workspace_profiles wp
-        INNER JOIN commercial__accounts ca ON ca.id = wp.id
-        INNER JOIN workspace_profile__addresses addr ON addr.profile_id = wp.id
-        WHERE {$whereSql}
-        ORDER BY distance ASC
-        LIMIT :limit OFFSET :offset
+    SELECT 
+        wp.id, wp.name, wp.slug, wp.isActive,
+        ca.logo_path, ca.category, ca.slogan,
+        addr.neighborhood as neighborhood, addr.city as city,
+        ST_Distance_Sphere(point(addr.coordsLng, addr.coordsLat), point(:lng, :lat)) as distance,
+
+        -- Verificação de favorito do usuário logado (Usa índice uniq_user_favorite_item)
+        (SELECT COUNT(*) FROM user__favorites f_user 
+         WHERE f_user.target_id = wp.id 
+         AND f_user.target_type = 'profile' 
+         AND f_user.user_id = :userId) as is_favorited,
+
+        -- Contagem total de favoritos (Usa índice idx_user_favorite_type)
+        (SELECT COUNT(*) FROM user__favorites f_all 
+         WHERE f_all.target_id = wp.id 
+         AND f_all.target_type = 'profile') as total_favorites
+
+    FROM workspace_profiles wp
+    INNER JOIN commercial__accounts ca ON ca.id = wp.id
+    INNER JOIN workspace_profile__addresses addr ON addr.profile_id = wp.id
+    WHERE {$whereSql}
+    ORDER BY distance ASC
+    LIMIT :limit OFFSET :offset
     ";
 
-    // SQL 2: Para contar o total (sem limit/offset)
     $sqlCount = "
         SELECT COUNT(wp.id) as total
         FROM workspace_profiles wp
@@ -84,6 +96,8 @@ public function findNearbyCommercials(
     $rsm->addScalarResult('neighborhood', 'neighborhood');
     $rsm->addScalarResult('city', 'city');
     $rsm->addScalarResult('distance', 'distance');
+    $rsm->addScalarResult('is_favorited', 'is_favorited');
+    $rsm->addScalarResult('total_favorites', 'total_favorites');
 
     // 3. Execução da Query
     $query = $em->createNativeQuery($sql, $rsm);
@@ -92,6 +106,7 @@ public function findNearbyCommercials(
     $query->setParameter('radius', $radiusMeters);
     $query->setParameter('limit', $limitRows);
     $query->setParameter('offset', $offset);
+    $query->setParameter('userId', $currentUserId ?? 0); // Passa 0 para não logados
 
     if ($search && !empty(trim($search))) {
         $query->setParameter('searchTerm', '%' . $search . '%');
@@ -140,6 +155,8 @@ public function findNearbyCommercials(
             neighborhood: $row['neighborhood'] ?? null,
             city: $row['city'] ?? null,
             distance: (float) $row['distance'],
+            totalFavorites: (int) ($row['total_favorites'] ?? 0),
+            isFavoritedValue: $row['is_favorited'] ?? 0,
             hours: $indexedHours[$profileId] ?? null
         );
     }, $results);

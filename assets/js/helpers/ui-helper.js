@@ -39,6 +39,92 @@ const UIHelper = (function () {
         }
     };
 
+    const favorites = {
+        toggle: async function (btn) {
+            if (btn.disabled) return;
+            
+            const url = btn.dataset.fatchUrl;
+            const shouldRemove = btn.dataset.removeOnUnfavorite === 'true';
+
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                
+                if (response.status === 401) {
+                    const currentUrl = encodeURIComponent(window.location.pathname + window.location.search);
+                    window.location.href = `/app-login?redirect=${currentUrl}`;
+                    return;
+                }
+
+                if (response.ok) {
+                    const data = await response.json();
+                    
+                    // Se for para remover o item da lista (Painel do Usuário)
+                    if (shouldRemove && !data.isFavorited) {
+                        const item = btn.closest('[data-favorite-item]');
+                        if (item) {
+                            item.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                            item.style.opacity = '0';
+                            item.style.transform = 'scale(0.95) translateY(10px)';
+                            
+                            setTimeout(() => {
+                                item.remove();
+                                this.checkEmptyState();
+                            }, 400);
+                        }
+                        return;
+                    }
+
+                    // Caso contrário, apenas atualiza o ícone (Página de Explore)
+                    this.updateUI(btn, data);
+                }
+            } catch (error) {
+                console.error('Erro ao processar favorito:', error);
+            } finally {
+                btn.disabled = false;
+            }
+        },
+
+        updateUI: function(btn, data) {
+            const icon = btn.querySelector('.js-favorite-icon');
+            const countEl = btn.querySelector('.js-favorite-count');
+            
+            if (!icon) return;
+
+            if (data.isFavorited) {
+                // Estado: Ativo (Vermelho)
+                icon.classList.add('fill-current', 'text-red-500');
+                icon.classList.remove('text-zinc-300', 'group-hover/fav:text-zinc-400');
+                
+                if (countEl) {
+                    countEl.classList.replace('text-zinc-400', 'text-red-600/80');
+                    countEl.textContent = data.totalFavorites;
+                }
+            } else {
+                // Estado: Inativo (Zinc)
+                icon.classList.remove('fill-current', 'text-red-500');
+                icon.classList.add('text-zinc-300', 'group-hover/fav:text-zinc-400');
+                
+                if (countEl) {
+                    countEl.classList.replace('text-red-600/80', 'text-zinc-400');
+                    countEl.textContent = data.totalFavorites;
+                }
+            }
+        },
+
+        checkEmptyState: function() {
+            // Se não houver mais itens, recarrega para exibir o Empty State do Twig
+            const remainingItems = document.querySelectorAll('[data-favorite-item]');
+            if (remainingItems.length === 0) {
+                window.location.reload();
+            }
+        }
+    };
+
     const clipboard = {
         async copy(text) {
             if (!navigator.clipboard || !window.isSecureContext) return false;
@@ -74,7 +160,7 @@ const UIHelper = (function () {
                     btn.dataset.originalHtml = container.innerHTML;
                 }
 
-                // Estilo Urbyn: Zinc -> Emerald
+                // Zinc -> Emerald
                 btn.classList.add('text-emerald-600', 'dark:text-emerald-400');
                 btn.classList.remove('text-zinc-500', 'dark:text-zinc-400');
                 
@@ -97,6 +183,19 @@ const UIHelper = (function () {
 
     return {
         init: function () {
+
+           // Inicializa botões de favoritos ainda não marcados
+            const favoriteButtons = document.querySelectorAll('.js-favorite-btn:not([data-ui-init])');
+            
+            favoriteButtons.forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    await favorites.toggle(btn);
+                });
+                
+                btn.setAttribute('data-ui-init', 'true');
+            });
             
             // Inicializa o Stop Propagation (apenas uma vez no document)
             if (!window.ui_stop_prop_init) {

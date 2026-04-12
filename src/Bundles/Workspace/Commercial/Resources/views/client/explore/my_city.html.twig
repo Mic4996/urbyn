@@ -62,7 +62,7 @@
 
 				{# Barra de Busca e Filtro #}
 				<form
-					action="{# {{ path('my_city') }} #}" method="GET" class="flex items-center gap-2">
+					action="{{ path('wpc.explore.my_city') }}" method="GET" class="flex items-center gap-2">
 					{# Input de Busca #}
 					<div class="relative flex-1">
 						<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
@@ -137,6 +137,22 @@
 									Fechado
 								</span>
 							{% endif %}
+
+                            <button
+                                type="button"
+                                class="js-favorite-btn group/fav flex items-center gap-1.5 p-1.5 -m-1.5 rounded-full hover:bg-zinc-50 active:scale-95 transition-all duration-200"
+                                data-fatch-url="{{ path('user.favorites.toggle', { 'type': 'profile', 'id': store.id }) }}"
+                                data-type="profile"
+                                data-id="{{ store.id }}"
+                            >
+                                {{ ux_icon('lucide:heart', {
+                                    class: 'js-favorite-icon size-4 transition-all duration-300 ' ~ (store.isFavorited ? 'text-red-500 fill-red-500' : 'text-zinc-300 group-hover/fav:text-zinc-400')
+                                }) }}
+                                
+                                <span class="js-favorite-count text-[10px] font-bold {{ store.isFavorited ? 'text-red-600/80' : 'text-zinc-400' }}">
+                                    {{ store.totalFavorites }}
+                                </span>
+                            </button>
 						</div>
 
 						<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -188,7 +204,7 @@
                     ) }}
 			{% endfor %}
             {% if not is_homepage %}
-                <div class="mt-6 flex justify-center">
+                <div class="mt-6 mb-6 flex justify-center">
                     <a href="{{ path('wpc.explore.my_city') }}" class="{{ ui_button_primary_classes('gap-2') }}">
                         {{ ux_icon('lucide:home', {class: 'size-4'}) }}
                         Voltar para o início

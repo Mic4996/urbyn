@@ -1,0 +1,100 @@
+{# templates/user/favorites.html.twig #}
+{% extends 'base.html.twig' %}
+{% import "macros/alert.html.twig" as alert %}
+
+{% set pageTitle = 'Meus Favoritos' %}
+{% block title %}{{ pageTitle }} - {{ app_name }}{% endblock %}
+
+{% block body %}
+  {{ parent() }}
+  
+  <div class="w-full lg:w-9/12 pt-4 pb-2 sm:pb-4">
+
+    {{ include('/partials/_page_header.html.twig', {
+      route_name: 'app_user.profile',
+      title: pageTitle,
+      breadcrumbs: [
+        { title: 'Perfil Pessoal', route: 'app_user.profile' },
+        { title: 'Favoritos', route: null }
+      ]
+    }) }}
+
+    <section class="mt-6">
+      {% if favorites.items is not empty %}
+        <div class="space-y-3">
+          {% for fav in favorites %}
+            
+            {# Bloco condicional para PERFIS COMERCIAIS #}
+            {% if fav.targetType.isProfile() %}
+              <div data-favorite-item class="group block relative">
+                <div class="p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-200 hover:border-zinc-400 dark:hover:border-zinc-600 hover:shadow-md">
+                  
+                  <div class="flex items-center justify-between gap-4">
+                    
+                    {# LADO ESQUERDO: Logo e Info do Perfil #}
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="flex-shrink-0 h-12 w-12 flex items-center justify-center rounded-full bg-zinc-50 dark:bg-zinc-800/30 overflow-hidden border border-gray-50">
+                        <img src="{{ fav.commercialAccount.logo ?: commercial_logo_path(null) }}" alt="{{ fav.commercialAccount.name }}" class="w-full h-full object-cover">
+                      </div>
+
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2 mb-0.5">
+                          <h3 class="text-sm font-bold text-gray-900 dark:text-white truncate">
+                            {{ fav.commercialAccount.name }}
+                          </h3>
+                          <span class="text-[10px] text-gray-400 font-medium">
+                            • Salvo em {{ fav.favoritedAt|date('d/m/Y') }}
+                          </span>
+                        </div>
+                        
+                        <p class="text-xs text-gray-500 dark:text-gray-400 truncate">
+                          {{ fav.commercialAccount.category }}
+                        </p>
+                      </div>
+                    </div>
+
+                    {# LADO DIREITO: Ações e Link #}
+                    <div class="flex items-center gap-4 shrink-0">
+                      
+                        <button 
+                            type="button"
+                            class="js-favorite-btn p-2 rounded-full bg-zinc-50 dark:bg-zinc-800 text-red-500 hover:bg-red-50 transition-colors"
+                            data-fatch-url="{{ path('user.favorites.toggle', { 'type': 'profile', 'id': fav.targetId }) }}"
+                            data-type="profile"
+                            data-id="{{ fav.targetId }}"
+                            data-remove-on-unfavorite="true"
+                        >
+                            {{ ux_icon('lucide:heart', { class: 'js-favorite-icon w-5 h-5 fill-current' }) }}
+                        </button>
+
+                      <a href="{{ path('wpc.client.index', {'workspace_profile_slug': fav.commercialAccount.slug}) }}" class="text-gray-300 hover:text-zinc-900 dark:hover:text-white transition-colors">
+                        {{ ux_icon('lucide:arrow-right-circle', { class: 'w-6 h-6' }) }}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            {# Espaço para outros tipos no futuro (Produtos, Eventos...) #}
+
+          {% endfor %}
+        </div>
+      {% else %}
+        {{ alert.empty_state(
+            title: 'Nenhum favorito encontrado',
+            description: 'Parece que você ainda não salvou nenhum perfil ou produto como favorito. Explore os perfis comerciais da sua cidade e salve seus favoritos para acessá-los rapidamente aqui.',
+            icon: 'lucide:heart-off',
+            buttonText: 'Explorar a cidade',
+            url: path('wpc.explore.my_city'),
+            buttonIcon: 'lucide:compass',
+        ) }}
+      {% endif %}
+
+      {# Paginação KNP ajustada #}
+      <div class="mt-8">
+        {{ knp_pagination_render(favorites) }}
+      </div>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{# templates/partials/_knp_custom_pagination.html.twig #}
+{# Custom KnpPaginator Template for Urbyn Project #}
+
+{% if pageCount > 1 %}
+    <nav class="flex flex-col items-center gap-4 mt-12" aria-label="Navegação de página">
+        
+        {# Indicador de Progresso #}
+        <span class="text-[11px] font-bold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+            Página {{ current }} de {{ pageCount }}
+        </span>
+
+        <ul class="flex items-center gap-2">
+            
+            {# Botão Primeira Página #}
+            {% if first is defined and current != first %}
+                <li>
+                    <a href="{{ path(route, knp_pagination_query(query, first, options)) }}"
+                       class="flex items-center justify-center size-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:border-zinc-400 transition-all shadow-sm"
+                       title="Primeira página">
+                        {{ ux_icon('lucide:chevrons-left', { class: 'size-4' }) }}
+                    </a>
+                </li>
+            {% endif %}
+
+            {# Botão Anterior #}
+            <li>
+                {% if previous is defined %}
+                    <a rel="prev" href="{{ path(route, knp_pagination_query(query, previous, options)) }}"
+                       class="flex items-center justify-center px-4 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium text-sm hover:border-zinc-400 transition-all shadow-sm">
+                        {{ ux_icon('lucide:arrow-left', { class: 'size-4 mr-2' }) }}
+                        Anterior
+                    </a>
+                {% else %}
+                    <span class="flex items-center justify-center px-4 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-700 font-medium text-sm opacity-40 cursor-not-allowed">
+                        {{ ux_icon('lucide:arrow-left', { class: 'size-4 mr-2' }) }}
+                        Anterior
+                    </span>
+                {% endif %}
+            </li>
+
+            {# Páginas em Alcance (opcional, mas bom para usabilidade) #}
+            {% for page in pagesInRange %}
+                {% if page != current %}
+                    <li class="hidden sm:block">
+                        <a href="{{ path(route, knp_pagination_query(query, page, options)) }}"
+                           class="flex items-center justify-center size-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 text-sm hover:border-zinc-400 transition-all">
+                            {{ page }}
+                        </a>
+                    </li>
+                {% else %}
+                    <li>
+                        <span class="flex items-center justify-center px-5 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-bold text-sm shadow-md shadow-zinc-900/20">
+                            {{ page }}
+                        </span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+
+            {# Botão Próxima #}
+            <li>
+                {% if next is defined %}
+                    <a rel="next" href="{{ path(route, knp_pagination_query(query, next, options)) }}"
+                       class="flex items-center justify-center px-4 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 font-medium text-sm hover:border-zinc-400 transition-all shadow-sm">
+                        Próxima
+                        {{ ux_icon('lucide:arrow-right', { class: 'size-4 ml-2' }) }}
+                    </a>
+                {% else %}
+                    <span class="flex items-center justify-center px-4 h-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-700 font-medium text-sm opacity-40 cursor-not-allowed">
+                        Próxima
+                        {{ ux_icon('lucide:arrow-right', { class: 'size-4 ml-2' }) }}
+                    </span>
+                {% endif %}
+            </li>
+
+            {# Botão Última Página #}
+            {% if last is defined and current != last %}
+                <li>
+                    <a href="{{ path(route, knp_pagination_query(query, last, options)) }}"
+                       class="flex items-center justify-center size-10 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 hover:border-zinc-400 transition-all shadow-sm"
+                       title="Última página">
+                        {{ ux_icon('lucide:chevrons-right', { class: 'size-4' }) }}
+                    </a>
+                </li>
+            {% endif %}
+
+        </ul>
+    </nav>
+{% endif %}
