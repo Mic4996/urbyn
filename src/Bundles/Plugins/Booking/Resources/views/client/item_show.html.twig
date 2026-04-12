@@ -54,21 +54,22 @@
 					<div class="absolute top-3 right-3 z-10">
 						<button 
 							type="button"
-							class="js-favorite-btn flex items-center justify-center size-10 rounded-full bg-white/90 dark:bg-zinc-800/90 backdrop-blur-sm shadow-sm border border-zinc-100 dark:border-zinc-700 text-red-500 hover:scale-110 transition-all duration-200"
+							class="js-favorite-btn group/fav relative flex items-center justify-center size-10 rounded-full bg-white/95 dark:bg-zinc-800/95 backdrop-blur-sm shadow-sm border border-zinc-100 dark:border-zinc-700 active:scale-95 transition-all duration-200"
 							data-fatch-url="{{ path('user.favorites.toggle', { 'type': 'product', 'id': item.id }) }}"
 							title="{{ item.isFavorited ? 'Remover dos favoritos' : 'Adicionar aos favoritos' }}"
 						>
 							{{ ux_icon('lucide:heart', { 
-								class: 'js-favorite-icon size-5 ' ~ (item.isFavorited ? 'fill-current' : 'fill-none') 
+								class: 'js-favorite-icon size-5 transition-all duration-300 ' ~ 
+								(item.isFavorited|default(false) 
+									? 'text-red-500 fill-current' 
+									: 'text-zinc-300 group-hover/fav:text-zinc-400') 
 							}) }}
-						</button>
-						
-						{# Contador de favoritos (opcional, estilo badge discreto) #}
-						{% if item.totalFavorites > 0 %}
-							<span class="js-favorite-count absolute -bottom-1 -left-1 flex items-center justify-center px-1.5 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-[10px] text-white dark:text-zinc-900 font-black shadow-sm">
-								{{ item.totalFavorites }}
+
+							{# O contador precisa das classes de cor que o JS tenta dar replace (text-zinc-400 ou text-red-600/80) #}
+							<span class="js-favorite-count absolute -bottom-1 -left-1 flex items-center justify-center px-1.5 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-[10px] text-white dark:text-zinc-900 font-black shadow-sm transition-opacity {{ item.totalFavorites > 0 ? 'opacity-100' : 'opacity-0' }} {{ item.isFavorited ? 'text-red-600/80' : 'text-zinc-400' }}">
+								{{ item.totalFavorites|default(0) }}
 							</span>
-						{% endif %}
+						</button>
 					</div>
 				</div>
 			</div>
