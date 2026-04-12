@@ -43,8 +43,33 @@
 
 			{# Lado Esquerdo: Imagem (Máximo 250px) #}
 			<div class="md:col-span-5 lg:col-span-4 flex justify-center md:justify-start">
-				<div class="w-full max-w-[250px] aspect-square rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 shadow-sm overflow-hidden">
-					<img src="{{ booking_item_image_path(item) }}" alt="{{ item.name }}" draggable="false" class="w-full h-full object-cover">
+				<div class="relative w-full max-w-[250px] aspect-square group/img"> {# Adicionado relative e group/img #}
+					
+					{# Moldura da Imagem #}
+					<div class="w-full h-full rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 shadow-sm overflow-hidden">
+						<img src="{{ booking_item_image_path(item) }}" alt="{{ item.name }}" draggable="false" class="w-full h-full object-cover">
+					</div>
+
+					{# BOTÃO DE FAVORITO #}
+					<div class="absolute top-3 right-3 z-10">
+						<button 
+							type="button"
+							class="js-favorite-btn flex items-center justify-center size-10 rounded-full bg-white/90 dark:bg-zinc-800/90 backdrop-blur-sm shadow-sm border border-zinc-100 dark:border-zinc-700 text-red-500 hover:scale-110 transition-all duration-200"
+							data-fatch-url="{{ path('user.favorites.toggle', { 'type': 'product', 'id': item.id }) }}"
+							title="{{ item.isFavorited ? 'Remover dos favoritos' : 'Adicionar aos favoritos' }}"
+						>
+							{{ ux_icon('lucide:heart', { 
+								class: 'js-favorite-icon size-5 ' ~ (item.isFavorited ? 'fill-current' : 'fill-none') 
+							}) }}
+						</button>
+						
+						{# Contador de favoritos (opcional, estilo badge discreto) #}
+						{% if item.totalFavorites > 0 %}
+							<span class="js-favorite-count absolute -bottom-1 -left-1 flex items-center justify-center px-1.5 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-[10px] text-white dark:text-zinc-900 font-black shadow-sm">
+								{{ item.totalFavorites }}
+							</span>
+						{% endif %}
+					</div>
 				</div>
 			</div>
 

@@ -429,6 +429,9 @@
   .top-2 {
     top: calc(var(--spacing) * 2);
   }
+  .top-3 {
+    top: calc(var(--spacing) * 3);
+  }
   .top-4 {
     top: calc(var(--spacing) * 4);
   }
@@ -479,6 +482,9 @@
   }
   .right-10 {
     right: calc(var(--spacing) * 10);
+  }
+  .-bottom-1 {
+    bottom: calc(var(--spacing) * -1);
   }
   .-bottom-2 {
     bottom: calc(var(--spacing) * -2);
@@ -2537,6 +2543,9 @@
   }
   .fill-current {
     fill: currentcolor;
+  }
+  .fill-none {
+    fill: none;
   }
   .fill-red-500 {
     fill: var(--color-red-500);
@@ -7055,6 +7064,14 @@
       background-color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 60%, transparent);
       @supports (color: color-mix(in lab, red, red)) {
         background-color: color-mix(in oklab, var(--color-zinc-800) 60%, transparent);
+      }
+    }
+  }
+  .dark\:bg-zinc-800\/90 {
+    &:where(.dark, .dark *) {
+      background-color: color-mix(in srgb, oklch(27.4% 0.006 286.033) 90%, transparent);
+      @supports (color: color-mix(in lab, red, red)) {
+        background-color: color-mix(in oklab, var(--color-zinc-800) 90%, transparent);
       }
     }
   }

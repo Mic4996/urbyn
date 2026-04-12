@@ -13,6 +13,7 @@ readonly class FavoriteProfileDto
         public FavoriteTargetType $targetType,
         public DateTimeImmutable $favoritedAt,
         public array $commercialAccount,
+        public array $product
     ) {
     }
 }

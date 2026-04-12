@@ -25,6 +25,9 @@ class Item implements PriceableInterface
     use ItemLogisticsTrait;
     use PriceTrait;
 
+    public ?int $totalFavorites = 0;
+    public ?bool $isFavorited = false;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

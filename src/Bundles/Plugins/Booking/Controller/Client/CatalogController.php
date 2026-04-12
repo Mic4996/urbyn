@@ -5,6 +5,7 @@ namespace App\Bundles\Plugins\Booking\Controller\Client;
 use App\Bundles\Core\Entity\Workspace\WorkspaceProfile;
 use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Plugins\Booking\Provider\BookingClientProvider;
+use App\Bundles\Plugins\Booking\Repository\ItemRepository;
 use App\Bundles\Plugins\Booking\Service\CatalogService;
 use App\Bundles\Plugins\Booking\Service\ShoppingListItemFormFactory;
 use App\Bundles\Plugins\Booking\Service\ShoppingListService;
@@ -33,6 +34,7 @@ class CatalogController extends AbstractController
 
         $booking = $bookingProvider->getBooking($profile);
         $catalog = $booking->getCatalog();
+        $user = $this->getUser();
 
         // Obter o termo de busca da query string. Use um valor default null.
         $searchQuery = $request->query->get('q', null);
@@ -50,7 +52,8 @@ class CatalogController extends AbstractController
             list: $list,
             searchQuery: $searchQuery,
             categoryId: (int)$categoryId,
-            excludeFeatured: $isHomepage
+            excludeFeatured: $isHomepage,
+            currentUser: $user
         );
 
         $itemsWithForms = [];
@@ -71,20 +74,18 @@ class CatalogController extends AbstractController
         $featuredGroups = [];
 
         if ($isHomepage) {
-            $featuredCategories = $this->catalogService->getFeaturedCategories($catalog);
+            // Busca categorias e seus itens já com status de favorito
+            $featuredCategories = $this->catalogService->getFeaturedCategoriesWithItems($catalog, $user);
 
             foreach ($featuredCategories as $category) {
                 $itemsData = [];
                 
-                // Pegamos apenas os primeiros 4 itens para a vitrine
-                $items = $category->getItems()->slice(0, 4); 
-
-                foreach ($items as $item) {
-                    $id = $item->getId();
+                // Aqui usamos os itens que já possuem ->isFavorited preenchido pela query
+                foreach ($category->getItemsForDisplay() as $item) {
                     $itemsData[] = [
-                        'entity' => $item,
+                        'entity' => $item, // $item->isFavorited já é true ou false
                         'form'   => $this->shoppingListItemFormFactory
-                                        ->createNamedItemAddForm($id, $item, $booking)
+                                        ->createNamedItemAddForm($item->getId(), $item, $booking)
                                         ->createView()
                     ];
                 }
@@ -114,16 +115,21 @@ class CatalogController extends AbstractController
 
     #[Route('/item/{slug}', name: 'show', methods: ['GET'])]
     public function show(
-        #[MapEntity(mapping: ['slug' => 'slug'])] Item $item,
+        string $slug, // Recebemos apenas a string do slug
         WorkspaceProfile $profile,
         BookingClientProvider $bookingProvider,
         Request $request,
+        ItemRepository $itemRepository,
     ): Response {
+        
         $booking = $bookingProvider->getBooking($profile);
         $catalog = $booking->getCatalog();
+        $user = $this->getUser(); // Pegamos o usuário logado
 
-        // Verifica se o item pertence ao catálogo deste workspace para segurança
-        if ($item->getCatalog() !== $catalog) {
+        // Busca o item com os dados de favoritos injetados
+        $item = $itemRepository->findOneWithFavorites($slug, $catalog, $user);
+
+        if (!$item) {
             throw $this->createNotFoundException('Item não encontrado neste catálogo.');
         }
 

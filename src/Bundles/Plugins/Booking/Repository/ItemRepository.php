@@ -4,9 +4,9 @@ namespace App\Bundles\Plugins\Booking\Repository;
 
 use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Plugins\Booking\Entity\Catalog;
-use App\Bundles\Plugins\Booking\Entity\OrderItem;
 use App\Bundles\Plugins\Booking\Entity\ShoppingList;
 use App\Bundles\Plugins\Booking\Entity\ShoppingListItem;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -29,20 +29,31 @@ class ItemRepository extends ServiceEntityRepository
         ?bool $isAvailable = true,
         ?string $searchQuery = null,
         ?int $categoryId = null,
-        bool $excludeFeatured = false
+        bool $excludeFeatured = false,
+        ?User $currentUser = null
     ): array {
 
         $queryBuilder = $this->createQueryBuilder('i')
             ->leftJoin('i.category', 'c') // Faz o join uma única vez aqui
             ->addSelect('c') // já traz os dados da categoria p/ evitar lazy loading
+            ->addSelect('(SELECT COUNT(f1.id) FROM App\Entity\UserFavorite f1 WHERE f1.targetId = i.id AND f1.targetType = :typeProduct) as totalFavorites')
             ->where('i.catalog = :catalog')
-            ->setParameter('catalog', $catalog);
+            ->setParameter('catalog', $catalog)
+            ->setParameter('typeProduct', 'product');
 
         if ($excludeFeatured) {
             $queryBuilder->andWhere($queryBuilder->expr()->orX(
                 'i.category IS NULL',
                 'c.featured = :isNotFeatured'
             ))->setParameter('isNotFeatured', false);
+        }
+
+        if ($currentUser) {
+            $queryBuilder
+                ->addSelect('CASE WHEN (SELECT COUNT(f2.id) FROM App\Entity\UserFavorite f2 WHERE f2.targetId = i.id AND f2.targetType = :typeProduct AND f2.user = :currentUser) > 0 THEN true ELSE false END as isFavorited')
+                ->setParameter('currentUser', $currentUser);
+        } else {
+            $queryBuilder->addSelect('0 as isFavorited');
         }
 
         if ($categoryId) {
@@ -87,13 +98,52 @@ class ItemRepository extends ServiceEntityRepository
             ->setFirstResult(($currentPage - 1) * $limitRows)
             ->setMaxResults($limitRows);
 
-        $paginator = new Paginator($queryBuilder, true);
-        $totalRows = count($paginator);
+        $results = $queryBuilder->getQuery()->getResult();
+
+        $items = [];
+        foreach ($results as $result) {
+            $item = $result[0];
+            $item->totalFavorites = (int) ($result['totalFavorites'] ?? 0);
+            $item->isFavorited = (bool) ($result['isFavorited'] ?? false);
+            $items[] = $item;
+        }
+
+        // Para o Paginator funcionar com campos extra, usamos o count original
+        $totalRows = count(new Paginator($queryBuilder->setFirstResult(0)->setMaxResults(null), true));
 
         return [
-            'items' => iterator_to_array($paginator),
+            'items' => $items,
             'totalRows' => $totalRows,
         ];
+    }
+
+    public function findOneWithFavorites(string $slug, Catalog $catalog, ?User $user = null): ?Item
+    {
+        $qb = $this->createQueryBuilder('i')
+            ->addSelect('(SELECT COUNT(f1.id) FROM App\Entity\UserFavorite f1 WHERE f1.targetId = i.id AND f1.targetType = :typeProduct) as totalFavorites')
+            ->where('i.slug = :slug')
+            ->andWhere('i.catalog = :catalog')
+            ->setParameter('slug', $slug)
+            ->setParameter('catalog', $catalog)
+            ->setParameter('typeProduct', 'product');
+
+        if ($user) {
+            $qb->addSelect('CASE WHEN (SELECT COUNT(f2.id) FROM App\Entity\UserFavorite f2 WHERE f2.targetId = i.id AND f2.targetType = :typeProduct AND f2.user = :user) > 0 THEN true ELSE false END as isFavorited')
+            ->setParameter('user', $user);
+        } else {
+            $qb->addSelect('false as isFavorited');
+        }
+
+        $result = $qb->getQuery()->getOneOrNullResult();
+
+        if ($result && is_array($result)) {
+            $item = $result[0];
+            $item->totalFavorites = (int) $result['totalFavorites'];
+            $item->isFavorited = (bool) $result['isFavorited'];
+            return $item;
+        }
+
+        return $result; // Retorna a Entity ou null
     }
 
     /**

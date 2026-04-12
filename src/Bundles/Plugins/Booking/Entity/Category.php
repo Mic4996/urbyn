@@ -74,6 +74,8 @@ class Category
     #[ORM\OneToMany(mappedBy: 'category', targetEntity: Item::class)]
     private Collection $items;
 
+    private array $itemsForDisplay = [];
+
     public function __construct()
     {
         $this->subcategories = new ArrayCollection();
@@ -249,5 +251,19 @@ class Category
     public function hasSubcategories(): bool
     {
         return !$this->subcategories->isEmpty();
+    }
+
+    public function setItemsForDisplay(array $items): self
+    {
+        $this->itemsForDisplay = $items;
+        return $this;
+    }
+
+    /**
+     * @return Item[]
+     */
+    public function getItemsForDisplay(): array
+    {
+        return $this->itemsForDisplay;
     }
 }

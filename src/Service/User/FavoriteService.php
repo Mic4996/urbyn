@@ -3,10 +3,12 @@
 namespace App\Service\User;
 
 use App\Bundles\Core\Dto\User\FavoriteProfileDto;
+use App\Bundles\Plugins\Booking\Entity\Item;
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Entity\User;
 use App\Entity\UserFavorite;
 use App\Enum\FavoriteTargetType;
+use App\Helper\NumberHelper;
 use App\Repository\UserFavoriteRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Component\Pager\Pagination\PaginationInterface;
@@ -52,39 +54,56 @@ class FavoriteService
     /**
      * Lista os favoritos com os dados dos perfis acoplados (Eager Loading).
      */
-    public function list(User $user, int $page = 1, int $limit = 10): PaginationInterface
+public function list(User $user, int $page = 1, int $limit = 10): PaginationInterface
     {
         $qb = $this->repository->createQueryBuilder('f')
-            ->select('f.id', 'f.targetId', 'f.targetType', 'f.createdAt', 'ca.name','ca.category', 'ca.slug', 'ca.logoPath')
-            ->innerJoin(CommercialAccount::class, 'ca', 'WITH', 'ca.id = f.targetId')
+            ->select(
+                'f.id', 'f.targetId', 'f.targetType', 'f.createdAt',
+                'ca.name as ca_name', 'ca.slug as ca_slug', 'ca.logoPath as ca_logo', 'ca.category as ca_category',
+                'i.name as i_name', 'i.slug as i_slug', 'i.imagePath as i_image', 'i.unitAmount as i_price',
+                'ws.slug as wpc_slug' 
+            )
+            ->leftJoin(CommercialAccount::class, 'ca', 'WITH', 'ca.id = f.targetId AND f.targetType = :typeProfile')
+            ->leftJoin(Item::class, 'i', 'WITH', 'i.id = f.targetId AND f.targetType = :typeProduct')
+    
+            ->leftJoin('i.catalog', 'cat')
+            ->leftJoin('cat.booking', 'b')
+            ->leftJoin('b.workspace', 'ws')
+
             ->where('f.user = :user')
             ->setParameter('user', $user)
+            ->setParameter('typeProfile', FavoriteTargetType::PROFILE)
+            ->setParameter('typeProduct', FavoriteTargetType::PRODUCT)
             ->orderBy('f.createdAt', 'DESC');
 
         $pagination = $this->paginator->paginate($qb->getQuery(), $page, $limit);
 
-        /**
-         * Transformamos cada item da página para o seu novo DTO.
-         * O KnpPaginator permite sobrescrever os itens processados.
-         */
         $items = [];
         foreach ($pagination->getItems() as $row) {
+            $isProduct = $row['targetType']?->isProduct();
+            
             $items[] = new FavoriteProfileDto(
                 favoriteId: (int) $row['id'],
                 targetId: (string) $row['targetId'],
                 targetType: $row['targetType'],
                 favoritedAt: $row['createdAt'],
-                commercialAccount: [
-                    'name' => $row['name'],
-                    'slug' => $row['slug'],
-                    'logo' => $row['logoPath'] === null ? null : '/uploads/' . $row['logoPath'],
-                    'category' => $row['category']?->getLabel() ?? 'Categoria não definida',
-                ]
+                commercialAccount: $row['targetType']?->isProfile() ? [
+                    'name' => $row['ca_name'],
+                    'slug' => $row['ca_slug'],
+                    'logo' => $row['ca_logo'] ? '/uploads/' . $row['ca_logo'] : null,
+                    'category' => $row['ca_category']?->getLabel() ?? 'Categoria não definida',
+                ] : [],
+                product: $isProduct ? [
+                    'wpc_slug' => $row['wpc_slug'],
+                    'name' => $row['i_name'],
+                    'slug' => $row['i_slug'],
+                    'logo' => $row['i_image'] ? '/uploads/' . $row['i_image'] : null,
+                    'price' => NumberHelper::formatToBRL($row['i_price'] / 100),
+                ] : []
             );
         }
         
         $pagination->setItems($items);
-
         return $pagination;
     }
 

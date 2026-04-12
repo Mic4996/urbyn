@@ -4,6 +4,8 @@ namespace App\Bundles\Plugins\Booking\Repository;
 
 use App\Bundles\Plugins\Booking\Entity\Catalog;
 use App\Bundles\Plugins\Booking\Entity\Category;
+use App\Entity\User;
+use App\Enum\FavoriteTargetType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

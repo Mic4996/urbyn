@@ -1,3 +1,4 @@
+{# templates/bundles/BookingPlugin/partials/_item.html.twig #}
 {% import '@BookingPlugin/macros/item.html.twig' as item_macros %}
 {% set modalId = 'modal-' ~ item.id %}
 
@@ -10,40 +11,53 @@
     'path': current_path 
 } %}
 
-<div
-	class="relative flex flex-col items-center text-center group">
-	{# Imagem Circular Minimalista #}
-	<a href="{{ path('booking_client.catalog.show', item_show_params) }}" class="relative aspect-square w-full max-w-[120px] rounded-full overflow-hidden bg-zinc-50 dark:bg-zinc-800/50 mb-4 transition-transform duration-500 group-hover:scale-105">
-		<img
-		src="{{ booking_item_image_path(item) }}" class="w-full h-full object-cover" alt="{{ item.name }}" draggable="false">
+<div class="relative flex flex-col items-center text-center group">
+    
+    {# Imagem Circular Minimalista #}
+    <div class="relative w-full max-w-[120px] mb-4">
+        <a href="{{ path('booking_client.catalog.show', item_show_params) }}" class="block relative aspect-square rounded-full overflow-hidden bg-zinc-50 dark:bg-zinc-800/50 transition-transform duration-500 group-hover:scale-105">
+            <img src="{{ booking_item_image_path(item) }}" class="w-full h-full object-cover" alt="{{ item.name }}" draggable="false">
+            
+            {# Overlay sutil apenas para profundidade #}
+            <div class="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-full"></div>
+        </a>
 
-		{# Overlay sutil apenas para profundidade #}
-		<div class="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-full"></div>
-	</a>
+        {# Coração: Posicionado de forma absoluta sobre a imagem #}
+        <div class="absolute top-0 right-0 z-10">
+            <button
+                type="button"
+                class="js-favorite-btn group/fav flex items-center justify-center size-8 rounded-full bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 shadow-sm active:scale-95 transition-all duration-200"
+                data-fatch-url="{{ path('user.favorites.toggle', { 'type': 'product', 'id': item.id }) }}">
 
-	{# Informações do Produto #}
-	<div class="w-full flex flex-col items-center px-1">
-		<h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-tight line-clamp-1 mb-1">
-			<a href="{{ path('booking_client.catalog.show', item_show_params) }}">
-				{{ item.name }}
-			</a>
-		</h3>
+                {{ ux_icon('lucide:heart', {
+                    class: 'js-favorite-icon size-3.5 transition-all duration-300 ' ~ (item.isFavorited|default(false) ? 'text-red-500 fill-red-500' : 'text-zinc-300 group-hover/fav:text-zinc-400')
+                }) }}
+            </button>
+        </div>
+    </div>
 
-		<div
-			class="flex items-center gap-3">
-			{# Preço com estilo #}
-			<p class="text-zinc-900 dark:text-white font-black text-base">
-				<span class="text-[10px] opacity-40 font-medium mr-0.5">R$</span>
-				{{ item.getUnitAmountAsFloat()|brl(false) }}
-			</p>
+    {# Informações do Produto #}
+    <div class="w-full flex flex-col items-center px-1">
+        <h3 class="text-xs font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-tight line-clamp-1 mb-1">
+            <a href="{{ path('booking_client.catalog.show', item_show_params) }}">
+                {{ item.name }}
+            </a>
+        </h3>
 
-			{# Botão de Ação Minimalista (Ícone) #}
-			<button type="button" command="show-modal" commandfor="{{ modalId }}" class="flex items-center justify-center size-8 rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-all shadow-sm active:scale-90" title="Adicionar {{ item.name }}">
-				{{ ux_icon('lucide:plus', { class: 'size-4' }) }}
-			</button>
-		</div>
-	</div>
+        <div class="flex items-center gap-3">
+            {# Preço com estilo #}
+            <p class="text-zinc-900 dark:text-white font-black text-base">
+                <span class="text-[10px] opacity-40 font-medium mr-0.5">R$</span>
+                {{ item.getUnitAmountAsFloat()|brl(false) }}
+            </p>
 
-	{# O Modal permanece funcional mas invisível até o clique #}
-	{{ item_macros.item_details_add(modalId, item, form, catalog) }}
+            {# Botão de Ação Minimalista (Ícone) #}
+            <button type="button" command="show-modal" commandfor="{{ modalId }}" class="flex items-center justify-center size-8 rounded-full bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white transition-all shadow-sm active:scale-90" title="Adicionar {{ item.name }}">
+                {{ ux_icon('lucide:plus', { class: 'size-4' }) }}
+            </button>
+        </div>
+    </div>
+
+    {# O Modal permanece funcional mas invisível até o clique #}
+    {{ item_macros.item_details_add(modalId, item, form, catalog) }}
 </div>

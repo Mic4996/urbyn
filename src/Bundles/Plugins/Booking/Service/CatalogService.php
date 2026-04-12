@@ -12,6 +12,7 @@ use App\Bundles\Plugins\Booking\Event\BeforeCatalogItemDeletedEvent;
 use App\Bundles\Plugins\Booking\Event\BeforeCatalogItemUpdatedEvent;
 use App\Bundles\Plugins\Booking\Repository\CategoryRepository;
 use App\Entity\Abstracts\AbstractOrder;
+use App\Entity\User;
 use App\Exception\UserFacingException;
 use App\Helper\RequestHelper;
 use App\Repository\AbstractOrderRepository;
@@ -221,6 +222,7 @@ class CatalogService
      * @param ?string $searchQuery NOVO: Termo de busca opcional
      * @param ?int $categoryId Filtro de categoria opcional
      * @param bool $excludeFeatured Se verdadeiro, itens destacados serão excluídos dos resultados (usado para homepage)
+     * @param ?User $currentUser O usuário atual para verificar favoritos
      * @return array{items: array<Item>, pagination: array}
      */
     public function getPaginatedItems(
@@ -230,7 +232,8 @@ class CatalogService
         ?ShoppingList $list = null,
         ?string $searchQuery = null,
         ?int $categoryId = null,
-        bool $excludeFeatured = false
+        bool $excludeFeatured = false,
+        ?User $currentUser = null
     ): array {
         if ($catalog === null) {
             return [
@@ -252,7 +255,8 @@ class CatalogService
             $isAvailable,
             $searchQuery,
             $categoryId,
-            $excludeFeatured
+            $excludeFeatured,
+            $currentUser
         );
 
         // Calcula o total de páginas e enriquece os dados de paginação.
@@ -261,6 +265,29 @@ class CatalogService
 
         // Junta os resultados
         return array_merge($result, ['pagination' => $pagination]);
+    }
+
+    public function getFeaturedCategoriesWithItems(Catalog $catalog, ?User $user = null): array
+    {
+        // Primeiro pegamos as categorias em destaque
+        $categories = $this->getFeaturedCategories($catalog);
+
+        foreach ($categories as $category) {
+            // Buscamos os top 4 itens de cada categoria com a lógica de favorito
+            // Usando o método que criamos anteriormente (getPaginatedItems)
+            $result = $this->itemRepository->getPaginatedItems(
+                catalog: $catalog,
+                currentPage: 1,
+                limitRows: 4,
+                categoryId: $category->getId(),
+                currentUser: $user
+            );
+            
+            // Injetamos os itens processados (com isFavorited) na categoria
+            $category->setItemsForDisplay($result['items']); 
+        }
+
+        return $categories;
     }
 
     public function getFeaturedCategories(Catalog $catalog): array
