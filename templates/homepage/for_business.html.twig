@@ -1,0 +1,122 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Urbyn Businessx | Potencialize seu Comércio Local
+{% endblock %}
+
+{# SEO: Permite indexação da página #}
+{% set allow_index = true %}
+
+{% block sidebar %}{% endblock %}
+
+{% block body %}
+<div class="relative min-h-screen bg-white overflow-hidden font-sans antialiased">
+    
+    {# --- HERO SECTION: FOCO EM CONVERSÃO E PODER --- #}
+    <section class="relative max-w-7xl mx-auto px-6 pt-28 pb-20 text-center" 
+         style="background-image: url('{{ asset('images/cubes.png') }}'); background-repeat: repeat; background-attachment: fixed;">
+        <div class="animate-pulse mb-8">
+            <span class="px-5 py-2 text-[11px] font-black uppercase tracking-[0.3em] text-white bg-zinc-900 rounded-full shadow-lg shadow-zinc-900/10">
+                Urbyn for Business
+            </span>
+        </div>
+        <h1 class="text-6xl md:text-8xl font-black text-gray-900 tracking-tighter leading-[0.9] mb-10 transition-all duration-500">
+            Sua presença digital<br> 
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 to-zinc-950">com poder profissional.</span>
+        </h1>
+        <p class="text-xl text-gray-500 max-w-2xl mx-auto font-medium leading-relaxed mb-12">
+            Transforme seu negócio local com um <span class="text-zinc-900 font-bold">sistema modular</span> de alta performance. Gestão de produtos, serviços e agendamentos em um só lugar. 
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-6 relative z-10">
+            <a href="{{ path('app_register') }}" class="group relative w-full sm:w-auto px-12 py-6 bg-zinc-900 text-white rounded-[2.5rem] font-black uppercase text-[11px] tracking-[0.2em] shadow-2xl transition-all hover:-translate-y-1 active:scale-95">
+                Criar Minha Loja Grátis
+            </a>
+            <a href="{{ path('app_homepage') }}" class="text-[11px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-zinc-900 transition-colors">
+                ← Voltar para o Marketplace
+            </a>
+        </div>
+    </section>
+
+    {# --- DIFERENCIAIS TÉCNICOS --- #}
+    <section class="max-w-7xl mx-auto px-6 py-24 border-t border-gray-50">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div class="space-y-4">
+                <div class="size-12 bg-zinc-900 text-white rounded-2xl flex items-center justify-center shadow-xl">
+                    {{ ux_icon('lucide:layers', {class: 'size-6'}) }}
+                </div>
+                <h3 class="text-xl font-black text-gray-900 tracking-tighter uppercase">Sistema Modular</h3>
+                <p class="text-sm text-gray-500 leading-relaxed font-medium">Configure sua loja para vender produtos físicos ou gerenciar agendamentos de serviços de forma independente. </p>
+            </div>
+            <div class="space-y-4">
+                <div class="size-12 bg-zinc-900 text-white rounded-2xl flex items-center justify-center shadow-xl">
+                    {{ ux_icon('lucide:bar-chart-3', {class: 'size-6'}) }}
+                </div>
+                <h3 class="text-xl font-black text-gray-900 tracking-tighter uppercase">Conversão Otimizada</h3>
+                <p class="text-sm text-gray-500 leading-relaxed font-medium">Interface fluida desenhada para reduzir o abandono de carrinho e maximizar suas vendas diárias. [cite: 11, 44]</p>
+            </div>
+            <div class="space-y-4">
+                <div class="size-12 bg-zinc-900 text-white rounded-2xl flex items-center justify-center shadow-xl">
+                    {{ ux_icon('lucide:shield-check', {class: 'size-6'}) }}
+                </div>
+                <h3 class="text-xl font-black text-gray-900 tracking-tighter uppercase">Gestão Transparente</h3>
+                <p class="text-sm text-gray-500 leading-relaxed font-medium">Controle financeiro preciso com transparência total sobre taxas logísticas e transações. [cite: 33, 36]</p>
+            </div>
+        </div>
+    </section>
+
+    {# --- PAINEL DO LOJISTA (SHOWCASE) --- #}
+    <section class="max-w-7xl mx-auto px-6 py-24 bg-zinc-900 rounded-[4rem] text-white">
+        <div class="flex flex-col lg:flex-row items-center gap-16">
+            <div class="lg:w-1/2 space-y-8">
+                <span class="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-400">Poder para o Lojista</span>
+                <h2 class="text-4xl md:text-5xl font-black tracking-tighter leading-tight">
+                    Um dashboard robusto para <br><span class="text-zinc-400">decisões inteligentes.</span>
+                </h2>
+                <ul class="space-y-6">
+                    <li class="flex items-start gap-4">
+                        <div class="mt-1">{{ ux_icon('lucide:check', {class: 'size-5 text-emerald-500'}) }}</div>
+                        <div>
+                            <span class="font-bold block">Controle de Disponibilidade</span>
+                            <span class="text-sm text-zinc-400">Gerencie estoque e horários de atendimento em tempo real. [cite: 18]</span>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <div class="mt-1">{{ ux_icon('lucide:check', {class: 'size-5 text-emerald-500'}) }}</div>
+                        <div>
+                            <span class="font-bold block">Presença Digital Instantânea</span>
+                            <span class="text-sm text-zinc-400">Sua loja online pronta para receber pedidos assim que você publica. [cite: 18]</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="lg:w-1/2 relative group">
+                <div class="rounded-[2.5rem] overflow-hidden shadow-2xl border border-white/10 bg-zinc-800 p-2 transform group-hover:scale-[1.02] transition-transform duration-700">
+                    <img src="{{ asset('images/home/showcase-yummy-perfil.png') }}" alt="Dashboard Lojista Urbyn" class="rounded-[2rem] w-full opacity-90">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# --- FAQ LOJISTA --- #}
+    <section class="max-w-4xl mx-auto px-6 py-24">
+        <h2 class="text-center text-3xl font-black mb-12 uppercase tracking-tighter">Perguntas sobre o Negócio</h2>
+        <div class="divide-y divide-gray-100">
+            <details class="group py-6">
+                <summary class="flex items-center justify-between cursor-pointer list-none">
+                    <span class="text-sm font-black text-gray-900 uppercase tracking-tighter">Como recebo pelos meus pedidos?</span>
+                    <div class="transition-transform duration-300 group-open:rotate-45">{{ ux_icon('lucide:plus', {class: 'size-4 text-gray-300'}) }}</div>
+                </summary>
+                <p class="mt-4 text-xs text-gray-500 font-medium leading-relaxed">Oferecemos suporte multi-canal: pagamentos online via cartão, Pix direto ou métodos presenciais no momento da entrega/retirada. [cite: 43, 60]</p>
+            </details>
+            <details class="group py-6">
+                <summary class="flex items-center justify-between cursor-pointer list-none">
+                    <span class="text-sm font-black text-gray-900 uppercase tracking-tighter">Posso vender serviços e produtos ao mesmo tempo?</span>
+                    <div class="transition-transform duration-300 group-open:rotate-45">{{ ux_icon('lucide:plus', {class: 'size-4 text-gray-300'}) }}</div>
+                </summary>
+                <p class="mt-4 text-xs text-gray-500 font-medium leading-relaxed">Sim. O sistema do Urbyn foi construído para ser flexível, permitindo que você gerencie catálogos de produtos e agendas de serviço em uma única interface. </p>
+            </details>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

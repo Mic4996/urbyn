@@ -4,7 +4,7 @@ namespace App\Bundles\Workspace\Commercial\Form;
 
 use App\Bundles\Workspace\Commercial\Entity\CommercialAccount;
 use App\Bundles\Core\Enum\Workspace\CategorySubcategoryMap;
-use App\Bundles\Core\Enum\Workspace\CategoryType;
+use App\Bundles\Workspace\Enum\CategoryType;
 use App\Bundles\Core\Enum\Workspace\SubcategoryRegistry;
 use App\Helper\FormIdHelper;
 use Symfony\Component\Form\AbstractType;
